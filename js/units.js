@@ -139,7 +139,7 @@
       side: 'B', sid, stage, name: (opt.elite ? 'Élite ' : '') + (isBoss ? sp.n : G.formName(sid, stage)), lvl,
       maxhp: hp, hp, atk: Math.round(C.atk * rm * lvM * stM * atkM * (mod.atk || 1)), def: Math.round(C.def * rm * lvM * stM * defM * (mod.def || 1)),
       spd: Math.round(C.spd * (1 + 0.004 * (lvl - 1)) * (mod.spd || 1) * (isBoss ? 0.95 : 1)), crit: G.clamp(crit, 0, 0.6), healM: 0.75 + (f.healBoost || 0),
-      type: sp.t, cls: sp.c, f, skills: G.skillsFor(sid, stage, isBoss).filter(k => !k.ult), isBoss, chargeSk: isBoss && sp.charge ? Object.assign({ id: sp.charge, pw: 1, cdLeft: 0 }, G.SKILLS[sp.charge]) : null, chargeCd: 2, charging: false, isElite: !!opt.elite, bossId: isBoss ? sid : null, phase: 0,
+      type: sp.t, cls: sp.c, f, skills: G.skillsFor(sid, stage, isBoss).filter(k => !k.ult), isBoss, chargeSk: isBoss && sp.charge ? Object.assign({ id: sp.charge, pw: 1, cdLeft: 0 }, G.SKILLS[sp.charge]) : null, chargeCd: 3, charging: false, isElite: !!opt.elite, bossId: isBoss ? sid : null, phase: 0,
     });
   };
 })(window.G);

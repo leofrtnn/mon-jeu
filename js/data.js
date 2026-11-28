@@ -120,14 +120,14 @@ window.G = window.G || {};
     neant:      { n: 'Rayon du Néant Flasque', d: 'Ignore la moitié de la DÉF.', t: 'e', p: 2.3, pierce: 0.5, cd: 3, a: 'magic' },
     the:        { n: 'Petit Thé Désintégrant', d: 'Un thé à 9000 degrés.', t: 'ae', p: 1.2, st: [['brule', 2, 0.6]], cd: 3, a: 'magic' },
     // Attaques chargées des boss (annoncées un tour à l'avance, interruptibles)
-    essorageult:{ n: 'ESSORAGE ULTIME 9000 TOURS', d: 'Toute l\'équipe passe à la machine.', t: 'ae', p: 2.0, st: [['mou', 1, 0.5]], a: 'slam', fx: 'shock' },
-    nuee:       { n: 'NUÉE ROYALE DE MORPIONS', d: 'Une marée de morpions qui grattent.', t: 'ae', p: 1.5, st: [['irrite', 3, 1, 3]], summon: 'morpion', a: 'magic' },
-    decalottage:{ n: 'DÉCALOTTAGE COSMIQUE', d: 'Un rayon d\'énergie pure.', t: 'ae', p: 2.1, pierce: 0.5, a: 'magic', fx: 'beam' },
-    triqueeter: { n: 'TRIQUE ÉTERNELLE', d: 'Le volcan entre en éruption.', t: 'ae', p: 2.0, st: [['brule', 3, 1]], el: 'CHAUD', a: 'slam', fx: 'shock' },
-    mollesseabs:{ n: 'MOLLESSE ABSOLUE', d: 'Plus rien ne tient debout.', t: 'ae', p: 1.8, st: [['mou', 1, 0.7], ['faible', 2, 1]], a: 'magic', fx: 'beam' },
-    teatime:    { n: 'TEA TIME APOCALYPTIQUE', d: 'Earl Grey à la température du soleil.', t: 'ae', p: 2.0, st: [['brule', 2, 1]], a: 'magic' },
-    devore:     { n: 'DÉVORATION', d: 'Le coffre referme sa mâchoire.', t: 'e', p: 3.0, a: 'melee' },
-    eclatdore:  { n: 'ÉCLAT DORÉ ABSOLU', d: 'Brille si fort que ça fait mal.', t: 'ae', p: 1.9, st: [['faible', 2, 1]], a: 'magic', fx: 'beam' },
+    essorageult:{ n: 'ESSORAGE ULTIME 9000 TOURS', d: 'Toute l\'équipe passe à la machine.', t: 'ae', p: 1.4, st: [['mou', 1, 0.5]], a: 'slam', fx: 'shock' },
+    nuee:       { n: 'NUÉE ROYALE DE MORPIONS', d: 'Une marée de morpions qui grattent.', t: 'ae', p: 1.1, st: [['irrite', 3, 1, 3]], summon: 'morpion', a: 'magic' },
+    decalottage:{ n: 'DÉCALOTTAGE COSMIQUE', d: 'Un rayon d\'énergie pure.', t: 'ae', p: 1.5, pierce: 0.5, a: 'magic', fx: 'beam' },
+    triqueeter: { n: 'TRIQUE ÉTERNELLE', d: 'Le volcan entre en éruption.', t: 'ae', p: 1.45, st: [['brule', 3, 1]], el: 'CHAUD', a: 'slam', fx: 'shock' },
+    mollesseabs:{ n: 'MOLLESSE ABSOLUE', d: 'Plus rien ne tient debout.', t: 'ae', p: 1.35, st: [['mou', 1, 0.7], ['faible', 2, 1]], a: 'magic', fx: 'beam' },
+    teatime:    { n: 'TEA TIME APOCALYPTIQUE', d: 'Earl Grey à la température du soleil.', t: 'ae', p: 1.45, st: [['brule', 2, 1]], a: 'magic' },
+    devore:     { n: 'DÉVORATION', d: 'Le coffre referme sa mâchoire.', t: 'e', p: 2.4, a: 'melee' },
+    eclatdore:  { n: 'ÉCLAT DORÉ ABSOLU', d: 'Brille si fort que ça fait mal.', t: 'ae', p: 1.4, st: [['faible', 2, 1]], a: 'magic', fx: 'beam' },
   };
   ['laser', 'neant'].forEach(k => { G.SKILLS[k].fx = 'beam'; });
   G.SKILLS.foudre.fx = 'bolt'; G.SKILLS.meteore.fx = 'meteor'; G.SKILLS.boule.fx = 'boom'; G.SKILLS.eruption.fx = 'shock';
@@ -596,12 +596,12 @@ window.G = window.G || {};
 
   /* ---------- BOSS ---------- */
   G.BOSSES = {
-    slipounet: { n: 'Capitaine Slipounet', c: 'BERSERKER', t: 'GLUANT', hpM: 3.1, atkM: 0.95,
+    slipounet: { n: 'Capitaine Slipounet', c: 'BERSERKER', t: 'GLUANT', hpM: 2.8, atkM: 0.92,
       lk: { h: 210, s: 55, l: 66, w: 1.35, eyes: 'angry', mouth: 'mustache', hat: 'captain', wpn: 'none', ex: ['briefs'] },
       sk: ['claque', 'elastique', 'lingesale', 'essorage'],
       intro: "Ahoy, moussaillons ! Bienvenue dans ma machine à laver ! Personne ne sort d'ici sans un bon essorage !",
       phase: "Vous avez taché mon slip préféré... VOUS ALLEZ LE PAYER !", phase3: "Mode ESSORAGE MAXIMUM activé ! Vous allez tourner jusqu'à la fin des temps !", charge: 'essorageult', death: 'Mon... slip... il était... propre...' },
-    reinemorpion: { n: 'La Reine des Morpions', c: 'ASSASSIN', t: 'POILU', hpM: 3.3, atkM: 0.95,
+    reinemorpion: { n: 'La Reine des Morpions', c: 'ASSASSIN', t: 'POILU', hpM: 3.0, atkM: 0.95,
       lk: { h: 75, s: 55, l: 50, w: 1.3, eyes: 'angry', mouth: 'grin', hat: 'crown', wpn: 'claws', ex: ['crab'] },
       sk: ['pincefatale', 'pondre', 'poison', 'pichenette'],
       intro: "Mes petits, mes chéris... Accrochez-vous à eux ! On ne les lâche plus JAMAIS !",

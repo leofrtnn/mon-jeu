@@ -544,16 +544,16 @@
     t.skills.forEach(s => { s.cdLeft = 0; });
     if (t.phase === 1) {
       bubble(t, BD.phase, 2600);
-      applyStatus(t, 'raide', 4, 1); t.shield += t.maxhp * 0.12;
+      applyStatus(t, 'raide', 2, 1); t.shield += t.maxhp * 0.08;
       t.el.classList.add('enraged');
       log(`😡 <b>${G.esc(t.name)}</b> entre en PHASE 2 !`);
     } else {
       bubble(t, BD.phase3 || BD.phase, 2800);
-      t.spd = Math.round(t.spd * 1.25); t.shield += t.maxhp * 0.15;
-      applyStatus(t, 'raide', 5, 1);
+      t.spd = Math.round(t.spd * 1.15); t.shield += t.maxhp * 0.1;
+      applyStatus(t, 'raide', 3, 1);
       t.el.classList.add('enraged', 'enraged2');
       t.chargeCd = Math.min(t.chargeCd, 1);
-      log(`☠️ <b>${G.esc(t.name)}</b> passe en PHASE FINALE ! Vitesse +25% !`);
+      log(`☠️ <b>${G.esc(t.name)}</b> passe en PHASE FINALE ! Vitesse +15% !`);
       if (BD.final) { setTimeout(() => { summon(t, 'morpion'); }, 300); }
     }
     G.$('#app').classList.add('phase-flash'); setTimeout(() => G.$('#app').classList.remove('phase-flash'), 900);
