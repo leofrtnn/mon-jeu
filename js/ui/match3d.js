@@ -3580,6 +3580,74 @@ export class Match3D {
     }
     return out;
   }
+  /**
+   * Sonde 6d-C (gestes techniques) : chaque geste « geste technique » du moteur (dribble avec geste : crochet,
+   * feinte, passement…) débutant dans la fenêtre. Moteur : geste choisi, début, durée de l'animation décidée,
+   * fin et issue (contact / sans contact / interrompu), contacts du ballon rattachés, issue du dribble
+   * (défenseur éliminé, ballon perdu, conservé). Affichage rejoué à 60 images/s de −0,3 s à +0,4 s après la fin :
+   * début / fin du geste affiché, geste affiché ≠ geste du moteur, écart de phase, geste encore affiché après une
+   * interruption, distance pied-ballon à chaque contact réel, contacts visuels sans contact du moteur (pied à
+   * moins de 2 cm de la surface du ballon à plus de 0,05 s de tout contact du joueur), pied dans le ballon,
+   * saut de pose. Le rendu ne modifie rien : seules les poses affichées sont rejouées.
+   */
+  probeSK(mode, tFrom, tTo) {
+    const v = this.v, D6 = v.disp6, G = v.live?.gest; if (!D6 || !G) return [];
+    const flip = this.flip(), fr = 1 / 60, out = [], V3 = THREE.Vector3;
+    const S = D6.snaps, EV = v._skEv || [];
+    const foot = (P3, i) => P3.legs[i].ankle.localToWorld(new V3(0.1, -0.05, 0));
+    const pts = (P3) => [...P3.legs.flatMap((l) => [l.ankle, l.knee, l.hip]), ...P3.arms.map((a) => a.hand || a.el), P3.headPivot, P3.upper];
+    const holderAt = (t) => { let i = S.length - 1; while (i > 0 && S[i].t > t) i--; return S[i]?.holder ?? null; };
+    const engAt = (id, t) => { let i = S.length - 1; while (i > 0 && S[i].t > t) i--; return S[i]?.st?.get(id) || null; };
+    const allC = G.contacts || [];
+    for (const g of G.gestures) {
+      if (g.kind !== 'geste technique' || g.t0 < tFrom || g.t0 > tTo) continue;
+      const e = this.players.get(g.pid); if (!e) continue;
+      const dur = g.anim?.dur || 0.5, endE = g.end ?? null;
+      const cs = allC.filter((c) => c.gid === g.id && c.role === 'principal').map((c) => ({ t: c.t, kind: c.kind, part: c.part }));
+      const mine = allC.filter((c) => c.pid === g.pid && c.t >= g.t0 - 0.3 && c.t <= (endE ?? g.t0 + dur) + 0.6).map((c) => c.t);
+      // Issue du dribble (moteur) : défenseur éliminé (évènement), sinon porteur à t0 + 2,3 s.
+      const ev = EV.filter((x) => x.pid === g.pid && x.t >= g.t0 - 0.01 && x.t <= g.t0 + 2.4);
+      const beaten = ev.find((x) => x.type === 'dribble'), sk = ev.find((x) => x.type === 'skill');
+      const h1 = holderAt(g.t0 + 2.3), lostAt = (() => { for (const s1 of S) if (s1.t > g.t0 && s1.t <= g.t0 + 2.3 && s1.holder !== g.pid) return s1; return null; })();
+      const result = beaten ? 'éliminé' : lostAt ? (lostAt.holder == null ? 'ballon libre' : (v.players.get(lostAt.holder)?.side === g.side ? 'passé (partenaire)' : 'perdu')) : h1 === g.pid ? 'conservé' : '?';
+      const rec = { gid: g.id, pid: g.pid, move: g.src, t0: +g.t0.toFixed(3), dur: +dur.toFixed(3), end: endE == null ? null : +(endE - g.t0).toFixed(3), outcome: g.outcome, why: g.why,
+        contacts: cs.map((c) => +(c.t - g.t0).toFixed(3)), result, resultT: beaten ? +(beaten.t - g.t0).toFixed(3) : lostAt ? +(lostAt.t - g.t0).toFixed(3) : null, skillEv: !!sk };
+      const tEnd = Math.max(endE ?? g.t0 + dur, g.t0 + dur);
+      if (S.length < 2 || S[0].t > g.t0 - 0.3 || S[S.length - 1].t < tEnd + 0.4) { rec.cut = true; out.push(rec); continue; }
+      const P3 = e.p3; P3._sm = null;
+      let dispOn = null, dispOff = null, wrong = 0, wrongMax = 0, run = 0, phase = 0, after = 0, prevP = null, prevR = null, jump = 0, minFoot = 9, fake = [], pen = 0, n = 0;
+      const atC = cs.map(() => null), shownKind = new Set();
+      for (let t = g.t0 - 0.3; t <= tEnd + 0.4; t += fr) {
+        if (!D6.sample(mode, t)) break; const p = D6.disp.get(g.pid); if (!p) break; const B = D6.ballN;
+        const [x, z] = this.toWorld(p.x, p.y, flip); P3.root.position.set(x, 0, z);
+        P3.pose(p, flip, { dt: fr, ballAng: Math.atan2((B.y - p.y) * W, (B.x - p.x) * L) }); P3.smoothPose(fr);
+        if (p._ik) this.applyIK(e, p, flip, B); this.antiPen(e, p, flip, B);
+        P3.root.updateMatrixWorld(true);
+        const on = (p.skillT || 0) > 0 && !!p.skill;
+        if (on) shownKind.add(p.skill);
+        if (on && t >= g.t0 - 0.05 && dispOn == null) dispOn = t - g.t0;
+        if (!on && dispOn != null && dispOff == null && t > g.t0) dispOff = t - (endE ?? g.t0 + dur);
+        const inG = t >= g.t0 && t < (endE ?? g.t0 + dur);
+        if (on && p.skill !== g.src && inG) { wrong++; run += fr; wrongMax = Math.max(wrongMax, run); } else run = 0;
+        if (on && inG && p.skill === g.src && (p.skillMax || 0) > 0) phase = Math.max(phase, Math.abs((1 - p.skillT / p.skillMax) - Math.min(1, (t - g.t0) / dur)) * dur);
+        if (on && endE != null && g.outcome === 'interrompu' && t > endE + 0.02) after += fr;
+        const [bx, bz] = this.toWorld(B.x, B.y, flip), C = new V3(bx, BALL_R + B.h * 26, bz);
+        const df = Math.min(foot(P3, 0).distanceTo(C), foot(P3, 1).distanceTo(C)) - BALL_R;
+        if (t >= g.t0 && t <= tEnd) minFoot = Math.min(minFoot, df);
+        cs.forEach((c, k) => { if (Math.abs(t - c.t) <= fr / 2 + 1e-6 && (atC[k] == null || df < atC[k])) atC[k] = df; });
+        if (t >= g.t0 && t <= tEnd + 0.2 && df < 0.02 && !mine.some((tc) => Math.abs(tc - t) <= 0.05)) fake.push(+(t - g.t0).toFixed(3));
+        if (df < -0.03) pen++;
+        const P = pts(P3).map((o) => o.getWorldPosition(new V3())), R = P3.root.position.clone();
+        if (prevP) { const dr = R.distanceTo(prevR); for (let k = 0; k < P.length; k++) jump = Math.max(jump, P[k].distanceTo(prevP[k]) - dr); }
+        prevP = P; prevR = R; n++;
+      }
+      Object.assign(rec, { n, dispOn: dispOn == null ? null : +dispOn.toFixed(3), dispOff: dispOff == null ? null : +dispOff.toFixed(3), wrong, wrongMax: +wrongMax.toFixed(3),
+        shown: [...shownKind], phase: +phase.toFixed(3), afterInt: +after.toFixed(3), atC: atC.map((x) => (x == null ? null : +x.toFixed(3))), minFoot: +minFoot.toFixed(3),
+        fake: fake.length, fakeFirst: fake[0] ?? null, pen, jump: +jump.toFixed(3) });
+      out.push(rec);
+    }
+    return out;
+  }
   probe6(mode, tFrom, tTo) {
     const v = this.v, D6 = v.disp6, G = v.live?.gest; if (!D6 || !G) return [];
     const flip = this.flip(), out = [], step = 1 / 96, V = new THREE.Vector3();

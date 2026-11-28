@@ -1586,7 +1586,7 @@ célébration qui réapparaît) ; (3) analyse des 22 changements de pose > 50 cm
 synchronisation), sans transition artificielle ; sans toucher `jump`, `appeal`, `headHands`, `hurt`, `fall`, ni
 les décisions et règles de célébration, ni corriger l'entrée des remplaçants. Voir le rapport complémentaire.
 
-## 6d-B — Célébrations — rapport complémentaire (en attente de validation)
+## 6d-B — Célébrations — rapport complémentaire (validée)
 
 Versions comparées : **6d-A** = `70a2484` (dernier état validé), **6d-B** = `ee591a1`, chacune dans sa propre copie
 de travail, servie séparément. Aucune modification du jeu dans ce complément (seuls des outils de mesure sont
@@ -1709,5 +1709,21 @@ déplacement du joueur retiré (seuil inchangé).
 * Réserves du premier rapport inchangées (`jump`, `appeal`, `headHands` écrits par l'interface ; état de départ du
   joueur entrant).
 
-### Décision demandée
-Valider définitivement 6d-B (célébrations) avec ces réserves, avant 6d-C.
+### Décision (utilisateur)
+6d-B définitivement validée et clôturée : défaut intermittent du test d'interface préexistant (reproduit à l'identique
+en 6d-A), ralenti vérifié en conditions réelles en 2D et en 3D, aucun des 22 changements de pose ne révèle de défaut
+de synchronisation ; non-régression satisfaisante.
+
+## 6d-C — Gestes techniques — en cours
+
+**Décision (utilisateur)** : feu vert pour 6d-C uniquement. Migrer les gestes techniques vers le contrat
+d'animation issu du moteur, sans seconde source de vérité ; le moteur reste seul responsable des décisions,
+évènements, contacts et résultats ; représenter les phases (préparation, exécution, contact éventuel,
+récupération) ; distinguer gestes réussis, interrompus, annulés, feints et sans contact, sans jamais inventer de
+contact ni de mouvement ; anciens indicateurs sans effet sur les gestes migrés ; décisions, physique, contacts et
+statistiques inchangés. Vérifications : inventaire exhaustif et couverture, mesures par famille (cas favorables
+et défavorables), synchronisation avec les instants et contacts du moteur, captures avant / après aux mêmes
+instants, gestes interrompus ou sans contact sans faux contact visuel, performances comparées à 6d-B.
+Non-régression habituelle. Hors périmètre : anomalies du backlog (écritures de `jump`, `appeal`, `headHands`,
+entrée des remplaçants pendant l'avance rapide, discontinuités de célébration). Pas de clôture de l'étape 6 ni
+d'étape suivante sans validation explicite du rapport 6d-C.

@@ -73,15 +73,17 @@ const serve = () => new Promise((resolve) => {
     if (process.env.CALIB) { const c = await page.evaluate(() => window.__view.r3d.calib6()); console.log(JSON.stringify(c)); throw new Error('étalonnage terminé'); }
     // Historique d'affichage élargi (outil seulement ; l'historique des gestes reste celui du jeu) : chaque relevé couvre tout le temps
     // écoulé depuis le précédent, sans trou (couverture vérifiée ci-dessous).
-    const SPEED = +(process.env.SPEED || 0), WIN = SPEED ? 32 : 5, GKONLY = !!process.env.GK, TKONLY = !!process.env.TK, THONLY = !!process.env.TH, FLONLY = !!process.env.FL, CEONLY = !!process.env.CE, AIRONLY = !!process.env.AIR || GKONLY || TKONLY || THONLY || FLONLY || CEONLY;   // CE=1 : célébrations (6d-B)
+    const SPEED = +(process.env.SPEED || 0), WIN = SPEED ? 32 : 5, GKONLY = !!process.env.GK, TKONLY = !!process.env.TK, THONLY = !!process.env.TH, FLONLY = !!process.env.FL, CEONLY = !!process.env.CE, SKONLY = !!process.env.SK, AIRONLY = !!process.env.AIR || GKONLY || TKONLY || THONLY || FLONLY || CEONLY || SKONLY;   // SK=1 : gestes techniques (6d-C)   // CE=1 : célébrations (6d-B)
       // FL=1 : chutes et blessures au sol (6d-A)   // TH=1 : lancers de touche (6c-D)   // TK=1 : tacles et duels de corps (6c-C)   // GK=1 : gestes du gardien seulement (6c-B)   // AIR=1 : gestes aériens seulement (6c-A)
-    await page.evaluate(([x, fl]) => { window.__view.disp6.extra = x + (fl ? 12 : 1); if (fl) window.__view.disp6.probeSt = true; }, [WIN, !!process.env.FL || !!process.env.CE]);
+    await page.evaluate(([x, fl]) => { window.__view.disp6.extra = x + (fl ? 12 : 1); if (fl) window.__view.disp6.probeSt = true; }, [WIN, !!process.env.FL || !!process.env.CE || !!process.env.SK]);
+    // (6d-C : évènements du moteur datés et couverture de tous les gestes techniques ouverts — relevés sans effet sur le match)
+    if (process.env.SK) await page.evaluate(() => { const v = window.__view, L = v.live, G = L.gest, st0 = L.step.bind(L), b0 = G.begin.bind(G); v._skEv = []; v._skAll = []; L.step = (dt) => { const ev = st0(dt); for (const e of ev) if (e.pid != null) v._skEv.push({ t: L.now, type: e.type, pid: e.pid }); if (v._skEv.length > 4000) v._skEv.splice(0, 2000); return ev; }; G.begin = (p, kind, o) => { const g = b0(p, kind, o); if (kind === 'geste technique' && !v._skAll.includes(g.id)) v._skAll.push(g.id); return g; }; });
     // SPEED=n : la simulation avance n fois plus vite (au plus 1 s de jeu par image) pour couvrir un match
     // entier ; l'affichage n'a pas à être fluide, la sonde rejoue elle-même chaque geste pas à pas.
     if (process.env.GKSERIES) await page.evaluate(() => { window.__view.r3d._gkSeries = {}; });
     if (process.env.LOD) await page.evaluate((l) => { window.__view.r3d._probeLOD = l; }, process.env.LOD);   // LOD=mh|simple : modèle mesuré
     if (SPEED) await page.evaluate((k) => { const v = window.__view; v.TS = k; v.opts.replays = false; v.replayPlan = null; }, SPEED);   // (ralentis coupés : à très faible cadence d'image, un ralenti sans assez d'images fige le match — défaut d'interface signalé, hors 6c)
-    const res = { contrat: [], ancien: [], airC: [], airA: [], gkC: [], gkA: [], tkC: [], tkA: [], bumpC: [], bumpA: [], thC: [], thA: [], flC: [], flA: [], ceC: [] };
+    const res = { contrat: [], ancien: [], airC: [], airA: [], gkC: [], gkA: [], tkC: [], tkA: [], bumpC: [], bumpA: [], thC: [], thA: [], flC: [], flA: [], ceC: [], skC: [], skA: [] };
     let last = await page.evaluate(() => window.__view.live.now), start = last;
     while (last - start < SECS) {
       await page.waitForTimeout(2500);
@@ -89,7 +91,7 @@ const serve = () => new Promise((resolve) => {
       for (const sel of ['.sheet [data-act=talk] >> nth=1', '.sheet [data-act=resume]', '.sheet [data-act=ok]']) if (await page.isVisible(sel.split(' >> ')[0]).catch(() => false)) await page.click(sel).catch(() => {});
       if (SPEED) await page.evaluate((k) => { const v = window.__view; if (!v.paused) v.TS = k; }, SPEED);
       if (await page.evaluate(() => window.__view.m.phase === 'ft' || window.__view.m.phase === 'done').catch(() => false)) break;
-      const r = await page.evaluate(([WIN, AIRONLY, GKONLY, TKONLY, THONLY, FLONLY, CEONLY]) => {
+      const r = await page.evaluate(([WIN, AIRONLY, GKONLY, TKONLY, THONLY, FLONLY, CEONLY, SKONLY]) => {
         const v = window.__view, now = v.live.now, tTo = now - 0.5, prev = v._probeT ?? null, tFrom = Math.max(prev || 0, tTo - WIN);
         if (tTo <= tFrom) return { now, c: [], a: [], ac: [], aa: [], cov: null, acov: null };
         v._probeT = tTo;
@@ -100,7 +102,7 @@ const serve = () => new Promise((resolve) => {
         const all = prev == null ? [] : v.live.gest.gestures.filter((g) => K.has(g.kind) && g.tContact != null && g.tContact > prev && g.tContact <= tTo);
         const got = new Set(c.map((x) => x.gid)); if (AIRONLY) all.length = 0;
         // Gestes aériens (6c-A) : avec ou sans contact, joueurs de champ ; même comptage de couverture.
-        const ac = GKONLY || TKONLY || THONLY || FLONLY || CEONLY ? [] : v.r3d.probeAir('contrat', tFrom, tTo), aa = GKONLY || TKONLY || THONLY || FLONLY || CEONLY ? [] : v.r3d.probeAir('ancien', tFrom, tTo);
+        const ac = GKONLY || TKONLY || THONLY || FLONLY || CEONLY || SKONLY ? [] : v.r3d.probeAir('contrat', tFrom, tTo), aa = GKONLY || TKONLY || THONLY || FLONLY || CEONLY || SKONLY ? [] : v.r3d.probeAir('ancien', tFrom, tTo);
         // Tacles et duels (6c-C) : tous les tacles (contact ballon, sur l'homme ou aucun) et tous les débuts de déséquilibre.
         // Lancers de touche (6c-D) : tous les gestes « touche », avec ou sans lâcher.
         const hc = THONLY ? v.r3d.probeTH('contrat', tFrom, tTo) : null, ha = THONLY ? v.r3d.probeTH('ancien', tFrom, tTo) : null;
@@ -122,9 +124,12 @@ const serve = () => new Promise((resolve) => {
         const fc = FLONLY ? v.r3d.probeFL('contrat', tFrom - 8, tTo - 8) : null, fa = FLONLY ? v.r3d.probeFL('ancien', tFrom - 8, tTo - 8) : null;
         // Célébrations (6d-B) : relevé décalé de 8 s (célébration de 3,2 × 1,6 s au plus, terminée dans l'enregistrement).
         const cc = CEONLY ? v.r3d.probeCE('contrat', tFrom - 8, tTo - 8) : null;
-        return { now, cc, fc, fa, ui: FLONLY ? (v._uiWrites || []).length : null, c, a, ac, aa, gc, ga, gcov, tc, ta, tcov, hc, ha, hcov, acov, cov: prev == null ? null : { n: all.length, miss: all.filter((g) => !got.has(g.id)).map((g) => ({ kind: g.kind, gap: g.tContact < tFrom })) } };
-      }, [WIN, AIRONLY, GKONLY, TKONLY, THONLY, FLONLY, CEONLY]);
+        // Gestes techniques (6d-C) : relevé décalé de 4 s (geste, fin et issue du dribble terminés dans l'enregistrement).
+        const sc = SKONLY ? v.r3d.probeSK('contrat', tFrom - 4, tTo - 4) : null, sa = SKONLY ? v.r3d.probeSK('ancien', tFrom - 4, tTo - 4) : null;
+        return { now, cc, sc, sa, fc, fa, ui: FLONLY ? (v._uiWrites || []).length : null, c, a, ac, aa, gc, ga, gcov, tc, ta, tcov, hc, ha, hcov, acov, cov: prev == null ? null : { n: all.length, miss: all.filter((g) => !got.has(g.id)).map((g) => ({ kind: g.kind, gap: g.tContact < tFrom })) } };
+      }, [WIN, AIRONLY, GKONLY, TKONLY, THONLY, FLONLY, CEONLY, SKONLY]);
       if (r.cc) res.ceC.push(...r.cc);
+      if (r.sc) { res.skC.push(...r.sc); res.skA.push(...r.sa); }
       res.contrat.push(...r.c); res.ancien.push(...r.a); res.airC.push(...(r.ac || [])); res.airA.push(...(r.aa || [])); res.gkC.push(...(r.gc || [])); res.gkA.push(...(r.ga || [])); if (r.gcov) { (res.gcov ||= { n: 0, miss: [] }).n += r.gcov.n; res.gcov.miss.push(...r.gcov.miss); } if (r.tc) { res.tkC.push(...r.tc.tk); res.bumpC.push(...r.tc.bumps); res.tkA.push(...r.ta.tk); res.bumpA.push(...r.ta.bumps); } if (r.tcov) { (res.tcov ||= { n: 0, miss: [] }).n += r.tcov.n; res.tcov.miss.push(...r.tcov.miss); } if (r.hc) { res.thC.push(...r.hc); res.thA.push(...r.ha); } if (r.fc) { res.flC.push(...r.fc); res.flA.push(...r.fa); } if (r.hcov) { (res.hcov ||= { n: 0, miss: [] }).n += r.hcov.n; res.hcov.miss.push(...r.hcov.miss); } last = r.now;
       if (process.env.PROGRESS) console.error(`t=${r.now.toFixed(0)} aériens ${res.airC.length} ` + await page.evaluate(() => { const v = window.__view; return JSON.stringify({ paused: v.paused, phase: v.m.phase, TS: v.TS, stalled: v.stalled, replay: !!v.replaying, banner: v.banner?.text, sheet: [...document.querySelectorAll('.sheet [data-act]')].map((b) => b.dataset.act).slice(0, 8), fast: v.fast, hl: v.hl, acc: v.liveAcc, slow: v.slowmo, spd: v.speed, ls: v.liveSpeed?.(0.016), rp: !!v.replayPlan, rl: !!v.replayLive, steps: v.liveSteps, ko: v.koWait, cur: v.cur?.type }); }).catch((e) => e.message));
       if (r.acov) { (res.acov ||= { n: 0, miss: [], skipped: 0 }).n += r.acov.n; res.acov.skipped += r.acov.skipped || 0; res.acov.miss.push(...r.acov.miss); }
@@ -206,6 +211,25 @@ const serve = () => new Promise((resolve) => {
       console.log(`  affichage : début − début moteur médiane ${fx(q(on, 0.5))} max ${fx(Math.max(...on))} s · fin − fin moteur max ${fx(Math.max(...off))} s · type affiché ≠ type moteur : ${d.filter((x) => x.typeBad).length} épisodes (durée max ${fx(Math.max(0, ...d.map((x) => x.typeBadMax)))} s) · valeur affichée ≠ moteur : ${d.filter((x) => x.valBad).length} · saut de pose médiane ${(q(d.map((x) => x.jump.d), 0.5) * 100).toFixed(1)} p90 ${(q(d.map((x) => x.jump.d), 0.9) * 100).toFixed(1)} max ${(Math.max(...d.map((x) => x.jump.d)) * 100).toFixed(1)} cm · > 20 cm ${d.filter((x) => x.jump.d > 0.2).length} · > 50 cm ${d.filter((x) => x.jump.d > 0.5).length}`);
       console.log(`écritures de l'interface dans l'état du moteur : ${JSON.stringify((res.uiWrites || []).reduce((m, w) => ((m[w.k] = (m[w.k] || 0) + 1), m), {}))}`);
       if (res.twin) console.log(`jumeaux : ${JSON.stringify(res.twin.res)}`);
+    }
+    if (SKONLY) {
+      res.skAll = await page.evaluate(() => window.__view._skAll || []).catch(() => null);
+      const fx = (x) => (x == null || !isFinite(x) ? '—' : (+x).toFixed(3));
+      for (const [mode, a0] of [['contrat', res.skC], ['ancien', res.skA]]) {
+        const a = a0.filter((x) => !x.cut), cut = a0.length - a.length;
+        const got = new Set(a0.map((x) => x.gid)), all = (res.skAll || []).filter((id) => id <= Math.max(0, ...a0.map((x) => x.gid)));
+        console.log(`gestes techniques (6d-C, ${mode}) : ${a.length} mesurés · ${cut} hors enregistrement · couverture ${all.filter((id) => got.has(id)).length}/${all.length}`);
+        const by = (k) => a.reduce((m, x) => ((m[x[k]] = (m[x[k]] || 0) + 1), m), {});
+        console.log(`  moteur : gestes ${JSON.stringify(by('move'))} · issue du geste ${JSON.stringify(by('outcome'))} · issue du dribble ${JSON.stringify(by('result'))}`);
+        const on = a.map((x) => x.dispOn).filter((x) => x != null), off = a.map((x) => x.dispOff).filter((x) => x != null);
+        console.log(`  affichage : début − début moteur médiane ${fx(q(on, 0.5))} max ${fx(Math.max(...on))} s · non affichés ${a.filter((x) => x.dispOn == null).length} · fin − fin moteur médiane ${fx(q(off, 0.5))} min ${fx(Math.min(...off))} max ${fx(Math.max(...off))} s · geste affiché ≠ moteur ${a.filter((x) => x.wrong).length} (durée max ${fx(Math.max(0, ...a.map((x) => x.wrongMax)))} s) · écart de phase max ${fx(Math.max(0, ...a.map((x) => x.phase)))} s`);
+        const ints = a.filter((x) => x.outcome === 'interrompu'), cs = a.flatMap((x) => x.atC.filter((d) => d != null));
+        console.log(`  interrompus ${ints.length} : geste encore affiché après l'interruption ${ints.filter((x) => x.afterInt > 0).length} (max ${fx(Math.max(0, ...ints.map((x) => x.afterInt)))} s)`);
+        console.log(`  contacts du moteur pendant le geste ${cs.length} : pied-ballon au contact médiane ${fx(q(cs, 0.5))} p90 ${fx(q(cs, 0.9))} max ${fx(Math.max(...cs))} m · > 0,15 m ${cs.filter((d) => d > 0.15).length}`);
+        const nc = a.filter((x) => !x.contacts.length);
+        console.log(`  sans contact du moteur ${nc.length} : pied au plus près du ballon médiane ${fx(q(nc.map((x) => x.minFoot), 0.5))} min ${fx(Math.min(...nc.map((x) => x.minFoot)))} m · faux contacts visuels (pied < 2 cm sans contact moteur à ±0,05 s) : ${a.filter((x) => x.fake).length} gestes, ${a.reduce((s, x) => s + x.fake, 0)} images · pied dans le ballon ${a.filter((x) => x.pen).length} gestes`);
+        const j = a.map((x) => x.jump); console.log(`  saut de pose médiane ${fx(q(j, 0.5))} p90 ${fx(q(j, 0.9))} max ${fx(Math.max(...j))} m · > 0,5 m ${j.filter((x) => x > 0.5).length}`);
+      }
     }
     if (process.env.JSON) require('fs').writeFileSync(process.env.JSON, JSON.stringify(res));
   } catch (e) { console.error('Échec :', e.message); process.exitCode = 1; }
