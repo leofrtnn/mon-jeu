@@ -170,6 +170,10 @@
         <div class="card-p"><h3>Les Factions</h3>${Object.values(G.FACTIONS).map(f => `<p><b>${f.ico} ${f.n}</b> — ${f.d}<br><small class="muted">Synergie : ${Object.entries(f.bonus).map(([k, v]) => `+${Math.round(v * 100)}% ${G.statName(k)}`).join(', ')} (x1.2 avec 3 membres)</small></p>`).join('')}</div>
         <div class="card-p"><h3>Le Cycle des Types</h3><div class="type-cycle">${Object.entries(G.TYPES).map(([k, t]) => `<div class="tc"><span style="background:${t.col}">${t.ico}</span><b>${t.n}</b> bat <b>${G.TYPES[t.beats].ico} ${G.TYPES[t.beats].n}</b><small>${t.why}</small></div>`).join('')}</div><p class="muted">Super efficace = x1.5 dégâts. Pas très efficace = x0.7.</p></div>
         <div class="card-p"><h3>Les Classes</h3>${Object.values(G.CLASSES).map(c => `<p><b>${c.ico} ${c.n}</b> — PV ${c.hp}, ATK ${c.atk}, DÉF ${c.def}, VIT ${c.spd}</p>`).join('')}</div>
+        <div class="card-p"><h3>💥 Les Combos</h3>${G.COMBOS.map(c => `<p>${c.ico} <b>${c.n}</b> : ${c.d}</p>`).join('')}</div>
+        <div class="card-p"><h3>🔥 Jauge de Raideur & Ultimes</h3><p>Chaque action, coup reçu, critique, combo et ennemi vaincu remplit la jauge. Pleine, elle permet de lancer l'ULTIME d'un de tes compagnons.</p>${Object.entries(G.ULTS).map(([k, u]) => `<p>${G.CLASSES[k].ico} <b>${u.n}</b> : ${u.d}</p>`).join('')}</div>
+        <div class="card-p"><h3>👑 Les Boss</h3><p>Chaque boss a 3 phases (à 66% et 33% de PV) et prépare une attaque dévastatrice annoncée un tour à l'avance. Interromps-la avec une <b>Mollesse</b> ou en lui infligeant <b>20% de ses PV</b> !</p></div>
+        <div class="card-p"><h3>🌦️ La Météo des Étages</h3>${Object.values(G.WEATHER).map(w => `<p>${w.ico} <b>${w.n}</b> : ${w.d}</p>`).join('')}</div>
         <div class="card-p"><h3>Les Statuts</h3>${Object.values(G.STATUS).map(s => `<p>${s.ico} <b>${s.n}</b> : ${s.d}</p>`).join('')}</div>
         <div class="card-p"><h3>Les Donjons</h3>${G.BIOMES.map((b, i) => `<p><b>${i + 1}. ${b.n}</b> — ${b.sub}<br><small class="muted">Gardien : ${G.BOSSES[b.boss].n}</small></p>`).join('')}</div>
       </div></div>`);

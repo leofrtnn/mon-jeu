@@ -47,6 +47,15 @@ Ouvrir `index.html` directement fonctionne aussi. Le jeu est pensé pour le mobi
 | **Secrets** | Monsieur Zigounette (salle dorée ✨), Zizi Top (code secret), Seigneur Débandade (boss final), easter egg sur le logo… |
 | **Sauvegarde** | Automatique (localStorage) + export/import ; les runs en cours sont reprenables |
 
+## ✨ Nouveautés de la version 2 (« Premium »)
+
+- **Graphismes** : chaque créature a sa signature visuelle (motifs, accessoires, regards, sourcils), clignement des yeux, aura animée selon la rareté, 7 nouveaux chapeaux.
+- **Combats** : jauge de Raideur et **ultimes** avec cinématique (un par classe, noms personnalisés pour les stars), effets visuels (entailles, ondes de choc, rayons, éclairs, météores), 5 **combos de statuts** (Choc Thermique, Vapeur, Coup Bas…), indicateurs d'efficacité sur les cibles.
+- **Boss** : intro cinématique, barre de vie dédiée, **3 phases**, **attaques chargées** annoncées qu'on peut interrompre (Mollesse ou 20% de PV), 2 nouveaux boss (Coffre-Bite Mimic, Le Zob Doré).
+- **Donjons** : **météo** par étage (9 effets), 4 nouvelles salles (🎰 Casino, 🗿 Autel, ⚒️ Forge, 🏟️ Arène), coffres piégés, 5 types de salles secrètes, 30 événements.
+- **Progression** : **garde-robe** (22 chapeaux dont 4 exclusifs de boss, 7 teintures), amélioration des objets jusqu'à +5, **affinité** (5 cœurs), paliers de collection du Bitedex, maîtrise de faction, 4 talents à 3 choix et réinitialisation, 8 nouveaux succès.
+- **Interface** : écran de chargement, bannières, finitions.
+
 ## 🗂️ Architecture
 
 ```
