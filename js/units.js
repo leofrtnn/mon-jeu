@@ -69,6 +69,8 @@
     const P = G.PASSIVES[sp.ps]; if (P) G.addMods(f, P.f);
     if (e.item) { const it = G.S.inv.find(i => i.iid === e.item); const I = it && G.ITEMS[it.id]; if (I) { const k = 1 + 0.2 * (it.lv || 0); G.addMods(m, I.m, k); G.addMods(f, G.scaleFlags(I.f, k)); } }
     (e.perks || []).forEach(pk => { const PK = G.PERKS[pk]; if (PK) { G.addMods(m, PK.m); G.addMods(f, PK.f); } });
+    const aff = G.affinity(e); if (aff) G.addMods(m, { hp: 0.02 * aff, atk: 0.02 * aff, def: 0.02 * aff });
+    if (G.factionMastered(sp.f)) G.addMods(m, { hp: 0.05, atk: 0.05, def: 0.05 });
     if (ctx.global) { G.addMods(m, ctx.global.m); G.addMods(f, ctx.global.f); }
     if (ctx.syn) ctx.syn.forEach(s => G.addMods(m, s.m));
     if (ctx.runMods) G.addMods(m, ctx.runMods);

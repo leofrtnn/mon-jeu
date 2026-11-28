@@ -12,7 +12,7 @@
     // débloque l'audio au premier contact
     const unlock = () => { G.sfx('click'); window.removeEventListener('pointerdown', unlock); };
     window.addEventListener('pointerdown', unlock);
-    G.title();
+    G.splash(() => G.title());
     // anti double-tap zoom iOS
     let last = 0;
     document.addEventListener('touchend', (e) => { const n = Date.now(); if (n - last < 300 && e.target.closest('button')) e.preventDefault(); last = n; }, { passive: false });

@@ -307,7 +307,12 @@
     if (Math.random() < dropCh) itemId = G.rollItem(kind === 'boss' ? 1 : kind === 'elite' ? 0.5 : 0);
     if (itemId) G.giveItem(itemId);
     let gems = 0, poils = 0;
-    if (kind === 'boss') { gems = 25 + run.floor * 5; poils = 10 + run.floor * 5; }
+    if (kind === 'boss') {
+      gems = 25 + run.floor * 5; poils = 10 + run.floor * 5;
+      const bid = res.enemies.find(e => e.isBoss); const hat = bid && G.HATS.find(h => h.boss === bid.bossId);
+      if (hat && G.unlockCos('hat_' + hat.id)) setTimeout(() => G.toast(`🎩 Cosmétique exclusif débloqué : <b>${hat.n}</b> ! (Garde-robe)`, 'gold'), 600);
+    }
+    team.forEach(p => { const e = G.S.coll[p.sid]; const before = G.affinity(e); e.bat = (e.bat || 0) + 1; if (G.affinity(e) > before) setTimeout(() => G.toast(`💖 ${G.formName(p.sid, e.stage)} t'apprécie davantage ! Affinité ${G.affinity(e)}/5 (+2% stats)`), 900); });
     if (kind === 'elite') { gems = 8; }
     G.S.gems += gems; G.S.poils += poils;
     G.sfx('coin');

@@ -196,7 +196,7 @@ window.G = window.G || {};
   ];
 
   /* ---------- TALENTS (niveaux 5, 12, 20) ---------- */
-  G.PERK_LEVELS = [5, 12, 20];
+  G.PERK_LEVELS = [5, 12, 20, 27];
   G.PERKS = {
     grosbras:  { n: 'Gros Bras', d: '+15% ATK', m: { atk: 0.15 } },
     cuir:      { n: 'Cuir Épais', d: '+18% DÉF', m: { def: 0.18 } },
@@ -737,6 +737,30 @@ window.G = window.G || {};
     { id: 'relic', n: 'Collectionneur', ico: '🏺', d: 'Commence chaque run avec une relique', max: 1, cost: [300], col: 1, row: 4, req: 'choice' },
   ];
 
+  /* ---------- GARDE-ROBE (cosmétiques) ---------- */
+  G.HATS = [
+    { id: 'party', n: 'Chapeau de Fête', cost: 60 }, { id: 'beanie', n: 'Bonnet à Pompon', cost: 60 }, { id: 'cap', n: 'Casquette', cost: 60 },
+    { id: 'beret', n: 'Béret Français', cost: 80 }, { id: 'cowboy', n: 'Chapeau de Cowboy', cost: 90 }, { id: 'tophat', n: 'Haut-de-Forme', cost: 100 },
+    { id: 'chef', n: 'Toque de Chef', cost: 100 }, { id: 'pirate', n: 'Tricorne Pirate', cost: 120 }, { id: 'sombrero', n: 'Sombrero', cost: 120 },
+    { id: 'bunny', n: 'Oreilles de Lapin', cost: 120 }, { id: 'santa', n: 'Bonnet du Père Zoël', cost: 140 }, { id: 'propeller', n: 'Casquette à Hélice', cost: 150 },
+    { id: 'wizard', n: 'Chapeau de Mage', cost: 150 }, { id: 'viking', n: 'Casque Viking', cost: 160 }, { id: 'graduation', n: 'Toque de Diplômé', cost: 160 },
+    { id: 'antlers', n: 'Bois de Cerf', cost: 160 }, { id: 'halo', n: 'Auréole', cost: 200 }, { id: 'horns', n: 'Cornes de Démon', cost: 200 },
+    { id: 'captain', n: 'Casquette du Capitaine', boss: 'slipounet' }, { id: 'prepuce', n: 'Capuche Ancestrale', boss: 'prepuceancestral' },
+    { id: 'laurel', n: 'Couronne de Laurier', boss: 'priapos' }, { id: 'crown', n: 'Couronne Royale', boss: 'debandade' },
+  ];
+  G.DYES = [
+    { v: 0, n: 'Rouge Passion', cost: 80 }, { v: 40, n: 'Orange Fluo', cost: 80 }, { v: 110, n: 'Vert Pomme', cost: 80 }, { v: 180, n: 'Bleu Lagon', cost: 80 },
+    { v: 230, n: 'Bleu Schtroumpf', cost: 80 }, { v: 280, n: 'Violet Royal', cost: 100 }, { v: 320, n: 'Rose Bonbon', cost: 100 },
+  ];
+  G.DEX_REWARDS = [
+    { n: 5, gems: 60 }, { n: 10, gems: 120, hat: 'party' }, { n: 15, gems: 150, item: 'E' }, { n: 20, gems: 200, hat: 'propeller' },
+    { n: 25, gems: 250, item: 'L' }, { n: 30, gems: 300, hat: 'graduation' }, { n: 35, gems: 400, item: 'L' }, { n: 40, gems: 500, hat: 'halo' }, { n: 46, gems: 1500, item: 'M' },
+  ];
+  G.AFFINITY = [5, 15, 35, 70, 120];
+  G.affinity = (e) => G.AFFINITY.filter(v => (e.bat || 0) >= v).length;
+  G.factionSpecies = (f) => G.SPECIES_LIST.filter(s => s.f === f && !s.secret);
+  G.factionMastered = (f) => G.S && G.factionSpecies(f).every(s => G.S.coll[s.id]);
+
   /* ---------- DÉFIS (modificateurs de run) ---------- */
   G.CHALLENGES = [
     { id: 'douche', n: 'Douche Froide', ico: '🚿', d: 'Ennemis +35% PV', mul: 0.25 },
@@ -775,6 +799,14 @@ window.G = window.G || {};
     { id: 'gold5k', n: 'Bourses Bien Remplies', d: 'Gagner 5000 or au total', st: 'goldEarned', v: 5000, gems: 100 },
     { id: 'runs10', n: 'Persévérant', d: 'Lancer 10 expéditions', st: 'runs', v: 10, gems: 80 },
     { id: 'lvl20', n: 'Vieux Briscard', d: 'Monter une créature au niveau 20', st: 'maxLvl', v: 20, gems: 200 },
+    { id: 'ult10', n: 'Ultime Raideur', d: 'Lancer 10 ultimes', st: 'ults', v: 10, gems: 80 },
+    { id: 'combo25', n: 'Combo Master', d: 'Réaliser 25 combos de statuts', st: 'combos', v: 25, gems: 100 },
+    { id: 'break5', n: 'Briseur de Charges', d: 'Interrompre 5 attaques chargées de boss', st: 'breaks', v: 5, gems: 120 },
+    { id: 'mimic', n: 'Il Avait des Dents', d: 'Vaincre un Coffre-Bite Mimic', st: 'mimics', v: 1, gems: 60 },
+    { id: 'casino', n: 'Flambeur', d: 'Jouer 20 fois au casino', st: 'spins', v: 20, gems: 60 },
+    { id: 'forge5', n: 'Forgeron du Dimanche', d: 'Améliorer 5 fois un objet', st: 'forges', v: 5, gems: 80 },
+    { id: 'arena', n: 'Gladiateur', d: 'Vaincre un champion d\'arène', st: 'arenas', v: 1, gems: 100 },
+    { id: 'fashion', n: 'Fashion Zob', d: 'Débloquer 5 cosmétiques', st: 'cosmetics', v: 5, gems: 80 },
   ];
 
   /* ---------- QUÊTES QUOTIDIENNES ---------- */

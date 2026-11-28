@@ -347,6 +347,7 @@
   G.speciesSVG = function (sid, stage, opt = {}) {
     const sp = G.SPECIES[sid];
     const lk = G.lookFor(sid, stage, opt.shiny, opt.boss);
+    if (opt.cos === undefined && !opt.boss && !opt.silhouette && G.S && G.S.coll[sid]) opt = Object.assign({}, opt, { cos: G.S.coll[sid].cos });
     if (opt.cos) { if (opt.cos.hat) lk.hat = opt.cos.hat; if (opt.cos.dye !== undefined && opt.cos.dye !== null && !lk.shiny) { lk.h = (lk.h + opt.cos.dye) % 360; if (lk.s < 30) lk.s = 60; } }
     return G.creatureSVG(lk, Object.assign({ rar: sp && !opt.boss ? sp.r : null }, opt));
   };

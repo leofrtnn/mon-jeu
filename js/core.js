@@ -86,7 +86,7 @@
       coll: {}, dex: { seen: {}, caught: {}, shiny: {} }, inv: [], nextIid: 1,
       upg: {}, stats: {}, ach: {}, daily: { last: '', streak: 0 }, quests: { date: '', list: [] },
       scores: [], settings: { sound: 1, vibe: 1, speed: 1, auto: 0 }, team: [], asc: 0, maxAsc: 0,
-      codes: {}, pity: 0, tuto: {}, run: null, name: 'Dresseur de Zobs', starter: false,
+      codes: {}, pity: 0, tuto: {}, run: null, name: 'Dresseur de Zobs', starter: false, cosOwned: {}, dexClaimed: {},
     };
   }
   G.load = function () {
@@ -215,15 +215,22 @@
     return -1;
   };
   G.perkChoices = function (sid, idx) {
-    const rng = G.seeded(G.hash(sid + ':' + idx + ':' + (G.S.created || 1)));
-    const keys = Object.keys(G.PERKS), out = [];
-    while (out.length < 2) { const k = keys[Math.floor(rng() * keys.length)]; if (!out.includes(k)) out.push(k); }
+    const e = G.S.coll[sid];
+    const rng = G.seeded(G.hash(sid + ':' + idx + ':' + (G.S.created || 1) + ':' + ((e && e.reroll) || 0)));
+    const keys = Object.keys(G.PERKS).filter(k => !(e && e.perks.includes(k))), out = [];
+    while (out.length < 3) { const k = keys[Math.floor(rng() * keys.length)]; if (!out.includes(k)) out.push(k); }
     return out;
   };
   G.canEvolve = function (sid) {
     const e = G.S.coll[sid]; if (!e) return false;
     if (e.stage >= G.maxStage(sid)) return false;
     return e.lvl >= G.EVO_LEVELS[e.stage];
+  };
+
+  /* ---------- Cosmétiques ---------- */
+  G.unlockCos = function (key) {
+    if (G.S.cosOwned[key]) return false;
+    G.S.cosOwned[key] = 1; G.stat('cosmetics'); G.save(); return true;
   };
 
   /* ---------- Toasts ---------- */

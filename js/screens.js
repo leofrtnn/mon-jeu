@@ -5,6 +5,20 @@
 (function (G) {
   'use strict';
 
+  /* ================== CHARGEMENT ================== */
+  G.splash = function (cb) {
+    const msgs = ['Gonflage des bourses...', 'Polissage des glands...', 'Repassage des slips...', 'Calibrage de la raideur...', 'Négociation avec le Seigneur Débandade...', 'Comptage des poils (1 sur 4 milliards)...', 'Réveil de La Teub... (ça peut prendre du temps)'];
+    const scr = G.h(`<div class="screen splash">${G.biomeBG(4)}<div class="sp-box"><div class="sp-spr">${G.speciesSVG('kiki', 0)}</div><div class="sp-logo">CHIBRE<b>QUEST</b></div><div class="sp-bar"><i id="spBar"></i></div><div class="sp-msg" id="spMsg">${msgs[0]}</div></div></div>`);
+    G.setScreen(scr, 'fade');
+    let k = 0; const steps = 5;
+    const iv = setInterval(() => {
+      k++; const bar = G.$('#spBar'), m = G.$('#spMsg');
+      if (bar) bar.style.width = Math.min(100, k / steps * 100) + '%';
+      if (m) m.textContent = msgs[Math.min(msgs.length - 1, k + Math.floor(Math.random() * 2))];
+      if (k >= steps) { clearInterval(iv); setTimeout(cb, 250); }
+    }, 260);
+  };
+
   /* ================== TITRE ================== */
   G.title = function () {
     const show = ['jeanmichel', 'popaul', 'quequette', 'bigorneau', 'kiki'];
@@ -69,6 +83,7 @@
           <button class="tile" id="hAch"><span class="ti">🏆</span><b>Succès</b><small>${Object.keys(G.S.ach).length}/${G.ACHIEVEMENTS.length}</small>${achReady ? '<i class="dot"></i>' : ''}</button>
           <button class="tile" id="hRank"><span class="ti">📊</span><b>Classement</b><small>Record ${G.fmt(G.S.stats.bestScore || 0)}</small></button>
           <button class="tile" id="hLore"><span class="ti">📚</span><b>Lore</b><small>Slipland</small></button>
+          <button class="tile wide" id="hWard"><span class="ti">🎩</span><b>Garde-robe</b><small>${Object.keys(G.S.cosOwned).length} cosmétiques</small></button>
         </div>
         <div class="hub-tip">💡 ${G.pick(G.TIPS)}</div>
       </div></div>`);
@@ -86,8 +101,54 @@
     on('hRank', () => G.rankScreen());
     on('hLore', () => G.loreScreen());
     on('hSet', () => G.settingsScreen());
+    on('hWard', () => G.wardrobeScreen());
     if (G.dailyAvailable() && !G.dailyShownThisSession) { G.dailyShownThisSession = true; setTimeout(() => G.dailyPopup(), 450); }
   };
+
+  /* ================== GARDE-ROBE ================== */
+  let wardSid = null;
+  G.wardrobeScreen = function () {
+    const owned = Object.keys(G.S.coll);
+    if (!wardSid || !G.S.coll[wardSid]) wardSid = G.S.team[0] || owned[0];
+    const e = G.S.coll[wardSid];
+    const cos = e.cos || {};
+    const scr = G.h(`<div class="screen page">${G.biomeBG(2)}${G.topbar('🎩 Garde-robe')}
+      <div class="ward-top"><div class="ward-spr">${G.speciesSVG(wardSid, e.stage, { shiny: e.shiny })}</div><div class="ward-name">${G.esc(G.formName(wardSid, e.stage))}</div></div>
+      <div class="chips" id="wChar">${owned.map(s => `<button class="chip ${s === wardSid ? 'on' : ''}" data-s="${s}">${G.esc(G.formName(s, G.S.coll[s].stage))}</button>`).join('')}</div>
+      <div class="page-b">
+        <div class="card-p"><h3>🎩 Chapeaux</h3><div class="ward-grid">
+          <button class="wi ${!cos.hat ? 'on' : ''}" data-hat=""><div class="wi-spr">${G.speciesSVG(wardSid, e.stage, { shiny: e.shiny, cos: { dye: cos.dye } })}</div><b>Original</b></button>
+          ${G.HATS.map(hh => { const own = G.S.cosOwned['hat_' + hh.id]; return `<button class="wi ${cos.hat === hh.id ? 'on' : ''} ${own ? '' : 'lock'}" data-hat="${hh.id}"><div class="wi-spr">${G.speciesSVG(wardSid, e.stage, { shiny: e.shiny, cos: { hat: hh.id, dye: cos.dye } })}</div><b>${hh.n}</b><small>${own ? 'Possédé' : hh.boss ? '👑 Boss : ' + G.BOSSES[hh.boss].n : '💎 ' + hh.cost}</small></button>`; }).join('')}
+        </div></div>
+        <div class="card-p"><h3>🎨 Teintures</h3>${e.shiny ? '<p class="muted">Les créatures dorées ne peuvent pas être teintes (elles sont déjà parfaites).</p>' : ''}<div class="ward-grid">
+          <button class="wi ${cos.dye === undefined || cos.dye === null ? 'on' : ''}" data-dye=""><div class="wi-spr">${G.speciesSVG(wardSid, e.stage, { cos: { hat: cos.hat } })}</div><b>Couleur d'origine</b></button>
+          ${G.DYES.map((dd, i) => { const own = G.S.cosOwned['dye_' + i]; const shift = (dd.v - G.lookFor(wardSid, e.stage).h + 360) % 360; return `<button class="wi ${cos.dyeId === i ? 'on' : ''} ${own ? '' : 'lock'}" data-dye="${i}"><div class="wi-spr">${G.speciesSVG(wardSid, e.stage, { cos: { hat: cos.hat, dye: shift } })}</div><b>${dd.n}</b><small>${own ? 'Possédé' : '💎 ' + dd.cost}</small></button>`; }).join('')}
+        </div></div>
+      </div></div>`);
+    G.setScreen(scr, 'fade'); G.bindBack(scr);
+    G.$$('#wChar .chip', scr).forEach(c => c.onclick = () => { wardSid = c.dataset.s; G.sfx('click'); G.wardrobeScreen(); });
+    const buy = async (key, cost, n) => {
+      if (G.S.cosOwned[key]) return true;
+      if (cost === undefined) { G.toast('🔒 Ce cosmétique se gagne en battant son boss !'); return false; }
+      const i = await G.choose('Acheter ?', `<p class="center">${n} pour <b>💎 ${cost}</b> ? Utilisable sur toutes tes créatures.</p>`, ['Acheter', 'Annuler']);
+      if (i !== 0) return false;
+      if (G.S.gems < cost) { G.toast('Pas assez de 💎'); G.sfx('miss'); return false; }
+      G.S.gems -= cost; G.unlockCos(key); G.sfx('rare'); return true;
+    };
+    G.$$('[data-hat]', scr).forEach(b => b.onclick = async () => {
+      const id = b.dataset.hat; e.cos = e.cos || {};
+      if (id) { const hh = G.HATS.find(x => x.id === id); if (!(await buy('hat_' + id, hh.cost, hh.n))) return; e.cos.hat = id; } else delete e.cos.hat;
+      G.save(); G.sfx('click'); G.wardrobeScreen();
+    });
+    G.$$('[data-dye]', scr).forEach(b => b.onclick = async () => {
+      if (e.shiny) return;
+      const v = b.dataset.dye; e.cos = e.cos || {};
+      if (v !== '') { const dd = G.DYES[+v]; if (!(await buy('dye_' + v, dd.cost, dd.n))) return; e.cos.dye = (dd.v - G.lookFor(wardSid, e.stage).h + 360) % 360; e.cos.dyeId = +v; }
+      else { delete e.cos.dye; delete e.cos.dyeId; }
+      G.save(); G.sfx('click'); G.wardrobeScreen();
+    });
+  };
+  G.cosPicker = function (sid, done) { wardSid = sid; document.querySelectorAll('.detail-wrap').forEach(m => m.remove()); G.wardrobeScreen(); };
 
   /* ================== RÉCOMPENSE QUOTIDIENNE ================== */
   G.dailyPopup = async function () {
@@ -125,11 +186,24 @@
     const scr = G.h(`<div class="screen page">${G.biomeBG(1)}${G.topbar('📖 Bitedex')}
       <div class="dex-stats"><span>Espèces <b>${Object.keys(G.S.coll).length}/${list.length}</b></span><span>Formes <b>${caught}/${forms}</b></span><span>Dorées <b>${shinies}/${list.length}</b></span></div>
       <div class="chips" id="dexF">${[['all', 'Tous'], ['own', 'Possédés'], ['C', 'Commun'], ['R', 'Rare'], ['E', 'Épique'], ['L', 'Légendaire'], ['M', 'Mythique'], ['S', 'Secret']].concat(Object.entries(G.CLASSES).map(([k, c]) => [k, c.ico])).map(([k, n]) => `<button class="chip ${dexFilter === k ? 'on' : ''}" data-f="${k}">${n}</button>`).join('')}</div>
-      <div class="page-b"><div class="cgrid">${filt.map(s => G.cardHTML(s.id)).join('')}</div>
+      <div class="page-b">
+      <div class="dex-miles">${G.DEX_REWARDS.map((r, i) => { const own = Object.keys(G.S.coll).filter(k => !G.SPECIES[k].secret).length; const ok = own >= r.n, cl = G.S.dexClaimed[i]; return `<button class="dm ${cl ? 'cl' : ok ? 'ok' : ''}" data-dm="${i}" ${ok && !cl ? '' : 'disabled'}><b>${r.n}</b><small>${cl ? '✅' : `💎${r.gems}${r.hat ? ' 🎩' : ''}${r.item ? ' 🎁' : ''}`}</small></button>`; }).join('')}</div>
+      <div class="fac-row">${Object.entries(G.FACTIONS).map(([k, f]) => { const sp = G.factionSpecies(k), own = sp.filter(x => G.S.coll[x.id]).length; return `<div class="fac ${own >= sp.length ? 'done' : ''}" title="${G.esc(f.n)}">${f.ico}<small>${own}/${sp.length}</small></div>`; }).join('')}<span class="muted small">Faction complète = +5% stats pour ses membres</span></div>
+      <div class="cgrid">${filt.map(s => G.cardHTML(s.id)).join('')}</div>
       <p class="muted center">Plus de ${forms * 2 * G.NATURES.length} variantes possibles (formes × dorées × personnalités) !</p></div></div>`);
     G.setScreen(scr, 'fade'); G.bindBack(scr);
     G.$$('#dexF .chip', scr).forEach(c => c.onclick = () => { dexFilter = c.dataset.f; G.sfx('click'); G.dexScreen(); });
     G.$$('.ccard', scr).forEach(c => c.onclick = () => { G.sfx('click'); G.creatureDetail(c.dataset.sid, () => G.dexScreen()); });
+    G.$$('[data-dm]', scr).forEach(b => b.onclick = async () => {
+      const i = +b.dataset.dm, r = G.DEX_REWARDS[i]; if (G.S.dexClaimed[i]) return;
+      G.S.dexClaimed[i] = 1; G.S.gems += r.gems;
+      let extra = '';
+      if (r.hat) { G.unlockCos('hat_' + r.hat); extra += `<p class="center">🎩 Chapeau : <b>${G.HATS.find(h => h.id === r.hat).n}</b></p>`; }
+      if (r.item) { const it = G.randomItemOfRarity(r.item); G.giveItem(it); extra += G.itemRow(it); }
+      G.save(); G.sfx('rare'); G.fx.confetti(70);
+      await G.alert(`📖 Palier ${r.n} espèces !`, `<p class="center big">💎 +${r.gems}</p>${extra}`);
+      G.dexScreen();
+    });
   };
 
   /* ================== FICHE CRÉATURE ================== */
@@ -169,6 +243,8 @@
         <h2 style="color:${R.col}">${e.shiny ? '✨ ' : ''}${G.esc(G.formName(sid, e.stage))}</h2>
         <div class="dt-tags"><span class="rtag" style="background:${R.col}">${R.n}</span><span class="tag">${G.CLASSES[sp.c].ico} ${G.CLASSES[sp.c].n}</span><span class="tag" style="background:${G.TYPES[sp.t].col};color:#1a0f22">${G.TYPES[sp.t].ico} ${G.TYPES[sp.t].n}</span><span class="tag">${G.FACTIONS[sp.f].ico} ${G.FACTIONS[sp.f].n}</span></div>
         <div class="dt-stars">${'★'.repeat(e.stars)}<i>${'★'.repeat(5 - e.stars)}</i> <small>(doublons = étoiles, +6% stats chacune)</small></div>
+        <div class="dt-aff">${'💖'.repeat(G.affinity(e))}<i>${'🤍'.repeat(5 - G.affinity(e))}</i> <small>Affinité · ${e.bat || 0} combats gagnés${G.affinity(e) < 5 ? ' · prochain cœur à ' + G.AFFINITY[G.affinity(e)] : ' · MAX'} (+2% stats/cœur)</small></div>
+        ${G.factionMastered(sp.f) ? `<div class="dt-mast">${G.FACTIONS[sp.f].ico} Faction maîtrisée : +5% PV/ATK/DÉF</div>` : ''}
         <div class="dt-lvl">Niveau <b>${e.lvl}</b>/${G.MAX_LVL}<div class="xpbar"><i style="width:${xpPct}%"></i></div><small>${e.lvl >= G.MAX_LVL ? 'MAX' : e.xp + ' / ' + G.xpNeed(e.lvl) + ' XP'}</small></div>
         <div class="dt-stats">
           <div><span>❤️ PV</span><b>${s.hp}</b></div><div><span>⚔️ ATK</span><b>${s.atk}</b></div><div><span>🛡️ DÉF</span><b>${s.def}</b></div>
@@ -177,7 +253,9 @@
         <div class="dt-sec"><div class="dt-h">Personnalité</div><p><b>${G.esc(sp.pers)}</b> · Nature <b>${nat.n}</b> <small class="muted">(${nat.d})</small></p></div>
         <div class="dt-sec"><div class="dt-h">Passif</div><p><b>${P.n}</b> — ${P.d}</p></div>
         <div class="dt-sec"><div class="dt-h">Compétences</div>${sp.sk.map((k, i) => { const S = G.SKILLS[k]; return `<div class="dt-sk"><b>${i === 0 ? '🔸' : '🔹'} ${S.n}</b>${S.cd ? `<span class="muted"> · recharge ${S.cd}</span>` : '<span class="muted"> · base</span>'}<br><small>${S.d}</small></div>`; }).join('')}</div>
-        <div class="dt-sec"><div class="dt-h">Talents</div><div class="dt-perks">${G.PERK_LEVELS.map((lv, i) => { const pk = e.perks[i]; return pk ? `<div class="pk on"><small>Niv.${lv}</small><b>${G.PERKS[pk].n}</b><span>${G.PERKS[pk].d}</span></div>` : `<div class="pk ${e.lvl >= lv ? 'ready' : ''}" ${e.lvl >= lv ? 'data-perk="1"' : ''}><small>Niv.${lv}</small><b>${e.lvl >= lv ? '🌟 Choisir !' : '🔒'}</b></div>`; }).join('')}</div></div>
+        <div class="dt-sec"><div class="dt-h">Talents ${e.perks.filter(Boolean).length ? `<button class="btn-mini" id="dtReroll">🔄 Réinitialiser (🧔 30)</button>` : ''}</div><div class="dt-perks">${G.PERK_LEVELS.map((lv, i) => { const pk = e.perks[i]; return pk ? `<div class="pk on"><small>Niv.${lv}</small><b>${G.PERKS[pk].n}</b><span>${G.PERKS[pk].d}</span></div>` : `<div class="pk ${e.lvl >= lv ? 'ready' : ''}" ${e.lvl >= lv ? 'data-perk="1"' : ''}><small>Niv.${lv}</small><b>${e.lvl >= lv ? '🌟 Choisir !' : '🔒'}</b></div>`; }).join('')}</div></div>
+        <div class="dt-sec"><div class="dt-h">Ultime</div><p><b>🔥 ${G.esc(G.ULT_NAMES[sid] || G.ULTS[sp.c].n)}</b><br><small>${G.ULTS[sp.c].d}</small></p></div>
+        <div class="dt-sec"><div class="dt-h">Style <button class="btn-mini" id="dtCos">🎩 Garde-robe</button></div><p class="muted small">${e.cos && (e.cos.hat || e.cos.dye !== undefined) ? 'Look personnalisé ✨' : 'Look d\'origine'}</p></div>
         <div class="dt-sec"><div class="dt-h">Équipement</div>${I ? `<div class="dt-item">${G.itemRow(it.id, it.lv)}<button class="btn-mini" id="dtUneq">Retirer</button></div>` : '<p class="muted">Aucun objet équipé.</p>'}<button class="btn" id="dtEq">🎒 ${I ? 'Changer' : 'Équiper'} un objet</button></div>
         <div class="dt-sec"><div class="dt-h">Évolution</div>${evoBlock}</div>
         <div class="dt-sec"><p class="dt-desc">${G.esc(sp.d)}</p><p class="dt-quote">« ${G.esc(sp.q[0])} »</p></div>`;
@@ -186,6 +264,14 @@
       G.$('#dtAtk', d).onclick = () => { G.sfx('swoosh'); const svgw = spr; svgw.className = 'dt-spr'; void svgw.offsetWidth; svgw.classList.add('demo-' + G.CLASSES[sp.c].anim); const q = G.pick(sp.q); G.toast(`« ${G.esc(q)} »`); setTimeout(() => { G.sfx('hit'); G.fx.burst(...G.centerOf(spr), { color: G.TYPES[sp.t].col, n: 20, shape: 'star' }); }, 300); setTimeout(() => { svgw.className = 'dt-spr idle'; }, 900); };
       G.$('#dtWin', d).onclick = () => { G.sfx('win'); spr.className = 'dt-spr'; void spr.offsetWidth; spr.classList.add('expr-happy', 'v-' + G.CLASSES[sp.c].vic); G.toast(`« ${G.esc(sp.v)} »`); G.fx.confetti(30); setTimeout(() => { spr.className = 'dt-spr idle'; }, 2200); };
       const pp = G.$('[data-perk]', d); if (pp) pp.onclick = async () => { await G.perkPrompt(sid); draw(); };
+      const rr = G.$('#dtReroll', d); if (rr) rr.onclick = async () => {
+        if (G.S.poils < 30) { G.toast('Pas assez de Poils d\'Or 🧔'); return; }
+        const c = await G.choose('🔄 Réinitialiser les talents ?', '<p class="center">Tous les talents seront oubliés et tu pourras en choisir de nouveaux (nouvelles propositions !).</p>', ['Oui (🧔 30)', 'Non']);
+        if (c !== 0) return;
+        G.S.poils -= 30; e.perks = []; e.reroll = (e.reroll || 0) + 1; G.save(); G.updateCur();
+        await G.perkPrompt(sid); draw();
+      };
+      G.$('#dtCos', d).onclick = () => G.cosPicker(sid, draw);
       G.$('#dtEq', d).onclick = () => G.itemPicker(sid, draw);
       const un = G.$('#dtUneq', d); if (un) un.onclick = () => { e.item = null; G.save(); G.sfx('click'); draw(); };
       const ev = G.$('#dtEvo', d); if (ev) ev.onclick = () => evolve(sid, draw);
@@ -327,15 +413,22 @@
     G.setScreen(scr, 'fade'); G.bindBack(scr);
     G.$$('.ipick', scr).forEach(b => b.onclick = async () => {
       const iid = +b.dataset.iid, it = G.S.inv.find(i => i.iid === iid), I = G.ITEMS[it.id];
-      const i = await G.choose(I.ico + ' ' + I.n, G.itemRow(it.id, it.lv), ['🧩 Équiper sur...', `♻️ Recycler (+${val[I.r]} 🧔)`, 'Annuler']);
+      const lv = it.lv || 0, upC = 25 * (lv + 1) + { C: 0, R: 10, E: 25, L: 50, M: 80 }[I.r];
+      const i = await G.choose(I.ico + ' ' + I.n + (lv ? ' +' + lv : ''), G.itemRow(it.id, it.lv) + `<p class="muted center small">Amélioration : +20% d'effets par niveau (max +5).</p>`, ['🧩 Équiper sur...', lv >= 5 ? '⚒️ Niveau MAX' : `⚒️ Améliorer +${lv + 1} (🧔 ${upC})`, `♻️ Recycler (+${val[I.r] * (1 + lv)} 🧔)`, 'Annuler']);
+      if (i === 1) {
+        if (lv >= 5) return;
+        if (G.S.poils < upC) { G.toast('Pas assez de Poils d\'Or 🧔'); return; }
+        G.S.poils -= upC; it.lv = lv + 1; G.stat('forges'); G.save(); G.sfx('level'); G.fx.burst(innerWidth / 2, innerHeight / 2, { color: ['#ffb627', '#fff'], n: 30, shape: 'star' });
+        G.toast(`⚒️ ${I.n} passe à +${it.lv} !`); G.bagScreen(); return;
+      }
       if (i === 0) {
         const owned = Object.keys(G.S.coll);
         G.choose('Équiper sur qui ?', `<div class="cgrid sm">${owned.map(s => G.cardHTML(s)).join('')}</div>`, ['Annuler'], (box, close) => {
           G.$$('.ccard', box).forEach(c => c.onclick = () => { const own = G.itemOwner(iid); if (own) G.S.coll[own].item = null; G.S.coll[c.dataset.sid].item = iid; G.save(); G.sfx('coin'); close(); G.toast(`${I.ico} équipé sur ${G.formName(c.dataset.sid, G.S.coll[c.dataset.sid].stage)}`); G.bagScreen(); });
         });
-      } else if (i === 1) {
+      } else if (i === 2) {
         const own = G.itemOwner(iid); if (own) G.S.coll[own].item = null;
-        G.S.inv = G.S.inv.filter(x => x.iid !== iid); G.S.poils += val[I.r]; G.save(); G.sfx('coin'); G.bagScreen();
+        G.S.inv = G.S.inv.filter(x => x.iid !== iid); G.S.poils += val[I.r] * (1 + (it.lv || 0)); G.save(); G.sfx('coin'); G.bagScreen();
       }
     });
   };
