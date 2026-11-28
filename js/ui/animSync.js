@@ -45,6 +45,10 @@ const KICKS = new Set(['passe', 'passe levée', 'frappe', 'centre', 'dégagement
 const CTRLS = new Set(['contrôle', 'subi']);
 /** Familles migrées en 6b (le rendu ne lit plus les anciens indicateurs pour elles). */
 export const MIGRATED = new Set([...KICKS, ...CTRLS, 'touche de conduite', ...AIR]);
+/** Gestes techniques (6d-C) : « geste technique » du moteur (dribble avec geste : crochet, feinte, passement…) ;
+ *  pose pilotée par le geste du moteur (début, durée décidée, fin, interruption), touches du ballon pendant le geste
+ *  calées sur les contacts réels du moteur ; les anciens indicateurs (skill, skillT, touch) ne les pilotent plus. */
+export const SKILL6 = 'geste technique';
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 /** Gardien (6c-B) : gestes à contact des mains ; fenêtre de cinématique inverse des bras autour du contact (s). */
 export const GK = new Set(['plongeon', 'saut', 'mains']);
@@ -272,7 +276,31 @@ export class DisplayBuffer {
         if (!ctrl && CTRLS.has(g.kind)) { const u = g.kind === 'subi' ? (tD >= g.tContact ? peakPhase(g.tContact, tD, 0, CTRL.post) : null) : peakPhase(g.tContact, tD, CTRL.lead, CTRL.post); if (u != null) ctrl = { g, u }; }
         if (touch && ctrl) break;
       }
-      const migratedLast = lastKind == null || MIGRATED.has(lastKind);
+      // Gestes techniques (6d-C) : touche du ballon pendant le geste = contact réel du moteur rattaché au geste (pied),
+      // animée comme une touche de conduite (sommet du geste au contact) ; aucune touche animée sans contact.
+      if (!touch) {
+        for (let j = gs.length - 1; j >= 0 && !touch; j--) {
+          const g = gs[j]; if (g.kind !== SKILL6 || !g.contacts.length) continue;
+          for (const c of G.contacts) {
+            if (c.gid !== g.id || c.role !== 'principal' || c.part !== 'pied' || c.t > simNow) continue;
+            const u = peakPhase(c.t, tD, TOUCH.lead, TOUCH.post); if (u != null) { touch = { g: { id: g.id, kind: SKILL6, tContact: c.t, style: null }, u }; break; }
+          }
+        }
+      }
+      // Pose du geste technique : début à la décision du moteur (geste relancé : nouvelle décision), durée décidée par le
+      // moteur, arrêt net s'il est interrompu (chute, nouveau geste) ; rien avant la décision ni après la fin.
+      let skill = null;
+      for (let j = gs.length - 1; j >= 0; j--) {
+        const g = gs[j]; if (g.kind !== SKILL6) continue;
+        const t0 = g.t0re != null && g.t0re <= tD ? g.t0re : g.t0, dur = g.anim?.dur || 0.5;
+        if (tD < t0) continue;
+        const tEnd = g.end != null && g.outcome === 'interrompu' ? Math.min(g.end, t0 + dur) : t0 + dur;
+        if (tD < tEnd) skill = { g, u: (tD - t0) / dur, dur };
+        break;
+      }
+      if (skill) { d.skill = skill.g.src; d.skillMax = skill.dur; d.skillT = Math.max(1e-6, skill.dur * (1 - skill.u)); }
+      else d.skillT = 0;
+      const migratedLast = lastKind == null || MIGRATED.has(lastKind) || lastKind === SKILL6;
       if (touch) { const s = touch.g.style || {}, tm = s.touchMax || 0.14; d.touch = tm * (1 - touch.u); d.touchMax = tm; d.touchFoot = s.touchFoot || d.touchFoot; d.touchIn = !!s.touchIn; }
       else if (migratedLast) d.touch = 0;
       if (ctrl) { d.ctrl = 0.3 * (1 - ctrl.u); d.ctrlH = ctrl.g.style?.h ?? d.ctrlH; }

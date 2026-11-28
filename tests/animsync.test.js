@@ -11,7 +11,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cfgFor, createMatch, LiveSim, hash } from '../tools/bench/common.mjs';
-import { DisplayBuffer, DELAY, kickPhase, peakPhase, jumpPhase, JUMP } from '../js/ui/animSync.js';
+import { DisplayBuffer, DELAY, kickPhase, peakPhase, jumpPhase, JUMP, SKILL6 } from '../js/ui/animSync.js';
 
 const dt = 1 / 96;
 async function play(seed, withDisplay, minutes = 5) {
@@ -195,4 +195,42 @@ test('célébration (6d-B) : valeur et type du moteur relevés au pas même du b
     if (evs.some((e) => e.type === 'goal')) goals++;
   }
   assert.ok(goals > 0 && checked > 0, `buts observés (${goals})`);
+});
+
+test('gestes techniques (6d-C) : pose pilotée par le geste du moteur, arrêt à l\'interruption, touches aux contacts réels, sans écriture de l\'affichage', async () => {
+  const m = createMatch(await cfgFor(21)), sim = new LiveSim(m, { gestures: { keep: 4 } });
+  const view = { live: sim, players: sim.players, phys: sim.P };
+  const D = new DisplayBuffer(view);
+  const F = ['skill', 'skillT', 'skillMax', 'touch', 'touchFoot'];
+  let checked = 0, idle = 0, seen = new Set(), interrupted = 0;
+  for (let k = 0; k < 96 * 60 * 45 && m.phase !== 'ft' && seen.size < 4; k++) {
+    sim.step(dt); if (m.phase === 'ht') sim.resumeHT = true;
+    const before = new Map([...sim.players].map(([id, p]) => [id, F.map((f) => p[f])]));
+    D.record(); D.sample('contrat');
+    for (const [id, p] of sim.players) assert.deepEqual(F.map((f) => p[f]), before.get(id), 'l\'affichage n\'écrit pas dans l\'état du moteur');
+    const tD = sim.now - DELAY;
+    for (const g of sim.gest.gestures) {
+      if (g.kind !== SKILL6 || g.t0 > tD + 0.3 || (g.end ?? g.t0 + 2) < tD - 0.3) continue;
+      const d = D.disp.get(g.pid); if (!d || d === sim.players.get(g.pid)) continue;
+      const later = sim.gest.gestures.some((h) => h.kind === SKILL6 && h.pid === g.pid && h.id > g.id && h.t0 <= tD);
+      if (later) continue;
+      const t0 = g.t0re != null && g.t0re <= tD ? g.t0re : g.t0, dur = g.anim.dur;
+      const tEnd = g.end != null && g.outcome === 'interrompu' ? Math.min(g.end, t0 + dur) : t0 + dur;
+      if (tD >= t0 && tD < tEnd) {
+        assert.equal(d.skill, g.src, 'geste affiché = geste du moteur');
+        assert.ok(Math.abs((1 - d.skillT / d.skillMax) - (tD - t0) / dur) < 1e-6, 'phase = temps écoulé depuis la décision du moteur');
+        checked++; seen.add(g.id);
+      } else if (tD >= tEnd && tD < tEnd + 0.3) {
+        assert.equal(d.skillT, 0, 'rien après la fin ou l\'interruption du geste');
+        if (g.outcome === 'interrompu') interrupted++;
+        idle++;
+      }
+      // Touche animée seulement autour d'un contact réel du joueur (pied).
+      if (tD >= t0 && tD < tEnd && d.touch > 0) {
+        const near = sim.gest.contacts.some((c) => c.pid === g.pid && c.part === 'pied' && c.t <= sim.now && Math.abs(c.t - tD) <= 0.113);
+        assert.ok(near, 'aucune touche animée sans contact du moteur');
+      }
+    }
+  }
+  assert.ok(seen.size > 0 && checked > 0 && idle > 0, `gestes techniques vérifiés (${seen.size}, interrompus ${interrupted})`);
 });

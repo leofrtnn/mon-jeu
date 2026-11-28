@@ -6,6 +6,7 @@
  *   RES=1 : cas résiduels défavorables classés par la sonde (une image au contact, contrat seulement) ;
  *   AIR=1 : gestes aériens (6c-A) — avec RES : cas classés par la sonde aérienne (tête, tête perdue,
  *           contrôles hauts, cas défavorables), avant / après ; avec SEQ : séquence autour d'un coup de tête ;
+ *   SK=1 : gestes techniques (6d-C), KEYS=pid:t0, OFFS en s depuis la décision du moteur ;
  *   SEQ=1 : séquences autour du contact (−0,24 s à +0,24 s, toutes les 0,04 s) des gestes avec pivot
  *           d'affichage, caméra fixe de côté puis caméra de jeu (télé).
  */
@@ -67,7 +68,7 @@ const serve = () => new Promise((resolve) => {
     await page.waitForTimeout(8000);
     const want = ['touche de conduite', 'contrôle', 'passe', 'passe levée', 'centre', 'frappe', 'dégagement', 'subi'];
     const done = new Map(); let shots = 0;
-    const RES = !!(process.env.RES || process.env.SEQ), SEQ = !!process.env.SEQ, GK = !!process.env.GK, TKS = !!process.env.TK, THS = !!process.env.TH, FLS = !!process.env.FL || !!process.env.CE, CES = !!process.env.CE, AIR = !!process.env.AIR || GK || TKS || THS || FLS;   // CE=1 : célébrations (6d-B), même rejeu image par image que les chutes ; caméra centrée sur le joueur
+    const RES = !!(process.env.RES || process.env.SEQ), SEQ = !!process.env.SEQ, GK = !!process.env.GK, TKS = !!process.env.TK, THS = !!process.env.TH, FLS = !!process.env.FL || !!process.env.CE || !!process.env.SK, CES = !!process.env.CE, SKS = !!process.env.SK, AIR = !!process.env.AIR || GK || TKS || THS || FLS;   // CE=1 : célébrations (6d-B), même rejeu image par image que les chutes ; caméra centrée sur le joueur
       // FL=1 : chutes (6d-A) ; OFFS en s depuis le début de la chute du moteur ; affichage rejoué image par image (1/60 s) depuis −0,4 s   // TH=1 : touches (6c-D) ; OFFS=h0.2,… : instants comptés depuis le début de la tenue du ballon   // TK=1 : tacles (6c-C)   // GK=1 : gestes du gardien (6c-B) ; OFFS=0,0.4 : instants capturés autour du contact (s)
     if (AIR) await page.evaluate((k) => { const v = window.__view; v.TS = k ? 20 : 6; v.opts.replays = false; v.replayPlan = null; }, !!process.env.KEYS);   // (gestes aériens rares : jeu accéléré entre deux captures)
     if (FLS) await page.evaluate(() => { window.__view.disp6.probeSt = true; });
@@ -77,7 +78,15 @@ const serve = () => new Promise((resolve) => {
       const pick = await page.evaluate((args) => {
         const [want, done, RES, SEQ, AIR] = args, v = window.__view, G = v.live.gest, now = v.live.now;
         let g = null, why = null;
-        if (args[11]) {
+        if (args[12]) {
+          // Gestes techniques (6d-C) : gestes « geste technique » du moteur ; KEYS=pid:t0 pour des gestes précis.
+          v.TS = 20;
+          const pr = v.r3d.probeSK('contrat', Math.max(v._airT || 0, now - 30), now - 4.5); v._airT = now - 4.5;
+          const KEYS = (args[5] || '').split(',').filter(Boolean).map((k) => k.split(':').map(Number));
+          v._keysDone ||= new Set();
+          const r = pr.find((x) => !x.cut && (!KEYS.length || KEYS.some(([pid, T]) => x.pid === pid && Math.abs(x.t0 - T) < 0.01)) && !v._keysDone.has(x.pid + ':' + x.t0) && (v._keysDone.add(x.pid + ':' + x.t0), true));
+          if (r) { g = { pid: r.pid, id: r.pid + ':' + r.t0, kind: 'geste technique', _T: r.t0, _fl: true }; why = `${r.move} (${r.outcome}${r.why ? ' : ' + r.why : ''}, dribble ${r.result}, contacts ${JSON.stringify(r.contacts)}, début affiché ${r.dispOn} s, pid ${r.pid}, t0 ${r.t0.toFixed(3)})`; }
+        } else if (args[11]) {
           // Célébrations (6d-B) : épisodes de l'état du moteur (celeb) ; KEYS=pid:t0 pour des célébrations précises.
           v.TS = 20;
           const pr = v.r3d.probeCE('contrat', Math.max(v._airT || 0, now - 30), now - 6.5); v._airT = now - 6.5;
@@ -152,7 +161,7 @@ const serve = () => new Promise((resolve) => {
         };
         v._shot = { holdS: g._holdS ?? null, tC: (g._T ?? g.tContact) + (why && /penetration_hors/.test(why) ? +(why.match(/à (-?\d+) ms/) || [0, 0])[1] / 1000 : 0), kind: g.kind + (g.reflex && ['passe', 'passe levée', 'centre', 'frappe', 'dégagement'].includes(g.kind) ? ' sans armé' : ''), id: g.id, why, cat: why ? why.split(' ')[0] : null };
         return v._shot;
-      }, [want, Object.fromEntries(done), RES, SEQ, AIR, process.env.KEYS || '', GK, TKS, THS, FLS && !CES, !!process.env.DBG, CES]);
+      }, [want, Object.fromEntries(done), RES, SEQ, AIR, process.env.KEYS || '', GK, TKS, THS, FLS && !CES && !SKS, !!process.env.DBG, CES, SKS]);
       if (process.env.DBG) console.log(await page.evaluate(() => window.__flDbg || ('t ' + window.__view.live.now.toFixed(0) + ' TS ' + window.__view.TS)));
       if (!pick) continue;
       if (SEQ) {
