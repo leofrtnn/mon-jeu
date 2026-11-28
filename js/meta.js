@@ -69,7 +69,7 @@
   // les objets exclusifs n'apparaissent pas dans les tirages aléatoires
   const _rand = G.randomItemOfRarity;
   G.randomItemOfRarity = function (r) { const ids = Object.keys(G.ITEMS).filter(k => G.ITEMS[k].r === r && !G.ITEMS[k].ex); return G.pick(ids.length ? ids : Object.keys(G.ITEMS).filter(k => !G.ITEMS[k].ex)); };
-  G.itemMaxLv = (it) => 10 + 5 * (it.asc || 0);
+  G.itemMaxLv = (it) => 15 + 5 * (it.asc || 0);
   G.itemK = (it) => { const lv = it.lv || 0; return (1 + 0.2 * Math.min(lv, 5) + 0.06 * Math.max(0, lv - 5)) * (1 + 0.25 * (it.asc || 0)); };
   G.itemLvCost = (it) => Math.round(60 * Math.pow((it.lv || 0) + 1, 1.5) * ({ C: 1, R: 1.4, E: 2, L: 3, M: 4 }[G.ITEMS[it.id].r]));
   G.itemsOf = (e) => Object.values(e.items || {}).map(iid => G.S.inv.find(i => i.iid === iid)).filter(Boolean);
@@ -88,12 +88,12 @@
   // requis pour passer du stade s au stade s+1 (index s)
   G.EVO_REQ = [null,
     { lvl: 4, cristal: 1, jus: 300 },
-    { lvl: 9, cristal: 2, jus: 900 },
-    { lvl: 15, cristal: 3, jus: 2000, cond: 'aff1' },
-    { lvl: 22, cristal: 5, jus: 4000 },
-    { lvl: 30, cristal: 7, jus: 8000, cond: 'bat15' },
-    { lvl: 40, cristal: 10, jus: 15000, cond: 'asc1' },
-    { lvl: 50, cristal: 14, jus: 30000, cond: 'asc2' },
+    { lvl: 9, cristal: 3, jus: 1200 },
+    { lvl: 15, cristal: 5, jus: 4000, cond: 'aff1' },
+    { lvl: 22, cristal: 8, jus: 10000 },
+    { lvl: 30, cristal: 12, jus: 25000, cond: 'bat15' },
+    { lvl: 40, cristal: 18, jus: 60000, cond: 'asc1' },
+    { lvl: 50, cristal: 25, jus: 120000, cond: 'asc2' },
   ];
   G.COND = {
     aff1: { n: 'Affinité ❤️ 1', ok: (e) => G.affinity(e) >= 1 },
@@ -154,11 +154,11 @@
   G.ASC_MAX = 5;
   G.lvlCap = (e) => 30 + 10 * ((e && e.asc) || 0);
   G.ASC_REQ = [
-    { eclat: 8, ore: 400, obj: { n: 'Gagner 10 combats avec elle', ok: (e) => (e.bat || 0) >= 10 } },
-    { eclat: 16, ore: 1200, obj: { n: 'Atteindre le stade IV', ok: (e) => (e.evo || 1) >= 4 } },
-    { eclat: 30, ore: 3000, obj: { n: 'Affronter un boss du jour avec elle', ok: (e) => (e.dbk || 0) >= 1 } },
-    { eclat: 50, ore: 7000, obj: { n: 'Atteindre le stade VI', ok: (e) => (e.evo || 1) >= 6 } },
-    { eclat: 80, ore: 15000, obj: { n: 'Affinité ❤️ 5', ok: (e) => G.affinity(e) >= 5 } },
+    { eclat: 12, ore: 1500, obj: { n: 'Gagner 10 combats avec elle', ok: (e) => (e.bat || 0) >= 10 } },
+    { eclat: 25, ore: 5000, obj: { n: 'Atteindre le stade IV', ok: (e) => (e.evo || 1) >= 4 } },
+    { eclat: 45, ore: 12000, obj: { n: 'Affronter un boss du jour avec elle', ok: (e) => (e.dbk || 0) >= 1 } },
+    { eclat: 75, ore: 25000, obj: { n: 'Atteindre le stade VI', ok: (e) => (e.evo || 1) >= 6 } },
+    { eclat: 120, ore: 50000, obj: { n: 'Affinité ❤️ 5', ok: (e) => G.affinity(e) >= 5 } },
   ];
   G.ASC_BONUS = [
     { n: '★1 — Éveil', d: '+10% stats, niveau max 40, +5% critique' },
@@ -192,7 +192,7 @@
   G.TRAIN_STAT_MAX = 25;
   G.trainCap = (e) => 15 + 10 * (e.asc || 0) + ((e.evo || 1) >= 5 ? 5 : 0);
   G.trainUsed = (e) => Object.values(e.train || {}).reduce((a, b) => a + b, 0);
-  G.trainCost = (lv) => ({ ore: Math.round(40 * Math.pow(lv + 1, 1.45)), jus: 120 * (lv + 1) });
+  G.trainCost = (lv) => ({ ore: Math.round(80 * Math.pow(lv + 1, 1.5)), jus: 300 * (lv + 1) });
   G.mastery = (lv) => Math.min(5, Math.floor(lv / 5));
   G.doTrain = function (sid, stat) {
     const e = G.S.coll[sid]; e.train = e.train || {};
@@ -267,12 +267,22 @@
     return n;
   };
 
+  /* ================== FORMULES DE RÉCOMPENSES (partagées jeu + simulation) ================== */
+  G.ECO = {
+    runCombat: (kind, floor, kills, lvlSum) => { const k = kind === 'boss' ? 3 : kind === 'elite' ? 1.8 : 1; return { ore: Math.round((15 + kills * 5) * floor * k), jus: Math.round((80 + lvlSum * 12) * k) }; },
+    runBoss: (floor) => ({ cristal: floor >= 3 ? 1 : 0, eclat: 1 }),
+    runEnd: (floor, bosses) => ({ ore: 120 * floor, jus: 800 * floor, eclat: bosses }),
+    xpTrain: (L, k) => Math.round((800 + L * 120) * k),
+    bossDung: (L, k) => ({ ore: Math.round((200 + L * 15) * k), cristal: k >= 4 ? 2 : 1 }),
+    dbPart: (L) => ({ ore: 150 + 15 * L }),
+  };
+
   /* ================== COFFRE IDLE ================== */
   G.CHEST_MAX = 24 * HOUR; G.CHEST_MIN = 30 * MIN;
-  G.chestLv = () => 1 + Math.floor((G.S.stats.floorsCleared || 0) / 2) + (G.S.stats.bosses || 0) + Math.floor((G.S.stats.dbossWins || 0) / 2);
+  G.chestLv = () => Math.min(60, 1 + Math.floor(2 * Math.sqrt((G.S.stats.floorsCleared || 0) + 0.5 * (G.S.stats.bosses || 0) + (G.S.stats.dbossWins || 0))));
   G.chestRates = function () {
-    const k = 1 + 0.12 * (G.chestLv() - 1);
-    return { ore: 900 * k, jus: 7000 * k, cristal: 2.2 + 0.15 * (G.chestLv() - 1), eclat: 1.5 + 0.1 * (G.chestLv() - 1), frag: 2, gems: 24 };
+    const lv = G.chestLv(), k = 1 + 0.05 * (lv - 1);
+    return { ore: 700 * k, jus: 5000 * k, cristal: 1 + 0.03 * (lv - 1), eclat: 0.6 + 0.02 * (lv - 1), frag: 2, gems: 24, gland: 0.08 };
   };
   G.chestElapsed = () => Math.min(G.CHEST_MAX, Math.max(0, Date.now() - G.S.chest.start));
   G.chestLoot = function (ms) {
@@ -402,7 +412,7 @@
   G.evChestContent = (stage) => ({ eclat: stage * 3, cristal: Math.floor(stage * 1.5), ore: stage * 400, gems: stage * 15, egg_astral: stage >= 6 ? 1 : 0 });
 
   /* ================== BATTLE PASS ================== */
-  G.BP_LEVELS = 50; G.BP_PTS = 50; G.BP_ELITE_COST = 1200;
+  G.BP_LEVELS = 50; G.BP_PTS = 250; G.BP_ELITE_COST = 1200;
   G.bpSeason = () => Math.floor(G.dayIndex() / 30);
   G.bpEnds = () => { const start = G.bpSeason() * 30; return (start + 30) * DAY + new Date().getTimezoneOffset() * MIN; };
   G.bpState = function () { const b = G.S.bp; if (b.season !== G.bpSeason()) Object.assign(b, { season: G.bpSeason(), pts: 0, elite: false, cf: {}, ce: {} }); return b; };
@@ -411,7 +421,8 @@
   G.bpReward = function (lv, elite) {
     const cyc = [{ jus: 3000 }, { cristal: 1 }, { ore: 400 }, { eclat: 2 }, { gems: 20 }, { frag: 2 }, { jus: 5000 }, { keys: 2 }, { ore: 700 }, { cristal: 2 }];
     let r = Object.assign({}, cyc[(lv - 1) % cyc.length]);
-    if (lv % 10 === 0) r = { egg_astral: 1 };
+    if (lv === 25 || lv === 50) r = { gland: elite ? 2 : 1 };
+    else if (lv % 10 === 0) r = { egg_astral: 1 };
     else if (lv % 5 === 0) r = elite ? { gland: 1 } : { egg_mystere: 1 };
     const k = Math.floor(1 + lv / 15);
     for (const x in r) r[x] = Math.max(1, Math.round(r[x] * k * (elite && lv % 5 ? 4 : 1)));

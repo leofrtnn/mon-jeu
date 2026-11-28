@@ -230,7 +230,7 @@
         <div class="c3-spr idle" id="cSpr">${G.speciesSVG(sid, e.stage, { shiny: e.shiny })}</div>
         <div class="c3-bp"><span>PUISSANCE</span><b>${G.fmt(G.power(st))}</b></div>
         <div class="c3-asc">ASC. ${e.asc} ${G.ascStars(e.asc, 'big') || '<span class="astars big empty"><i>☆</i></span>'}</div>
-        <div class="c3-gear">${Object.entries(G.SLOTS).map(([k, S]) => { const iid = e.items[k], it = iid && G.S.inv.find(i => i.iid === iid); return it ? `<button class="gslot r-${G.ITEMS[it.id].r}" data-slot="${k}"><span class="gs-lv">Niv${(it.lv || 0) + 1}</span><span class="gs-ico">${G.ITEMS[it.id].ico}</span><i>${S.ico}</i></button>` : `<button class="gslot empty" data-slot="${k}"><span class="gs-ico">＋</span><i>${S.ico}</i></button>`; }).join('')}</div>
+        <div class="c3-gear">${Object.entries(G.SLOTS).map(([k, S]) => { const iid = e.items[k], it = iid && G.S.inv.find(i => i.iid === iid); return it ? `<button class="gslot r-${G.itR(it)}" data-slot="${k}"><span class="gs-lv">Niv${(it.lv || 0) + 1}</span><span class="gs-ico">${G.ITEMS[it.id].ico}</span><i>${S.ico}</i></button>` : `<button class="gslot empty" data-slot="${k}"><span class="gs-ico">＋</span><i>${S.ico}</i></button>`; }).join('')}</div>
         <div class="c3-actions">
           <div class="c3a-l">
             <button class="v3btn blue" id="cEvo">${ec.max ? 'STADE MAX' : '⬆ ÉVOLUER'}${ec.max ? '' : `<em class="badge">💠 ${G.res('cristal')}/${ec.R.cristal}</em>`}${ec.ok ? '<i class="bang">!</i>' : ''}</button>

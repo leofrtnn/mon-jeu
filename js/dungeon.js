@@ -43,7 +43,7 @@
         if (r === ROWS - 1) t = 'boss';
         else if (r === 0) t = 'combat';
         else if (r === ROWS - 2) t = G.wpick({ rest: 45, shop: 25, treasure: 20, event: 10 });
-        else t = G.wpick({ combat: 34, event: 20, elite: r >= 2 ? 11 : 0, shop: r >= 2 ? 8 : 3, treasure: 8, rest: r >= 3 ? 8 : 2, secret: 2.6, casino: 4, altar: 4, forge: r >= 2 ? 3.5 : 0, arena: r >= 3 ? 3.5 : 0 });
+        else t = G.wpick({ combat: 34, event: 20, elite: r >= 2 ? 11 : 0, shop: r >= 2 ? 8 : 3, treasure: 8, rest: r >= 3 ? 8 : 2, secret: 2.6, casino: 4, altar: 4, forge: r >= 2 ? 3.5 : 0, arena: r >= 3 ? 3.5 : 0, library: 1.4, tavern: 1.6, well: 1.4, cursed: r >= 2 ? 1.2 : 0 });
         const jitter = (Math.random() - 0.5) * 0.1;
         row.push({ id: id++, r, t, x: n === 1 ? 0.5 : G.clamp(0.14 + (i / (n - 1)) * 0.72 + jitter, 0.08, 0.92), next: [], done: false });
       }
@@ -51,7 +51,7 @@
     }
     // limite : 1 secret, 1 casino, 1 arène max par étage
     const cnt = {};
-    rows.forEach(row => row.forEach(nd => { if (['secret', 'casino', 'arena', 'forge'].includes(nd.t)) { cnt[nd.t] = (cnt[nd.t] || 0) + 1; if (cnt[nd.t] > 1) nd.t = 'event'; } }));
+    rows.forEach(row => row.forEach(nd => { if (['secret', 'casino', 'arena', 'forge', 'library', 'tavern', 'well', 'cursed'].includes(nd.t)) { cnt[nd.t] = (cnt[nd.t] || 0) + 1; if (cnt[nd.t] > 1) nd.t = 'event'; } }));
     for (let r = 0; r < ROWS - 1; r++) {
       const a = rows[r], b = rows[r + 1];
       a.forEach(nd => {
@@ -117,7 +117,7 @@
       <div class="map-party" id="mParty"></div>
       <div class="map-relics">${run.relics.map(r => `<span class="relic-chip" data-r="${r}" title="${G.esc(G.RELICS[r].n)}">${G.RELICS[r].ico}</span>`).join('') || '<span class="muted">Aucune relique</span>'}</div>
       <div class="map-scroll" id="mScroll"><div class="map-inner" style="height:${H}px"><svg class="map-lines" width="100%" height="${H}">${lines}</svg>${nodes}</div></div>
-      <div class="map-bottom"><button class="btn" id="mTeam">👥 Équipe</button><div class="map-legend">⚔️ Combat · 💀 Élite · ❓ Événement · 🩲 Repos · 🛒 Boutique · 💰 Trésor · 🎰 Casino · 🗿 Autel · ⚒️ Forge · 🏟️ Arène · 👑 Boss</div></div>
+      <div class="map-bottom"><button class="btn" id="mTeam">👥 Équipe</button><div class="map-legend">⚔️ Combat · 💀 Élite · ❓ Événement · 🩲 Repos · 🛒 Boutique · 💰 Trésor · 🎰 Casino · 🗿 Autel · ⚒️ Forge · 🏟️ Arène · 📚🍺⛲💀 Salles rares · 👑 Boss</div></div>
     </div>`);
     G.setScreen(scr, 'fade');
     renderMapParty();
@@ -162,6 +162,7 @@
       case 'altar': await altar(); nd.done = true; break;
       case 'forge': await forge(); nd.done = true; break;
       case 'arena': await arena(nd); break;
+      default: if (G.RARE_ROOMS && G.RARE_ROOMS[nd.t]) { await G.RARE_ROOMS[nd.t](nd); nd.done = true; }
       case 'shop': await shop(); nd.done = true; break;
       case 'rest': await rest(); nd.done = true; break;
     }
@@ -316,8 +317,8 @@
     team.forEach(p => { const e = G.S.coll[p.sid]; const before = G.affinity(e); e.bat = (e.bat || 0) + 1; if (G.affinity(e) > before) setTimeout(() => G.toast(`💖 ${G.formName(p.sid, e.stage)} t'apprécie davantage ! Affinité ${G.affinity(e)}/5 (+2% stats)`), 900); });
     if (kind === 'elite') { gems = 8; }
     G.S.gems += gems; G.S.poils += poils;
-    const mats = { ore: Math.round((15 + res.kills * 10) * run.floor * (kind === 'boss' ? 3 : kind === 'elite' ? 1.8 : 1)), jus: Math.round((120 + lvlSum * 25) * (kind === 'boss' ? 3 : kind === 'elite' ? 1.8 : 1)) };
-    if (kind === 'boss') { mats.cristal = 1 + Math.floor(run.floor / 2); mats.eclat = run.floor; }
+    const mats = G.ECO.runCombat(kind, run.floor, res.kills, lvlSum);
+    if (kind === 'boss') Object.assign(mats, G.ECO.runBoss(run.floor));
     if (kind === 'elite' && Math.random() < 0.5) mats.cristal = 1;
     if (Math.random() < 0.25) mats.frag = 1;
     G.addRes(mats); G.addBP(kind === 'boss' ? 15 : 3);
@@ -693,7 +694,7 @@
     G.S.scores.sort((a, b) => b.score - a.score); G.S.scores = G.S.scores.slice(0, 20);
     G.statMax('bestScore', score);
     let unlock = '';
-    G.addRes({ ore: 200 * run.floor, jus: 1500 * run.floor, eclat: run.stats.bosses * 2 });
+    G.addRes(G.ECO.runEnd(run.floor, run.stats.bosses));
     if (win) {
       G.stat('finalWins');
       if (run.asc >= G.S.maxAsc) { G.S.maxAsc = run.asc + 1; }

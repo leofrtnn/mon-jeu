@@ -141,9 +141,10 @@
     }
     const run = G.RUN;
     if (run) {
-      const sb = G.runBonus(run, 'startBurn'), sp = G.runBonus(run, 'startPoison');
+      const sb = G.runBonus(run, 'startBurn') || (alive('A').some(a => a.f.stormStart) ? 2 : 0), sp = G.runBonus(run, 'startPoison');
       alive('B').forEach(e => { if (sb) applyStatus(e, 'brule', sb, 1); if (sp) applyStatus(e, 'irrite', 3, 1, sp); });
     }
+    else if (alive('A').some(a => a.f.stormStart)) alive('B').forEach(e => applyStatus(e, 'brule', 2, 1));
     refreshAll();
     while (!B.over) {
       const u = nextActor();
@@ -181,6 +182,7 @@
   }
 
   async function takeTurn(u) {
+    if (!u.el || !document.body.contains(u.el)) { B.over = true; return; }
     B.current = u; B.turn++;
     G.$$('.unit.active').forEach(e => e.classList.remove('active'));
     u.el.classList.add('active');
@@ -245,7 +247,7 @@
     if (u.side === 'A' && !G.S.settings.auto) choice = await playerChoose(u);
     else { await G.sleep(u.side === 'B' ? 380 : 260); choice = aiChoose(u); }
     if (B.over) return;
-    G.$('#bskills').classList.add('off');
+    const bsk = G.$('#bskills'); if (bsk) bsk.classList.add('off');
     await exec(u, choice.sk, choice.target);
     endTurn(u);
     await G.sleep(220);
@@ -370,6 +372,12 @@
     if (sk.cd) { sk.cdLeft = Math.max(1, sk.cd - (u.f.cdr || 0)); if (u.side === 'A') G.stat('skills'); }
     if (u.side === 'A' && !sk.ult) gainEnergy(sk.cd ? 13 : 8);
     log(`${u.side === 'A' ? '🟢' : '🔴'} <b>${G.esc(u.name)}</b> utilise <b class="skname">${G.esc(sk.n)}</b> !`);
+    B.skMul = 1; B.skCrit = 0; B.skLs = 0;
+    if (u.side === 'A' && sk.p && G.skillCombo) {
+      const sc = G.skillCombo(B.lastAllySk, sk, u);
+      if (sc) { B.skMul = sc.mul || 1; B.skCrit = sc.crit || 0; B.skLs = sc.ls || 0; G.stat('skillCombos'); gainEnergy(8); G.floatText(...G.centerOf(u.el), `${sc.ico} ${sc.n.toUpperCase()} !`, 'combo'); log(`${sc.ico} <b>COMBO : ${G.esc(sc.n)}</b> — ${G.esc(sc.d)}`); G.sfx('magic'); }
+    }
+    if (u.side === 'A') B.lastAllySk = sk.ult ? 'ult_' + u.cls : sk.id;
     if (Math.random() < (u.side === 'A' ? 0.22 : 0.18) || (u.isBoss && Math.random() < 0.4)) {
       const sp = G.SPECIES[u.sid]; if (sp && sp.q) bubble(u, G.pick(sp.q));
     }
@@ -485,20 +493,26 @@
     const aura = friends(u).reduce((a, x) => a + (x.f.auraAtk || 0), 0);
     let atk = u.atk * (u.st.raide ? 1.35 : 1) * (u.st.gele ? 0.7 : 1) * (1 + aura);
     if (u.f.rageLow && pct(u) < 0.5) atk *= 1 + u.f.rageLow;
+    if (u.f.berserk) atk *= 1 + u.f.berserk * Math.floor((1 - pct(u)) * 10);
     if (sk.defScale) atk = u.atk * 0.45 + u.def * 0.85;
     const def = t.def * (t.st.faible ? 0.65 : 1) * (1 - (sk.pierce || 0));
     let dmg = (sk.p || 1) * (sk.pw || 1) * 1.75 * atk * atk / (atk + def);
     const el = sk.el || u.type; let tag = '';
     if (G.TYPES[el].beats === t.type) { dmg *= 1.5; tag = 'super'; }
     else if (G.TYPES[t.type].beats === el) { dmg *= 0.7; tag = 'weak'; }
-    let crit = Math.random() < (u.crit + (sk.critB || 0));
+    let crit = Math.random() < (u.crit + (sk.critB || 0) + (u.side === 'A' ? B.skCrit || 0 : 0));
     if (crit) dmg *= 1.6 + (u.f.critDmg || 0);
     if (sk.ex && pct(t) < 0.4) dmg *= sk.ex;
     if (sk.lowHp) dmg *= 1 + (1 - pct(u));
     if (u.side === 'A' && (t.isBoss || t.isElite)) dmg *= 1 + G.runBonus(G.RUN, 'bossDmg');
     if (G.RUN && G.RUN.weather) dmg *= G.weatherMul(G.RUN.weather, el);
     if (u.f.dmgUp) dmg *= 1 + u.f.dmgUp;
+    if (u.side === 'A' && B.skMul) dmg *= B.skMul;
+    if (u.f.execBonus && pct(t) < 0.3) dmg *= 1 + u.f.execBonus;
+    if (t.mech === 'resist' && tag !== 'super') dmg *= 0.35;
+    if (t.mech === 'armor' && !t.st.faible) dmg *= 0.25;
     const cb = comboFor(el, t, crit);
+    if (cb && u.f.comboBoost) dmg *= 1 + u.f.comboBoost;
     if (cb) {
       dmg *= cb.mul || 1; B.combos++; if (u.side === 'A') G.stat('combos');
       const [cx2, cy2] = G.centerOf(t.el); G.floatText(cx2, cy2 - 46, `${cb.ico} ${cb.n.toUpperCase()} !`, 'combo'); G.sfx('magic');
@@ -514,7 +528,8 @@
     const dealt = hurt(t, dmg, u, { crit, tag, col });
     if (u.side === 'A') { G.stat('damage', dealt); if (crit) { G.stat('crits'); gainEnergy(5); } if (G.RUN) G.RUN.stats.damage += dealt; }
     // vol de vie
-    const ls = (sk.ls || 0) + (u.f.lifesteal || 0);
+    const ls = (sk.ls || 0) + (u.f.lifesteal || 0) + (u.side === 'A' ? B.skLs || 0 : 0);
+    if (u.f.teamLeech && u.alive) friends(u).forEach(a => heal(a, dealt * u.f.teamLeech, null, true));
     if (ls > 0 && u.alive) heal(u, dealt * ls, null, true);
     // riposte
     const rf = (t.f.reflect || 0) + (t.st.epine ? 0.4 : 0);
@@ -524,6 +539,9 @@
       if (sk.st && t.side !== u.side) sk.st.forEach(([id, tu, ch, stk]) => applyStatus(t, id, tu, ch, stk));
       if (u.f.burnOnHit && Math.random() < u.f.burnOnHit) applyStatus(t, 'brule', 2, 1);
       if (u.f.stunOnHit && Math.random() < u.f.stunOnHit) applyStatus(t, 'mou', 1, 1);
+    }
+    if (u.f.echo && !B.inEcho && t.alive && u.alive && Math.random() < u.f.echo) {
+      B.inEcho = true; G.floatText(...G.centerOf(u.el), '🔁 ÉCHO !', 'combo'); strike(u, t, sk, col); B.inEcho = false;
     }
   }
 
@@ -578,6 +596,11 @@
   }
 
   function die(t, src) {
+    if (t.f.phoenix && !t.phoenixUsed) {
+      t.phoenixUsed = true; t.hp = Math.max(1, Math.round(t.maxhp * t.f.phoenix));
+      G.floatText(...G.centerOf(t.el), '🔥 PHÉNIX !', 'heal big'); G.fx.burst(...G.centerOf(t.el), { color: ['#ff8a3d', '#ffe066', '#fff'], n: 40, shape: 'star', up: 4 }); G.sfx('rare');
+      return;
+    }
     t.hp = 0; t.alive = false; t.st = {}; t.shield = 0;
     t.el.classList.add('dead'); expr(t, 'hurt');
     G.sfx('death');
@@ -590,6 +613,7 @@
 
   function heal(t, amt, src, silent) {
     if (!t.alive) return 0;
+    if (B.units.some(x => x.alive && x.mech === 'antiheal' && x.side !== t.side)) amt *= 0.3;
     const v = Math.max(1, Math.round(Math.min(amt, t.maxhp - t.hp)));
     if (t.hp >= t.maxhp) return 0;
     t.hp = Math.min(t.maxhp, t.hp + v);
@@ -606,6 +630,10 @@
     const S = G.STATUS[id];
     if (S.bad && t.isBoss && id === 'mou' && !t.charging) ch *= 0.4;
     if (Math.random() >= ch) return;
+    if (S.bad && t.mech === 'mirror' && Math.random() < 0.5) {
+      const tg = G.pick(alive(t.side === 'A' ? 'B' : 'A'));
+      if (tg && tg.mech !== 'mirror') { G.floatText(...G.centerOf(t.el), '🪞 RENVOYÉ !', 'status bad'); applyStatus(tg, id, tu, 1, stacks); return; }
+    }
     if (id === 'mou' && t.charging) { breakCharge(t, 'Mollesse !'); return; }
     if (id === 'irrite' && t.f.poisonImm) { G.floatText(...G.centerOf(t.el), 'IMMUNISÉ', 'status'); return; }
     const cur = t.st[id];

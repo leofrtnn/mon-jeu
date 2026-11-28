@@ -163,7 +163,7 @@
       G.$('#tBack', el).onclick = () => (cfg.back || G.home)();
       G.$('#tClear', el).onclick = () => { sel = []; draw(); };
       G.$('#tSort', el).onclick = () => G.sortSheet(draw);
-      G.$('#tSyn', el).onclick = () => { const syn = G.synergies(sel); G.alert('⁂ Synergies', syn.length ? syn.map(s => `<p>${s.ico} <b>${s.n}</b> — ${s.d}</p>`).join('') : '<p class="muted">Aucune synergie. Essaie la même faction ou des classes différentes !</p>'); };
+      G.$('#tSyn', el).onclick = () => G.synergyModal(sel);
       G.$('#tFoes', el).onclick = () => typeChart(sel, foes);
       G.$('#tLoad', el).onclick = () => loadTeams(sel, (t) => { sel = t.slice(0, 4); draw(); });
       const tch = G.$('#tCh', el); if (tch) tch.onclick = async () => {
@@ -199,7 +199,7 @@
     const m = G.h(`<div class="modal-wrap slotm-wrap"><div class="slotm-stats"><p>❤️ END : <b>${G.fmt(st.hp)}</b></p><p>⚡ ATK : <b>${G.fmt(st.atk)}</b></p><p>🛡️ DÉF : <b>${G.fmt(st.def)}</b></p><p>💨 VIT : <b>${G.fmt(st.spd)}</b></p><p>🎯 CRT : <b>${Math.round(st.crit * 100)}%</b></p></div><div class="slotm-spr">${G.speciesSVG(sid, e.stage)}</div>
       <div class="slotm"><div class="slotm-h"><i>${G.CLASSES[sp.c].ico}</i>${esc(G.formName(sid, e.stage).toUpperCase())}</div>
         <div class="slotm-tabs"><button id="smProf">📋 VOIR LE PROFIL</button><button id="smSwap" class="pink">⇄ ÉCHANGER L'ÉQUIPEMENT</button></div>
-        <div class="slotm-gear">${Object.entries(G.SLOTS).map(([k, S]) => { const it = e.items[k] && G.S.inv.find(i => i.iid === e.items[k]); return it ? `<div class="gslot r-${G.ITEMS[it.id].r}"><span class="gs-lv">Niv${(it.lv || 0) + 1}</span><span class="gs-ico">${G.ITEMS[it.id].ico}</span><i>${S.ico}</i></div>` : `<div class="gslot empty"><span class="gs-ico">—</span><i>${S.ico}</i></div>`; }).join('')}</div>
+        <div class="slotm-gear">${Object.entries(G.SLOTS).map(([k, S]) => { const it = e.items[k] && G.S.inv.find(i => i.iid === e.items[k]); return it ? `<div class="gslot r-${G.itR(it)}"><span class="gs-lv">Niv${(it.lv || 0) + 1}</span><span class="gs-ico">${G.ITEMS[it.id].ico}</span><i>${S.ico}</i></div>` : `<div class="gslot empty"><span class="gs-ico">—</span><i>${S.ico}</i></div>`; }).join('')}</div>
         <button class="slotm-rm" id="smRm">⊖ RETIRER DE L'ÉQUIPE</button></div></div>`);
     G.$('#modals').appendChild(m);
     const close = () => { m.classList.add('out'); setTimeout(() => m.remove(), 200); };
@@ -241,7 +241,7 @@
     const syn = G.synergies(sids);
     const allies = sids.map(s => G.unitFromColl(s, null, syn));
     const res = await G.startBattle(Object.assign({ allies, enemies, kind: opt.kind || 'boss', biome: opt.biome || 0, title: opt.title || '' }, opt));
-    G.RUN = saved;
+    if (G.RUN === null) G.RUN = saved;
     if (res.win || res.timeUp) sids.forEach(s => { const e = G.S.coll[s]; e.bat = (e.bat || 0) + (res.win ? 1 : 0); });
     return res;
   }
@@ -249,15 +249,18 @@
 
   /* ================== ENTRAÎNEMENT & DONJONS ================== */
   let trainSid = null;
+  let dungDiff = 0, dungSet = 'furie';
   G.trainingScreen = function (tab = 'train', sid) {
     G.refreshKeys();
     if (sid) trainSid = sid;
     if (!trainSid || !G.S.coll[trainSid]) trainSid = G.S.team[0] || Object.keys(G.S.coll)[0];
-    const tabs = `<div class="tr-tabs"><button class="trt ${tab === 'train' ? 'on' : ''}" data-t="train">ENTRAÎNEMENT</button><button class="trt ${tab === 'xp' ? 'on' : ''}" data-t="xp">XP TRAIN</button><button class="trt ${tab === 'boss' ? 'on' : ''}" data-t="boss">BOSS</button></div>`;
-    const keysBox = `<div class="tr-keys"><small>TU AS</small><div class="trk"><button class="trk-plus" id="kPlus">+</button><span class="trk-ico">🗝️</span><b>${G.res('keys')}/${G.KEYS_MAX} clés de donjon</b></div><p>Recharge dans <em id="kT">--:--:--</em></p><button class="v3btn indigo big" id="kGo">ENTRER DANS LE DONJON</button></div>`;
+    const tabs = `<div class="tr-tabs"><button class="trt ${tab === 'train' ? 'on' : ''}" data-t="train">ENTRAÎNEMENT</button><button class="trt ${tab === 'xp' ? 'on' : ''}" data-t="xp">XP TRAIN</button><button class="trt ${tab === 'boss' ? 'on' : ''}" data-t="boss">BOSS</button><button class="trt ${tab === 'equip' ? 'on' : ''}" data-t="equip">ÉQUIP.</button></div>`;
+    const DD = G.DUNG_DIFF[dungDiff];
+    const diffRow = `<div class="db-diff">${G.DUNG_DIFF.map((d, i) => `<button class="chip ${i === dungDiff ? 'on' : ''}" data-dd="${i}">${d.n} · 🗝️${d.keys}</button>`).join('')}</div>`;
+    const keysBox = `<div class="tr-keys"><small>TU AS</small><div class="trk"><button class="trk-plus" id="kPlus">+</button><span class="trk-ico">🗝️</span><b>${G.res('keys')}/${G.KEYS_MAX} clés de donjon</b></div><p>Recharge dans <em id="kT">--:--:--</em></p>${tab !== 'train' ? diffRow : ''}<button class="v3btn indigo big" id="kGo">ENTRER DANS LE DONJON</button></div>`;
     let body = '';
     const lvl = avgLvl(G.S.team.length ? G.S.team : [trainSid]);
-    const xpPerKey = 1500 + lvl * 450;
+    const xpPerKey = G.ECO.xpTrain(lvl, DD.k);
     const dungBoss = G.BIOMES[G.dayIndex() % 5].boss;
     if (tab === 'train') {
       const e = G.S.coll[trainSid];
@@ -267,6 +270,9 @@
         <div class="tr-stats">${Object.entries(G.TRAIN).map(([k, T]) => { const lv = (e.train || {})[k] || 0, c = G.trainCost(lv), ms = G.mastery(lv), full = lv >= G.TRAIN_STAT_MAX || used >= cap; return `<div class="trs m${ms}"><div class="trs-ico">${T.ico}</div><div class="trs-m"><b>${T.n} <em class="mast">${G.MASTERY[ms]}</em></b><small>${T.d} · ${T.mast}</small><div class="cm-bar"><i style="width:${lv / G.TRAIN_STAT_MAX * 100}%"></i></div><span>Niv. ${lv}/${G.TRAIN_STAT_MAX}${lv ? ` · +${(T.per * lv * 100).toFixed(1)}%` : ''}</span></div><button class="trs-btn" data-k="${k}" ${full ? 'disabled' : ''}>${full ? 'MAX' : `+1<small>🪨${G.fmtK(c.ore)} 🧪${G.fmtK(c.jus)}</small>`}</button></div>`; }).join('')}</div>`;
     } else if (tab === 'xp') {
       body = `<h1 class="tr-h">XP TRAIN</h1><div class="tr-hero"><div class="potion3"><i></i><b>XP</b></div><p>${G.fmtK(xpPerKey)} 🧪 par clé</p></div>${keysBox}<p class="v3hint">Combat contre des mannequins d'entraînement. Plus ton équipe est forte, plus tu gagnes de Jus.</p>`;
+    } else if (tab === 'equip') {
+      body = `<h1 class="tr-h">ÉQUIPEMENT</h1><div class="tr-hero"><div class="chest3 big"><i></i></div><p>2 objets du set choisi par victoire</p><small>${DD.n} : objets ${DD.rar >= 1.5 ? 'Épiques à Mythiques' : DD.rar >= 0.8 ? 'Rares à Légendaires' : 'Communs à Épiques'}${DD.excl ? ' · 1 objet LÉGENDAIRE garanti' : ''}</small></div>
+        <div class="set-pick">${Object.entries(G.SETS).filter(([, S]) => !S.boss).map(([k, S]) => `<button class="setc ${k === dungSet ? 'on' : ''}" data-set="${k}" style="--c:${S.col}"><i>${S.ico}</i><b>${S.n}</b><small>2 : ${S.d2}<br>4 : ${S.d4}</small></button>`).join('')}</div>${keysBox}`;
     } else {
       body = `<h1 class="tr-h">BOSS</h1><div class="tr-hero"><div class="tr-boss">${G.speciesSVG(dungBoss, 0, { boss: true })}</div><p>${esc(G.BOSSES[dungBoss].n)} · Niv. ${lvl + 2}</p><small>Butin : 🪨 Minerai, 💠 Cristaux, objets</small></div>${keysBox}`;
     }
@@ -274,6 +280,8 @@
     back(el); corners(el);
     G.$$('.trt', el).forEach(b => b.onclick = () => { G.sfx('click'); G.trainingScreen(b.dataset.t); });
     G.$$('.trc', el).forEach(b => b.onclick = () => { trainSid = b.dataset.s; G.trainingScreen('train'); });
+    G.$$('[data-dd]', el).forEach(b => b.onclick = () => { dungDiff = +b.dataset.dd; G.sfx('click'); G.trainingScreen(tab); });
+    G.$$('[data-set]', el).forEach(b => b.onclick = () => { dungSet = b.dataset.set; G.sfx('click'); G.trainingScreen(tab); });
     G.$$('.trs-btn', el).forEach(b => b.onclick = () => {
       if (!G.doTrain(trainSid, b.dataset.k)) { G.toast('Pas assez de ressources (🪨 / 🧪) ou limite atteinte !'); G.sfx('miss'); return; }
       G.sfx('level'); G.fx.burst(...G.centerOf(b), { color: ['#ffd23f', '#fff'], n: 18, shape: 'star' });
@@ -283,18 +291,21 @@
     G.tick(() => { const t = G.$('#kT'); if (t) t.textContent = G.hms(G.nextMidnight() - Date.now()); });
     const kp = G.$('#kPlus', el); if (kp) kp.onclick = async () => { const i = await G.choose('🗝️ Acheter des clés', '<p class="center">5 clés de donjon pour 💎 100 ?</p>', ['Acheter', 'Annuler']); if (i === 0) { if (!G.pay({ gems: 100 })) { G.toast('Pas assez de 💎'); return; } G.addRes({ keys: 5 }); G.trainingScreen(tab); } };
     const kg = G.$('#kGo', el); if (kg) kg.onclick = () => {
-      if (G.res('keys') < 1) { G.toast('Plus de clés ! Recharge à minuit (ou achète-en).'); G.sfx('miss'); return; }
+      if (G.res('keys') < DD.keys) { G.toast(`Il faut ${DD.keys} clé(s) ! Recharge à minuit (ou achète-en).`); G.sfx('miss'); return; }
       const mk = (sids) => tab === 'xp'
-        ? [0, 1, 2].map(() => { const u = G.makeEnemy('teub', Math.max(1, avgLvl(sids) - 2)); u.name = 'Mannequin'; u.atk = Math.round(u.atk * 0.4); return u; })
-        : [G.makeEnemy(dungBoss, avgLvl(sids) + 2, { boss: true })];
+        ? [0, 1, 2].map(() => { const u = G.makeEnemy('teub', Math.max(1, avgLvl(sids) - 2 + DD.lv)); u.name = 'Mannequin'; u.atk = Math.round(u.atk * (0.4 + dungDiff * 0.25)); return u; })
+        : tab === 'equip' ? [0, 1, 2].map(i => G.makeEnemy(G.pick(G.SPECIES_LIST.filter(x => !x.secret && x.r !== 'M')).id, avgLvl(sids) + DD.lv, { elite: i === 0 }))
+        : [G.makeEnemy(dungBoss, avgLvl(sids) + 2 + DD.lv, { boss: true })];
       G.teamPick({ mode: tab, back: () => G.trainingScreen(tab), foes: mk(G.S.team.length ? G.S.team : [trainSid]).map(G.foeInfo), onBattle: async (sids) => {
-        G.addRes({ keys: -1 }); G.stat('keysUsed'); G.addBP(5);
-        const res = await sideBattle(sids, mk(sids), { kind: tab === 'xp' ? 'combat' : 'boss', biome: tab === 'xp' ? 1 : G.dayIndex() % 5, title: tab === 'xp' ? 'XP Train' : 'Donjon de Boss' });
+        G.addRes({ keys: -DD.keys }); G.stat('keysUsed', DD.keys); G.addBP(5 * DD.keys);
+        const res = await sideBattle(sids, mk(sids), { kind: tab === 'boss' ? 'boss' : tab === 'equip' ? 'elite' : 'combat', biome: tab === 'xp' ? 1 : G.dayIndex() % 5, title: (tab === 'xp' ? 'XP Train' : tab === 'equip' ? 'Donjon d\'Équipement' : 'Donjon de Boss') + ' · ' + DD.n });
         let rw = {}, items = [];
         if (res.win) {
-          if (tab === 'xp') rw = { jus: 1500 + avgLvl(sids) * 450 };
-          else { rw = { ore: 300 + avgLvl(sids) * 40, cristal: 1 + (Math.random() < 0.4 ? 1 : 0) }; if (Math.random() < 0.5) { const it = G.rollItem(0.5); G.giveItem(it); items.push(it); } }
-          G.addRes(rw); G.stat('wins');
+          const L = avgLvl(sids);
+          if (tab === 'xp') rw = { jus: G.ECO.xpTrain(L, DD.k) };
+          else if (tab === 'equip') { rw = { ore: Math.round((150 + L * 20) * DD.k), dust: 10 * (dungDiff + 1) }; for (let n = 0; n < 2; n++) { const it = G.rollItem(DD.rar); G.giveItem(it, { set: dungSet }); items.push(it); } if (DD.excl) { const it = G.randomItemOfRarity('L'); G.giveItem(it, { set: dungSet }); items.push(it); } }
+          else { rw = G.ECO.bossDung(L, DD.k); if (DD.excl && Math.random() < 0.25) rw.gland = 1; if (Math.random() < 0.5 + 0.2 * dungDiff) { const it = G.rollItem(0.5 + DD.rar); G.giveItem(it); items.push(it); } }
+          G.addRes(rw); G.stat('wins'); G.statMax('dungDiff', dungDiff + 1);
         }
         await G.alert(res.win ? '🏆 Donjon terminé !' : '💀 Échec...', res.win ? `<div class="rw-mats">${G.rewardChips(rw)}</div>${items.map(i => G.itemRow(i)).join('')}` : '<p class="center">La clé est perdue. Entraîne-toi et reviens plus fort !</p>');
         G.trainingScreen(tab);
@@ -343,7 +354,7 @@
         const prev = d.best[dbDiff];
         if (!prev || pct > prev.pct) d.best[dbDiff] = { pct, dmg: Math.round(res.bossDmg) };
         G.statMax('dbBest', Math.round(res.bossDmg));
-        const part = { ore: 150 + 30 * avgLvl(sids) };
+        const part = G.ECO.dbPart(avgLvl(sids));
         G.addRes(part);
         G.sfx(pct >= 1 ? 'rare' : 'win');
         await G.alert('📊 Résultat', `<div class="center"><p class="big">${G.fmt(Math.round(res.bossDmg))} dégâts</p><div class="db-bar big"><i style="width:${pct * 100}%"></i><s style="left:33%"></s><s style="left:66%"></s></div><p><b>${Math.round(pct * 100)}%</b> des PV du boss · Palier ${G.dbTier(pct)} ${'🏅'.repeat(G.dbTier(pct))}</p><p class="muted">Récompense immédiate :</p><div class="rw-mats">${G.rewardChips(part)}</div><p class="muted small">Les récompenses de palier arrivent à minuit.</p></div>`);

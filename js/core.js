@@ -197,7 +197,7 @@
   G.maxStage = (sid) => (G.SPECIES[sid].evo || []).length;
   G.EVO_LEVELS = [10, 20];
   G.EVO_COST = [40, 120];
-  G.xpNeed = (lvl) => Math.floor(25 * Math.pow(lvl, 1.45));
+  G.xpNeed = (lvl) => Math.floor(25 * Math.pow(lvl, 1.45) * (lvl > 30 ? 1 + (lvl - 30) * 0.12 : 1));
   G.MAX_LVL = 30;
   // Gagne de l'XP — retourne liste d'événements (niveaux gagnés)
   G.gainXp = function (sid, amount) {

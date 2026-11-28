@@ -75,6 +75,26 @@ barre de navigation (Éclore · Zobs · Accueil · Boutique · Sac), accueil ave
 
 Les ressources circulent entre tous les systèmes : donjons → Minerai/Jus, boss du jour → Éclats d'ascension, coffre → équipement, expéditions → Cristaux, etc. Les anciennes sauvegardes sont migrées automatiquement.
 
+## 🧪 Version 4 — Audit, équipement profond, synergies, économie
+
+| Domaine | Nouveautés |
+|---|---|
+| **Équipement** | 7 sets (bonus 2 et 4 pièces), rareté propre à chaque objet, 1 à 4 stats secondaires améliorées tous les 5 niveaux, 6 effets légendaires (Écho, Phénix, Bourreau, Vampire Royal, Tempête, Berserk), **Éveil** (rareté +1), **Reforge** (relancer une stat, changer de set), **recyclage** (unitaire ou en masse) avec verrouillage, **comparaison** (écart de puissance, comparaison de deux objets) |
+| **Synergies** | Factions jusqu'à 4 membres (bonus doublé), éléments (Monotype, Arc-en-Zob, Thermostat, Éponge Velue), 14 duos d'espèces, chef d'équipe (passif selon la classe), 5 combos de compétences enchaînées |
+| **Boss & donjons** | 5 nouveaux boss du jour (12 au total) avec mécaniques d'adaptation (armure élémentaire, carapace, anti-soin, hâte, miroir), donjons en 3 difficultés (Normal / Héroïque / Légendaire), nouveau Donjon d'Équipement (cibler un set), 4 salles rares (Bibliothèque, Bar des Zobs, Puits, Trésor Maudit), 4 événements à embranchements |
+| **Économie** | Formules centralisées (`G.ECO`), coffre plafonné, courbe d'XP plus longue après 30, coûts d'évolution/ascension revus, battle pass à 250 pts/niveau, Glands Mystiques accessibles |
+| **Qualité** | Cache des SVG, limite de particules, rendu différé hors écran, transitions glissées entre onglets |
+
+### Tests automatisés
+
+Avec un serveur local (`python3 -m http.server 8765`) et Playwright :
+
+```bash
+node tests/audit.js          # 36 invariants des systèmes v1-v3 (rendu, stats, probabilités, coffre hors ligne, migrations…)
+node tests/audit_v4.js       # 30 vérifications v4 (sets, sous-stats, éveil, recyclage, synergies, 12 boss en combat réel, événements…)
+node tests/economy.js 56 assidu   # simulation de 8 semaines de progression (ou « casual »)
+```
+
 ## 🗂️ Architecture
 
 ```
@@ -91,6 +111,10 @@ js/events.js        Événements aléatoires
 js/screens.js       Écrans : titre, QG, Bitedex, équipe, sac, arbre, distributeur, quêtes, succès, classement, réglages
 js/meta.js          Systèmes v3 : ressources, évolution, ascension, entraînement, coffre, boss du jour, battle pass, œufs, missions, migration
 js/ui3.js / ui3b.js Interface v3 (accueil, créatures, équipe, boutique, éclosion, dex, etc.)
+js/v4.js            Systèmes v4 : sets, sous-stats, effets légendaires, éveil, synergies, combos, nouveaux boss, salles rares, événements
+js/ui4.js           Interface v4 : fiche objet, comparaison, recyclage, synergies, transitions
+css/v4.css          Style v4
+tests/              Audits automatisés et simulation économique
 css/v3.css          Style de l'interface v3
 js/main.js          Démarrage
 ```
