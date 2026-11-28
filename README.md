@@ -69,3 +69,9 @@ Pour ajouter du contenu, tout se passe dans `data.js` : une nouvelle créature, 
 ## 🔑 Codes secrets
 
 Il y en a plusieurs, à entrer dans les paramètres. Indice : un groupe de rock barbu…
+
+## 🌐 Jouer en ligne (GitHub Pages)
+
+Le workflow `.github/workflows/pages.yml` publie le jeu à chaque push sur `main`.
+Activation (une seule fois) : **Settings → Pages → Build and deployment → Source : « GitHub Actions »**.
+Le jeu est ensuite disponible sur `https://<utilisateur>.github.io/mon-jeu/`.
