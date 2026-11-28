@@ -7,7 +7,9 @@
     combat: { ico: '⚔️', n: 'Combat' }, elite: { ico: '💀', n: 'Élite' }, event: { ico: '❓', n: 'Événement' },
     treasure: { ico: '💰', n: 'Trésor' }, shop: { ico: '🛒', n: 'Boutique' }, rest: { ico: '🩲', n: 'Pause Caleçon' },
     boss: { ico: '👑', n: 'BOSS' }, secret: { ico: '✨', n: '???' },
+    casino: { ico: '🎰', n: 'Casino du Slip' }, altar: { ico: '🗿', n: 'Autel' }, forge: { ico: '⚒️', n: 'Forge' }, arena: { ico: '🏟️', n: 'Arène' },
   };
+  function rollWeather(floor) { if (floor === 1 && Math.random() < 0.5) return 'calme'; return G.pick(Object.keys(G.WEATHER)); }
   G.NODE = NODE;
   const FLOORS = 5;
 
@@ -22,6 +24,7 @@
     };
     if (G.S.upg.relic) run.relics.push(G.pick(Object.keys(G.RELICS).filter(k => G.RELICS[k].r !== 'L')));
     run.map = genMap(run.floor);
+    run.weather = rollWeather(1);
     G.S.run = run; G.RUN = run;
     G.stat('runs'); G.save(true);
     G.floorIntro(() => G.mapScreen());
@@ -40,15 +43,15 @@
         if (r === ROWS - 1) t = 'boss';
         else if (r === 0) t = 'combat';
         else if (r === ROWS - 2) t = G.wpick({ rest: 45, shop: 25, treasure: 20, event: 10 });
-        else t = G.wpick({ combat: 38, event: 22, elite: r >= 2 ? 12 : 0, shop: r >= 2 ? 9 : 3, treasure: 8, rest: r >= 3 ? 9 : 2, secret: 2.2 });
+        else t = G.wpick({ combat: 34, event: 20, elite: r >= 2 ? 11 : 0, shop: r >= 2 ? 8 : 3, treasure: 8, rest: r >= 3 ? 8 : 2, secret: 2.6, casino: 4, altar: 4, forge: r >= 2 ? 3.5 : 0, arena: r >= 3 ? 3.5 : 0 });
         const jitter = (Math.random() - 0.5) * 0.1;
         row.push({ id: id++, r, t, x: n === 1 ? 0.5 : G.clamp(0.14 + (i / (n - 1)) * 0.72 + jitter, 0.08, 0.92), next: [], done: false });
       }
       rows.push(row);
     }
-    // limite : 1 secret max, 1 boutique max par rangée
-    let sec = 0;
-    rows.forEach(row => row.forEach(nd => { if (nd.t === 'secret') { sec++; if (sec > 1) nd.t = 'event'; } }));
+    // limite : 1 secret, 1 casino, 1 arène max par étage
+    const cnt = {};
+    rows.forEach(row => row.forEach(nd => { if (['secret', 'casino', 'arena', 'forge'].includes(nd.t)) { cnt[nd.t] = (cnt[nd.t] || 0) + 1; if (cnt[nd.t] > 1) nd.t = 'event'; } }));
     for (let r = 0; r < ROWS - 1; r++) {
       const a = rows[r], b = rows[r + 1];
       a.forEach(nd => {
@@ -77,12 +80,13 @@
     const run = G.RUN, b = G.BIOMES[run.floor - 1];
     const scr = G.h(`<div class="screen floor-intro" style="--acc:${b.acc}">${G.biomeBG(run.floor - 1)}
       <div class="fi-box"><div class="fi-num">ÉTAGE ${run.floor} / ${FLOORS}</div><h1 class="fi-name">${b.n}</h1><div class="fi-sub">${b.sub}</div>
-      ${run.asc ? `<div class="fi-asc">🔥 Raideur ${run.asc}</div>` : ''}<div class="fi-tap">Toucher pour continuer</div></div></div>`);
+      ${run.asc ? `<div class="fi-asc">🔥 Raideur ${run.asc}</div>` : ''}
+      ${run.weather ? `<div class="fi-weather"><b>${G.WEATHER[run.weather].ico} Météo : ${G.WEATHER[run.weather].n}</b><span>${G.WEATHER[run.weather].d}</span></div>` : ''}<div class="fi-tap">Toucher pour continuer</div></div></div>`);
     G.setScreen(scr, 'wipe');
     G.sfx('boss');
     let done = false;
     const go = () => { if (done) return; done = true; cb(); };
-    scr.onclick = go; setTimeout(go, 3200);
+    scr.onclick = go; setTimeout(go, 4200);
   };
 
   /* ================== ÉCRAN : CARTE ================== */
@@ -107,13 +111,13 @@
     }));
     const scr = G.h(`<div class="screen map-screen">${G.biomeBG(run.floor - 1)}
       <div class="topbar">
-        <div class="tb-left"><button class="btn-icon" id="mMenu">☰</button><div><div class="tb-title">${b.n}</div><div class="tb-sub">Étage ${run.floor}/${FLOORS}${run.asc ? ' · 🔥R' + run.asc : ''}</div></div></div>
+        <div class="tb-left"><button class="btn-icon" id="mMenu">☰</button><div><div class="tb-title">${b.n}</div><div class="tb-sub">Étage ${run.floor}/${FLOORS}${run.asc ? ' · 🔥R' + run.asc : ''}${run.weather ? ` · <span class="wchip" id="mWeather">${G.WEATHER[run.weather].ico} ${G.WEATHER[run.weather].n}</span>` : ''}</div></div></div>
         <div class="tb-right"><div class="pill gold">🪙 ${run.gold}</div></div>
       </div>
       <div class="map-party" id="mParty"></div>
       <div class="map-relics">${run.relics.map(r => `<span class="relic-chip" data-r="${r}" title="${G.esc(G.RELICS[r].n)}">${G.RELICS[r].ico}</span>`).join('') || '<span class="muted">Aucune relique</span>'}</div>
       <div class="map-scroll" id="mScroll"><div class="map-inner" style="height:${H}px"><svg class="map-lines" width="100%" height="${H}">${lines}</svg>${nodes}</div></div>
-      <div class="map-bottom"><button class="btn" id="mTeam">👥 Équipe</button><div class="map-legend">⚔️ Combat · 💀 Élite · ❓ Événement · 🩲 Repos · 🛒 Boutique · 💰 Trésor · 👑 Boss</div></div>
+      <div class="map-bottom"><button class="btn" id="mTeam">👥 Équipe</button><div class="map-legend">⚔️ Combat · 💀 Élite · ❓ Événement · 🩲 Repos · 🛒 Boutique · 💰 Trésor · 🎰 Casino · 🗿 Autel · ⚒️ Forge · 🏟️ Arène · 👑 Boss</div></div>
     </div>`);
     G.setScreen(scr, 'fade');
     renderMapParty();
@@ -124,6 +128,7 @@
     G.$$('.relic-chip', scr).forEach(c => c.onclick = () => { const R = G.RELICS[c.dataset.r]; G.toast(`${R.ico} <b>${R.n}</b> — ${R.d}`); });
     G.$('#mTeam').onclick = () => G.partyModal(() => renderMapParty());
     G.$('#mMenu').onclick = () => runMenu();
+    const mw = G.$('#mWeather'); if (mw) mw.onclick = () => G.toast(`${G.WEATHER[run.weather].ico} <b>${G.WEATHER[run.weather].n}</b> — ${G.WEATHER[run.weather].d}`);
   };
   function renderMapParty() {
     const run = G.RUN, box = G.$('#mParty'); if (!box) return;
@@ -152,7 +157,11 @@
       case 'boss': await fight(nd, 'boss'); break;
       case 'secret': await secretRoom(nd); break;
       case 'event': await G.runEvent(); nd.done = true; break;
-      case 'treasure': await treasure(); nd.done = true; break;
+      case 'treasure': await treasure(nd); nd.done = true; break;
+      case 'casino': await casino(); nd.done = true; break;
+      case 'altar': await altar(); nd.done = true; break;
+      case 'forge': await forge(); nd.done = true; break;
+      case 'arena': await arena(nd); break;
       case 'shop': await shop(); nd.done = true; break;
       case 'rest': await rest(); nd.done = true; break;
     }
@@ -199,6 +208,13 @@
     }
     const syn = G.synergies(team.map(p => p.sid));
     const allies = team.map(p => G.unitFromColl(p.sid, run, syn));
+    const W = G.WEATHER[run.weather];
+    if (W) allies.concat(enemies).forEach(u => {
+      if (W.crit) u.crit += W.crit;
+      if (W.dodge) u.f.dodge = (u.f.dodge || 0) + W.dodge;
+      if (W.heal) u.healM *= 1 + W.heal;
+      if (W.ehp && u.side === 'B') { u.maxhp = Math.round(u.maxhp * (1 + W.ehp)); u.hp = u.maxhp; }
+    });
     const title = `${G.BIOMES[biome].n} · ${kind === 'boss' ? '👑 BOSS' : kind === 'elite' ? '💀 Élite' : kind === 'secret' ? '✨ Secret' : '⚔️ Combat'}`;
     const res = await G.startBattle({ allies, enemies, kind, biome, title });
     if (!res.win) return endRun(false);
@@ -213,6 +229,19 @@
   async function secretRoom(nd) {
     const run = G.RUN;
     G.stat('secrets'); run.secretFound = true;
+    const kinds = ['vault', 'ghost', 'shrine', 'zobdore'];
+    if (!G.S.coll.zigounette) kinds.push('zig', 'zig');
+    const kind = G.pick(kinds);
+    if (kind === 'vault') { nd.done = true; return secretVault(); }
+    if (kind === 'ghost') { nd.done = true; return ghostShop(); }
+    if (kind === 'shrine') { nd.done = true; return shrine(); }
+    if (kind === 'zobdore') {
+      const ok = await G.choose('✨ La Salle du Zob Doré', `<div class="event"><div class="ev-spr">${G.speciesSVG('zobdore', 0, { boss: true })}</div><p class="ev-d">Une salle entièrement en or. Au centre, une statue dorée... qui cligne des yeux. « Frappez-moi et je vous couvre d'or. Si vous survivez. »</p><p class="muted center">⚠️ Combat difficile · Récompense : beaucoup d'or et de 💎</p></div>`, ['⚔️ Le frapper', '🏃 Non merci']);
+      if (ok !== 0) { nd.done = true; return; }
+      await fight(nd, 'secret', [G.makeEnemy('zobdore', G.enemyLevel(run, nd.r) + 1, { boss: true })]);
+      if (G.RUN && nd.done) { const g = G.gainGold(150 + run.floor * 40); G.S.gems += 80; G.sfx('rare'); await G.alert('💰 Pluie d\'or !', `<div class="chest">💰</div><p class="center big">🪙 +${g} · 💎 +80</p>`); }
+      return;
+    }
     if (!G.S.coll.zigounette) {
       const ok = await G.choose('✨ Une porte dorée...', `<div class="event"><div class="ev-spr">${G.speciesSVG('zigounette', 0, { silhouette: true })}</div><p class="ev-d">Une porte dorée entrouverte. Ça sent le thé à la bergamote. Une voix distinguée murmure : « Entrez donc... si vous l'osez. »</p><p class="muted center">⚠️ Combat très difficile, mais une récompense SECRÈTE vous attend.</p></div>`, ['🚪 Entrer', '🏃 Passer son chemin']);
       if (ok !== 0) { nd.done = true; return; }
@@ -239,6 +268,7 @@
     let m = 1 + 0.1 * (G.S.upg.gold || 0) + G.runBonus(run, 'gold');
     run.party.forEach(p => { const sp = G.SPECIES[p.sid]; if (sp.ps === 'chance') m += 0.15; });
     if (run.ch.includes('radin')) m *= 0.7;
+    if (run.weather && G.WEATHER[run.weather].gold) m += G.WEATHER[run.weather].gold;
     return m;
   }
   G.gainGold = function (amt) { const run = G.RUN; const g = Math.round(amt * goldMul(run)); run.gold += g; run.stats.gold += g; G.stat('goldEarned', g); return g; };
@@ -308,15 +338,16 @@
     G.save();
   }
 
-  function itemRow(id) {
+  function itemRow(id, lv) {
     const I = G.ITEMS[id], R = G.RARITY[I.r];
-    return `<div class="itemrow r-${I.r}"><div class="ir-ico">${I.ico}</div><div><b style="color:${R.col}">${I.n}</b> <span class="rtag" style="background:${R.col}">${R.n}</span><div class="muted">${G.esc(I.d)}</div><div class="ir-st">${G.itemStats(I)}</div></div></div>`;
+    return `<div class="itemrow r-${I.r}"><div class="ir-ico">${I.ico}${lv ? `<i class="ir-lv">+${lv}</i>` : ''}</div><div><b style="color:${R.col}">${I.n}${lv ? ' +' + lv : ''}</b> <span class="rtag" style="background:${R.col}">${R.n}</span><div class="muted">${G.esc(I.d)}</div><div class="ir-st">${G.itemStats(I, lv)}</div></div></div>`;
   }
   G.itemRow = itemRow;
-  G.itemStats = function (I) {
-    const out = [];
-    if (I.m) for (const k in I.m) out.push(`+${Math.round(I.m[k] * 100)}% ${G.statName(k)}`);
-    if (I.f) for (const k in I.f) out.push(flagName(k, I.f[k]));
+  G.itemStats = function (I, lv) {
+    const out = [], k2 = 1 + 0.2 * (lv || 0);
+    if (I.m) for (const k in I.m) out.push(`+${Math.round(I.m[k] * k2 * 100)}% ${G.statName(k)}`);
+    const ff = G.scaleFlags(I.f, k2);
+    if (ff) for (const k in ff) out.push(flagName(k, ff[k]));
     return out.join(' · ');
   };
   function flagName(k, v) {
@@ -381,8 +412,17 @@
   };
 
   /* ================== TRÉSOR ================== */
-  async function treasure() {
+  async function treasure(nd) {
     const run = G.RUN;
+    if (nd && Math.random() < 0.2) {
+      await G.alert('💰 Un coffre...', '<div class="chest wobble">🧰</div><p class="center">Tu t\'approches du coffre. Il... respire ? Il a des DENTS ?!</p>', 'Oh non.');
+      G.stat('mimics');
+      await fight(nd, 'elite', [G.makeEnemy('mimic', G.enemyLevel(run, nd.r) + 1, { boss: true })]);
+      if (!G.RUN) return;
+      const g = G.gainGold(80 + run.floor * 25); const it = G.rollItem(0.8); G.giveItem(it);
+      await G.alert('🧰 Le Mimic est vaincu !', `<p class="center">Il gardait un vrai trésor dans son ventre :</p><p class="center big">🪙 +${g}</p>${G.itemRow(it)}`);
+      return;
+    }
     const gold = G.gainGold(25 + run.floor * 12);
     const opts = [];
     const rid = G.pick(Object.keys(G.RELICS).filter(k => !run.relics.includes(k)));
@@ -464,13 +504,159 @@
     else { run.party.forEach(p => { p.mods.atk = (p.mods.atk || 0) + 0.06; p.mods.def = (p.mods.def || 0) + 0.06; }); G.sfx('buff'); G.toast('Ommmmm... zob... ommmm.'); }
   }
 
+  /* ================== CASINO ================== */
+  const SLOTS = ['🍆', '🍒', '🔔', '💎', '🩲', '7️⃣'];
+  async function casino() {
+    const run = G.RUN;
+    let spins = 0, msg = 'Bienvenue au Casino du Slip ! Ici, tout le monde repart en caleçon.';
+    while (spins < 5) {
+      const r = await G.choose('🎰 Casino du Slip', `<div class="casino"><div class="cs-keeper">${G.speciesSVG('zigoto', 1)}<div class="bubble-static">${msg}</div></div>
+        <div class="slot"><div class="reel" id="r0">🍆</div><div class="reel" id="r1">🍒</div><div class="reel" id="r2">7️⃣</div></div>
+        <div class="pill gold big">🪙 ${run.gold}</div>
+        <p class="muted center small">3 identiques = x5 · 3 🍆 = x10 · 3 7️⃣ = x20 · 3 💎 = relique · 3 🩲 = objet légendaire · 2 identiques = x1.5<br>Tours restants : ${5 - spins}</p></div>`,
+        [run.gold >= 15 ? '🎰 Miser 15' : '—', run.gold >= 40 ? '🎰 Miser 40' : '—', '🚪 Partir'], (box, close) => {
+          G.$$('.modal-f .btn', box.parentElement).forEach((b, i) => { if (i < 2 && b.textContent === '—') b.disabled = true; });
+        });
+      if (r === 2 || r < 0) break;
+      const bet = r === 0 ? 15 : 40; if (run.gold < bet) break;
+      run.gold -= bet; spins++; G.stat('spins');
+      const w = { '🍆': 18, '🍒': 22, '🔔': 22, '💎': 10, '🩲': 8, '7️⃣': 8 };
+      const res = [G.wpick(w), G.wpick(w), G.wpick(w)];
+      if (Math.random() < 0.12) res[2] = res[1] = res[0];
+      await spinAnim(res);
+      const same3 = res[0] === res[1] && res[1] === res[2], same2 = !same3 && (res[0] === res[1] || res[1] === res[2] || res[0] === res[2]);
+      if (same3 && res[0] === '🩲') { const it = G.randomItemOfRarity('L'); G.giveItem(it); msg = `🩲🩲🩲 SLIP JACKPOT !!! Objet légendaire : ${G.ITEMS[it].ico} ${G.ITEMS[it].n} !`; G.fx.confetti(150); G.sfx('rare'); }
+      else if (same3 && res[0] === '💎') { const k = G.pick(Object.keys(G.RELICS).filter(x => !run.relics.includes(x))); if (k) run.relics.push(k); msg = `💎💎💎 Relique gagnée : ${k ? G.RELICS[k].ico + ' ' + G.RELICS[k].n : 'rien'} !`; G.sfx('rare'); G.fx.confetti(80); }
+      else if (same3) { const m = res[0] === '7️⃣' ? 20 : res[0] === '🍆' ? 10 : 5; run.gold += bet * m; run.stats.gold += bet * m; msg = `${res.join('')} JACKPOT x${m} ! +${bet * m} 🪙 !`; G.sfx('rare'); G.fx.confetti(100); }
+      else if (same2) { const g = Math.round(bet * 1.5); run.gold += g; msg = `Deux pareils ! +${g} 🪙. Pas mal, pas mal.`; G.sfx('coin'); }
+      else { msg = G.pick(['Perdu ! La banque gagne toujours. Surtout ici.', 'Raté ! Encore un petit tour ?', 'Rien. Le slip de la chance n\'est pas avec toi.', 'Perdu. Zigoto rigole très fort.']); G.sfx('miss'); }
+      G.save();
+    }
+  }
+  async function spinAnim(res) {
+    const m = G.h(`<div class="modal-wrap"><div class="modal"><div class="modal-h">🎰 ...</div><div class="modal-b"><div class="slot big"><div class="reel spin" id="s0"></div><div class="reel spin" id="s1"></div><div class="reel spin" id="s2"></div></div></div></div></div>`);
+    G.$('#modals').appendChild(m);
+    const reels = [0, 1, 2].map(i => G.$('#s' + i, m));
+    const iv = setInterval(() => reels.forEach(r => { if (r.classList.contains('spin')) r.textContent = G.pick(SLOTS); }), 70);
+    for (let i = 0; i < 3; i++) { await new Promise(r => setTimeout(r, 450 + i * 250)); reels[i].classList.remove('spin'); reels[i].textContent = res[i]; reels[i].classList.add('stop'); G.sfx('click'); }
+    clearInterval(iv);
+    await new Promise(r => setTimeout(r, 650));
+    m.classList.add('out'); setTimeout(() => m.remove(), 220);
+  }
+
+  /* ================== AUTEL ================== */
+  async function altar() {
+    const run = G.RUN;
+    const i = await G.choose('🗿 Autel du Grand Gland', `<div class="event"><div class="chest">🗿</div><p class="ev-d">Une statue de pierre géante en forme de... oui, voilà. Une inscription : « OFFRE-MOI QUELQUE CHOSE ET JE T'OFFRIRAI QUELQUE CHOSE. PEUT-ÊTRE. »</p></div>`,
+      ['🩸 Offrir 20% des PV de l\'équipe (relique rare+)', run.gold >= 50 ? '🪙 Offrir 50 pièces (beaucoup d\'XP)' : '🪙 (pas assez d\'or)', '🙏 Prier (bénédiction... ou malédiction)', '🚶 Partir']);
+    let res = 'Tu repars. La statue a l\'air déçue.';
+    if (i === 0) {
+      run.party.forEach(p => { if (p.hpPct > 0) p.hpPct = Math.max(0.05, p.hpPct - 0.2); });
+      const pool = Object.keys(G.RELICS).filter(k => !run.relics.includes(k) && G.RELICS[k].r !== 'C');
+      const k = G.pick(pool); if (k) run.relics.push(k);
+      res = k ? `La statue boit ton sang (beurk) et te donne : ${G.RELICS[k].ico} <b>${G.RELICS[k].n}</b> — ${G.RELICS[k].d}` : 'La statue boit ton sang... et ne donne rien. Arnaque.';
+    } else if (i === 1 && run.gold >= 50) {
+      run.gold -= 50; run.party.forEach(p => G.gainXp(p.sid, 90 + run.floor * 70));
+      res = 'Les yeux de la statue s\'illuminent ! Toute l\'équipe gagne beaucoup d\'XP !';
+      for (const p of run.party) await G.perkPrompt(p.sid);
+    } else if (i === 2) {
+      if (Math.random() < 0.6) { run.party.forEach(p => { p.mods.atk = (p.mods.atk || 0) + 0.08; p.mods.crit = (p.mods.crit || 0) + 0.05; }); res = '✨ BÉNÉDICTION ! Toute l\'équipe gagne +8% ATK et +5% critique pour la run.'; G.sfx('rare'); }
+      else { run.party.forEach(p => { if (p.hpPct > 0) p.hpPct = Math.max(0.05, p.hpPct - 0.25); }); res = '💀 MALÉDICTION ! La statue éternue. Toute l\'équipe perd 25% PV. Elle s\'excuse.'; G.sfx('lose'); }
+    }
+    await G.alert('🗿 Autel du Grand Gland', `<p class="ev-res">${res}</p>`, 'Continuer');
+  }
+
+  /* ================== FORGE ================== */
+  G.itemLv = (it) => (it && it.lv) || 0;
+  async function forge() {
+    const run = G.RUN;
+    while (true) {
+      const eq = run.party.map(p => ({ p, it: G.S.coll[p.sid].item && G.S.inv.find(x => x.iid === G.S.coll[p.sid].item) })).filter(x => x.it);
+      const cost = (it) => Math.round((35 + 30 * G.itemLv(it)) * (1 + 0.1 * (run.floor - 1)));
+      const html = `<div class="forge"><div class="chest">⚒️</div><p class="center">Vulcazob, le forgeron, tape sur son enclume avec... sa tête. « J'améliore tes objets ! +1 niveau = +20% d'effets. Max +5. »</p>
+        <div class="pill gold big">🪙 ${run.gold}</div>
+        <div class="ilist">${eq.length ? eq.map(({ p, it }, i) => `<button class="ipick fg" data-i="${i}" ${G.itemLv(it) >= 5 || run.gold < cost(it) ? 'disabled' : ''}>${G.itemRow(it.id, G.itemLv(it))}<span class="iown">${G.esc(G.formName(p.sid, G.S.coll[p.sid].stage))} · ${G.itemLv(it) >= 5 ? 'MAX' : '🪙 ' + cost(it)}</span></button>`).join('') : '<p class="muted center">Aucun objet équipé sur l\'équipe. Équipe des objets depuis le Bitedex au QG !</p>'}</div>
+        <button class="btn" id="fgRand" ${run.gold < 70 ? 'disabled' : ''}>🎲 Forger un objet au hasard (🪙 70)</button></div>`;
+      const r = await G.choose('⚒️ Forge de Vulcazob', html, ['Partir'], (box, close) => {
+        G.$$('.fg', box).forEach(b => b.onclick = () => close('up' + b.dataset.i));
+        G.$('#fgRand', box).onclick = () => close('rand');
+      });
+      if (typeof r !== 'string') break;
+      if (r === 'rand') { if (run.gold < 70) continue; run.gold -= 70; const it = G.rollItem(0.5); G.giveItem(it); G.sfx('coin'); G.toast(`⚒️ Forgé : ${G.ITEMS[it].ico} <b>${G.ITEMS[it].n}</b> (ajouté au sac)`); continue; }
+      const { it } = eq[+r.slice(2)]; const c = cost(it);
+      if (run.gold < c || G.itemLv(it) >= 5) continue;
+      run.gold -= c; it.lv = G.itemLv(it) + 1; G.stat('forges');
+      G.sfx('level'); G.fx.burst(innerWidth / 2, innerHeight / 2, { color: ['#ffb627', '#fff', '#ff6a3d'], n: 40, shape: 'star' });
+      G.toast(`⚒️ ${G.ITEMS[it.id].ico} ${G.ITEMS[it.id].n} passe à <b>+${it.lv}</b> !`); G.save();
+    }
+  }
+
+  /* ================== ARÈNE ================== */
+  async function arena(nd) {
+    const run = G.RUN;
+    const pool = G.SPECIES_LIST.filter(s => !s.secret && (s.r === 'E' || s.r === 'L'));
+    const champ = G.pick(pool);
+    const i = await G.choose('🏟️ Arène des Champions', `<div class="event"><div class="ev-spr">${G.speciesSVG(champ.id, 1)}</div><p class="ev-d">La foule hurle ! Le champion <b>${G.esc(champ.n)}</b> t'attend au centre de l'arène, huilé et menaçant. « Bats-moi en duel contre toute ton équipe. Ce sera rapide. »</p><p class="muted center">⚠️ Champion d'élite très puissant · Récompense : relique épique+, objet rare+ et beaucoup d'or</p></div>`, ['⚔️ Combattre', '🏃 Fuir sous les huées']);
+    if (i !== 0) { nd.done = true; G.toast('La foule te lance des tomates. Et des chaussettes.'); return; }
+    const c = G.makeEnemy(champ.id, G.enemyLevel(run, nd.r) + 3, { elite: true });
+    c.maxhp = Math.round(c.maxhp * 1.3); c.hp = c.maxhp; c.name = '🏆 Champion ' + c.name;
+    await fight(nd, 'elite', [c]);
+    if (!G.RUN) return;
+    G.stat('arenas');
+    const g = G.gainGold(70 + run.floor * 20); const it = G.rollItem(1); G.giveItem(it);
+    await G.alert('🏟️ VICTOIRE DANS L\'ARÈNE !', `<p class="center">La foule t'acclame ! Des slips volent dans les airs !</p><p class="center big">🪙 +${g}</p>${G.itemRow(it)}`, 'Saluer la foule');
+    await relicChoice(1);
+  }
+
+  /* ================== SALLES SECRÈTES ================== */
+  async function secretVault() {
+    const run = G.RUN;
+    const pool = G.shuffle(Object.keys(G.RELICS).filter(k => !run.relics.includes(k) && G.RELICS[k].r !== 'C')).slice(0, 4);
+    G.sfx('rare');
+    await G.alert('✨ La Chambre Forte Dorée', '<div class="chest">🏦</div><p class="center">Une porte secrète cachée derrière un vieux slip. Derrière : une chambre forte remplie de reliques ! Tu peux en prendre DEUX.</p>', 'Ouaaah');
+    for (let n = 0; n < 2; n++) {
+      const left = pool.filter(k => !run.relics.includes(k)); if (!left.length) break;
+      const i = await G.choose(`✨ Relique ${n + 1}/2`, `<div class="relic-pick">${left.map(k => { const R = G.RELICS[k]; return `<div class="rp r-${R.r}"><div class="rp-ico">${R.ico}</div><b style="color:${G.RARITY[R.r].col}">${R.n}</b><span>${R.d}</span></div>`; }).join('')}</div>`, left.map(k => G.RELICS[k].ico + ' ' + G.RELICS[k].n));
+      if (left[i]) run.relics.push(left[i]);
+    }
+    G.gainGold(60);
+  }
+  async function ghostShop() {
+    const offers = [
+      { id: G.randomItemOfRarity('L'), p: 280 }, { id: G.randomItemOfRarity('E'), p: 140 }, { id: G.randomItemOfRarity('E'), p: 140 },
+    ];
+    let msg = 'Bouuuh... Je suis le Marchand Fantôme. Je n\'accepte que les GEMMES 💎. L\'or, c\'est pour les vivants.';
+    while (true) {
+      const r = await G.choose('👻 Le Marchand Fantôme', `<div class="shop"><div class="shop-keeper"><div class="ghost-ico">👻</div><div class="bubble-static">${msg}</div></div><div class="pill big">💎 ${G.S.gems}</div>
+        <div class="shop-list">${offers.map((o, i) => { const I = G.ITEMS[o.id]; return `<button class="shop-it ${o.sold ? 'sold' : ''}" data-i="${i}" ${o.sold ? 'disabled' : ''}><span class="si-ico">${I.ico}</span><span class="si-txt"><b style="color:${G.RARITY[I.r].col}">${I.n}</b><small>${G.itemStats(I)}</small></span><span class="si-p">${o.sold ? 'VENDU' : '💎' + o.p}</span></button>`; }).join('')}</div></div>`, ['Partir'], (box, close) => {
+        G.$$('.shop-it', box).forEach(b => b.onclick = () => close('b' + b.dataset.i));
+      });
+      if (typeof r !== 'string') break;
+      const o = offers[+r.slice(1)];
+      if (G.S.gems < o.p) { msg = 'Pas assez de gemmes, mortel... Bouuuh.'; G.sfx('miss'); continue; }
+      G.S.gems -= o.p; o.sold = true; G.giveItem(o.id); G.sfx('rare'); msg = 'Il est à toi... pour l\'éterniiiité.'; G.save();
+    }
+  }
+  async function shrine() {
+    const run = G.RUN;
+    const alive = run.party.filter(p => G.S.coll[p.sid].stars < 5);
+    const i = await G.choose('✨ Sanctuaire du Gland Sacré', `<div class="event"><div class="chest">⛩️</div><p class="ev-d">Un sanctuaire baigné de lumière dorée. Une voix céleste : « Choisis, ô zob : la FORCE ÉTERNELLE pour un compagnon, ou le REPOS pour tous. »</p></div>`,
+      [alive.length ? '⭐ +1 étoile permanente à un compagnon' : '⭐ (tous à 5 étoiles)', '💚 Soin complet + résurrection de toute l\'équipe']);
+    if (i === 0 && alive.length) {
+      const j = await G.choose('Qui reçoit l\'étoile ?', `<div class="cgrid sm">${alive.map(p => G.cardHTML(p.sid)).join('')}</div>`, [], (box, close) => {
+        G.$$('.ccard', box).forEach(c => c.onclick = () => close(c.dataset.sid));
+      });
+      const e = G.S.coll[j]; if (e) { e.stars = Math.min(5, e.stars + 1); G.sfx('rare'); G.fx.confetti(60); G.toast(`⭐ ${G.formName(j, e.stage)} passe à ${e.stars} étoiles !`, 'gold'); G.save(); }
+    } else { run.party.forEach(p => { p.hpPct = 1; }); G.sfx('heal'); G.toast('Lumière divine ! Toute l\'équipe est en pleine forme.'); }
+  }
+
   /* ================== ÉTAGE SUIVANT / FIN ================== */
   async function nextFloor() {
     const run = G.RUN;
     G.statMax('maxFloor', run.floor + 1 > FLOORS ? FLOORS : run.floor + 1);
     if (run.floor >= FLOORS) return endRun(true);
     run.floor++;
-    run.map = genMap(run.floor); run.pos = null;
+    run.map = genMap(run.floor); run.pos = null; run.weather = rollWeather(run.floor);
     run.party.forEach(p => { p.hpPct = p.hpPct <= 0 ? 0.25 : Math.min(1, p.hpPct + 0.25); });
     G.save(true);
     G.floorIntro(() => G.mapScreen());

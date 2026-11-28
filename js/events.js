@@ -107,6 +107,77 @@
         { l: '🧘 Méditer longtemps', f: () => { const p = G.pick(alivePM()); mod(p, 'atk', 0.1); mod(p, 'def', 0.1); mod(p, 'hp', 0.1); return `${nm(p)} atteint l'illumination. +10% ATK, DÉF et PV. Il lévite un peu.`; } },
         { l: '😤 Trop long, on y va', f: () => '« Impatient tu es. Mou tu resteras. » Vexant.' },
       ] },
+    { t: 'Le Speed-Dating des Zobs', sp: 'vergette', d: "Une salle tamisée, des bougies, une musique romantique. Une pancarte : « Speed-Dating : 3 minutes pour trouver l'amour. Ou un allié. »",
+      o: [
+        { l: '💘 Envoyer le plus charmant', f: () => { const p = G.pick(alivePM()); mod(p, 'atk', 0.07); mod(p, 'spd', 0.07); return `${nm(p)} revient avec un numéro de téléphone et une confiance en soi démesurée. +7% ATK et VIT !`; } },
+        { l: '🙈 Envoyer le plus timide', f: () => { if (Math.random() < 0.5) { xpAll(70); return 'Il a bégayé pendant 3 minutes. Mais l\'autre a trouvé ça mignon ! Toute l\'équipe est émue (+XP).'; } return 'Il s\'est caché sous la table pendant 3 minutes. Personne n\'a rien remarqué.'; } },
+      ] },
+    { t: 'Le Contrôle Fiscal', sp: 'prepuce', d: "« Bonjour, Inspection des Bourses. Vous avez déclaré tout cet or ? » Un inspecteur à lunettes ouvre une mallette pleine de formulaires.",
+      o: [
+        { l: '💸 Payer 30% de son or', f: () => { const t = Math.round(R().gold * 0.3); R().gold -= t; xpAll(30); return `Tu paies ${t} 🪙. L'inspecteur repart satisfait. Ta conscience est propre (+un peu d'XP).`; } },
+        { l: '📝 Remplir les formulaires', f: () => { if (Math.random() < 0.5) { const g = G.gainGold(40); return `Tu trouves une niche fiscale ! Remboursement : +${g} 🪙 !`; } hurtAll(0.15); return 'Formulaire 47-B, annexe 12, sous-section Z... Tout le monde a mal à la tête (-15% PV).'; } },
+        { l: '🏃 Fuir avec la caisse', f: () => { if (Math.random() < 0.6) return 'Tu cours plus vite qu\'un inspecteur. Facile.'; R().gold = Math.round(R().gold * 0.5); return 'Il court très vite, en fait. Amende : la moitié de ton or.'; } },
+      ] },
+    { t: 'La Télé-Réalité', sp: 'trique', d: "Des caméras partout ! « Bienvenue dans LES ZOBS DE L'AMOUR, saison 12 ! Tu veux participer ? Tout le monde te regarde ! »",
+      o: [
+        { l: '📺 Participer', f: () => { const r = Math.random(); if (r < 0.4) { const g = G.gainGold(80); R().party.forEach(p => mod(p, 'crit', 0.05)); return `Tu deviens la star de la saison ! +${g} 🪙 de sponsors et +5% critique pour tous.`; } if (r < 0.75) { xpAll(50); return 'Tu termines 3e. Une carrière d\'influenceur commence. (+XP)'; } hurtAll(0.15); return 'Éliminé au premier épisode après une dispute sur la vaisselle. Humiliant. -15% PV.'; } },
+        { l: '🙅 Refuser poliment', f: () => 'Le producteur pleure. Tu repars dignement.' },
+      ] },
+    { t: 'Le Chirurgien Esthétique', sp: 'pinocchibre', d: "« Docteur Bistouri, pour vous servir ! Un petit lifting ? Une nouvelle personnalité ? Promotion du jour : 35 pièces ! »",
+      o: [
+        { l: '🎭 Nouvelle personnalité (35 🪙)', req: () => R().gold >= 35, f: () => { R().gold -= 35; const p = G.pick(R().party); const e = G.S.coll[p.sid]; const old = G.NATURES[e.nature].n; e.nature = G.ri(0, G.NATURES.length - 1); G.save(); return `${nm(p)} passe de « ${old} » à « ${G.NATURES[e.nature].n} » (${G.NATURES[e.nature].d}). PERMANENT !`; } },
+        { l: '💉 Lifting gratuit', f: () => { const p = G.pick(alivePM()); if (Math.random() < 0.5) { mod(p, 'hp', 0.12); return `${nm(p)} est resplendissant ! +12% PV max.`; } mod(p, 'spd', -0.05); return `${nm(p)} ne peut plus fermer les yeux. -5% VIT. Il voit tout, tout le temps.`; } },
+      ] },
+    { t: 'Le Djinn de la Lampe', sp: 'phallusdivin', d: "Tu frottes une vieille lampe. POUF ! Un djinn bleu apparaît : « Un vœu, un seul ! Et attention, je suis un peu sourd. »",
+      o: [
+        { l: '💰 « Je veux de l\'or ! »', f: () => { if (Math.random() < 0.5) { const g = G.gainGold(120); return `« De l'or ? Voilà ! » +${g} 🪙 !`; } healAll(0.3); return '« De l\'eau ? Voilà ! » Il te noie dans l\'eau fraîche. Au moins, tout le monde est soigné (+30%).'; } },
+        { l: '💪 « Je veux être fort ! »', f: () => { if (Math.random() < 0.5) return 'Vœu exaucé : ' + relic('R'); R().party.forEach(p => mod(p, 'def', 0.08)); return '« Être FORT ? Ah, FORT comme un fromage ? » Tout le monde sent fort... et devient plus résistant (+8% DÉF).'; } },
+      ] },
+    { t: 'L\'Assureur Ambulant', sp: 'tetedenoeud', d: "« Assurance Tout-Zob ! En cas de mort, on vous rembourse... la mort ! 45 pièces, et vous dormez tranquille ! »",
+      o: [
+        { l: '📄 Signer (45 🪙)', req: () => R().gold >= 45, f: () => { R().gold -= 45; if (!R().relics.includes('bouee')) { R().relics.push('bouee'); return 'Contrat signé ! Tu reçois 🦆 <b>Bouée Canard</b> : chaque allié survit une fois par combat à un coup fatal.'; } return 'Tu es déjà assuré. Il prend quand même ton argent. Classique.'; } },
+        { l: '🙄 Lire les petites lignes', f: () => { xpAll(35); return 'Tu lis les 400 pages. Tu as appris beaucoup de choses inutiles (+XP).'; } },
+      ] },
+    { t: 'Le Concours de Beauté', sp: 'boutdchou', d: "« MISS ZOB 2026 ! Le plus beau zob de Slipland gagne la couronne et des gemmes ! » Le jury te fixe.",
+      o: [
+        { l: '👑 Présenter le plus rare', f: () => { const best = R().party.slice().sort((a, b) => G.RARITY[G.SPECIES[b.sid].r].ord - G.RARITY[G.SPECIES[a.sid].r].ord)[0]; const ord = G.RARITY[G.SPECIES[best.sid].r].ord; if (Math.random() < 0.25 + ord * 0.15) { G.S.gems += 40; return `${nm(best)} remporte la couronne ! +40 💎 ! Il pleure de joie dans son écharpe.`; } return `${nm(best)} termine 2e derrière un Morpion. Le jury était acheté.`; } },
+        { l: '🤡 Présenter le plus moche', f: () => { G.gainGold(30); return 'Prix spécial du jury : « Le plus courageux ». +30 🪙.'; } },
+      ] },
+    { t: 'Le Chat Errant', sp: 'paf', d: "Un chat tout mignon miaule au milieu du couloir. Paf grogne. Le chat le regarde avec mépris.",
+      o: [
+        { l: '🐱 Le caresser', f: () => { if (Math.random() < 0.55) return 'Il ronronne et te laisse un cadeau : ' + relic(); const p = G.pick(alivePM()); p.hpPct = Math.max(0.05, p.hpPct - 0.2); return `GRIFFURE ! ${nm(p)} perd 20% PV. Le chat s'en va, satisfait.`; } },
+        { l: '🥛 Lui donner du lait', f: () => { healAll(0.15); return 'Le chat boit, puis s\'endort sur ton équipe. Moment de paix (+15% PV).'; } },
+      ] },
+    { t: 'La Grève des Zobs', sp: 'engin', d: "Un piquet de grève bloque le passage. « ON VEUT DES PAUSES CALEÇON PLUS LONGUES ! » scandent des zobs syndiqués.",
+      o: [
+        { l: '✊ Rejoindre la grève', f: () => { healAll(0.35); return 'Solidarité ! Toute l\'équipe fait une pause de 3 heures (+35% PV). Les revendications sont acceptées.'; } },
+        { l: '🍩 Leur offrir des beignets (25 🪙)', req: () => R().gold >= 25, f: () => { R().gold -= 25; xpAll(80); return 'Ils te laissent passer et t\'apprennent leurs techniques de combat syndical (+beaucoup d\'XP).'; } },
+      ] },
+    { t: 'L\'Influenceur', sp: 'bigorneau', d: "« Salut la team ! Une petite photo pour mes 3 millions d'abonnés ? Dis \"ZOB\" ! »",
+      o: [
+        { l: '📸 Prendre la pose', f: () => { if (Math.random() < 0.6) { G.S.gems += 25; return 'La photo devient virale ! 2 millions de likes. Les sponsors t\'envoient +25 💎 !'; } return 'Tu avais les yeux fermés. La photo fait 3 likes, dont celui de ta mère.'; } },
+        { l: '🚫 « Pas de photos ! »', f: () => { R().party.forEach(p => mod(p, 'def', 0.04)); return 'Tu gardes ton mystère. Tout le monde se sent un peu plus solide (+4% DÉF).'; } },
+      ] },
+    { t: 'Le Grimoire Interdit', sp: 'glandalf', d: "Un livre poussiéreux enchaîné à un pupitre : « LES MISÉRABITES — Tome Interdit ». Il chuchote des choses étranges.",
+      o: [
+        { l: '📖 Le lire', f: () => { const p = G.pick(alivePM()); mod(p, 'atk', 0.15); mod(p, 'hp', -0.08); return `${nm(p)} lit le grimoire. Ses yeux brillent d'un savoir interdit. +15% ATK, -8% PV max. Il parle en alexandrins maintenant.`; } },
+        { l: '🔥 Le brûler', f: () => 'Le livre hurle en brûlant. Il laisse dans les cendres : ' + relic() },
+      ] },
+    { t: 'Le Banquet Royal', sp: 'zboub', d: "Une table immense couverte de nourriture. Un panneau : « Buffet à volonté, offert par le Roi Slip ». Tout le monde salive.",
+      o: [
+        { l: '🍗 Tout manger', f: () => { R().party.forEach(p => { p.hpPct = p.hpPct > 0 ? 1 : p.hpPct; mod(p, 'spd', -0.04); }); return 'Festin ! Toute l\'équipe est soignée à 100%... mais un peu lourde (-4% VIT).'; } },
+        { l: '🥗 Manger raisonnablement', f: () => { healAll(0.4); return 'Une salade et un yaourt. Sage et léger (+40% PV).'; } },
+      ] },
+    { t: 'Le Portail Dimensionnel', sp: 'astrobite', d: "Un portail tourbillonnant s'ouvre dans le mur. De l'autre côté : un univers où les zobs sont... carrés ?!",
+      o: [
+        { l: '🌀 Le traverser', f: () => { const r = Math.random(); if (r < 0.35) return 'Tu reviens avec un souvenir d\'une autre dimension : ' + relic('E'); if (r < 0.7) { xpAll(100); return 'Tu passes 10 ans dans l\'autre dimension, mais seulement 3 secondes ici. Énorme XP !'; } hurtAll(0.25); return 'Être carré, ça fait MAL. Tout le monde ressort cabossé (-25% PV).'; } },
+        { l: '🧱 Le refermer', f: () => 'Tu bouches le portail avec un vieux matelas. Problème réglé.' },
+      ] },
+    { t: 'La Machine à Cloner', sp: 'chibrator', d: "« BIP. MACHINE À CLONER. INSÉREZ UN SPÉCIMEN. BIP. » Un tube de verre s'ouvre en sifflant.",
+      o: [
+        { l: '🧬 Insérer un compagnon', f: () => { const p = G.pick(R().party); const e = G.S.coll[p.sid]; if (Math.random() < 0.55 && e.stars < 5) { e.stars++; G.save(); return `BIP ! Le clone fusionne avec l'original ! ${nm(p)} gagne une ⭐ étoile PERMANENTE (${e.stars}/5) !`; } mod(p, 'def', -0.05); return `ERREUR. Le clone est sorti à l'envers et s'est enfui. ${nm(p)} est traumatisé (-5% DÉF).`; } },
+        { l: '🔧 La démonter pour les pièces', f: () => { const g = G.gainGold(45); return `Tu revends les pièces détachées : +${g} 🪙. BIP... biiip... bi.`; } },
+      ] },
   ];
   G.EVENTS = EVENTS;
 

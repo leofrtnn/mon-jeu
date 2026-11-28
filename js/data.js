@@ -651,6 +651,20 @@ window.G = window.G || {};
       bg: ['#05030f', '#1a1046', '#4a2a9a'], acc: '#e6c3ff', deco: 'stars' },
   ];
 
+  /* ---------- MÉTÉO DES ÉTAGES ---------- */
+  G.WEATHER = {
+    calme:      { n: 'Temps Calme', ico: '☀️', d: 'Rien de spécial. Profitez-en, ça ne durera pas.' },
+    inondation: { n: 'Inondation de Lessive', ico: '🌊', d: 'Attaques Glacées +25%, Brûlantes -20%.', el: { FROID: 1.25, CHAUD: 0.8 } },
+    canicule:   { n: 'Canicule Torride', ico: '🥵', d: 'Attaques Brûlantes +25%, Glacées -20%.', el: { CHAUD: 1.25, FROID: 0.8 } },
+    pousse:     { n: 'Pousse de Poils', ico: '🌿', d: 'Attaques Poilues +25%. Ça gratte.', el: { POILU: 1.25 } },
+    alignement: { n: 'Alignement des Bourses', ico: '🪐', d: 'Attaques Cosmiques et Gluantes +20%.', el: { COSMIQUE: 1.2, GLUANT: 1.2 } },
+    pleinelune: { n: 'Pleine Lune', ico: '🌕', d: 'Tout le monde a +10% de critique. Les zobs hurlent.', crit: 0.1 },
+    brouillard: { n: 'Brouillard de Déo', ico: '🌫️', d: 'Tout le monde a +10% d\'esquive. On ne voit rien.', dodge: 0.1 },
+    ruee:       { n: 'Ruée vers l\'Or', ico: '🪙', d: '+40% d\'or, mais les ennemis ont +15% PV.', gold: 0.4, ehp: 0.15 },
+    happyhour:  { n: 'Happy Hour', ico: '🍹', d: 'Soins +30% pour tout le monde. Santé !', heal: 0.3 },
+  };
+  G.weatherMul = (w, el) => { const W = G.WEATHER[w]; return (W && W.el && W.el[el]) || 1; };
+
   /* ---------- OBJETS (équipement permanent) ---------- */
   G.ITEMS = {
     slip:       { n: 'Slip Kangourou', r: 'C', ico: '🩲', d: 'Il a vécu. Beaucoup vécu.', m: { hp: 0.1 } },

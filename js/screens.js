@@ -178,7 +178,7 @@
         <div class="dt-sec"><div class="dt-h">Passif</div><p><b>${P.n}</b> — ${P.d}</p></div>
         <div class="dt-sec"><div class="dt-h">Compétences</div>${sp.sk.map((k, i) => { const S = G.SKILLS[k]; return `<div class="dt-sk"><b>${i === 0 ? '🔸' : '🔹'} ${S.n}</b>${S.cd ? `<span class="muted"> · recharge ${S.cd}</span>` : '<span class="muted"> · base</span>'}<br><small>${S.d}</small></div>`; }).join('')}</div>
         <div class="dt-sec"><div class="dt-h">Talents</div><div class="dt-perks">${G.PERK_LEVELS.map((lv, i) => { const pk = e.perks[i]; return pk ? `<div class="pk on"><small>Niv.${lv}</small><b>${G.PERKS[pk].n}</b><span>${G.PERKS[pk].d}</span></div>` : `<div class="pk ${e.lvl >= lv ? 'ready' : ''}" ${e.lvl >= lv ? 'data-perk="1"' : ''}><small>Niv.${lv}</small><b>${e.lvl >= lv ? '🌟 Choisir !' : '🔒'}</b></div>`; }).join('')}</div></div>
-        <div class="dt-sec"><div class="dt-h">Équipement</div>${I ? `<div class="dt-item">${G.itemRow(it.id)}<button class="btn-mini" id="dtUneq">Retirer</button></div>` : '<p class="muted">Aucun objet équipé.</p>'}<button class="btn" id="dtEq">🎒 ${I ? 'Changer' : 'Équiper'} un objet</button></div>
+        <div class="dt-sec"><div class="dt-h">Équipement</div>${I ? `<div class="dt-item">${G.itemRow(it.id, it.lv)}<button class="btn-mini" id="dtUneq">Retirer</button></div>` : '<p class="muted">Aucun objet équipé.</p>'}<button class="btn" id="dtEq">🎒 ${I ? 'Changer' : 'Équiper'} un objet</button></div>
         <div class="dt-sec"><div class="dt-h">Évolution</div>${evoBlock}</div>
         <div class="dt-sec"><p class="dt-desc">${G.esc(sp.d)}</p><p class="dt-quote">« ${G.esc(sp.q[0])} »</p></div>`;
       G.$('.dt-close', d).onclick = close;
@@ -214,7 +214,7 @@
 
   G.itemPicker = function (sid, done) {
     const inv = G.S.inv.slice().sort((a, b) => G.RARITY[G.ITEMS[b.id].r].ord - G.RARITY[G.ITEMS[a.id].r].ord);
-    G.choose('🎒 Choisir un objet', inv.length ? `<div class="ilist">${inv.map(it => { const own = G.itemOwner(it.iid); return `<button class="ipick" data-iid="${it.iid}">${G.itemRow(it.id)}${own ? `<span class="iown">Équipé : ${G.esc(G.formName(own, G.S.coll[own].stage))}</span>` : ''}</button>`; }).join('')}</div>` : '<p class="center muted">Ton sac est vide. Trouve des objets dans les donjons !</p>', ['Annuler'], (box, close) => {
+    G.choose('🎒 Choisir un objet', inv.length ? `<div class="ilist">${inv.map(it => { const own = G.itemOwner(it.iid); return `<button class="ipick" data-iid="${it.iid}">${G.itemRow(it.id, it.lv)}${own ? `<span class="iown">Équipé : ${G.esc(G.formName(own, G.S.coll[own].stage))}</span>` : ''}</button>`; }).join('')}</div>` : '<p class="center muted">Ton sac est vide. Trouve des objets dans les donjons !</p>', ['Annuler'], (box, close) => {
       G.$$('.ipick', box).forEach(b => b.onclick = () => {
         const iid = +b.dataset.iid, own = G.itemOwner(iid);
         if (own) G.S.coll[own].item = null;
@@ -322,12 +322,12 @@
     const val = { C: 3, R: 8, E: 20, L: 50, M: 120 };
     const inv = G.S.inv.slice().sort((a, b) => G.RARITY[G.ITEMS[b.id].r].ord - G.RARITY[G.ITEMS[a.id].r].ord);
     const scr = G.h(`<div class="screen page">${G.biomeBG(3)}${G.topbar('🎒 Sac')}
-      <div class="page-b">${inv.length ? `<p class="muted center">Touche un objet pour l'équiper ou le recycler en Poils d'Or.</p><div class="ilist">${inv.map(it => { const own = G.itemOwner(it.iid); return `<button class="ipick" data-iid="${it.iid}">${G.itemRow(it.id)}${own ? `<span class="iown">⚡ ${G.esc(G.formName(own, G.S.coll[own].stage))}</span>` : ''}</button>`; }).join('')}</div>` : '<div class="empty-big">🎒<p>Ton sac est vide.<br>Les objets se trouvent dans les donjons (élites, boss, trésors, boutiques) !</p></div>'}
+      <div class="page-b">${inv.length ? `<p class="muted center">Touche un objet pour l'équiper ou le recycler en Poils d'Or.</p><div class="ilist">${inv.map(it => { const own = G.itemOwner(it.iid); return `<button class="ipick" data-iid="${it.iid}">${G.itemRow(it.id, it.lv)}${own ? `<span class="iown">⚡ ${G.esc(G.formName(own, G.S.coll[own].stage))}</span>` : ''}</button>`; }).join('')}</div>` : '<div class="empty-big">🎒<p>Ton sac est vide.<br>Les objets se trouvent dans les donjons (élites, boss, trésors, boutiques) !</p></div>'}
       <div class="card-p"><h3>📦 Catalogue des objets</h3><div class="ilist">${Object.keys(G.ITEMS).map(k => `<div class="${G.S.inv.some(i => i.id === k) ? '' : 'dim'}">${G.itemRow(k)}</div>`).join('')}</div></div></div></div>`);
     G.setScreen(scr, 'fade'); G.bindBack(scr);
     G.$$('.ipick', scr).forEach(b => b.onclick = async () => {
       const iid = +b.dataset.iid, it = G.S.inv.find(i => i.iid === iid), I = G.ITEMS[it.id];
-      const i = await G.choose(I.ico + ' ' + I.n, G.itemRow(it.id), ['🧩 Équiper sur...', `♻️ Recycler (+${val[I.r]} 🧔)`, 'Annuler']);
+      const i = await G.choose(I.ico + ' ' + I.n, G.itemRow(it.id, it.lv), ['🧩 Équiper sur...', `♻️ Recycler (+${val[I.r]} 🧔)`, 'Annuler']);
       if (i === 0) {
         const owned = Object.keys(G.S.coll);
         G.choose('Équiper sur qui ?', `<div class="cgrid sm">${owned.map(s => G.cardHTML(s)).join('')}</div>`, ['Annuler'], (box, close) => {

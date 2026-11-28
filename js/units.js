@@ -67,7 +67,7 @@
     const m = {}, f = {};
     const nat = G.NATURES[e.nature || 0]; if (nat) { G.addMods(m, nat.m); G.addMods(f, nat.f); }
     const P = G.PASSIVES[sp.ps]; if (P) G.addMods(f, P.f);
-    if (e.item) { const it = G.S.inv.find(i => i.iid === e.item); const I = it && G.ITEMS[it.id]; if (I) { G.addMods(m, I.m); G.addMods(f, I.f); } }
+    if (e.item) { const it = G.S.inv.find(i => i.iid === e.item); const I = it && G.ITEMS[it.id]; if (I) { const k = 1 + 0.2 * (it.lv || 0); G.addMods(m, I.m, k); G.addMods(f, G.scaleFlags(I.f, k)); } }
     (e.perks || []).forEach(pk => { const PK = G.PERKS[pk]; if (PK) { G.addMods(m, PK.m); G.addMods(f, PK.f); } });
     if (ctx.global) { G.addMods(m, ctx.global.m); G.addMods(f, ctx.global.f); }
     if (ctx.syn) ctx.syn.forEach(s => G.addMods(m, s.m));
@@ -85,6 +85,7 @@
     };
     return out;
   };
+  G.scaleFlags = (f, k) => { if (!f) return f; const o = {}; for (const key in f) o[key] = ['tenace', 'cdr', 'poisonImm', 'vengeance'].includes(key) ? f[key] : f[key] * k; return o; };
   G.power = (s) => Math.round(s.hp * 0.25 + s.atk * 2.2 + s.def * 1.2 + s.spd * 0.6 + s.crit * 200);
 
   /* Skills d'une forme (puissance augmente avec l'évolution) */
