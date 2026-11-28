@@ -415,7 +415,7 @@ export class DisplayBuffer {
       }
       if (tkIK) { d._ik = tkIK; }
       else if (kick) { d._ik = ikOf(kick.g, IK.kick.rise, IK.kick.fall, (kick.g.style?.foot || d.kickFoot) === 'L' ? 0 : 1); d._ik.wy = 0; if (d._rel && d._rel.gid === kick.g.id && d._ik.at) d._ik.at = { ...d._rel.at }; }   // (frappe : orientation du moteur)
-      else if (touch) { d._ik = ikOf(touch.g, IK.touch.rise, IK.touch.fall, null); d._ik.turn = TURN; }   // (la jambe la plus proche du ballon : le pied de touche du moteur suit la foulée)
+      else if (touch) { d._ik = ikOf(touch.g, IK.touch.rise, IK.touch.fall, null); d._ik.turn = touch.g.kind === SKILL6 ? null : TURN; }   // (6d-C) geste technique : l'orientation est celle du geste, pas de pivot ajouté   // (la jambe la plus proche du ballon : le pied de touche du moteur suit la foulée)
       else if (air && !air.ctrl && air.g.tContact != null && air.g.tContact <= simNow) {
         // Contact de la tête (ou d'une autre partie du corps) pendant un saut : le corps se porte vers le ballon au contact.
         d._ik = ikOf(air.g, IK.air.rise, IK.air.fall, null); d._ik.part = ['tête', 'poitrine', 'cuisse'].includes(air.g.cPart) ? air.g.cPart : 'tête'; d._ik.turn = TURN;
