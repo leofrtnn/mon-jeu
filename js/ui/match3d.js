@@ -3615,7 +3615,7 @@ export class Match3D {
       const tEnd = Math.max(endE ?? g.t0 + dur, g.t0 + dur);
       if (S.length < 2 || S[0].t > g.t0 - 0.3 || S[S.length - 1].t < tEnd + 0.4) { rec.cut = true; out.push(rec); continue; }
       const P3 = e.p3; P3._sm = null;
-      let dispOn = null, dispOff = null, wrong = 0, wrongMax = 0, run = 0, phase = 0, after = 0, prevP = null, prevR = null, jump = 0, jN = 0, jInfo = null, prevIK = null, minFoot = 9, fake = [], pen = 0, n = 0;
+      let dispOn = null, dispOff = null, wrong = 0, wrongMax = 0, run = 0, phase = 0, after = 0, prevP = null, prevR = null, jump = 0, jN = 0, jInfo = null, prevIK = null, prevFi = null, jl = [], minFoot = 9, fake = [], pen = 0, n = 0;
       const atC = cs.map(() => null), shownKind = new Set();
       for (let t = g.t0 - 0.3; t <= tEnd + 0.4; t += fr) {
         if (!D6.sample(mode, t)) break; const p = D6.disp.get(g.pid); if (!p) break; const B = D6.ballN;
@@ -3638,17 +3638,20 @@ export class Match3D {
         if (t >= g.t0 && t <= tEnd + 0.2 && df < 0.02 && !mine.some((tc) => Math.abs(tc - t) <= 0.05)) fake.push(+(t - g.t0).toFixed(3));
         if (df < -0.03) pen++;
         const P = pts(P3).map((o) => o.getWorldPosition(new V3())), R = P3.root.position.clone();
+        // (diagnostic des sauts de pose) état de la cinématique inverse et chevilles dans le repère du joueur
+        const fiOf = () => ({ ik: p._ik ? { w: +(p._ik.w || 0).toFixed(2), reach: p._ik.reach || null, leg: p._ik.legUsed ?? null, lunge: +(p._ik.lunge || 0).toFixed(2), dtc: +(p._ik.dtc ?? 0).toFixed(3), gid: p._ik.gid ?? null } : null,
+          an: [0, 1].map((i) => { const q = P3.root.worldToLocal(foot(P3, i)); return [+q.x.toFixed(2), +q.y.toFixed(2), +q.z.toFixed(2)]; }), ball: (() => { const q = P3.root.worldToLocal(C.clone()); return [+q.x.toFixed(2), +q.y.toFixed(2), +q.z.toFixed(2)]; })(), sm: !!p._skMiss, skill: on ? p.skill : null, u: on && p.skillMax ? +(1 - p.skillT / p.skillMax).toFixed(2) : null });
         if (prevP) {
           const dr = R.distanceTo(prevR); let jf = 0, jk = -1; for (let k = 0; k < P.length; k++) { const dj = P[k].distanceTo(prevP[k]) - dr; if (dj > jf) { jf = dj; jk = k; } }
-          if (jf > 0.5) jN++;
+          if (jf > 0.5) { jN++; if (jl.length < 8) jl.push({ t: +(t - g.t0).toFixed(3), k: jk, jf: +jf.toFixed(3), on, prev: prevFi, cur: fiOf() }); }
           if (jf > jump) { jump = jf; jInfo = { t: +(t - g.t0).toFixed(3), k: jk, on, skill: p.skill || null, ik: p._ik ? { w: +(p._ik.w || 0).toFixed(2), wy: +(p._ik.wy || 0).toFixed(2), yaw: +(p._ik.yaw || 0).toFixed(2), part: p._ik.part || null, gid: p._ik.gid ?? null } : null, ik0: prevIK, air: !!p._air, tk: p._tkU != null, sm: !!p._skMiss, fall: p.fall || 0 }; }
         }
         prevIK = p._ik ? { w: +(p._ik.w || 0).toFixed(2), wy: +(p._ik.wy || 0).toFixed(2), yaw: +(p._ik.yaw || 0).toFixed(2) } : null;
-        prevP = P; prevR = R; n++;
+        prevFi = fiOf(); prevP = P; prevR = R; n++;
       }
       Object.assign(rec, { n, dispOn: dispOn == null ? null : +dispOn.toFixed(3), dispOff: dispOff == null ? null : +dispOff.toFixed(3), wrong, wrongMax: +wrongMax.toFixed(3),
         shown: [...shownKind], phase: +phase.toFixed(3), afterInt: +after.toFixed(3), atC: atC.map((x) => (x == null ? null : +x.toFixed(3))), minFoot: +minFoot.toFixed(3),
-        fake: fake.length, fakeFirst: fake[0] ?? null, fakeT: fake.slice(0, 12), pen, jump: +jump.toFixed(3), jN, jInfo });
+        fake: fake.length, fakeFirst: fake[0] ?? null, fakeT: fake.slice(0, 12), pen, jump: +jump.toFixed(3), jN, jInfo, jl });
       out.push(rec);
     }
     return out;
