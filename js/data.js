@@ -502,6 +502,57 @@ window.G = window.G || {};
     d: "Ancien tyran qui voulait plonger Slipland dans une mollesse éternelle. Vaincu, il a rejoint votre équipe. Il est toujours un peu mou, mais il fait des efforts.",
     q: ['Soyez... mous...', 'La mollesse vous attend.', 'Pfff...'], v: "C'était... pas mal. Je crois." });
 
+  // Signature visuelle unique de chaque espèce (motif, accessoire, sourcils, regard)
+  const FEAT = {
+    zboub: { pat:'belly',acc:'medal',brow:'thick' },
+    popaul: { pat:'scar',acc:'chain' },
+    kiki: { pat:'freckles',acc:'bowtie' },
+    zizi: { pat:'stripes',acc:'belt' },
+    quequette: { pat:'stars',acc:'necklace' },
+    biroute: { pat:'tattoo',acc:'chain' },
+    zgeg: { pat:'spots',acc:'collar',mouth:'drool',brow:'uni' },
+    teub: { pat:'belly',acc:'scarf' },
+    paf: { pat:'spots',acc:'collar',eyes:'anime' },
+    bistouquette: { pat:'hearts',acc:'flowerlei',eyes:'heart' },
+    morpion: { pat:'freckles',eyes:'spiral',mouth:'buck' },
+    kekette: { pat:'freckles',acc:'scarf',eyes:'tired' },
+    boutdchou: { pat:'hearts',acc:'bowtie',eyes:'anime' },
+    speleo: { pat:'belly',acc:'belt',brow:'thick' },
+    lavazob: { pat:'zigzag',acc:'chain',eyes:'crazy' },
+    astrobite: { pat:'stars',acc:'belt',eyes:'anime' },
+    mandrin: { pat:'scar',acc:'earring',mouth:'smug' },
+    bigorneau: { pat:'zigzag',acc:'chain',mouth:'smug' },
+    braquemart: { pat:'tattoo',acc:'belt' },
+    chibrator: { acc:'medal' },
+    pinocchibre: { pat:'freckles',acc:'bowtie',eyes:'wink',mouth:'smug' },
+    trique: { pat:'stars',acc:'necklace',mouth:'kiss' },
+    phallussine: { pat:'scar',acc:'scarf' },
+    vergette: { pat:'hearts',acc:'necklace',eyes:'anime',mouth:'kiss' },
+    engin: { pat:'belly',acc:'belt',brow:'thick' },
+    zigoto: { pat:'spots',acc:'bowtie',eyes:'crazy',mouth:'toothy' },
+    zoblunaire: { pat:'stars',acc:'necklace',eyes:'anime' },
+    prepuce: { pat:'belly',acc:'tie',brow:'thick' },
+    dardevil: { pat:'tattoo',acc:'chain' },
+    glandalf: { acc:'belt',brow:'thick' },
+    burnasse: { pat:'spots',acc:'medal',brow:'uni' },
+    chibrosaure: { pat:'scales',acc:'collar' },
+    tetedenoeud: { acc:'bowtie',brow:'worried' },
+    zobert: { pat:'belly',acc:'necklace',mouth:'toothy' },
+    biroutelee: { pat:'stripes',acc:'belt' },
+    jeanmichel: { pat:'belly',acc:'medal',brow:'thick' },
+    teubinator: { pat:'scar',acc:'belt' },
+    maitrezobi: { pat:'freckles',acc:'necklace' },
+    popol: { pat:'freckles',acc:'scarf',eyes:'tired' },
+    phallusdivin: { pat:'hearts',acc:'necklace' },
+    comete: { pat:'zigzag',acc:'scarf' },
+    zeus: { pat:'tattoo',acc:'belt' },
+    bitezilla: { pat:'scales',acc:'chain' },
+    zigounette: { acc:'bowtie' },
+    zizitop: { pat:'tattoo',acc:'belt' },
+    debandade: { pat:'zigzag',acc:'chain',eyes:'sad' },
+  };
+  SP.forEach(sp => { if (FEAT[sp.id]) Object.assign(sp.lk, FEAT[sp.id]); });
+
   G.SPECIES = {};
   SP.forEach(s => { G.SPECIES[s.id] = s; });
   G.SPECIES_LIST = SP;

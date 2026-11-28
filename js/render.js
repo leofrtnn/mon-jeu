@@ -51,6 +51,7 @@
       <radialGradient id="${u}a" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${lk.shiny ? '#fff3a0' : hsl(h, 90, 70)}" stop-opacity=".75"/><stop offset="1" stop-color="${hsl(h, 90, 60)}" stop-opacity="0"/></radialGradient>
       <linearGradient id="${u}m" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#eef3f8"/><stop offset="1" stop-color="#8d9aab"/></linearGradient>
       <linearGradient id="${u}o" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#e09a12"/></linearGradient>
+      <clipPath id="${u}c"><rect x="${cx - sw / 2}" y="${shaftTop}" width="${sw}" height="${shaftBottom - shaftTop + 4}" rx="${sw / 2}"/></clipPath>
     </defs>`;
 
     let back = '', mid = '', front = '';
@@ -98,7 +99,8 @@
     // bourses
     mid += `<g stroke="${OL}" stroke-width="4"><circle cx="${cx - ballDX}" cy="${ballY}" r="${ballR}" fill="url(#${u}b)"/><circle cx="${cx + ballDX}" cy="${ballY}" r="${ballR}" fill="url(#${u}b)"/></g>
       <ellipse cx="${cx - ballDX - ballR * 0.35}" cy="${ballY - ballR * 0.4}" rx="${ballR * 0.25}" ry="${ballR * 0.16}" fill="#fff" opacity=".35"/>
-      <ellipse cx="${cx + ballDX - ballR * 0.35}" cy="${ballY - ballR * 0.4}" rx="${ballR * 0.25}" ry="${ballR * 0.16}" fill="#fff" opacity=".35"/>`;
+      <ellipse cx="${cx + ballDX - ballR * 0.35}" cy="${ballY - ballR * 0.4}" rx="${ballR * 0.25}" ry="${ballR * 0.16}" fill="#fff" opacity=".35"/>
+      <path d="M${cx} ${ballY - ballR * 0.35} Q ${cx - 3} ${ballY + ballR * 0.3} ${cx} ${ballY + ballR * 0.75}" stroke="${OL}" stroke-width="3" fill="none" opacity=".55"/>`;
     if (has('briefs')) {
       mid += `<path d="M${cx - ballDX - ballR - 4} ${ballY - ballR * 0.5} L ${cx + ballDX + ballR + 4} ${ballY - ballR * 0.5} L ${cx + ballDX + ballR} ${ballY + ballR * 0.5} Q ${cx} ${ballY + ballR * 1.2} ${cx - ballDX - ballR} ${ballY + ballR * 0.5} Z" fill="#f4f6ff" stroke="${OL}" stroke-width="4"/>
       <rect x="${cx - ballDX - ballR - 6}" y="${ballY - ballR * 0.55 - 6}" width="${(ballDX + ballR) * 2 + 12}" height="12" rx="5" fill="#3b6dff" stroke="${OL}" stroke-width="3"/>
@@ -129,10 +131,13 @@
     // tige
     g += `<rect x="${cx - sw / 2}" y="${shaftTop}" width="${sw}" height="${shaftBottom - shaftTop + 4}" rx="${sw / 2}" fill="url(#${u}s)" stroke="${OL}" stroke-width="4"/>`;
     g += `<rect x="${cx - sw / 2 + sw * 0.2}" y="${shaftTop + gry}" width="${sw * 0.12}" height="${Math.max(10, shaftBottom - shaftTop - gry - 30)}" rx="${sw * 0.06}" fill="#fff" opacity=".22"/>`;
+    g += `<path d="M${cx + sw / 2 - 5} ${shaftTop + gry + 6} V ${shaftBottom - 14}" stroke="${light}" stroke-width="3" stroke-linecap="round" opacity=".55"/>`;
+    if (lk.pat && !opt.silhouette) g += pattern(lk.pat, { cx, sw, shaftTop, shaftBottom, gry, armY, u, OL, dark, light, h, s, l });
     if (lk.spots) g += `<g fill="${dark}" opacity=".55"><ellipse cx="${cx + 8}" cy="${armY + 6}" rx="9" ry="6"/><ellipse cx="${cx - 10}" cy="${armY + 34}" rx="6" ry="5"/><ellipse cx="${cx + 12}" cy="${shaftBottom - 24}" rx="7" ry="4"/></g>`;
     if (has('cyber')) g += `<g stroke="#2d3a4a" stroke-width="2.5" fill="none" opacity=".8"><path d="M${cx - sw / 2 + 6} ${armY + 10} h ${sw - 12}"/><path d="M${cx - sw / 2 + 6} ${armY + 40} h ${sw - 12}"/><path d="M${cx} ${armY + 10} v 30"/></g><g fill="#9fb3c8" stroke="#2d3a4a" stroke-width="1.5"><circle cx="${cx - sw / 2 + 11}" cy="${armY + 25}" r="3"/><circle cx="${cx + sw / 2 - 11}" cy="${armY + 25}" r="3"/></g><circle cx="${cx}" cy="${armY + 60}" r="6" fill="#ff2e4d" class="blink"/>`;
     if (has('spikes')) { for (let i = 0; i < 4; i++) { const yy = gcy + gry + 10 + i * 22; g += `<path d="M${cx - sw / 2 + 2} ${yy} l -16 8 l 16 8 Z" fill="${hsl(h + 30, 70, 55)}" stroke="${OL}" stroke-width="3"/>`; } }
     if (has('bandana')) g += `<path d="M${cx - sw / 2 - 2} ${gcy + gry + 2} L ${cx + sw / 2 + 2} ${gcy + gry + 2} L ${cx} ${gcy + gry + 34} Z" fill="#d6283f" stroke="${OL}" stroke-width="3.5"/><circle cx="${cx - 6}" cy="${gcy + gry + 12}" r="2.5" fill="#fff"/><circle cx="${cx + 7}" cy="${gcy + gry + 16}" r="2.5" fill="#fff"/>`;
+    if (lk.acc && !opt.silhouette && lk.acc !== 'earring') g += accessory(lk.acc, { cx, sw, gcy, gry, armY, shaftBottom, OL, h, u });
     // gland
     g += `<ellipse cx="${gcx}" cy="${gcy}" rx="${grx}" ry="${gry}" fill="url(#${u}g)" stroke="${OL}" stroke-width="4"/>`;
     g += `<path d="M${gcx - grx + 3} ${gcy + gry * 0.45} Q ${gcx} ${gcy + gry * 1.28} ${gcx + grx - 3} ${gcy + gry * 0.45}" stroke="${OL}" stroke-width="3" fill="none" opacity=".8"/>`;
@@ -141,12 +146,15 @@
     if (lk.hat === 'cowl') g += `<path fill-rule="evenodd" d="M${gcx - grx - 12} ${gcy + gry + 4} Q ${gcx - grx - 18} ${top - 18} ${gcx} ${top - 22} Q ${gcx + grx + 18} ${top - 18} ${gcx + grx + 12} ${gcy + gry + 4} Q ${gcx} ${gcy + gry - 6} ${gcx - grx - 12} ${gcy + gry + 4} Z M ${gcx - grx + 4} ${gcy + 6} Q ${gcx} ${top - 6} ${gcx + grx - 4} ${gcy + 6} Q ${gcx} ${gcy + gry + 6} ${gcx - grx + 4} ${gcy + 6} Z" fill="#2e1d44" stroke="${OL}" stroke-width="3"/>`;
     // joues
     g += `<ellipse cx="${gcx - grx * 0.66}" cy="${eyeY + 11}" rx="7" ry="4.5" fill="#ff5f8f" opacity=".45"/><ellipse cx="${gcx + grx * 0.66}" cy="${eyeY + 11}" rx="7" ry="4.5" fill="#ff5f8f" opacity=".45"/>`;
+    if (lk.pat === 'freckles' && !opt.silhouette) g += `<g fill="${hsl(h, s, l - 25)}" opacity=".6">${[[-0.72, 6], [-0.6, 12], [-0.8, 14], [0.72, 6], [0.6, 12], [0.8, 14]].map(([k, dy]) => `<circle cx="${gcx + grx * k}" cy="${eyeY + dy}" r="1.8"/>`).join('')}</g>`;
+    if (lk.pat === 'scar' && !opt.silhouette) g += `<g stroke="${hsl(h, 40, l - 30)}" stroke-width="2.5" stroke-linecap="round"><path d="M${gcx + grx * 0.45} ${gcy - gry * 0.75} L ${gcx + grx * 0.8} ${gcy - gry * 0.05}"/><path d="M${gcx + grx * 0.5} ${gcy - gry * 0.55} l 8 -3 M${gcx + grx * 0.6} ${gcy - gry * 0.35} l 8 -3 M${gcx + grx * 0.7} ${gcy - gry * 0.15} l 8 -3"/></g>`;
     // yeux
-    if (!opt.silhouette) g += eyes(lk.eyes || 'round', gcx, eyeY, eDX, eR, OL, u);
+    if (!opt.silhouette) g += eyes(lk.eyes || 'round', gcx, eyeY, eDX, eR, OL, u, gl, lk.brow, h);
     else g += `<g fill="#fff" opacity=".85"><text x="${gcx}" y="${eyeY + 10}" text-anchor="middle" font-size="34" font-weight="900" font-family="Lilita One, sans-serif">?</text></g>`;
     if (has('clown')) g += `<circle cx="${gcx}" cy="${eyeY + 12}" r="7" fill="#ff2a3d" stroke="${OL}" stroke-width="2.5"/><circle cx="${gcx - 2}" cy="${eyeY + 10}" r="2" fill="#fff"/>`;
     // bouche
     if (!opt.silhouette) g += mouth(lk.mouth || 'smile', gcx, mouthY, OL, grx);
+    if (lk.acc === 'earring' && !opt.silhouette) g += `<circle cx="${gcx - grx + 2}" cy="${gcy + gry * 0.35}" r="7" fill="none" stroke="#ffd23f" stroke-width="3.5"/><circle cx="${gcx - grx + 2}" cy="${gcy + gry * 0.35 + 7}" r="2.5" fill="#fff6b0"/>`;
     if (lk.hat === 'ninja') g += `<path d="M${gcx - grx + 2} ${eyeY + 11} Q ${gcx} ${eyeY + 6} ${gcx + grx - 2} ${eyeY + 11} Q ${gcx + grx * 0.8} ${gcy + gry} ${gcx} ${gcy + gry + 2} Q ${gcx - grx * 0.8} ${gcy + gry} ${gcx - grx + 2} ${eyeY + 11} Z" fill="#1d1430" stroke="${OL}" stroke-width="3"/>`;
     // chapeau
     g += hat(lk.hat, gcx, gcy, grx, gry, top, OL, u, body, dark, light);
@@ -161,12 +169,17 @@
       front += pts.map(([x, y], i) => `<path class="twinkle" style="animation-delay:${i * 0.35}s" d="M${x} ${y - 10} L ${x + 3} ${y - 3} L ${x + 10} ${y} L ${x + 3} ${y + 3} L ${x} ${y + 10} L ${x - 3} ${y + 3} L ${x - 10} ${y} L ${x - 3} ${y - 3} Z" fill="${lk.shiny ? '#fff6b0' : '#fff'}"/>`).join('');
     }
 
+    if (opt.rar && !opt.silhouette && 'LMS'.includes(opt.rar)) {
+      const col = { L: ['#ffe066', '#fff3b0'], M: ['#ff4d7a', '#ffb3c8'], S: ['#3dffd0', '#b3fff0'] }[opt.rar];
+      front += `<g class="orbit">${[0, 120, 240].map((a, i) => { const rr = (a * Math.PI) / 180; return `<circle cx="${cx + Math.cos(rr) * 96}" cy="${150 + Math.sin(rr) * 30}" r="${4 - i * 0.6}" fill="${col[i % 2]}" filter="drop-shadow(0 0 4px ${col[0]})"/>`; }).join('')}</g>`;
+    }
     const tf = `translate(${cx} 262) scale(${scale}) translate(${-cx} -262)`;
+    const idleDur = (1.9 + ((Math.abs(h * 7 + (lk.w || 1) * 13) % 10) / 10)).toFixed(2);
     const cls = 'bit' + (opt.silhouette ? ' sil' : '');
-    return `<svg class="${cls}" viewBox="0 -20 240 290" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${defs}<g class="bod" transform="${tf}"><g class="squash">${back}${mid}${front}</g></g></svg>`;
+    return `<svg class="${cls}" viewBox="0 -20 240 290" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${defs}<g class="bod" transform="${tf}"><g class="squash" style="animation-duration:${idleDur}s">${back}${mid}${front}</g></g></svg>`;
   };
 
-  function eyes(type, cx, y, dx, r, OL, u) {
+  function eyes(type, cx, y, dx, r, OL, u, gl, brow, hue) {
     const xL = cx - dx, xR = cx + dx;
     const white = (x) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${OL}" stroke-width="2.6"/>`;
     const pupil = (x, rr = r * 0.55, ox = 1.5) => `<circle cx="${x + ox}" cy="${y + 1}" r="${rr}" fill="#1a0f22"/><circle cx="${x + ox - rr * 0.35}" cy="${y - rr * 0.35}" r="${rr * 0.35}" fill="#fff"/>`;
@@ -181,8 +194,22 @@
       case 'star': n = white(xL) + white(xR) + [xL, xR].map(x => `<path d="M${x} ${y - 6} L ${x + 2} ${y - 2} L ${x + 6} ${y} L ${x + 2} ${y + 2} L ${x} ${y + 6} L ${x - 2} ${y + 2} L ${x - 6} ${y} L ${x - 2} ${y - 2} Z" fill="#ffb800" stroke="#a35f00" stroke-width="1"/>`).join(''); break;
       case 'visor': n = `<rect x="${xL - r - 6}" y="${y - 7}" width="${(dx + r + 6) * 2}" height="14" rx="7" fill="#1a1020" stroke="${OL}" stroke-width="2.5"/><rect class="scan" x="${xL - r - 2}" y="${y - 3}" width="${(dx + r + 2) * 2}" height="6" rx="3" fill="#ff2e4d"/>`; break;
       case 'cyclops': n = `<circle cx="${cx}" cy="${y}" r="${r * 1.5}" fill="#fff" stroke="${OL}" stroke-width="3"/>` + pupil(cx, r * 0.8, 2); break;
+      case 'heart': n = [xL, xR].map(x => `<path d="M${x} ${y + 7} C ${x - 14} ${y - 3}, ${x - 7} ${y - 12}, ${x} ${y - 4} C ${x + 7} ${y - 12}, ${x + 14} ${y - 3}, ${x} ${y + 7} Z" fill="#ff3d7f" stroke="${OL}" stroke-width="2.2"/><circle cx="${x - 4}" cy="${y - 4}" r="2" fill="#fff"/>`).join(''); break;
+      case 'spiral': n = white(xL) + white(xR) + [xL, xR].map(x => `<path d="M${x} ${y} m -1 0 a 1 1 0 1 1 2 0 a 3 3 0 1 1 -5 0 a 5 5 0 1 1 9 0" stroke="#1a0f22" stroke-width="1.8" fill="none" class="spin-eye"/>`).join(''); break;
+      case 'wink': n = white(xL) + pupil(xL) + `<path d="M${xR - 8} ${y + 1} Q ${xR} ${y - 6} ${xR + 8} ${y + 1}" stroke="${OL}" stroke-width="4" fill="none" stroke-linecap="round"/>`; break;
+      case 'anime': n = [xL, xR].map(x => `<ellipse cx="${x}" cy="${y}" rx="${r * 0.95}" ry="${r * 1.2}" fill="#fff" stroke="${OL}" stroke-width="2.6"/><ellipse cx="${x + 1}" cy="${y + 1.5}" rx="${r * 0.68}" ry="${r * 0.92}" fill="hsl(${(hue + 180) % 360},70%,45%)"/><ellipse cx="${x + 1}" cy="${y + 2.5}" rx="${r * 0.35}" ry="${r * 0.5}" fill="#120a1a"/><circle cx="${x - 2.5}" cy="${y - 3.5}" r="3" fill="#fff"/><circle cx="${x + 3}" cy="${y + 4.5}" r="1.5" fill="#fff"/>`).join(''); break;
+      case 'sad': n = white(xL) + white(xR) + pupil(xL, r * 0.5, 0) + pupil(xR, r * 0.5, 0) + `<path d="M${xL - r} ${y - r - 2} L ${xL + r} ${y - r - 7}" stroke="${OL}" stroke-width="3.5" stroke-linecap="round"/><path d="M${xR + r} ${y - r - 2} L ${xR - r} ${y - r - 7}" stroke="${OL}" stroke-width="3.5" stroke-linecap="round"/><path class="tear" d="M${xR + 3} ${y + r} q -3 6 0 9 q 3 -3 0 -9" fill="#7ad0ff"/>`; break;
+      case 'crazy': n = `<circle cx="${xL}" cy="${y - 1}" r="${r * 1.3}" fill="#fff" stroke="${OL}" stroke-width="2.6"/><circle cx="${xR}" cy="${y + 1}" r="${r * 0.75}" fill="#fff" stroke="${OL}" stroke-width="2.6"/><circle cx="${xL + 3}" cy="${y - 2}" r="2.4" fill="#1a0f22"/><circle cx="${xR - 1}" cy="${y + 2}" r="2" fill="#1a0f22"/>`; break;
+      case 'tired': n = white(xL) + white(xR) + pupil(xL, r * 0.45) + pupil(xR, r * 0.45) + `<path d="M${xL - r} ${y + r + 2} q ${r} 5 ${r * 2} 0 M${xR - r} ${y + r + 2} q ${r} 5 ${r * 2} 0" stroke="hsl(${hue},40%,30%)" stroke-width="2.4" fill="none" opacity=".7"/>`; break;
       default: n = white(xL) + white(xR) + pupil(xL) + pupil(xR);
     }
+    if (gl && ['round', 'angry', 'glasses', 'monocle', 'star', 'anime', 'sad', 'tired', 'cute', 'spiral', 'crazy'].includes(type)) {
+      const dl = ((hue * 37) % 50) / 10;
+      n += `<g class="lids" style="animation-delay:${dl.toFixed(1)}s">${[xL, xR].map(x => `<ellipse cx="${x}" cy="${y}" rx="${r + 2.5}" ry="${r + 2.5}" fill="${gl}"/><path d="M${x - r - 2} ${y + 1} Q ${x} ${y + 5} ${x + r + 2} ${y + 1}" stroke="${OL}" stroke-width="2.5" fill="none"/>`).join('')}</g>`;
+    }
+    if (brow === 'thick') n += `<path d="M${xL - r - 2} ${y - r - 4} h ${r * 2 + 2} M${xR - r} ${y - r - 4} h ${r * 2 + 2}" stroke="${OL}" stroke-width="5.5" stroke-linecap="round"/>`;
+    if (brow === 'uni') n += `<path d="M${xL - r - 2} ${y - r - 3} Q ${cx} ${y - r - 9} ${xR + r + 2} ${y - r - 3}" stroke="${OL}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    if (brow === 'worried') n += `<path d="M${xL - r} ${y - r - 2} L ${xL + r} ${y - r - 7} M${xR + r} ${y - r - 2} L ${xR - r} ${y - r - 7}" stroke="${OL}" stroke-width="3.5" stroke-linecap="round"/>`;
     const hurt = `<g stroke="${OL}" stroke-width="4" stroke-linecap="round"><path d="M${xL - 6} ${y - 6} L ${xL + 5} ${y} L ${xL - 6} ${y + 6}"/><path d="M${xR + 6} ${y - 6} L ${xR - 5} ${y} L ${xR + 6} ${y + 6}"/></g>`;
     const happy = `<g stroke="${OL}" stroke-width="4.2" stroke-linecap="round" fill="none"><path d="M${xL - 7} ${y + 3} Q ${xL} ${y - 8} ${xL + 7} ${y + 3}"/><path d="M${xR - 7} ${y + 3} Q ${xR} ${y - 8} ${xR + 7} ${y + 3}"/></g>`;
     return `<g class="ex-n">${n}</g><g class="ex-h">${hurt}</g><g class="ex-j">${happy}</g>`;
@@ -198,12 +225,54 @@
       case 'flat': n = `<path d="M${cx - 9} ${y + 1} L ${cx + 9} ${y + 1}" stroke="${OL}" stroke-width="3.5" stroke-linecap="round"/>`; break;
       case 'mustache': n = `<path d="M${cx - 9} ${y + 3} Q ${cx} ${y + 10} ${cx + 9} ${y + 3}" stroke="${OL}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M${cx} ${y - 5} Q ${cx - 10} ${y - 9} ${cx - 20} ${y - 1} Q ${cx - 24} ${y + 4} ${cx - 28} ${y - 4} Q ${cx - 22} ${y + 6} ${cx - 12} ${y + 2} Q ${cx - 4} ${y} ${cx} ${y - 1} Q ${cx + 4} ${y} ${cx + 12} ${y + 2} Q ${cx + 22} ${y + 6} ${cx + 28} ${y - 4} Q ${cx + 24} ${y + 4} ${cx + 20} ${y - 1} Q ${cx + 10} ${y - 9} ${cx} ${y - 5} Z" fill="#3a2414" stroke="${OL}" stroke-width="1.5"/>`; break;
       case 'beard': n = `<path d="M${cx - grx + 6} ${y - 8} Q ${cx - grx} ${y + 30} ${cx} ${y + 44} Q ${cx + grx} ${y + 30} ${cx + grx - 6} ${y - 8} Q ${cx} ${y + 4} ${cx - grx + 6} ${y - 8} Z" fill="#eef0f4" stroke="${OL}" stroke-width="3"/><path d="M${cx - 8} ${y} Q ${cx} ${y + 6} ${cx + 8} ${y}" stroke="${OL}" stroke-width="3" fill="none" stroke-linecap="round"/>`; break;
+      case 'buck': n = `<path d="M${cx - 12} ${y - 2} Q ${cx} ${y + 9} ${cx + 12} ${y - 2}" stroke="${OL}" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="${cx - 6}" y="${y + 1}" width="5.5" height="8" rx="1.5" fill="#fff" stroke="${OL}" stroke-width="1.8"/><rect x="${cx + 0.5}" y="${y + 1}" width="5.5" height="8" rx="1.5" fill="#fff" stroke="${OL}" stroke-width="1.8"/>`; break;
+      case 'kiss': n = `<path d="M${cx - 7} ${y + 1} Q ${cx - 3} ${y - 5} ${cx} ${y} Q ${cx + 3} ${y - 5} ${cx + 7} ${y + 1} Q ${cx} ${y + 9} ${cx - 7} ${y + 1} Z" fill="#ff3d7f" stroke="${OL}" stroke-width="2.4"/>`; break;
+      case 'smug': n = `<path d="M${cx - 10} ${y + 3} Q ${cx + 2} ${y + 6} ${cx + 12} ${y - 4}" stroke="${OL}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`; break;
+      case 'toothy': n = `<path d="M${cx - 16} ${y - 4} Q ${cx} ${y + 16} ${cx + 16} ${y - 4} Z" fill="#fff" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>${[-10, -5, 0, 5, 10].map(dx => `<path d="M${cx + dx} ${y - 4} V ${y + 8}" stroke="${OL}" stroke-width="1.3"/>`).join('')}`; break;
+      case 'drool': n = `<path d="M${cx - 12} ${y - 3} Q ${cx} ${y + 12} ${cx + 12} ${y - 3} Z" fill="#5a1022" stroke="${OL}" stroke-width="3"/><path class="tear" d="M${cx + 8} ${y + 3} q -3 9 0 12 q 3 -3 0 -12" fill="#bfefff" stroke="${OL}" stroke-width="1"/>`; break;
       default: n = `<path d="M${cx - 11} ${y - 1} Q ${cx} ${y + 10} ${cx + 11} ${y - 1}" stroke="${OL}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
     }
     const hurt = `<path d="M${cx - 11} ${y + 4} q 4 -5 7 0 q 4 5 7 0 q 4 -5 7 0" stroke="${OL}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
     const happy = `<path d="M${cx - 13} ${y - 3} Q ${cx} ${y + 16} ${cx + 13} ${y - 3} Z" fill="#5a1022" stroke="${OL}" stroke-width="3"/><path d="M${cx - 5} ${y + 5} q 5 5 10 0" fill="#ff6b8a"/>`;
     const keep = type === 'beard' || type === 'mustache';
     return `<g class="${keep ? '' : 'ex-n'}">${n}</g>${keep ? '' : `<g class="ex-h">${hurt}</g><g class="ex-j">${happy}</g>`}`;
+  }
+
+  function pattern(type, o) {
+    const { cx, sw, shaftTop, shaftBottom, gry, armY, u, OL, dark, light, h, s, l } = o;
+    const x0 = cx - sw / 2, y0 = shaftTop + gry + 4, y1 = shaftBottom;
+    const ink = `hsl(${h},${Math.min(100, s + 10)}%,${Math.max(8, l - 28)}%)`;
+    let out = '';
+    switch (type) {
+      case 'stripes': for (let y = y0 + 6; y < y1; y += 17) out += `<rect x="${x0}" y="${y}" width="${sw}" height="7" fill="${ink}" opacity=".35"/>`; break;
+      case 'zigzag': { let d = ''; for (let y = y0 + 8; y < y1 - 6; y += 22) { d += `M${x0} ${y}`; for (let x = x0; x <= x0 + sw; x += 10) d += ` L ${x + 5} ${y + ((x - x0) / 10 % 2 ? 6 : -6)}`; } out = `<path d="${d}" stroke="hsl(${(h + 50) % 360},90%,60%)" stroke-width="4" fill="none" opacity=".75"/>`; break; }
+      case 'spots': out = [[0.3, 0.15, 7], [0.7, 0.35, 5], [0.35, 0.6, 6], [0.72, 0.78, 8], [0.25, 0.88, 4]].map(([a, b, r]) => `<circle cx="${x0 + sw * a}" cy="${y0 + (y1 - y0) * b}" r="${r}" fill="${ink}" opacity=".45"/>`).join(''); break;
+      case 'belly': out = `<ellipse cx="${cx + 3}" cy="${(y0 + y1) / 2 + 6}" rx="${sw * 0.3}" ry="${(y1 - y0) * 0.38}" fill="${light}" opacity=".55"/>`; break;
+      case 'hearts': out = [[0.3, 0.2], [0.68, 0.48], [0.35, 0.78]].map(([a, b]) => { const x = x0 + sw * a, y = y0 + (y1 - y0) * b; return `<path d="M${x} ${y + 5} C ${x - 9} ${y - 2}, ${x - 4} ${y - 8}, ${x} ${y - 3} C ${x + 4} ${y - 8}, ${x + 9} ${y - 2}, ${x} ${y + 5} Z" fill="#ff5f9e" opacity=".8"/>`; }).join(''); break;
+      case 'scales': for (let y = y0 + 4; y < y1; y += 12) for (let x = x0 + ((y / 12) % 2 ? 0 : 7); x < x0 + sw; x += 14) out += `<path d="M${x} ${y} q 7 9 14 0" stroke="${ink}" stroke-width="2" fill="none" opacity=".5"/>`; break;
+      case 'stars': out = [[0.3, 0.25], [0.7, 0.5], [0.4, 0.8]].map(([a, b]) => { const x = x0 + sw * a, y = y0 + (y1 - y0) * b; return `<path d="M${x} ${y - 6} L ${x + 2} ${y - 2} L ${x + 6} ${y} L ${x + 2} ${y + 2} L ${x} ${y + 6} L ${x - 2} ${y + 2} L ${x - 6} ${y} L ${x - 2} ${y - 2} Z" fill="#fff6b0" opacity=".85"/>`; }).join(''); break;
+      case 'tattoo': { const x = cx + 2, y = armY + 26; out = `<g opacity=".8"><path d="M${x} ${y + 9} C ${x - 14} ${y}, ${x - 8} ${y - 11}, ${x} ${y - 4} C ${x + 8} ${y - 11}, ${x + 14} ${y}, ${x} ${y + 9} Z" fill="#e0234f" stroke="#1d1430" stroke-width="1.6"/><rect x="${x - 16}" y="${y - 1}" width="32" height="8" rx="2" fill="#fff4d6" stroke="#1d1430" stroke-width="1.2"/><text x="${x}" y="${y + 5.5}" font-size="6.5" text-anchor="middle" font-family="Arial Black, sans-serif" fill="#1d1430">MAMAN</text></g>`; break; }
+      default: return '';
+    }
+    return `<g clip-path="url(#${u}c)">${out}</g>`;
+  }
+
+  function accessory(type, o) {
+    const { cx, sw, gcy, gry, armY, shaftBottom, OL, h, u } = o;
+    const ny = gcy + gry + 3, S = `stroke="${OL}" stroke-width="3" stroke-linejoin="round"`;
+    const comp = `hsl(${(h + 170) % 360},75%,55%)`;
+    switch (type) {
+      case 'scarf': return `<path d="M${cx - sw / 2 - 4} ${ny - 6} Q ${cx} ${ny + 4} ${cx + sw / 2 + 4} ${ny - 6} L ${cx + sw / 2 + 4} ${ny + 6} Q ${cx} ${ny + 16} ${cx - sw / 2 - 4} ${ny + 6} Z" fill="${comp}" ${S}/><path class="scarf-tail" d="M${cx - sw / 2 + 2} ${ny + 6} l -16 30 l 12 4 l 12 -30 Z" fill="${comp}" ${S}/><path d="M${cx - sw / 2 - 2} ${ny + 1} h ${sw + 4}" stroke="#fff" stroke-width="2" opacity=".5" stroke-dasharray="4 4"/>`;
+      case 'bowtie': return `<g transform="translate(${cx} ${ny + 6})"><path d="M0 0 L -16 -9 L -16 9 Z M0 0 L 16 -9 L 16 9 Z" fill="${comp}" ${S}/><circle r="5" fill="${comp}" ${S}/></g>`;
+      case 'tie': return `<g transform="translate(${cx} ${ny + 2})"><path d="M-6 0 H 6 L 3 6 L 9 40 L 0 50 L -9 40 L -3 6 Z" fill="${comp}" ${S}/><path d="M-5 16 L 6 12 M-6 28 L 7 24" stroke="#fff" stroke-width="2" opacity=".5"/></g>`;
+      case 'necklace': return `<path d="M${cx - sw / 2 + 2} ${ny} Q ${cx} ${ny + 26} ${cx + sw / 2 - 2} ${ny}" stroke="#fff" stroke-width="3" fill="none" stroke-dasharray="1 5" stroke-linecap="round"/><path d="M${cx} ${ny + 14} l 6 8 l -6 8 l -6 -8 Z" fill="#7ad0ff" ${S}/>`;
+      case 'chain': return `<path d="M${cx - sw / 2 + 2} ${ny} Q ${cx} ${ny + 30} ${cx + sw / 2 - 2} ${ny}" stroke="#ffc233" stroke-width="5" fill="none" stroke-dasharray="5 2"/><circle cx="${cx}" cy="${ny + 22}" r="9" fill="url(#${u}o)" ${S}/><text x="${cx}" y="${ny + 26}" font-size="11" text-anchor="middle" font-family="Arial Black, sans-serif" fill="#6a3d00">Z</text>`;
+      case 'medal': return `<path d="M${cx - 8} ${ny} L ${cx - 2} ${armY + 18} L ${cx + 2} ${armY + 18} L ${cx + 8} ${ny}" fill="#2f6bff" ${S}/><circle cx="${cx}" cy="${armY + 24}" r="9" fill="url(#${u}o)" ${S}/><path d="M${cx} ${armY + 19} l 2 4 h 4 l -3 3 l 1 4 l -4 -2 l -4 2 l 1 -4 l -3 -3 h 4 Z" fill="#fff6b0"/>`;
+      case 'belt': { const by = shaftBottom - 22; return `<rect x="${cx - sw / 2 - 1}" y="${by}" width="${sw + 2}" height="11" fill="#2b1d1a" ${S}/><rect x="${cx - 8}" y="${by - 2}" width="16" height="15" rx="3" fill="url(#${u}o)" ${S}/>`; }
+      case 'collar': return `<rect x="${cx - sw / 2 - 2}" y="${ny - 3}" width="${sw + 4}" height="10" rx="4" fill="#2b1d2a" ${S}/>${[-0.35, 0, 0.35].map(k => `<path d="M${cx + sw * k - 4} ${ny + 7} l 4 9 l 4 -9 Z" fill="#cfd8e3" stroke="${OL}" stroke-width="1.8"/>`).join('')}`;
+      case 'flowerlei': return [-0.42, -0.2, 0.02, 0.24, 0.44].map((k, i) => `<circle cx="${cx + sw * k}" cy="${ny + 4 + Math.abs(k) * -10 + 8}" r="6" fill="${['#ff6fa3', '#ffd23f', '#7ad0ff', '#ff8a3d', '#b77bff'][i]}" ${S}/>`).join('');
+      default: return '';
+    }
   }
 
   function hat(type, cx, cy, rx, ry, top, OL, u, body, dark, light) {
@@ -233,6 +302,13 @@
       case 'cowboy': return `<path d="M${cx - rx - 24} ${top + 4} Q ${cx} ${top + 22} ${cx + rx + 24} ${top + 4} Q ${cx} ${top + 10} ${cx - rx - 24} ${top + 4} Z" fill="#8a5a2b" ${S}/><path d="M${cx - rx * 0.7} ${top + 6} Q ${cx - rx * 0.8} ${top - 30} ${cx} ${top - 24} Q ${cx + rx * 0.8} ${top - 30} ${cx + rx * 0.7} ${top + 6} Z" fill="#a06a36" ${S}/><rect x="${cx - rx * 0.7}" y="${top - 4}" width="${rx * 1.4}" height="7" fill="#3a2414"/>`;
       case 'laurel': return `<g fill="#6ccf4a" stroke="${OL}" stroke-width="2">${[-1, 1].map(sd => [0, 1, 2, 3].map(i => `<ellipse cx="${cx + sd * (rx * 0.9 - i * 7)}" cy="${top + 14 - i * 8}" rx="8" ry="4.5" transform="rotate(${sd * (40 + i * 18)} ${cx + sd * (rx * 0.9 - i * 7)} ${top + 14 - i * 8})"/>`).join('')).join('')}</g>`;
       case 'ears': return `<path d="M${cx - rx + 2} ${top + 10} Q ${cx - rx - 26} ${top + 6} ${cx - rx - 16} ${cy + 26} Q ${cx - rx - 4} ${cy + 14} ${cx - rx + 8} ${top + 18} Z" fill="#8a5a33" ${S}/><path d="M${cx + rx - 2} ${top + 10} Q ${cx + rx + 26} ${top + 6} ${cx + rx + 16} ${cy + 26} Q ${cx + rx + 4} ${cy + 14} ${cx + rx - 8} ${top + 18} Z" fill="#8a5a33" ${S}/>`;
+      case 'sombrero': return `<ellipse cx="${cx}" cy="${top + 6}" rx="${rx + 34}" ry="12" fill="#e8b84a" ${S}/><path d="M${cx - rx * 0.6} ${top + 6} Q ${cx - rx * 0.5} ${top - 34} ${cx} ${top - 36} Q ${cx + rx * 0.5} ${top - 34} ${cx + rx * 0.6} ${top + 6} Z" fill="#f0c860" ${S}/><path d="M${cx - rx - 26} ${top + 6} h ${rx * 2 + 52}" stroke="#d6283f" stroke-width="3" stroke-dasharray="6 5"/><path d="M${cx - rx * 0.55} ${top - 4} h ${rx * 1.1}" stroke="#2f9e5a" stroke-width="5"/>`;
+      case 'pirate': return `<path d="M${cx - rx - 14} ${top + 8} Q ${cx} ${top - 6} ${cx + rx + 14} ${top + 8} Q ${cx + rx} ${top - 30} ${cx} ${top - 30} Q ${cx - rx} ${top - 30} ${cx - rx - 14} ${top + 8} Z" fill="#1b1424" ${S}/><circle cx="${cx}" cy="${top - 12}" r="7" fill="#fff"/><path d="M${cx - 6} ${top - 3} l 12 -6 M${cx + 6} ${top - 3} l -12 -6" stroke="#fff" stroke-width="2.5"/>`;
+      case 'chef': return `<rect x="${cx - rx * 0.7}" y="${top - 10}" width="${rx * 1.4}" height="18" fill="#fff" ${S}/>${[-0.5, 0, 0.5].map(k => `<circle cx="${cx + rx * k}" cy="${top - 22}" r="${rx * 0.42}" fill="#fff" ${S}/>`).join('')}<rect x="${cx - rx * 0.68}" y="${top - 16}" width="${rx * 1.36}" height="10" fill="#fff"/>`;
+      case 'santa': return `<path d="M${cx - rx - 2} ${top + 8} Q ${cx} ${top - 50} ${cx + rx + 26} ${top - 6} L ${cx + rx + 2} ${top + 8} Z" fill="#e0233f" ${S}/><rect x="${cx - rx - 6}" y="${top + 2}" width="${rx * 2 + 12}" height="12" rx="6" fill="#fff" ${S}/><circle cx="${cx + rx + 26}" cy="${top - 6}" r="8" fill="#fff" ${S}/>`;
+      case 'propeller': return `<path d="M${cx - rx * 0.8} ${top + 8} Q ${cx} ${top - 22} ${cx + rx * 0.8} ${top + 8} Z" fill="#ffd23f" ${S}/><path d="M${cx - rx * 0.4} ${top - 3} Q ${cx} ${top - 14} ${cx + rx * 0.4} ${top - 3}" stroke="#d6283f" stroke-width="6" fill="none"/><rect x="${cx - 2}" y="${top - 22}" width="4" height="10" fill="${OL}"/><g class="prop"><ellipse cx="${cx - 14}" cy="${top - 23}" rx="14" ry="4" fill="#3db5ff" ${S}/><ellipse cx="${cx + 14}" cy="${top - 23}" rx="14" ry="4" fill="#ff4f8b" ${S}/></g>`;
+      case 'graduation': return `<path d="M${cx - rx * 0.7} ${top + 4} Q ${cx} ${top + 14} ${cx + rx * 0.7} ${top + 4} L ${cx + rx * 0.7} ${top - 8} L ${cx - rx * 0.7} ${top - 8} Z" fill="#1b1424" ${S}/><path d="M${cx - rx - 12} ${top - 12} L ${cx} ${top - 24} L ${cx + rx + 12} ${top - 12} L ${cx} ${top} Z" fill="#241a34" ${S}/><path d="M${cx + 10} ${top - 14} q 18 4 18 24" stroke="#ffd23f" stroke-width="3" fill="none"/><circle cx="${cx + 28}" cy="${top + 12}" r="4" fill="#ffd23f"/>`;
+      case 'bunny': return `<ellipse cx="${cx - 14}" cy="${top - 26}" rx="9" ry="28" fill="#fff" ${S} transform="rotate(-12 ${cx - 14} ${top - 26})"/><ellipse cx="${cx + 14}" cy="${top - 26}" rx="9" ry="28" fill="#fff" ${S} transform="rotate(12 ${cx + 14} ${top - 26})"/><ellipse cx="${cx - 14}" cy="${top - 26}" rx="4" ry="19" fill="#ffb3cf" transform="rotate(-12 ${cx - 14} ${top - 26})"/><ellipse cx="${cx + 14}" cy="${top - 26}" rx="4" ry="19" fill="#ffb3cf" transform="rotate(12 ${cx + 14} ${top - 26})"/>`;
       case 'prepuce': return `<path d="M${cx - rx - 3} ${cy - ry * 0.25} Q ${cx - rx - 2} ${top - 8} ${cx} ${top - 12} Q ${cx + rx + 2} ${top - 8} ${cx + rx + 3} ${cy - ry * 0.25} q -6 6 -12 0 q -6 6 -12 0 q -6 6 -12 0 q -6 6 -12 0 q -6 6 -12 0 q -6 6 -12 0 Z" fill="${body}" ${S}/><path d="M${cx - 6} ${top - 10} q 6 -16 12 0" fill="${body}" ${S}/><path d="M${cx - rx * 0.5} ${top + 4} q 10 4 20 0" stroke="${dark}" stroke-width="2.5" fill="none"/>`;
       default: return '';
     }
@@ -261,7 +337,10 @@
 
   /* Rendu d'une forme à partir de l'espèce */
   G.speciesSVG = function (sid, stage, opt = {}) {
-    return G.creatureSVG(G.lookFor(sid, stage, opt.shiny, opt.boss), opt);
+    const sp = G.SPECIES[sid];
+    const lk = G.lookFor(sid, stage, opt.shiny, opt.boss);
+    if (opt.cos) { if (opt.cos.hat) lk.hat = opt.cos.hat; if (opt.cos.dye !== undefined && opt.cos.dye !== null && !lk.shiny) { lk.h = (lk.h + opt.cos.dye) % 360; if (lk.s < 30) lk.s = 60; } }
+    return G.creatureSVG(lk, Object.assign({ rar: sp && !opt.boss ? sp.r : null }, opt));
   };
 
   /* ---------- Décors de biome ---------- */

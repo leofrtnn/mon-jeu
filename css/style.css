@@ -670,3 +670,16 @@ small { font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
   .bit .squash, .tsh, .hh-c, .floaty, .sway, .tsf { animation: none !important; }
 }
+
+/* ===== v2 : vie des créatures ===== */
+.bit .lids { transform-box: fill-box; transform-origin: center top; transform: scaleY(0); animation: lid 4.6s infinite; }
+@keyframes lid { 0%, 93%, 100% { transform: scaleY(0); } 95.5% { transform: scaleY(1); } }
+.expr-hurt .bit .lids, .expr-happy .bit .lids, .sil .lids { display: none; }
+.bit .orbit { transform-origin: 120px 150px; transform-box: view-box; animation: orbit 5s linear infinite; }
+@keyframes orbit { to { transform: rotate(360deg); } }
+.bit .tear { animation: tear 1.6s ease-in infinite; }
+@keyframes tear { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(10px); opacity: 0; } }
+.bit .spin-eye { transform-box: fill-box; transform-origin: center; animation: spin 1.2s linear infinite; }
+.bit .scarf-tail { transform-box: fill-box; transform-origin: top right; animation: sway 1.8s ease-in-out infinite; }
+.bit .prop { transform-box: fill-box; transform-origin: center; animation: propspin .35s linear infinite; }
+@keyframes propspin { 50% { transform: scaleX(.2); } }
