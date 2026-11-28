@@ -68,7 +68,7 @@
       <div class="u-turn">▼</div>
       <div class="u-status"></div>
       <div class="u-charge">⚠️ CHARGE</div>
-      <div class="u-sprite"><div class="u-flip">${G.speciesSVG(u.sid, u.stage, { shiny: u.shiny, boss: u.isBoss, cos: u.side === 'A' ? u.cos : false })}</div></div>
+      <div class="u-sprite"><div class="u-flip">${G.speciesSVG(u.sid, u.stage, { shiny: u.shiny, boss: u.isBoss, cos: u.side === 'A' ? u.cos : false, plain: u.side !== 'A' })}</div></div>
       <div class="u-info">
         <div class="u-name"><span class="u-type" style="background:${T.col}">${T.ico}</span><span class="u-lvl">${u.lvl}</span>${G.esc(u.name)}</div>
         <div class="hpbar"><div class="hpghost"></div><div class="hpfill"></div><div class="hpshield"></div><div class="hptext"></div></div>
@@ -177,7 +177,7 @@
   function renderTimeline(cur) {
     const tl = G.$('#timeline'); if (!tl) return;
     const order = [cur].concat(predictOrder(6));
-    tl.innerHTML = order.map((u, i) => `<div class="tl-item ${u.side === 'A' ? 'a' : 'b'} ${i === 0 ? 'now' : ''}">${G.speciesSVG(u.sid, u.stage, { shiny: u.shiny, boss: u.isBoss, cos: u.side === 'A' ? undefined : false })}</div>`).join('');
+    tl.innerHTML = order.map((u, i) => `<div class="tl-item ${u.side === 'A' ? 'a' : 'b'} ${i === 0 ? 'now' : ''}">${G.speciesSVG(u.sid, u.stage, { shiny: u.shiny, boss: u.isBoss, cos: u.side === 'A' ? undefined : false, plain: u.side !== 'A' })}</div>`).join('');
   }
 
   async function takeTurn(u) {

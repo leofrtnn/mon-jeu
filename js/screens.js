@@ -232,13 +232,10 @@
       const it = G.itemsOf(e)[0];
       const I = it && G.ITEMS[it.id];
       const maxSt = G.maxStage(sid);
-      const xpPct = e.lvl >= G.MAX_LVL ? 100 : Math.round(e.xp / G.xpNeed(e.lvl) * 100);
-      const evoBlock = e.stage < maxSt ? (() => {
-        const need = G.EVO_LEVELS[e.stage], cost = G.EVO_COST[e.stage], ok = e.lvl >= need, money = G.S.poils >= cost;
-        return `<div class="dt-evo"><div class="dt-evo-prev">${G.speciesSVG(sid, e.stage + 1, { silhouette: !G.S.dex.caught[G.formKey(sid, e.stage + 1)] })}</div>
-          <div><b>Évolution : ${G.S.dex.caught[G.formKey(sid, e.stage + 1)] ? G.esc(G.formName(sid, e.stage + 1)) : '???'}</b><br><small>Niveau ${need} requis · 🧔 ${cost} Poils d'Or</small><br><small class="muted">+20% stats, compétences +15%</small></div>
-          <button class="btn ${ok && money ? 'primary pulse' : ''}" id="dtEvo" ${ok && money ? '' : 'disabled'}>${ok ? (money ? 'ÉVOLUER !' : 'Pas assez 🧔') : 'Niv. ' + need}</button></div>`;
-      })() : (maxSt ? '<div class="dt-evo done">✨ Forme finale atteinte</div>' : '<div class="dt-evo done">Cette créature n\'évolue pas (elle est parfaite comme ça).</div>');
+      const xpPct = e.lvl >= G.lvlCap(e) ? 100 : Math.round(e.xp / G.xpNeed(e.lvl) * 100);
+      const ecx = G.evoCheck(sid);
+      const evoBlock = `<div class="dt-evo"><div><b>Stade ${G.ROMAN[e.evo || 1]} / VIII</b> · Ascension ★${e.asc || 0}<br><small class="muted">${ecx.max ? 'Stade maximum atteint' + (G.SECRET_FORMS[sid] && !e.sf ? ' — une forme secrète existe...' : '') : 'Prochain stade : ' + ecx.checks.map(c => (c.ok ? '✓ ' : '✗ ') + c.n).join(' · ')}</small></div>
+          <button class="btn ${ecx.ok ? 'primary pulse' : ''}" id="dtEvo">${ecx.max ? 'Voir' : ecx.ok ? 'ÉVOLUER !' : 'Détails'}</button></div>`;
       d.innerHTML = `<button class="btn-icon dt-close">✕</button>
         <div class="dt-head">
           <div class="dt-spr idle" id="dtSpr">${G.speciesSVG(sid, e.stage, { shiny: e.shiny })}</div>
@@ -249,7 +246,7 @@
         <div class="dt-stars">${'★'.repeat(e.stars)}<i>${'★'.repeat(5 - e.stars)}</i> <small>(doublons = étoiles, +6% stats chacune)</small></div>
         <div class="dt-aff">${'💖'.repeat(G.affinity(e))}<i>${'🤍'.repeat(5 - G.affinity(e))}</i> <small>Affinité · ${e.bat || 0} combats gagnés${G.affinity(e) < 5 ? ' · prochain cœur à ' + G.AFFINITY[G.affinity(e)] : ' · MAX'} (+2% stats/cœur)</small></div>
         ${G.factionMastered(sp.f) ? `<div class="dt-mast">${G.FACTIONS[sp.f].ico} Faction maîtrisée : +5% PV/ATK/DÉF</div>` : ''}
-        <div class="dt-lvl">Niveau <b>${e.lvl}</b>/${G.MAX_LVL}<div class="xpbar"><i style="width:${xpPct}%"></i></div><small>${e.lvl >= G.MAX_LVL ? 'MAX' : e.xp + ' / ' + G.xpNeed(e.lvl) + ' XP'}</small></div>
+        <div class="dt-lvl">Niveau <b>${e.lvl}</b>/${G.lvlCap(e)}<div class="xpbar"><i style="width:${xpPct}%"></i></div><small>${e.lvl >= G.lvlCap(e) ? 'MAX' : e.xp + ' / ' + G.xpNeed(e.lvl) + ' XP'}</small></div>
         <div class="dt-stats">
           <div><span>❤️ PV</span><b>${s.hp}</b></div><div><span>⚔️ ATK</span><b>${s.atk}</b></div><div><span>🛡️ DÉF</span><b>${s.def}</b></div>
           <div><span>💨 VIT</span><b>${s.spd}</b></div><div><span>🎯 CRIT</span><b>${Math.round(s.crit * 100)}%</b></div><div><span>💪 Puissance</span><b>${G.power(s)}</b></div>
@@ -278,7 +275,7 @@
       G.$('#dtCos', d).onclick = () => G.cosPicker(sid, draw);
       G.$('#dtEq', d).onclick = () => G.itemPicker(sid, draw);
       const un = G.$('#dtUneq', d); if (un) un.onclick = () => { G.unequip(sid, G.ITEMS[it.id].slot); G.sfx('click'); draw(); };
-      const ev = G.$('#dtEvo', d); if (ev) ev.onclick = () => evolve(sid, draw);
+      const ev = G.$('#dtEvo', d); if (ev) ev.onclick = () => G.evolveModal(sid, draw);
     };
     draw();
   };

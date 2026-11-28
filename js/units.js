@@ -112,7 +112,7 @@
     return G.makeUnit({
       side: 'A', sid, stage: e.stage, shiny: e.shiny, name: G.formName(sid, e.stage), lvl: e.lvl,
       maxhp: s.hp, hp: pm ? Math.min(s.hp, Math.round(pm.hpPct * s.hp)) : s.hp, atk: s.atk, def: s.def, spd: s.spd, crit: s.crit, healM: s.heal,
-      type: sp.t, cls: sp.c, f: s.f, skills: G.skillsFor(sid, e.stage), ref: pm, cos: e.cos,
+      type: sp.t, cls: sp.c, f: s.f, skills: G.skillsFor(sid, e.stage, false, true), ref: pm, cos: e.cos,
     });
   };
   G.enemyLevel = function (run, row) { return Math.max(1, Math.round(1 + (run.floor - 1) * 3.6 + row * 0.5 + run.asc * 2.5)); };

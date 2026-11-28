@@ -238,9 +238,9 @@
     return out;
   };
   const _skills = G.skillsFor;
-  G.skillsFor = function (sid, stage, boss) {
+  G.skillsFor = function (sid, stage, boss, own) {
     const list = _skills(sid, stage, boss);
-    const e = !boss && G.S && G.S.coll[sid];
+    const e = own && !boss && G.S && G.S.coll[sid];
     if (e) { const evo = e.evo || 1; const pw = 1 + 0.05 * (evo - 1) + (evo >= 4 ? 0.1 : 0) + (evo >= 8 ? 0.1 : 0) + (e.sf ? 0.1 : 0); list.forEach(s => { s.pw = pw; }); }
     return list;
   };
@@ -560,6 +560,10 @@
       if (!e.items) { e.items = {}; if (e.item) { const it = S.inv.find(i => i.iid === e.item); if (it) e.items[G.ITEMS[it.id].slot] = it.iid; } }
       e.item = null;
     }
+    const maxIid = S.inv.reduce((a, i) => Math.max(a, i.iid || 0), 0);
+    if (!Number.isFinite(S.nextIid) || S.nextIid <= maxIid) S.nextIid = maxIid + 1;
+    S.inv = S.inv.filter(i => G.ITEMS[i.id]);
+    for (const sid in S.coll) { G.statMax('maxEvo', S.coll[sid].evo || 1); G.statMax('maxAscCre', S.coll[sid].asc || 0); }
     if (S.team && S.team.length < G.TEAM_SIZE) {
       const extra = Object.keys(S.coll).filter(s => !S.team.includes(s)).sort((a, b) => S.coll[b].lvl - S.coll[a].lvl);
       while (S.team.length < G.TEAM_SIZE && extra.length) S.team.push(extra.shift());

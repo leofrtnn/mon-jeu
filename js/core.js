@@ -167,7 +167,8 @@
     return G.pick(ids.length ? ids : Object.keys(G.ITEMS));
   };
   G.rollItem = function (bonus = 0) {
-    const r = G.wpick({ C: 50 - bonus * 20, R: 32, E: 13 + bonus * 10, L: 4.5 + bonus * 7, M: 0.5 + bonus * 2 });
+    bonus = G.clamp(bonus, 0, 2);
+    const r = G.wpick({ C: Math.max(4, 50 - bonus * 20), R: 32, E: 13 + bonus * 10, L: 4.5 + bonus * 7, M: 0.5 + bonus * 2 });
     return G.randomItemOfRarity(r);
   };
   G.itemOwner = function (iid) { for (const sid in G.S.coll) if (G.S.coll[sid].item === iid) return sid; return null; };
