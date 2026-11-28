@@ -9,6 +9,7 @@
     G.refreshQuests();
     G.checkAch();
     document.documentElement.style.setProperty('--spd', G.speedMul);
+    document.documentElement.classList.toggle('lowfx', G.S.settings.fx === 0);
     // débloque l'audio au premier contact
     const unlock = () => { G.sfx('click'); window.removeEventListener('pointerdown', unlock); };
     window.addEventListener('pointerdown', unlock);

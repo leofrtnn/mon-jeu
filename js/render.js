@@ -57,6 +57,12 @@
     let back = '', mid = '', front = '';
     // ombre
     back += `<ellipse cx="${cx}" cy="262" rx="${62 * W}" ry="9" fill="rgba(0,0,0,.32)"/>`;
+    if (opt.asc > 0 && !opt.silhouette) {
+      const ac = ['#9aa3b8', '#4fb0ff', '#4fb0ff', '#c065ff', '#c065ff', '#ffb627'][opt.asc];
+      back += `<ellipse class="ascring" cx="${cx}" cy="262" rx="${78}" ry="14" fill="none" stroke="${ac}" stroke-width="${2 + opt.asc}" opacity=".85"/>`;
+      if (opt.asc >= 3) back += `<ellipse cx="${cx}" cy="262" rx="${92}" ry="18" fill="none" stroke="${ac}" stroke-width="2" stroke-dasharray="6 8" opacity=".6" class="ascring2"/>`;
+      if (opt.asc >= 5) for (let i = 0; i < 5; i++) back += `<path class="flame" style="animation-delay:${i * 0.15}s" d="M${cx - 80 + i * 40} 262 q -8 -22 0 -40 q 8 18 0 40 Z" fill="${ac}" opacity=".7"/>`;
+    }
     // aura
     if (has('aura') || opt.boss) back += `<circle class="aura" cx="${cx}" cy="${(top + ballY) / 2}" r="${110}" fill="url(#${u}a)"/>`;
     if (has('speed')) for (let i = 0; i < 4; i++) back += `<path d="M${cx - 70 - i * 6} ${130 + i * 26} h-${40 + i * 10}" stroke="${hsl(h, 90, 75)}" stroke-width="5" stroke-linecap="round" opacity=".7"/>`;
@@ -347,6 +353,19 @@
   G.speciesSVG = function (sid, stage, opt = {}) {
     const sp = G.SPECIES[sid];
     const lk = G.lookFor(sid, stage, opt.shiny, opt.boss);
+    const ce = !opt.boss && !opt.silhouette && G.S && G.S.coll && G.S.coll[sid];
+    if (ce && opt.plain !== true) {
+      if (stage === ce.stage) {
+        const ev = opt.evo || ce.evo || 1;
+        lk.scale = (lk.scale || 1) * (1 + 0.02 * (ev - 1));
+        lk.ex = (lk.ex || []).slice();
+        if (ev >= 7 && !lk.ex.includes('aura')) lk.ex.push('aura');
+        if (ev >= 8 && !lk.ex.includes('stars')) lk.ex.push('stars');
+        if (ev >= 5 && !lk.acc) lk.acc = 'medal';
+        if (ce.sf && G.SECRET_FORMS[sid] && opt.sf !== false) Object.assign(lk, G.SECRET_FORMS[sid].lk);
+      }
+      if (opt.asc === undefined) opt = Object.assign({}, opt, { asc: ce.asc || 0 });
+    }
     if (opt.cos === undefined && !opt.boss && !opt.silhouette && G.S && G.S.coll[sid]) opt = Object.assign({}, opt, { cos: G.S.coll[sid].cos });
     if (opt.cos) { if (opt.cos.hat) lk.hat = opt.cos.hat; if (opt.cos.dye !== undefined && opt.cos.dye !== null && !lk.shiny) { lk.h = (lk.h + opt.cos.dye) % 360; if (lk.s < 30) lk.s = 60; } }
     return G.creatureSVG(lk, Object.assign({ rar: sp && !opt.boss ? sp.r : null }, opt));
@@ -391,7 +410,7 @@
     rs(); addEventListener('resize', rs);
   };
   FX.burst = function (x, y, o = {}) {
-    const n = o.n || 14, col = o.color || '#fff';
+    const n = Math.ceil((o.n || 14) * (G.S && G.S.settings.fx === 0 ? 0.3 : 1)), col = o.color || '#fff';
     for (let i = 0; i < n; i++) {
       const a = o.angle !== undefined ? o.angle + (Math.random() - 0.5) * (o.spread || 1) : Math.random() * Math.PI * 2;
       const sp = (o.speed || 5) * (0.4 + Math.random() * 0.8);

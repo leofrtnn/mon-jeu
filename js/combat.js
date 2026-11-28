@@ -13,11 +13,13 @@
   /* ================== LANCEMENT ================== */
   G.startBattle = function (opt) {
     return new Promise(resolve => {
-      B = { units: [], kind: opt.kind || 'combat', biome: opt.biome || 0, resolve, turn: 0, over: false, kills: 0, waiting: null, log: [], energy: opt.energy || 0, combos: 0 };
+      B = { units: [], kind: opt.kind || 'combat', biome: opt.biome || 0, resolve, turn: 0, over: false, kills: 0, waiting: null, log: [], energy: opt.energy || 0, combos: 0, bossDmg: 0, timeLimit: opt.timeLimit || 0, daily: !!opt.daily };
       G.BATTLE = B;
       opt.allies.forEach(u => B.units.push(u));
       opt.enemies.forEach(u => { B.units.push(u); G.markSeen(u.sid, u.stage); });
       buildScreen(opt);
+      B.api = { applyStatus: (...a) => applyStatus(...a), hurt: (...a) => hurt(...a), heal: (...a) => heal(...a), summon: (...a) => summon(...a), log: (t) => log(t), banner: (...a) => banner(...a),
+        allies: () => alive('A'), floatOn: (u, t) => G.floatText(...G.centerOf(u.el), t, 'status bad'), retype: (u) => { const T = G.TYPES[u.type]; const ti = u.el.querySelector('.u-type'); if (ti) { ti.style.background = T.col; ti.textContent = T.ico; } refresh(u); } };
       loop().catch(err => { console.error(err); finish(false); });
     });
   };
@@ -96,7 +98,7 @@
   function bossBar(u) {
     const bb = G.$('#bossBar'); if (!bb) return;
     const p = Math.max(0, u.hp / u.maxhp);
-    bb.innerHTML = `<div class="bb-name">👑 ${G.esc(u.name)} <span>Phase ${u.phase + 1}/3</span></div><div class="bb-bar"><i style="width:${p * 100}%"></i><b style="width:${Math.min(100, u.shield / u.maxhp * 100)}%"></b><s style="left:66%"></s><s style="left:33%"></s><em>${Math.max(0, Math.ceil(u.hp))} / ${u.maxhp}</em></div>`;
+    bb.innerHTML = `<div class="bb-name">👑 ${G.esc(u.name)} <span>Phase ${u.phase + 1}/3</span></div><div class="bb-bar"><i style="width:${p * 100}%"></i><b style="width:${Math.min(100, u.shield / u.maxhp * 100)}%"></b><s style="left:66%"></s><s style="left:33%"></s><em>${Math.max(0, Math.ceil(u.hp))} / ${u.maxhp}</em></div>${B.timeLimit ? `<div class="bb-score">💥 Dégâts : <b>${G.fmt(B.bossDmg)}</b> (${Math.min(100, Math.floor(B.bossDmg / u.maxhp * 100))}%) · ⏱️ ${B.bossTurns || 0}/${B.timeLimit}</div>` : ''}`;
     bb.className = 'boss-bar ph' + u.phase;
   }
   function refreshAll() { B.units.forEach(refresh); }
@@ -134,6 +136,8 @@
     for (const u of B.units) {
       u.gauge = 1000 * (u.f.first || 0) + Math.random() * 60;
       if (u.f.startShield) u.shield += u.f.startShield * u.maxhp;
+      if (u.side === 'A' && u.f.startEnergy) B.energy = Math.min(100, B.energy + u.f.startEnergy);
+      if (u.mech === 'thorns') u.f.reflect = (u.f.reflect || 0) + 0.3;
     }
     const run = G.RUN;
     if (run) {
@@ -209,6 +213,16 @@
       G.sfx('boing'); await G.sleep(800);
       u.el.querySelector('.u-sprite').classList.remove('droop');
       endTurn(u); return;
+    }
+    if (u.f.rampAtk) u.atk = Math.round(u.atk * (1 + u.f.rampAtk));
+    if (u.mech) {
+      await G.dailyMech(u, B.api);
+      if (checkEnd()) return;
+      if (B.timeLimit) {
+        B.bossTurns = (B.bossTurns || 0) + 1;
+        const tl = G.$('#bossBar'); if (tl) tl.dataset.turns = `Actions : ${B.bossTurns}/${B.timeLimit}`;
+        if (B.bossTurns > B.timeLimit) { log('⏱️ <b>TEMPS ÉCOULÉ !</b> Le boss s\'en va en ricanant.'); finish(false, true); return; }
+      }
     }
     if (u.isBoss && u.chargeSk) {
       if (u.charging) {
@@ -483,6 +497,7 @@
     if (sk.lowHp) dmg *= 1 + (1 - pct(u));
     if (u.side === 'A' && (t.isBoss || t.isElite)) dmg *= 1 + G.runBonus(G.RUN, 'bossDmg');
     if (G.RUN && G.RUN.weather) dmg *= G.weatherMul(G.RUN.weather, el);
+    if (u.f.dmgUp) dmg *= 1 + u.f.dmgUp;
     const cb = comboFor(el, t, crit);
     if (cb) {
       dmg *= cb.mul || 1; B.combos++; if (u.side === 'A') G.stat('combos');
@@ -516,6 +531,7 @@
     let rest = dmg;
     if (t.shield > 0) { const a = Math.min(t.shield, rest); t.shield -= a; rest -= a; }
     t.hp -= rest;
+    if (t.isBoss && t.side === 'B') B.bossDmg += Math.min(rest, rest + Math.min(0, t.hp));
     if (t.side === 'A' && !o.dot) gainEnergy(3);
     if (t.charging) { t.chargeDmg = (t.chargeDmg || 0) + rest; if (t.chargeDmg >= t.maxhp * 0.2) breakCharge(t, 'Trop de dégâts encaissés !'); }
     if (t.hp <= 0 && (t.f.tenace || 0) > t.tenaceUsed) { t.hp = 1; t.tenaceUsed++; G.floatText(...G.centerOf(t.el), 'INCREVABLE !', 'status'); }
@@ -720,8 +736,8 @@
     return false;
   }
 
-  async function finish(win) {
-    if (B.over) return; B.over = true;
+  async function finish(win, timeUp) {
+    if (B.over) return; B.over = true; B.timeUp = !!timeUp;
     G.$$('.unit.active').forEach(e => e.classList.remove('active'));
     const box = G.$('#bskills'); if (box) box.classList.add('off');
     const allies = B.units.filter(u => u.side === 'A');
@@ -738,10 +754,13 @@
       });
       G.fx.confetti(B.kind === 'boss' ? 140 : 50);
       await G.sleep(1800);
+    } else if (timeUp) {
+      G.sfx('win'); log(`⏱️ <b>FIN DU COMBAT</b> — ${G.fmt(B.bossDmg)} dégâts infligés !`);
+      await G.sleep(1400);
     } else {
       G.sfx('lose'); log('💀 <b>DÉFAITE...</b> Tout le monde est tout mou.');
       await G.sleep(1600);
     }
-    B.resolve({ win, kills: B.kills, kind: B.kind, combos: B.combos, enemies: B.units.filter(u => u.side === 'B' && !u.summoned) });
+    B.resolve({ win, timeUp: B.timeUp, bossDmg: B.bossDmg, bossHp: (B.units.find(x => x.isBoss) || {}).maxhp || 1, kills: B.kills, kind: B.kind, combos: B.combos, enemies: B.units.filter(u => u.side === 'B' && !u.summoned) });
   }
 })(window.G);

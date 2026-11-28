@@ -192,7 +192,7 @@
     G.checkAch(); G.save();
     return { isNew, star, entry: e, shiny };
   };
-  G.formName = (sid, stage) => { const sp = G.SPECIES[sid]; if (!stage || !sp.evo || !sp.evo[stage - 1]) return sp.n; return sp.evo[stage - 1].n; };
+  G.formName = (sid, stage) => { const sp = G.SPECIES[sid]; const e = G.S && G.S.coll[sid]; if (e && e.sf && G.SECRET_FORMS && G.SECRET_FORMS[sid] && stage === e.stage) return G.SECRET_FORMS[sid].n; if (!stage || !sp.evo || !sp.evo[stage - 1]) return sp.n; return sp.evo[stage - 1].n; };
   G.maxStage = (sid) => (G.SPECIES[sid].evo || []).length;
   G.EVO_LEVELS = [10, 20];
   G.EVO_COST = [40, 120];

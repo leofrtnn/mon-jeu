@@ -822,3 +822,13 @@ small { font-weight: 700; }
 .sp-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--pink), var(--gold)); transition: width .25s; }
 .sp-msg { font-size: 13px; color: var(--muted); min-height: 18px; text-align: center; }
 @media (max-width: 360px) { .tile.wide { grid-column: span 2; } }
+.side-A .unit { width: 24.5%; }
+.side-B .unit { width: 24.5%; }
+.side-B .unit.boss { width: 46%; }
+.bb-score { font-size: 11px; margin-top: 3px; color: #ffe3a0; text-align: center; }
+.rw-mats { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 8px; }
+.rchip { display: inline-flex; align-items: center; gap: 4px; background: rgba(0,0,0,.35); border-radius: 99px; padding: 3px 10px 3px 6px; font-size: 13px; }
+.rchip i { font-style: normal; font-size: 16px; }
+.bit .ascring { transform-origin: 120px 262px; transform-box: view-box; animation: ascPulse 2s ease-in-out infinite; }
+.bit .ascring2 { animation: dash 1.5s linear infinite; }
+@keyframes ascPulse { 50% { opacity: .4; } }

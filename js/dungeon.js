@@ -14,7 +14,7 @@
   const FLOORS = 5;
 
   /* ================== DÉMARRAGE ================== */
-  G.maxParty = () => 3 + 1 + (G.S.upg.bench || 0);
+  G.maxParty = () => 4 + 1 + (G.S.upg.bench || 0);
   G.newRun = function (team, ch, asc) {
     const run = {
       floor: 1, asc: asc || 0, ch: ch || [], gold: 40 + 25 * (G.S.upg.gold || 0), relics: [],
@@ -173,8 +173,8 @@
 
   function battleTeam(run) {
     let act = run.party.filter(p => p.active && p.hpPct > 0);
-    if (act.length < 3) for (const p of run.party) { if (act.length >= 3) break; if (!act.includes(p) && p.hpPct > 0) act.push(p); }
-    return act.slice(0, 3);
+    if (act.length < 4) for (const p of run.party) { if (act.length >= 4) break; if (!act.includes(p) && p.hpPct > 0) act.push(p); }
+    return act.slice(0, 4);
   }
   function pickEnemySpecies(biome, n) {
     const pool = G.SPECIES_LIST.filter(s => s.b.includes(biome) && !s.secret);
@@ -208,6 +208,7 @@
     }
     const syn = G.synergies(team.map(p => p.sid));
     const allies = team.map(p => G.unitFromColl(p.sid, run, syn));
+    if (allies.length >= 4) enemies.forEach(e => { e.maxhp = Math.round(e.maxhp * 1.3); e.hp = e.maxhp; });
     const W = G.WEATHER[run.weather];
     if (W) allies.concat(enemies).forEach(u => {
       if (W.crit) u.crit += W.crit;
@@ -276,7 +277,7 @@
     const run = G.RUN;
     if (run.party.some(p => p.sid === sid)) { const p = run.party.find(q => q.sid === sid); p.hpPct = Math.max(p.hpPct, 1); return 'already'; }
     if (run.party.length >= G.maxParty()) return 'full';
-    run.party.push({ sid, hpPct: 1, mods: {}, active: run.party.filter(p => p.active).length < 3 });
+    run.party.push({ sid, hpPct: 1, mods: {}, active: run.party.filter(p => p.active).length < 4 });
     return 'ok';
   }
   G.addToParty = addToParty;
@@ -315,11 +316,16 @@
     team.forEach(p => { const e = G.S.coll[p.sid]; const before = G.affinity(e); e.bat = (e.bat || 0) + 1; if (G.affinity(e) > before) setTimeout(() => G.toast(`💖 ${G.formName(p.sid, e.stage)} t'apprécie davantage ! Affinité ${G.affinity(e)}/5 (+2% stats)`), 900); });
     if (kind === 'elite') { gems = 8; }
     G.S.gems += gems; G.S.poils += poils;
+    const mats = { ore: Math.round((15 + res.kills * 10) * run.floor * (kind === 'boss' ? 3 : kind === 'elite' ? 1.8 : 1)), jus: Math.round((120 + lvlSum * 25) * (kind === 'boss' ? 3 : kind === 'elite' ? 1.8 : 1)) };
+    if (kind === 'boss') { mats.cristal = 1 + Math.floor(run.floor / 2); mats.eclat = run.floor; }
+    if (kind === 'elite' && Math.random() < 0.5) mats.cristal = 1;
+    if (Math.random() < 0.25) mats.frag = 1;
+    G.addRes(mats); G.addBP(kind === 'boss' ? 15 : 3);
     G.sfx('coin');
 
     // écran de récompense
     const body = `<div class="rw">
-      <div class="rw-gold"><span>🪙 +${gold}</span>${gems ? `<span>💎 +${gems}</span>` : ''}${poils ? `<span>🧔 +${poils}</span>` : ''}</div>
+      <div class="rw-gold"><span>🪙 +${gold}</span>${gems ? `<span>💎 +${gems}</span>` : ''}${poils ? `<span>🧔 +${poils}</span>` : ''}</div><div class="rw-mats">${G.rewardChips(mats)}</div>
       <div class="rw-xp">${xpLines.map(l => {
         const e = G.S.coll[l.sid];
         const pc = e.lvl >= G.MAX_LVL ? 100 : Math.round(e.xp / G.xpNeed(e.lvl) * 100);
@@ -576,7 +582,7 @@
   async function forge() {
     const run = G.RUN;
     while (true) {
-      const eq = run.party.map(p => ({ p, it: G.S.coll[p.sid].item && G.S.inv.find(x => x.iid === G.S.coll[p.sid].item) })).filter(x => x.it);
+      const eq = []; run.party.forEach(p => G.itemsOf(G.S.coll[p.sid]).forEach(it => eq.push({ p, it })));
       const cost = (it) => Math.round((35 + 30 * G.itemLv(it)) * (1 + 0.1 * (run.floor - 1)));
       const html = `<div class="forge"><div class="chest">⚒️</div><p class="center">Vulcazob, le forgeron, tape sur son enclume avec... sa tête. « J'améliore tes objets ! +1 niveau = +20% d'effets. Max +5. »</p>
         <div class="pill gold big">🪙 ${run.gold}</div>
@@ -658,6 +664,7 @@
   /* ================== ÉTAGE SUIVANT / FIN ================== */
   async function nextFloor() {
     const run = G.RUN;
+    G.stat('floorsCleared');
     G.statMax('maxFloor', run.floor + 1 > FLOORS ? FLOORS : run.floor + 1);
     if (run.floor >= FLOORS) return endRun(true);
     run.floor++;
@@ -682,10 +689,11 @@
     const poils = Math.round(score / 30) + run.floor * 5 + (win ? 80 : 0);
     const gems = win ? 120 + run.asc * 40 : run.stats.bosses * 15;
     G.S.poils += poils; G.S.gems += gems;
-    G.S.scores.push({ score, floor: run.floor, win, asc: run.asc, date: Date.now(), team: run.party.slice(0, 3).map(p => p.sid), ch: run.ch });
+    G.S.scores.push({ score, floor: run.floor, win, asc: run.asc, date: Date.now(), team: run.party.slice(0, 4).map(p => p.sid), ch: run.ch });
     G.S.scores.sort((a, b) => b.score - a.score); G.S.scores = G.S.scores.slice(0, 20);
     G.statMax('bestScore', score);
     let unlock = '';
+    G.addRes({ ore: 200 * run.floor, jus: 1500 * run.floor, eclat: run.stats.bosses * 2 });
     if (win) {
       G.stat('finalWins');
       if (run.asc >= G.S.maxAsc) { G.S.maxAsc = run.asc + 1; }

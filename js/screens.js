@@ -49,7 +49,7 @@
     const i = await G.choose('Choisis ton compagnon bonus', `<div class="starter-pick">${opts.map(s => { const sp = G.SPECIES[s]; return `<div class="stp">${G.speciesSVG(s, 0)}<b>${sp.n}</b><span>${G.CLASSES[sp.c].ico} ${G.CLASSES[sp.c].n}</span><small>${G.esc(sp.pers)}</small></div>`; }).join('')}</div>`, opts.map(s => G.SPECIES[s].n));
     const pick = opts[i] || opts[0];
     const r = G.addCreature(pick, { shiny: false });
-    G.S.team = ['zboub', 'popaul', 'kiki'];
+    G.S.team = ['zboub', 'popaul', 'kiki', pick];
     G.S.starter = true; G.save(true);
     await G.revealCreature(pick, r, 'Bienvenue dans l\'équipe !');
     await G.dialog('kiki', 'Kiki', "Le Seigneur Débandade nous attend au bout de 5 donjons. On commence par Les Caleçons Humides. Lance une EXPÉDITION depuis le QG ! Et récupère ta récompense quotidienne, il y a des gemmes pour le Distributeur ! 💎");
@@ -59,7 +59,7 @@
   /* ================== QG (HUB) ================== */
   G.hub = function () {
     G.refreshQuests();
-    if (!G.S.team.length) G.S.team = Object.keys(G.S.coll).slice(0, 3);
+    if (!G.S.team.length) G.S.team = Object.keys(G.S.coll).slice(0, 4);
     const run = G.S.run;
     const questReady = G.S.quests.list.some(q => !q.claimed && G.questProg(q) >= q.v);
     const achReady = Object.values(G.S.ach).some(a => !a.claimed);
@@ -229,7 +229,7 @@
       const s = G.calcStats(sid, e, {});
       const nat = G.NATURES[e.nature];
       const P = G.PASSIVES[sp.ps];
-      const it = e.item && G.S.inv.find(i => i.iid === e.item);
+      const it = G.itemsOf(e)[0];
       const I = it && G.ITEMS[it.id];
       const maxSt = G.maxStage(sid);
       const xpPct = e.lvl >= G.MAX_LVL ? 100 : Math.round(e.xp / G.xpNeed(e.lvl) * 100);
@@ -277,7 +277,7 @@
       };
       G.$('#dtCos', d).onclick = () => G.cosPicker(sid, draw);
       G.$('#dtEq', d).onclick = () => G.itemPicker(sid, draw);
-      const un = G.$('#dtUneq', d); if (un) un.onclick = () => { e.item = null; G.save(); G.sfx('click'); draw(); };
+      const un = G.$('#dtUneq', d); if (un) un.onclick = () => { G.unequip(sid, G.ITEMS[it.id].slot); G.sfx('click'); draw(); };
       const ev = G.$('#dtEvo', d); if (ev) ev.onclick = () => evolve(sid, draw);
     };
     draw();
@@ -307,24 +307,23 @@
     G.choose('🎒 Choisir un objet', inv.length ? `<div class="ilist">${inv.map(it => { const own = G.itemOwner(it.iid); return `<button class="ipick" data-iid="${it.iid}">${G.itemRow(it.id, it.lv)}${own ? `<span class="iown">Équipé : ${G.esc(G.formName(own, G.S.coll[own].stage))}</span>` : ''}</button>`; }).join('')}</div>` : '<p class="center muted">Ton sac est vide. Trouve des objets dans les donjons !</p>', ['Annuler'], (box, close) => {
       G.$$('.ipick', box).forEach(b => b.onclick = () => {
         const iid = +b.dataset.iid, own = G.itemOwner(iid);
-        if (own) G.S.coll[own].item = null;
-        G.S.coll[sid].item = iid; G.save(); G.sfx('coin'); close('ok'); done();
+        G.equip(sid, iid); G.sfx('coin'); close('ok'); done();
       });
     });
   };
 
   /* ================== ÉQUIPE PRINCIPALE ================== */
   G.teamScreen = function (onDone) {
-    let sel = G.S.team.filter(s => G.S.coll[s]).slice(0, 3);
+    let sel = G.S.team.filter(s => G.S.coll[s]).slice(0, 4);
     const owned = Object.keys(G.S.coll).sort((a, b) => G.S.coll[b].lvl - G.S.coll[a].lvl || G.RARITY[G.SPECIES[b].r].ord - G.RARITY[G.SPECIES[a].r].ord);
     const scr = G.h(`<div class="screen page">${G.biomeBG(0)}${G.topbar('👥 Équipe')}
       <div class="team-slots" id="tSlots"></div>
       <div class="syn-box" id="tSyn"></div>
-      <div class="page-b"><p class="muted center">Touche une créature pour l'ajouter / la retirer (3 max). Appui long : fiche.</p><div class="cgrid" id="tGrid"></div></div>
+      <div class="page-b"><p class="muted center">Touche une créature pour l'ajouter / la retirer (4 max). Appui long : fiche.</p><div class="cgrid" id="tGrid"></div></div>
       <div class="page-f"><button class="btn big primary" id="tOk">✅ Valider l'équipe</button></div></div>`);
     G.setScreen(scr, 'fade'); G.bindBack(scr, onDone || G.hub);
     const draw = () => {
-      G.$('#tSlots').innerHTML = [0, 1, 2].map(i => sel[i] ? `<div class="tslot">${G.speciesSVG(sel[i], G.S.coll[sel[i]].stage, { shiny: G.S.coll[sel[i]].shiny })}<b>${G.esc(G.formName(sel[i], G.S.coll[sel[i]].stage))}</b></div>` : '<div class="tslot empty">+</div>').join('') +
+      G.$('#tSlots').innerHTML = [0, 1, 2, 3].map(i => sel[i] ? `<div class="tslot">${G.speciesSVG(sel[i], G.S.coll[sel[i]].stage, { shiny: G.S.coll[sel[i]].shiny })}<b>${G.esc(G.formName(sel[i], G.S.coll[sel[i]].stage))}</b></div>` : '<div class="tslot empty">+</div>').join('') +
         `<div class="tpow">💪 ${sel.reduce((a, s) => a + G.power(G.calcStats(s, G.S.coll[s], { global: G.globalMods(null), syn: G.synergies(sel) })), 0)}</div>`;
       const syn = G.synergies(sel);
       G.$('#tSyn').innerHTML = syn.length ? syn.map(s => `<span class="syn">${s.ico} <b>${s.n}</b> <small>${s.d}</small></span>`).join('') : '<span class="muted">Aucune synergie. Essaie 2-3 créatures de la même faction, ou 3 classes différentes !</span>';
@@ -336,7 +335,7 @@
         c.onclick = () => {
           if (long) return;
           const s = c.dataset.sid; G.sfx('click');
-          if (sel.includes(s)) sel = sel.filter(x => x !== s); else if (sel.length < 3) sel.push(s); else { sel[2] = s; }
+          if (sel.includes(s)) sel = sel.filter(x => x !== s); else if (sel.length < 4) sel.push(s); else { sel[3] = s; }
           draw();
         };
       });
@@ -380,7 +379,7 @@
       const draw = () => {
         const act = run.party.filter(p => p.active).map(p => p.sid);
         const syn = G.synergies(act);
-        box.innerHTML = `<p class="muted center">Jusqu'à 3 créatures actives combattent. Les autres sont en réserve (35% d'XP). Réserve max : ${G.maxParty()}.</p>
+        box.innerHTML = `<p class="muted center">Jusqu'à 4 créatures actives combattent. Les autres sont en réserve (35% d'XP). Réserve max : ${G.maxParty()}.</p>
           <div class="party-list">${run.party.map((p, i) => {
             const e = G.S.coll[p.sid];
             const st = G.calcStats(p.sid, e, { global: G.globalMods(run), runMods: p.mods });
@@ -398,7 +397,7 @@
           ev.stopPropagation();
           const p = run.party[+b.dataset.t];
           if (p.active) { if (run.party.filter(x => x.active).length <= 1) { G.toast('Il faut au moins 1 créature active !'); return; } p.active = false; }
-          else { if (run.party.filter(x => x.active).length >= 3) { G.toast('3 actifs maximum. Retire-en un d\'abord.'); return; } p.active = true; }
+          else { if (run.party.filter(x => x.active).length >= 4) { G.toast('4 actifs maximum. Retire-en un d\'abord.'); return; } p.active = true; }
           G.sfx('click'); G.save(); draw();
         });
         G.$$('[data-d]', box).forEach(b => b.onclick = (ev) => { ev.stopPropagation(); G.creatureDetail(run.party[+b.dataset.d].sid, draw); });
@@ -428,10 +427,10 @@
       if (i === 0) {
         const owned = Object.keys(G.S.coll);
         G.choose('Équiper sur qui ?', `<div class="cgrid sm">${owned.map(s => G.cardHTML(s)).join('')}</div>`, ['Annuler'], (box, close) => {
-          G.$$('.ccard', box).forEach(c => c.onclick = () => { const own = G.itemOwner(iid); if (own) G.S.coll[own].item = null; G.S.coll[c.dataset.sid].item = iid; G.save(); G.sfx('coin'); close(); G.toast(`${I.ico} équipé sur ${G.formName(c.dataset.sid, G.S.coll[c.dataset.sid].stage)}`); G.bagScreen(); });
+          G.$$('.ccard', box).forEach(c => c.onclick = () => { G.equip(c.dataset.sid, iid); G.sfx('coin'); close(); G.toast(`${I.ico} équipé sur ${G.formName(c.dataset.sid, G.S.coll[c.dataset.sid].stage)}`); G.bagScreen(); });
         });
       } else if (i === 2) {
-        const own = G.itemOwner(iid); if (own) G.S.coll[own].item = null;
+        const own = G.itemOwner(iid); if (own) { const oe = G.S.coll[own]; for (const sl in oe.items) if (oe.items[sl] === iid) delete oe.items[sl]; }
         G.S.inv = G.S.inv.filter(x => x.iid !== iid); G.S.poils += val[I.r] * (1 + (it.lv || 0)); G.save(); G.sfx('coin'); G.bagScreen();
       }
     });
