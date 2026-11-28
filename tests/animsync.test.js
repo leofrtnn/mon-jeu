@@ -215,7 +215,7 @@ test('gestes techniques (6d-C) : pose pilotée par le geste du moteur, arrêt à
       const later = sim.gest.gestures.some((h) => h.kind === SKILL6 && h.pid === g.pid && h.id > g.id && h.t0 <= tD);
       if (later) continue;
       const t0 = g.t0re != null && g.t0re <= tD ? g.t0re : g.t0, dur = g.anim.dur;
-      const tEnd = g.end != null && g.outcome === 'interrompu' ? Math.min(g.end, t0 + dur) : t0 + dur;
+      const tEnd = g.end != null ? Math.min(g.end, t0 + dur) : t0 + dur;
       if (tD >= t0 && tD < tEnd) {
         assert.equal(d.skill, g.src, 'geste affiché = geste du moteur');
         assert.ok(Math.abs((1 - d.skillT / d.skillMax) - (tD - t0) / dur) < 1e-6, 'phase = temps écoulé depuis la décision du moteur');

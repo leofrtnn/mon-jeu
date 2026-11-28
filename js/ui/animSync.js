@@ -49,6 +49,7 @@ export const MIGRATED = new Set([...KICKS, ...CTRLS, 'touche de conduite', ...AI
  *  pose pilotée par le geste du moteur (début, durée décidée, fin, interruption), touches du ballon pendant le geste
  *  calées sur les contacts réels du moteur ; les anciens indicateurs (skill, skillT, touch) ne les pilotent plus. */
 export const SKILL6 = 'geste technique';
+const SK_CT = 0.05;   // (6d-C) voisinage d'un contact réel où le pied peut toucher le ballon
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 /** Gardien (6c-B) : gestes à contact des mains ; fenêtre de cinématique inverse des bras autour du contact (s). */
 export const GK = new Set(['plongeon', 'saut', 'mains']);
@@ -294,7 +295,7 @@ export class DisplayBuffer {
         const g = gs[j]; if (g.kind !== SKILL6) continue;
         const t0 = g.t0re != null && g.t0re <= tD ? g.t0re : g.t0, dur = g.anim?.dur || 0.5;
         if (tD < t0) continue;
-        const tEnd = g.end != null && g.outcome === 'interrompu' ? Math.min(g.end, t0 + dur) : t0 + dur;
+        const tEnd = g.end != null ? Math.min(g.end, t0 + dur) : t0 + dur;   // (fin réelle du moteur : interruption, nouveau geste ou chute, même après un contact)
         if (tD < tEnd) skill = { g, u: (tD - t0) / dur, dur };
         break;
       }
@@ -302,7 +303,7 @@ export class DisplayBuffer {
       else d.skillT = 0;
       // Hors de la fenêtre d'un contact réel, le geste technique ne touche pas le ballon : pieds tenus à 3 cm au moins
       // (comme le tacle sans contact, 6c-C) — aucun contact représenté sans contact du moteur.
-      d._skMiss = !!skill && !touch;
+      d._skMiss = !!skill && !(touch && Math.abs(tD - touch.g.tContact) <= SK_CT);   // (pied hors du ballon pendant le geste, sauf au voisinage d'un contact réel)
       const migratedLast = lastKind == null || MIGRATED.has(lastKind) || lastKind === SKILL6;
       if (touch) { const s = touch.g.style || {}, tm = s.touchMax || 0.14; d.touch = tm * (1 - touch.u); d.touchMax = tm; d.touchFoot = s.touchFoot || d.touchFoot; d.touchIn = !!s.touchIn; }
       else if (migratedLast) d.touch = 0;
