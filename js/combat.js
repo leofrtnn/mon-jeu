@@ -193,8 +193,12 @@
     const dots = [];
     if (u.st.brule) dots.push(['brule', u.maxhp * 0.07]);
     if (u.st.irrite) dots.push(['irrite', u.maxhp * 0.04 * u.st.irrite.stacks]);
-    for (const [k, d] of dots) {
+    for (const [k, d0] of dots) {
       await G.sleep(160);
+      let d = d0;
+      if (u.isBoss) d *= 0.3;
+      if (u.mech === 'armor' && !u.st.faible) d *= 0.25;
+      if (u.mech === 'resist') d *= 0.35;
       hurt(u, Math.max(1, Math.round(d)), null, { dot: k });
       if (!u.alive) { await G.sleep(300); return; }
     }
