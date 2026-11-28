@@ -3950,6 +3950,12 @@ export class Match3D {
       }
     }
     k.reach = tooFar ? 'hors de portée' : tooHigh ? 'ballon haut' : k.lunge > 0.005 ? 'fente' : k.drop ? 'flexion' : 'ok';
+    if (k.stretch && tooFar && !tooHigh && k.w > 0) {
+      // (6d-C) Touche d'un geste technique, ballon hors de portée : la jambe se tend vers le ballon jusqu'à sa portée
+      // (sans le toucher) au lieu de rester dans la pose, puis d'y sauter quand le ballon entre dans la portée.
+      const u = Cc.clone().sub(hip).normalize();
+      P3.ikLeg(leg, hip.clone().addScaledVector(u, P3._legLen * 0.97), k.w); k.reach = 'tendue';
+    }
     if (k.w > 0 && !tooFar && !tooHigh) {
       const t0 = toeOf(leg), dir = t0.clone().sub(Cc); if (dir.lengthSq() < 1e-8) dir.set(-1, 0, 0);
       P3.ikLeg(leg, Cc.clone().add(dir.normalize().multiplyScalar(BALL_R)), k.w);
