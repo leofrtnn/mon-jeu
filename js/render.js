@@ -106,6 +106,14 @@
       <rect x="${cx - ballDX - ballR - 6}" y="${ballY - ballR * 0.55 - 6}" width="${(ballDX + ballR) * 2 + 12}" height="12" rx="5" fill="#3b6dff" stroke="${OL}" stroke-width="3"/>
       <circle cx="${cx + 24}" cy="${ballY + 8}" r="5" fill="#ff6b9d"/><circle cx="${cx - 20}" cy="${ballY + 14}" r="4" fill="#ffd23f"/>`;
     }
+    if (has('chest')) {
+      const bx = cx - ballDX - ballR - 6, bw = (ballDX + ballR + 6) * 2, by = ballY - ballR * 0.9;
+      mid += `<rect x="${bx}" y="${by}" width="${bw}" height="${ballR * 2}" rx="8" fill="#8a4b1d" stroke="${OL}" stroke-width="4"/>
+        <path d="M${bx} ${by + 14} h ${bw} M${bx} ${by + ballR * 2 - 14} h ${bw}" stroke="#ffc233" stroke-width="5"/>
+        <path d="M${bx + 4} ${by - 2} Q ${cx} ${by - 30} ${bx + bw - 4} ${by - 2}" fill="#a35c25" stroke="${OL}" stroke-width="4"/>
+        <path d="M${bx + 8} ${by - 1} ${Array.from({ length: 9 }, (_, i) => `L ${bx + 8 + (i + 0.5) * (bw - 16) / 9} ${by + 10} L ${bx + 8 + (i + 1) * (bw - 16) / 9} ${by - 1}`).join(' ')}" fill="#fff" stroke="${OL}" stroke-width="2"/>
+        <rect x="${cx - 9}" y="${by + 18}" width="18" height="20" rx="3" fill="url(#${u}o)" stroke="${OL}" stroke-width="3"/><circle cx="${cx}" cy="${by + 26}" r="3" fill="${OL}"/>`;
+    }
     // poils
     if (lk.hair) {
       let hp = '';

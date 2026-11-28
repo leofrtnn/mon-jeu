@@ -90,7 +90,9 @@
   /* Skills d'une forme (puissance augmente avec l'évolution) */
   G.skillsFor = function (sid, stage, boss) {
     const sp = (boss && G.BOSSES[sid]) || G.SPECIES[sid] || G.BOSSES[sid];
-    return sp.sk.map(k => Object.assign({ id: k, cdLeft: 0, pw: 1 + 0.15 * (stage || 0) }, G.SKILLS[k]));
+    const list = sp.sk.map(k => Object.assign({ id: k, cdLeft: 0, pw: 1 + 0.15 * (stage || 0) }, G.SKILLS[k]));
+    if (!boss && G.SPECIES[sid] && G.ULTS[sp.c]) list.push(Object.assign({ id: 'ult', ult: 1, cdLeft: 0, pw: 1 + 0.15 * (stage || 0) }, G.ULTS[sp.c], G.ULT_NAMES[sid] ? { n: G.ULT_NAMES[sid] } : {}));
+    return list;
   };
 
   /* Unité de combat */
@@ -107,7 +109,7 @@
     return G.makeUnit({
       side: 'A', sid, stage: e.stage, shiny: e.shiny, name: G.formName(sid, e.stage), lvl: e.lvl,
       maxhp: s.hp, hp: pm ? Math.min(s.hp, Math.round(pm.hpPct * s.hp)) : s.hp, atk: s.atk, def: s.def, spd: s.spd, crit: s.crit, healM: s.heal,
-      type: sp.t, cls: sp.c, f: s.f, skills: G.skillsFor(sid, e.stage), ref: pm,
+      type: sp.t, cls: sp.c, f: s.f, skills: G.skillsFor(sid, e.stage), ref: pm, cos: e.cos,
     });
   };
   G.enemyLevel = function (run, row) { return Math.max(1, Math.round(1 + (run.floor - 1) * 3.6 + row * 0.5 + run.asc * 2.5)); };
@@ -134,7 +136,7 @@
       side: 'B', sid, stage, name: (opt.elite ? 'Élite ' : '') + (isBoss ? sp.n : G.formName(sid, stage)), lvl,
       maxhp: hp, hp, atk: Math.round(C.atk * rm * lvM * stM * atkM * (mod.atk || 1)), def: Math.round(C.def * rm * lvM * stM * defM * (mod.def || 1)),
       spd: Math.round(C.spd * (1 + 0.004 * (lvl - 1)) * (mod.spd || 1) * (isBoss ? 0.95 : 1)), crit: G.clamp(crit, 0, 0.6), healM: 0.75 + (f.healBoost || 0),
-      type: sp.t, cls: sp.c, f, skills: G.skillsFor(sid, stage, isBoss), isBoss, isElite: !!opt.elite, bossId: isBoss ? sid : null, phase: 0,
+      type: sp.t, cls: sp.c, f, skills: G.skillsFor(sid, stage, isBoss).filter(k => !k.ult), isBoss, chargeSk: isBoss && sp.charge ? Object.assign({ id: sp.charge, pw: 1, cdLeft: 0 }, G.SKILLS[sp.charge]) : null, chargeCd: 2, charging: false, isElite: !!opt.elite, bossId: isBoss ? sid : null, phase: 0,
     });
   };
 })(window.G);

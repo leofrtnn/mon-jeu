@@ -119,7 +119,44 @@ window.G = window.G || {};
     mollesse:   { n: 'Mollesse Éternelle', d: 'Tous mous. Tous débandés.', t: 'ae', p: 0.8, st: [['mou', 1, 0.4], ['faible', 2, 0.6]], cd: 3, a: 'magic' },
     neant:      { n: 'Rayon du Néant Flasque', d: 'Ignore la moitié de la DÉF.', t: 'e', p: 2.3, pierce: 0.5, cd: 3, a: 'magic' },
     the:        { n: 'Petit Thé Désintégrant', d: 'Un thé à 9000 degrés.', t: 'ae', p: 1.2, st: [['brule', 2, 0.6]], cd: 3, a: 'magic' },
+    // Attaques chargées des boss (annoncées un tour à l'avance, interruptibles)
+    essorageult:{ n: 'ESSORAGE ULTIME 9000 TOURS', d: 'Toute l\'équipe passe à la machine.', t: 'ae', p: 2.0, st: [['mou', 1, 0.5]], a: 'slam', fx: 'shock' },
+    nuee:       { n: 'NUÉE ROYALE DE MORPIONS', d: 'Une marée de morpions qui grattent.', t: 'ae', p: 1.5, st: [['irrite', 3, 1, 3]], summon: 'morpion', a: 'magic' },
+    decalottage:{ n: 'DÉCALOTTAGE COSMIQUE', d: 'Un rayon d\'énergie pure.', t: 'ae', p: 2.1, pierce: 0.5, a: 'magic', fx: 'beam' },
+    triqueeter: { n: 'TRIQUE ÉTERNELLE', d: 'Le volcan entre en éruption.', t: 'ae', p: 2.0, st: [['brule', 3, 1]], el: 'CHAUD', a: 'slam', fx: 'shock' },
+    mollesseabs:{ n: 'MOLLESSE ABSOLUE', d: 'Plus rien ne tient debout.', t: 'ae', p: 1.8, st: [['mou', 1, 0.7], ['faible', 2, 1]], a: 'magic', fx: 'beam' },
+    teatime:    { n: 'TEA TIME APOCALYPTIQUE', d: 'Earl Grey à la température du soleil.', t: 'ae', p: 2.0, st: [['brule', 2, 1]], a: 'magic' },
+    devore:     { n: 'DÉVORATION', d: 'Le coffre referme sa mâchoire.', t: 'e', p: 3.0, a: 'melee' },
+    eclatdore:  { n: 'ÉCLAT DORÉ ABSOLU', d: 'Brille si fort que ça fait mal.', t: 'ae', p: 1.9, st: [['faible', 2, 1]], a: 'magic', fx: 'beam' },
   };
+  ['laser', 'neant'].forEach(k => { G.SKILLS[k].fx = 'beam'; });
+  G.SKILLS.foudre.fx = 'bolt'; G.SKILLS.meteore.fx = 'meteor'; G.SKILLS.boule.fx = 'boom'; G.SKILLS.eruption.fx = 'shock';
+
+  /* ---------- ULTIMES (jauge de Raideur) ---------- */
+  G.ULTS = {
+    TANK:      { n: 'Forteresse de Burnes', d: 'Bouclier massif pour toute l\'équipe, Capotés 2 tours, et provoque tous les ennemis.', t: 'aa', sh: 0.3, st: [['blinde', 2, 1]], sst: [['provoc', 2]], a: 'buff', fx: 'fortress' },
+    ASSASSIN:  { n: 'Mille Piqûres', d: '7 frappes éclair sur des ennemis au hasard, +30% de critique.', t: 'r', hits: 7, p: 0.6, critB: 0.3, a: 'dash', fx: 'slash' },
+    MAGE:      { n: 'Big Bang Testiculaire', d: 'Explosion cosmique sur tous les ennemis. 60% d\'Échauffement.', t: 'ae', p: 1.7, st: [['brule', 2, 0.6]], a: 'magic', fx: 'bigbang' },
+    BERSERKER: { n: 'Rage Primale Absolue', d: 'Un coup monstrueux (x3.3) qui vole 50% des dégâts. Raideur 3 tours.', t: 'e', p: 3.3, ls: 0.5, sst: [['raide', 3]], a: 'melee', fx: 'rage' },
+    SOIGNEUR:  { n: 'Miracle de la Pommade', d: 'Ressuscite tous les K.O. à 50%, soigne et purifie toute l\'équipe.', t: 'aa', heal: 1.3, cleanse: 1, reviveAll: 0.5, a: 'heal', fx: 'miracle' },
+    BARDE:     { n: 'Concert Apocalyptique', d: 'Dégâts + 50% Mollesse sur tous les ennemis, Raideur et +50% de jauge pour les alliés.', t: 'ae', p: 0.9, st: [['mou', 1, 0.5]], allySt: [['raide', 2]], allyGauge: 500, a: 'magic', fx: 'concert' },
+  };
+  G.ULT_NAMES = {
+    jeanmichel: 'Le Gland de la République', zeus: 'Colère du Mont Olympite', bitezilla: 'Souffle Atomique Testiculaire', zigounette: 'Thé de l\'Apocalypse',
+    glandalf: 'Tu Ne Passeras Pas !', biroutelee: 'Dragon de Kung-Zob', teubinator: 'Hasta La Vista, Bitey', popol: 'La Soupe de Grand-Père',
+    phallusdivin: 'Chœur des Anges Velus', comete: 'Pluie d\'Étoiles Filantes', maitrezobi: 'Puissante la Raideur Est', dardevil: 'Barbecue Infernal',
+    prepuce: 'Cours Magistral Fatal', zizitop: 'Solo de Blues Interminable', debandade: 'Mollesse... Inversée !', bigorneau: 'Zoum Zoum Zoum',
+    popaul: 'POPAUL SUPER SMASH', zboub: 'Zboub Protège Tout', kiki: 'Pommade Universelle', burnasse: 'Rebond Cosmique',
+  };
+
+  /* ---------- COMBOS DE STATUTS ---------- */
+  G.COMBOS = [
+    { n: 'Choc Thermique', ico: '💥', d: 'Attaque Brûlante sur une cible Rétrécie : x1.5 dégâts.' },
+    { n: 'Vapeur', ico: '♨️', d: 'Attaque Glacée sur une cible Échauffée : x1.3 dégâts, 60% de Mollesse.' },
+    { n: 'Coup Bas', ico: '🥊', d: 'Frapper une cible en Mollesse : x1.25 dégâts.' },
+    { n: 'Infection', ico: '🦠', d: 'Attaque Gluante sur une cible Irritée : +2 cumuls d\'Irritation.' },
+    { n: 'Brise-Armure', ico: '🔨', d: 'Critique sur une cible en Débandade : x1.3 dégâts.' },
+  ];
 
   /* ---------- PASSIFS ---------- */
   G.PASSIVES = {
@@ -563,33 +600,41 @@ window.G = window.G || {};
       lk: { h: 210, s: 55, l: 66, w: 1.35, eyes: 'angry', mouth: 'mustache', hat: 'captain', wpn: 'none', ex: ['briefs'] },
       sk: ['claque', 'elastique', 'lingesale', 'essorage'],
       intro: "Ahoy, moussaillons ! Bienvenue dans ma machine à laver ! Personne ne sort d'ici sans un bon essorage !",
-      phase: "Vous avez taché mon slip préféré... VOUS ALLEZ LE PAYER !", death: 'Mon... slip... il était... propre...' },
+      phase: "Vous avez taché mon slip préféré... VOUS ALLEZ LE PAYER !", phase3: "Mode ESSORAGE MAXIMUM activé ! Vous allez tourner jusqu'à la fin des temps !", charge: 'essorageult', death: 'Mon... slip... il était... propre...' },
     reinemorpion: { n: 'La Reine des Morpions', c: 'ASSASSIN', t: 'POILU', hpM: 3.3, atkM: 0.95,
       lk: { h: 75, s: 55, l: 50, w: 1.3, eyes: 'angry', mouth: 'grin', hat: 'crown', wpn: 'claws', ex: ['crab'] },
       sk: ['pincefatale', 'pondre', 'poison', 'pichenette'],
       intro: "Mes petits, mes chéris... Accrochez-vous à eux ! On ne les lâche plus JAMAIS !",
-      phase: "VOUS AVEZ ÉCRASÉ MES BÉBÉS ! Je vais vous gratter jusqu'à la fin des temps !", death: 'Je... reviendrai... on revient toujours...' },
+      phase: "VOUS AVEZ ÉCRASÉ MES BÉBÉS ! Je vais vous gratter jusqu'à la fin des temps !", phase3: "MES ENFANTS ! TOUS SUR EUX ! Grattez ! GRATTEZ !", charge: 'nuee', death: 'Je... reviendrai... on revient toujours...' },
     prepuceancestral: { n: 'Le Prépuce Ancestral', c: 'MAGE', t: 'GLUANT', hpM: 4.0, atkM: 1.05,
       lk: { h: 330, s: 30, l: 62, w: 1.3, eyes: 'sleepy', mouth: 'beard', hat: 'prepuce', wpn: 'staff', ex: ['aura'] },
       sk: ['laser', 'capuche', 'hypnose', 'gluant'],
       intro: "Depuis dix mille ans, je médite sous ma capuche... Et vous osez me DÉCALOTTER ma sieste ?",
-      phase: "Assez ! Je sors de ma capuche ! Contemplez ma VRAIE puissance !", death: 'Je retourne... sous... ma capuche...' },
+      phase: "Assez ! Je sors de ma capuche ! Contemplez ma VRAIE puissance !", phase3: "Assez. Je retire ENTIÈREMENT ma capuche. Vous l'aurez voulu.", charge: 'decalottage', death: 'Je retourne... sous... ma capuche...' },
     priapos: { n: 'Priapos le Volcanique', c: 'BERSERKER', t: 'CHAUD', hpM: 4.0, atkM: 1.05,
       lk: { h: 10, s: 90, l: 52, w: 1.4, len: 1.3, eyes: 'angry', mouth: 'fangs', hat: 'laurel', wpn: 'trident', ex: ['flames'] },
       sk: ['eruption', 'rage', 'kamikaze', 'claque'],
       intro: "MORTELS ! Contemplez la TRIQUE ÉTERNELLE du Volcan ! Elle ne retombe JAMAIS !",
-      phase: "QUOI ?! Je sens... je sens une légère baisse de régime... NOOOON !", death: "Ça fait... plus de 4 heures... consultez... un mage..." },
+      phase: "QUOI ?! Je sens... je sens une légère baisse de régime... NOOOON !", phase3: "LA TRIQUE NE MOURRA JAMAIS ! ÉRUPTION TOTALE !", charge: 'triqueeter', death: "Ça fait... plus de 4 heures... consultez... un mage..." },
     debandade: { n: 'Le Seigneur Débandade', c: 'MAGE', t: 'COSMIQUE', hpM: 4.4, atkM: 1.05, final: 1,
       lk: { h: 270, s: 25, l: 38, w: 1.4, len: 1.35, curve: 18, eyes: 'sleepy', mouth: 'flat', hat: 'crown', wpn: 'staff', ex: ['cape', 'aura'] },
       sk: ['mollesse', 'neant', 'pondre', 'etincelle'],
       intro: "Enfin... vous êtes venus. Bientôt, tout Slipland sera mou. Tout. Mou. Pour. Toujours.",
-      phase: "Impossible... Vous me redonnez... de la RAIDEUR ?! NON ! JE REFUSE !", death: "Je me sens... tout... dur... c'est... merveilleux..." },
+      phase: "Impossible... Vous me redonnez... de la RAIDEUR ?! NON ! JE REFUSE !", phase3: "Si je dois tomber... alors TOUT Slipland tombera MOU avec moi !", charge: 'mollesseabs', death: "Je me sens... tout... dur... c'est... merveilleux..." },
     zigounette: { n: 'Monsieur Zigounette', c: 'MAGE', t: 'COSMIQUE', hpM: 2.6, atkM: 1.0, secret: 1,
       lk: { h: 280, s: 70, l: 55, eyes: 'monocle', mouth: 'mustache', hat: 'tophat', wpn: 'staff', ex: ['cape', 'aura'] },
       sk: ['the', 'laser', 'hypnose', 'etincelle'],
       intro: "Oh, des visiteurs ! Un peu de thé ? Non ? Alors un peu de DÉSINTÉGRATION, peut-être ?",
-      phase: "Vous avez renversé mon thé. C'est... IMPARDONNABLE.", death: "Bravo. Vous m'avez convaincu. Je viens avec vous, j'apporte les petits gâteaux." },
+      phase: "Vous avez renversé mon thé. C'est... IMPARDONNABLE.", phase3: "Je vais devoir sortir... le service en porcelaine de GRAND-MÈRE.", charge: 'teatime', death: "Bravo. Vous m'avez convaincu. Je viens avec vous, j'apporte les petits gâteaux." },
   };
+  G.BOSSES.mimic = { n: 'Coffre-Bite Mimic', c: 'BERSERKER', t: 'GLUANT', hpM: 2.2, atkM: 1.0, mimic: 1,
+    lk: { h: 30, s: 55, l: 45, w: 1.3, len: 0.85, eyes: 'crazy', mouth: 'toothy', hat: 'none', wpn: 'none', ex: ['chest'] },
+    sk: ['claque', 'saignee', 'pichenette'], charge: 'devore',
+    intro: "SURPRISE ! Je ne suis pas un coffre ! Enfin si, mais un coffre qui MORD !", phase: "Tu crois vraiment que tu vas m'ouvrir ?!", phase3: "Mes charnières... grincent de RAGE !", death: 'Bon... prends le trésor. Mais referme bien derrière toi.' };
+  G.BOSSES.zobdore = { n: 'Le Zob Doré', c: 'TANK', t: 'COSMIQUE', hpM: 3.0, atkM: 0.95, secret: 1,
+    lk: { h: 46, s: 95, l: 58, w: 1.3, eyes: 'star', mouth: 'smug', hat: 'crown', wpn: 'shield', ex: ['aura', 'stars', 'cape'], acc: 'chain' },
+    sk: ['coupgland', 'mur', 'coupdeboule'], charge: 'eclatdore',
+    intro: "Je suis fait d'or massif. Chaque coup que vous me portez fait tomber des pièces. Vous allez adorer.", phase: "Vous rayez ma dorure !", phase3: "Je vais vous transformer en lingots !", death: 'Prenez... mes économies... *cling cling*' };
   G.SPECIES.morpion.summonable = 1;
 
   /* ---------- BIOMES / ÉTAGES ---------- */
