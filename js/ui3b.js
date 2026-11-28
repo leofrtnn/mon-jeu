@@ -341,7 +341,7 @@
         u.mech = B.mech; u.name = B.n;
         const allies = sids.map(s => G.unitFromColl(s, null, G.synergies(sids)));
         const est = allies.reduce((a, x) => a + 1.75 * x.atk * x.atk / (x.atk + u.def) * (x.spd / u.spd), 0);
-        u.maxhp = Math.max(500, Math.round(est * G.DB_TURNS * G.DB_DIFF[dbDiff].k * 1.25)); u.hp = u.maxhp;
+        u.maxhp = Math.max(500, Math.round(est * G.DB_TURNS * G.DB_DIFF[dbDiff].k * 0.8)); u.hp = u.maxhp;
         return u;
       };
       G.teamPick({ mode: 'daily', back: G.dailyBossScreen, foes: [G.foeInfo(mkBoss(G.S.team.length ? G.S.team : Object.keys(G.S.coll).slice(0, 4)))], onBattle: async (sids) => {
