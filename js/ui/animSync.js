@@ -300,6 +300,9 @@ export class DisplayBuffer {
       }
       if (skill) { d.skill = skill.g.src; d.skillMax = skill.dur; d.skillT = Math.max(1e-6, skill.dur * (1 - skill.u)); }
       else d.skillT = 0;
+      // Hors de la fenêtre d'un contact réel, le geste technique ne touche pas le ballon : pieds tenus à 3 cm au moins
+      // (comme le tacle sans contact, 6c-C) — aucun contact représenté sans contact du moteur.
+      d._skMiss = !!skill && !touch;
       const migratedLast = lastKind == null || MIGRATED.has(lastKind) || lastKind === SKILL6;
       if (touch) { const s = touch.g.style || {}, tm = s.touchMax || 0.14; d.touch = tm * (1 - touch.u); d.touchMax = tm; d.touchFoot = s.touchFoot || d.touchFoot; d.touchIn = !!s.touchIn; }
       else if (migratedLast) d.touch = 0;

@@ -3982,7 +3982,7 @@ export class Match3D {
     if (Math.hypot(bx - R.x, bz - R.z) > 1.3 || by > 1.2) return;
     const C = (this._apC ||= new THREE.Vector3()).set(bx, by, bz), V = (this._apV ||= new THREE.Vector3());
     // (6c-C) Tacle sans contact avec le ballon : les pieds restent à 3 cm au moins du ballon (jamais de contact ballon représenté).
-    const atContact = p._ik && Math.abs(p._ik.dtc) <= 1 / 96 + 1e-6, rMin = atContact ? BALL_R - 0.008 : p._tkMiss ? BALL_R + 0.03 : BALL_R;
+    const atContact = p._ik && Math.abs(p._ik.dtc) <= 1 / 96 + 1e-6, rMin = atContact ? BALL_R - 0.008 : p._tkMiss || p._skMiss ? BALL_R + 0.03 : BALL_R;   // (6d-C : geste technique hors contact réel, idem)
     for (const leg of [0, 1]) for (let pass = 0; pass < 3; pass++) {
       e.p3.root.updateMatrixWorld(true);
       const t = e.p3.legs[leg].ankle.localToWorld(V.set(0.1, -0.05, 0)), r = t.distanceTo(C);
