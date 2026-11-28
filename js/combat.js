@@ -1,0 +1,798 @@
+/* =========================================================
+   CHIBRE QUEST — Moteur de combat au tour par tour
+   ========================================================= */
+(function (G) {
+  'use strict';
+  let B = null; // état du combat courant
+
+  const pct = (u) => u.hp / u.maxhp;
+  const alive = (side) => B.units.filter(u => u.side === side && u.alive);
+  const foes = (u) => alive(u.side === 'A' ? 'B' : 'A');
+  const friends = (u) => alive(u.side);
+
+  /* ================== LANCEMENT ================== */
+  G.startBattle = function (opt) {
+    return new Promise(resolve => {
+      B = { units: [], kind: opt.kind || 'combat', biome: opt.biome || 0, resolve, turn: 0, over: false, kills: 0, waiting: null, log: [], energy: opt.energy || 0, combos: 0, bossDmg: 0, timeLimit: opt.timeLimit || 0, daily: !!opt.daily };
+      G.BATTLE = B;
+      opt.allies.forEach(u => B.units.push(u));
+      opt.enemies.forEach(u => { B.units.push(u); G.markSeen(u.sid, u.stage); });
+      buildScreen(opt);
+      B.api = { applyStatus: (...a) => applyStatus(...a), hurt: (...a) => hurt(...a), heal: (...a) => heal(...a), summon: (...a) => summon(...a), log: (t) => log(t), banner: (...a) => banner(...a),
+        allies: () => alive('A'), floatOn: (u, t) => G.floatText(...G.centerOf(u.el), t, 'status bad'), retype: (u) => { const T = G.TYPES[u.type]; const ti = u.el.querySelector('.u-type'); if (ti) { ti.style.background = T.col; ti.textContent = T.ico; } refresh(u); } };
+      loop().catch(err => { console.error(err); finish(false); });
+    });
+  };
+
+  function buildScreen(opt) {
+    const run = G.RUN;
+    const scr = G.h(`<div class="screen battle-screen">
+      ${G.biomeBG(B.biome)}
+      <div class="b-top">
+        <div class="b-title">${opt.title || ''}</div>
+        <div class="timeline" id="timeline"></div>
+        <div class="b-ctrl">
+          <button class="btn-mini" id="bSpeed">x${G.speedMul}</button>
+          <button class="btn-mini ${G.S.settings.auto ? 'on' : ''}" id="bAuto">AUTO</button>
+        </div>
+      </div>
+      ${opt.enemies.some(e => e.isBoss) ? '<div class="boss-bar" id="bossBar"></div>' : ''}
+      ${G.RUN && G.RUN.weather && G.WEATHER[G.RUN.weather] && G.RUN.weather !== 'calme' ? `<div class="b-weather">${G.WEATHER[G.RUN.weather].ico} ${G.WEATHER[G.RUN.weather].n}</div>` : ''}
+      <div class="b-field">
+        <div class="side side-B" id="sideB"></div>
+        <div class="b-log" id="blog">${opt.kind === 'boss' ? '⚠️ COMBAT DE BOSS' : opt.kind === 'elite' ? '💀 Combat d\'élite' : 'Le combat commence !'}</div>
+        <div class="side side-A" id="sideA"></div>
+      </div>
+      <div class="b-skills" id="bskills"><div class="b-hint">...</div></div>
+    </div>`);
+    G.setScreen(scr, 'zoom');
+    B.units.forEach(u => addCard(u));
+    G.$('#bSpeed').onclick = () => {
+      const sp = [1, 2, 3]; const i = (sp.indexOf(G.speedMul) + 1) % sp.length;
+      G.speedMul = sp[i]; G.S.settings.speed = G.speedMul; G.save();
+      document.documentElement.style.setProperty('--spd', G.speedMul);
+      G.$('#bSpeed').textContent = 'x' + G.speedMul; G.sfx('click');
+    };
+    G.$('#bAuto').onclick = () => {
+      G.S.settings.auto = G.S.settings.auto ? 0 : 1; G.save();
+      G.$('#bAuto').classList.toggle('on', !!G.S.settings.auto); G.sfx('click');
+      if (G.S.settings.auto && B.waiting) { const w = B.waiting; B.waiting = null; w(aiChoose(B.current)); }
+    };
+    document.documentElement.style.setProperty('--spd', G.speedMul);
+  }
+
+  function addCard(u, spawn) {
+    const side = u.side === 'A' ? '#sideA' : '#sideB';
+    const T = G.TYPES[u.type];
+    const el = G.h(`<div class="unit ${u.side === 'B' ? 'foe' : 'ally'} ${u.isBoss ? 'boss' : ''} ${u.isElite ? 'elite' : ''} ${spawn ? 'spawn' : ''}" data-uid="${u.uid}">
+      <div class="u-turn">▼</div>
+      <div class="u-status"></div>
+      <div class="u-charge">⚠️ CHARGE</div>
+      <div class="u-sprite"><div class="u-flip">${G.speciesSVG(u.sid, u.stage, { shiny: u.shiny, boss: u.isBoss, cos: u.side === 'A' ? u.cos : false, plain: u.side !== 'A' })}</div></div>
+      <div class="u-info">
+        <div class="u-name"><span class="u-type" style="background:${T.col}">${T.ico}</span><span class="u-lvl">${u.lvl}</span>${G.esc(u.name)}</div>
+        <div class="hpbar"><div class="hpghost"></div><div class="hpfill"></div><div class="hpshield"></div><div class="hptext"></div></div>
+      </div>
+    </div>`);
+    el.addEventListener('click', () => onUnitTap(u));
+    u.el = el;
+    G.$(side).appendChild(el);
+    refresh(u);
+  }
+
+  function refresh(u) {
+    if (!u.el) return;
+    const p = Math.max(0, u.hp / u.maxhp);
+    const fill = u.el.querySelector('.hpfill'), ghost = u.el.querySelector('.hpghost');
+    fill.style.width = (p * 100) + '%';
+    fill.className = 'hpfill ' + (p < 0.25 ? 'low' : p < 0.5 ? 'mid' : '');
+    setTimeout(() => { ghost.style.width = (p * 100) + '%'; }, 350 / G.speedMul);
+    u.el.querySelector('.hpshield').style.width = Math.min(100, (u.shield / u.maxhp) * 100) + '%';
+    u.el.querySelector('.hptext').textContent = `${Math.max(0, Math.ceil(u.hp))}${u.shield > 0 ? ' +' + Math.round(u.shield) : ''} / ${u.maxhp}`;
+    const sts = Object.entries(u.st).map(([k, v]) => `<span class="st ${G.STATUS[k].bad ? 'bad' : 'good'}" title="${G.STATUS[k].n} : ${G.STATUS[k].d}">${G.STATUS[k].ico}${v.stacks > 1 ? '<i>' + v.stacks + '</i>' : ''}<b>${v.tu}</b></span>`).join('');
+    u.el.querySelector('.u-status').innerHTML = sts;
+    u.el.classList.toggle('dead', !u.alive);
+    u.el.classList.toggle('charging', !!u.charging);
+    if (u.isBoss) bossBar(u);
+  }
+  function bossBar(u) {
+    const bb = G.$('#bossBar'); if (!bb) return;
+    const p = Math.max(0, u.hp / u.maxhp);
+    bb.innerHTML = `<div class="bb-name">👑 ${G.esc(u.name)} <span>Phase ${u.phase + 1}/3</span></div><div class="bb-bar"><i style="width:${p * 100}%"></i><b style="width:${Math.min(100, u.shield / u.maxhp * 100)}%"></b><s style="left:66%"></s><s style="left:33%"></s><em>${Math.max(0, Math.ceil(u.hp))} / ${u.maxhp}</em></div>${B.timeLimit ? `<div class="bb-score">💥 Dégâts : <b>${G.fmt(B.bossDmg)}</b> (${Math.min(100, Math.floor(B.bossDmg / u.maxhp * 100))}%) · ⏱️ ${B.bossTurns || 0}/${B.timeLimit}</div>` : ''}`;
+    bb.className = 'boss-bar ph' + u.phase;
+  }
+  function refreshAll() { B.units.forEach(refresh); }
+  function log(t) { const el = G.$('#blog'); if (el) { el.innerHTML = t; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } }
+  function expr(u, e, ms) {
+    if (!u.el) return; const s = u.el.querySelector('.u-sprite');
+    s.classList.remove('expr-hurt', 'expr-happy'); if (e) s.classList.add('expr-' + e);
+    if (ms) setTimeout(() => { if (u.alive) s.classList.remove('expr-' + e); }, ms);
+  }
+  function bubble(u, text, ms = 1600) {
+    if (!u.el) return;
+    const b = G.h(`<div class="bubble ${u.side === 'B' ? 'down' : ''}">${G.esc(text)}</div>`);
+    u.el.appendChild(b); setTimeout(() => b.classList.add('out'), ms / Math.max(1, G.speedMul * 0.7)); setTimeout(() => b.remove(), ms / Math.max(1, G.speedMul * 0.7) + 400);
+  }
+
+  /* ================== BOUCLE ================== */
+  async function loop() {
+    await G.sleep(450);
+    // Intro boss
+    const boss = B.units.find(u => u.isBoss);
+    if (boss) {
+      G.sfx('boss'); G.shake(true);
+      await bossIntro(boss);
+      await G.dialog(boss.sid, G.BOSSES[boss.bossId].n, G.BOSSES[boss.bossId].intro, true);
+    }
+    if (!G.S.tuto.ult && B.units.some(u => u.side === 'A')) {
+      G.S.tuto.ult = 1; G.save();
+      await G.dialog('biroute', 'Biroute (astuce)', "NOUVEAU ! Chaque action remplit la JAUGE DE RAIDEUR 💪. Quand elle est pleine, lance l'ULTIME d'une de tes créatures ! Et essaie les COMBOS : frappe une cible Rétrécie avec du Brûlant pour un CHOC THERMIQUE ! 🔥");
+    }
+    if (!G.S.tuto.battle) {
+      G.S.tuto.battle = 1; G.save();
+      await G.dialog('kiki', 'Kiki (tuto)', "Touche une compétence en bas, puis touche un ennemi pour attaquer ! Les compétences spéciales ont une recharge. Regarde la frise en haut pour savoir qui joue ensuite. Et n'oublie pas : le type Glacé bat le Brûlant, le Brûlant bat le Poilu... Bonne chance ! 💊");
+    }
+    // Effets de départ
+    for (const u of B.units) {
+      u.gauge = 1000 * (u.f.first || 0) + Math.random() * 60;
+      if (u.f.startShield) u.shield += u.f.startShield * u.maxhp;
+      if (u.side === 'A' && u.f.startEnergy) B.energy = Math.min(100, B.energy + u.f.startEnergy);
+      if (u.mech === 'thorns') u.f.reflect = (u.f.reflect || 0) + 0.3;
+    }
+    const run = G.RUN;
+    if (run) {
+      const sb = G.runBonus(run, 'startBurn') || (alive('A').some(a => a.f.stormStart) ? 2 : 0), sp = G.runBonus(run, 'startPoison');
+      alive('B').forEach(e => { if (sb) applyStatus(e, 'brule', sb, 1); if (sp) applyStatus(e, 'irrite', 3, 1, sp); });
+    }
+    else if (alive('A').some(a => a.f.stormStart)) alive('B').forEach(e => applyStatus(e, 'brule', 2, 1));
+    refreshAll();
+    while (!B.over) {
+      const u = nextActor();
+      if (!u) break;
+      await takeTurn(u);
+      if (checkEnd()) break;
+    }
+  }
+
+  function effSpd(u) { return u.spd * (u.st.gele ? 0.7 : 1); }
+  function nextActor() {
+    const al = B.units.filter(u => u.alive);
+    if (!al.length) return null;
+    let best = null, bt = Infinity;
+    for (const u of al) { const t = (1000 - u.gauge) / effSpd(u); if (t < bt) { bt = t; best = u; } }
+    if (bt > 0) for (const u of al) u.gauge += bt * effSpd(u);
+    best.gauge -= 1000;
+    return best;
+  }
+  function predictOrder(n = 7) {
+    const al = B.units.filter(u => u.alive).map(u => ({ u, g: u.gauge, s: effSpd(u) }));
+    const out = [];
+    for (let k = 0; k < n && al.length; k++) {
+      let best = null, bt = Infinity;
+      for (const a of al) { const t = (1000 - a.g) / a.s; if (t < bt) { bt = t; best = a; } }
+      if (bt > 0) for (const a of al) a.g += bt * a.s;
+      best.g -= 1000; out.push(best.u);
+    }
+    return out;
+  }
+  function renderTimeline(cur) {
+    const tl = G.$('#timeline'); if (!tl) return;
+    const order = [cur].concat(predictOrder(6));
+    tl.innerHTML = order.map((u, i) => `<div class="tl-item ${u.side === 'A' ? 'a' : 'b'} ${i === 0 ? 'now' : ''}">${G.speciesSVG(u.sid, u.stage, { shiny: u.shiny, boss: u.isBoss, cos: u.side === 'A' ? undefined : false, plain: u.side !== 'A' })}</div>`).join('');
+  }
+
+  async function takeTurn(u) {
+    if (!u.el || !document.body.contains(u.el)) { B.over = true; return; }
+    B.current = u; B.turn++;
+    G.$$('.unit.active').forEach(e => e.classList.remove('active'));
+    u.el.classList.add('active');
+    renderTimeline(u);
+    // recharges
+    u.skills.forEach(s => { if (s.cdLeft > 0) s.cdLeft--; });
+    // effets de début de tour
+    const dots = [];
+    if (u.st.brule) dots.push(['brule', u.maxhp * 0.07]);
+    if (u.st.irrite) dots.push(['irrite', u.maxhp * 0.04 * u.st.irrite.stacks]);
+    for (const [k, d0] of dots) {
+      await G.sleep(160);
+      let d = d0;
+      if (u.isBoss) d *= 0.3;
+      if (u.mech === 'armor' && !u.st.faible) d *= 0.25;
+      if (u.mech === 'resist') d *= 0.35;
+      hurt(u, Math.max(1, Math.round(d)), null, { dot: k });
+      if (!u.alive) { await G.sleep(300); return; }
+    }
+    if (B.turn > 70) {
+      const k = 0.05 * Math.ceil((B.turn - 70) / 12);
+      if (B.turn === 71 || (B.turn - 71) % 12 === 0) log('😩 <b>LES CRAMPES ARRIVENT !</b> Le combat dure trop, tout le monde fatigue...');
+      hurt(u, Math.max(1, Math.round(u.maxhp * k)), null, { dot: 'brule' });
+      if (!u.alive) { await G.sleep(300); return; }
+    }
+    const rg = B.turn > 70 ? 0 : (u.st.regen ? 0.08 : 0) + (u.f.regen || 0);
+    if (rg > 0 && u.hp < u.maxhp) { heal(u, u.maxhp * rg, null, true); await G.sleep(150); }
+    if (checkEnd()) return;
+    if (u.st.mou) {
+      delete u.st.mou; refresh(u);
+      log(`💤 <b>${G.esc(u.name)}</b> est trop mou pour agir...`);
+      G.floatText(...G.centerOf(u.el), 'TROP MOU', 'status');
+      u.el.querySelector('.u-sprite').classList.add('droop');
+      G.sfx('boing'); await G.sleep(800);
+      u.el.querySelector('.u-sprite').classList.remove('droop');
+      endTurn(u); return;
+    }
+    if (u.f.rampAtk) u.atk = Math.round(u.atk * (1 + u.f.rampAtk));
+    if (u.mech) {
+      await G.dailyMech(u, B.api);
+      if (checkEnd()) return;
+      if (B.timeLimit) {
+        B.bossTurns = (B.bossTurns || 0) + 1;
+        const tl = G.$('#bossBar'); if (tl) tl.dataset.turns = `Actions : ${B.bossTurns}/${B.timeLimit}`;
+        if (B.bossTurns > B.timeLimit) { log('⏱️ <b>TEMPS ÉCOULÉ !</b> Le boss s\'en va en ricanant.'); finish(false, true); return; }
+      }
+    }
+    if (u.isBoss && u.chargeSk) {
+      if (u.charging) {
+        u.charging = false; refresh(u);
+        await banner(`💥 ${u.chargeSk.n} 💥`, 'charge-go');
+        await exec(u, u.chargeSk, null);
+        u.chargeCd = u.phase >= 2 ? 2 : 3;
+        endTurn(u); await G.sleep(220); return;
+      }
+      u.chargeCd--;
+      if (u.chargeCd <= 0 && foes(u).length) {
+        u.charging = true; u.chargeDmg = 0; refresh(u);
+        G.sfx('boss');
+        log(`⚠️ <b>${G.esc(u.name)}</b> prépare <b class="skname">${G.esc(u.chargeSk.n)}</b> ! Interromps-le avec une <b>Mollesse</b> ou en lui infligeant <b>20% de ses PV</b> !`);
+        await banner(`⚠️ ${G.esc(u.name)} PRÉPARE :<br><b>${G.esc(u.chargeSk.n)}</b><small>Mollesse ou 20% de ses PV pour l'interrompre !</small>`, 'charge-warn');
+        endTurn(u); return;
+      }
+    }
+    let choice;
+    if (u.side === 'A' && !G.S.settings.auto) choice = await playerChoose(u);
+    else { await G.sleep(u.side === 'B' ? 380 : 260); choice = aiChoose(u); }
+    if (B.over) return;
+    const bsk = G.$('#bskills'); if (bsk) bsk.classList.add('off');
+    await exec(u, choice.sk, choice.target);
+    endTurn(u);
+    await G.sleep(220);
+  }
+  function endTurn(u) {
+    for (const k in u.st) { if (k === 'irrite') { u.st[k].tu--; } else u.st[k].tu--; if (u.st[k].tu <= 0) delete u.st[k]; }
+    refresh(u);
+  }
+
+  /* ================== CHOIX JOUEUR ================== */
+  function validTargets(u, sk) {
+    if (sk.t === 'e') { const f = foes(u); const tz = f.filter(x => x.st.provoc); return tz.length ? tz : f; }
+    if (sk.t === 'a') return friends(u);
+    if (sk.t === 'dead') return B.units.filter(x => x.side === u.side);
+    return null;
+  }
+  function playerChoose(u) {
+    return new Promise(res => {
+      B.waiting = res;
+      let sel = u.skills[0];
+      const box = G.$('#bskills'); box.classList.remove('off');
+      const draw = () => {
+        const ultSk = u.skills.find(s => s.ult), full = B.energy >= 100;
+        box.innerHTML = `<div class="b-who"><b>${G.esc(u.name)}</b> · ${G.CLASSES[u.cls].ico} ${G.CLASSES[u.cls].n}<span class="b-desc">${G.esc(sel.d)}</span></div>
+          ${ultSk ? `<button class="ult-btn ${full ? 'ready' : ''} ${sel === ultSk ? 'sel' : ''}" data-i="${u.skills.indexOf(ultSk)}" ${full ? '' : 'disabled'}><i style="width:${Math.min(100, B.energy)}%"></i><span>${full ? '🔥 ULTIME : ' + G.esc(ultSk.n) : '💪 Jauge de Raideur ' + Math.floor(B.energy) + '%'}</span></button>` : ''}
+          <div class="sk-row">${u.skills.filter(s => !s.ult).map((s, i) => {
+          const tgtIco = { e: '🎯', ae: '💥', r: '🎲', s: '🙋', a: '🤝', aa: '👥', dead: '✝️' }[s.t];
+          return `<button class="skill ${s === sel ? 'sel' : ''} ${s.cdLeft > 0 ? 'cd' : ''} ${i === 0 ? 'basic' : ''}" data-i="${i}" ${s.cdLeft > 0 ? 'disabled' : ''}>
+            <span class="sk-n">${G.esc(s.n)}</span><span class="sk-t">${tgtIco}${s.cd ? ' · ⏳' + s.cd : ''}</span>${s.cdLeft > 0 ? `<span class="sk-cd">${s.cdLeft}</span>` : ''}</button>`;
+        }).join('')}</div>`;
+        G.$$('.skill, .ult-btn', box).forEach(b => b.onclick = (ev) => {
+          ev.stopPropagation();
+          const s = u.skills[+b.dataset.i]; if (s.cdLeft > 0) return;
+          if (s.ult && B.energy < 100) return;
+          G.sfx('click');
+          const vt = validTargets(u, s);
+          if (!vt) { done(s, null); return; }
+          if (s === sel && vt.length === 1) { done(s, vt[0]); return; }
+          sel = s; draw(); highlight();
+          if (vt.length === 1 && s.t !== 'dead') done(s, vt[0]);
+        });
+        highlight();
+      };
+      const highlight = () => {
+        G.$$('.unit').forEach(e => e.classList.remove('targetable'));
+        G.$$('.eff').forEach(e => e.remove());
+        const vt = validTargets(u, sel);
+        if (vt) vt.forEach(t => t.el.classList.add('targetable'));
+        // indicateurs d'efficacité / combos
+        if (sel.p) foes(u).forEach(t => {
+          const el = sel.el || u.type; let tag = '';
+          if (G.TYPES[el].beats === t.type) tag = '<b class="up">▲ x1.5</b>';
+          else if (G.TYPES[t.type].beats === el) tag = '<b class="down">▼ x0.7</b>';
+          const cb = comboFor(el, t, false);
+          if (cb) tag += `<b class="cb">${cb.ico} ${cb.n}</b>`;
+          if (tag) t.el.appendChild(G.h(`<div class="eff">${tag}</div>`));
+        });
+      };
+      const done = (s, t) => {
+        G.$$('.unit').forEach(e => e.classList.remove('targetable'));
+        G.$$('.eff').forEach(e => e.remove());
+        B.waiting = null; B.onTap = null; res({ sk: s, target: t });
+      };
+      B.onTap = (t) => {
+        const vt = validTargets(u, sel);
+        if (vt && vt.includes(t)) { G.sfx('click'); done(sel, t); }
+      };
+      draw();
+    });
+  }
+  function onUnitTap(t) { if (B && B.onTap) B.onTap(t); }
+
+  /* ================== IA ================== */
+  function aiChoose(u) {
+    const ultSk = u.skills.find(s => s.ult);
+    if (ultSk && u.side === 'A' && B.energy >= 100) {
+      let tgt = null;
+      if (ultSk.t === 'e') { const tz = foes(u).filter(x => x.st.provoc); tgt = (tz.length ? tz : foes(u)).slice().sort((a, b) => (b.isBoss ? 1 : 0) - (a.isBoss ? 1 : 0) || pct(a) - pct(b))[0]; }
+      const deadN = B.units.filter(x => x.side === 'A' && !x.alive).length;
+      if (!(ultSk.reviveAll && deadN === 0 && friends(u).every(x => pct(x) > 0.6))) return { sk: ultSk, target: tgt };
+    }
+    const avail = u.skills.filter(s => s.cdLeft <= 0 && !s.ult);
+    const fr = friends(u), fo = foes(u);
+    const dead = B.units.filter(x => x.side === u.side && !x.alive && !x.summoned);
+    const hurtFr = fr.filter(x => pct(x) < 0.55).sort((a, b) => pct(a) - pct(b));
+    const pickTarget = (sk) => {
+      if (sk.t === 'e') {
+        const tz = fo.filter(x => x.st.provoc); if (tz.length) return G.pick(tz);
+        if (Math.random() < 0.55) return fo.slice().sort((a, b) => pct(a) - pct(b))[0];
+        // préfère l'avantage de type
+        const adv = fo.filter(x => G.TYPES[sk.el || u.type].beats === x.type);
+        if (adv.length && Math.random() < 0.6) return G.pick(adv);
+        return G.pick(fo);
+      }
+      if (sk.t === 'a') {
+        if (sk.heal) return fr.slice().sort((a, b) => pct(a) - pct(b))[0];
+        if (sk.gauge) return G.pick(fr.filter(x => x !== u).length ? fr.filter(x => x !== u) : fr);
+        return fr.slice().sort((a, b) => pct(a) - pct(b))[0];
+      }
+      if (sk.t === 'dead') return dead.length ? dead[0] : fr.slice().sort((a, b) => pct(a) - pct(b))[0];
+      return null;
+    };
+    // soins prioritaires
+    const res = avail.find(s => s.revive) ; if (res && dead.length) return { sk: res, target: dead[0] };
+    if (hurtFr.length) {
+      const hz = avail.find(s => s.heal && s.t === 'aa'); if (hz && hurtFr.length >= 2) return { sk: hz, target: null };
+      const hs = avail.find(s => s.heal && (s.t === 'a' || s.t === 'dead')); if (hs) return { sk: hs, target: hurtFr[0] };
+    }
+    let specials = avail.filter(s => s.cd && !(s.heal && !hurtFr.length) && !(s.revive && !dead.length) && !(s.summon && foes(u).length && alive(u.side).length >= 4));
+    if (specials.some(s => s.ex)) { const low = fo.filter(x => pct(x) < 0.4); const ex = specials.find(s => s.ex); if (low.length) return { sk: ex, target: low[0] }; }
+    // empêcher la charge d'un boss si possible
+    const chargingBoss = fo.find(x => x.charging);
+    if (chargingBoss) { const st = avail.find(s => s.st && s.st.some(e => e[0] === 'mou') && (s.t === 'e' || s.t === 'ae')); if (st && Math.random() < 0.8) return { sk: st, target: chargingBoss }; }
+    let sk = (specials.length && Math.random() < 0.72) ? G.pick(specials) : u.skills[0];
+    if (sk.cdLeft > 0) sk = u.skills[0];
+    return { sk, target: pickTarget(sk) };
+  }
+
+  /* ================== EXÉCUTION ================== */
+  async function exec(u, sk, target) {
+    if (sk.ult) { B.energy = 0; G.stat('ults'); await ultCutscene(u, sk); }
+    if (sk.cd) { sk.cdLeft = Math.max(1, sk.cd - (u.f.cdr || 0)); if (u.side === 'A') G.stat('skills'); }
+    if (u.side === 'A' && !sk.ult) gainEnergy(sk.cd ? 13 : 8);
+    log(`${u.side === 'A' ? '🟢' : '🔴'} <b>${G.esc(u.name)}</b> utilise <b class="skname">${G.esc(sk.n)}</b> !`);
+    B.skMul = 1; B.skCrit = 0; B.skLs = 0;
+    if (u.side === 'A' && sk.p && G.skillCombo) {
+      const sc = G.skillCombo(B.lastAllySk, sk, u);
+      if (sc) { B.skMul = sc.mul || 1; B.skCrit = sc.crit || 0; B.skLs = sc.ls || 0; G.stat('skillCombos'); gainEnergy(8); G.floatText(...G.centerOf(u.el), `${sc.ico} ${sc.n.toUpperCase()} !`, 'combo'); log(`${sc.ico} <b>COMBO : ${G.esc(sc.n)}</b> — ${G.esc(sc.d)}`); G.sfx('magic'); }
+    }
+    if (u.side === 'A') B.lastAllySk = sk.ult ? 'ult_' + u.cls : sk.id;
+    if (Math.random() < (u.side === 'A' ? 0.22 : 0.18) || (u.isBoss && Math.random() < 0.4)) {
+      const sp = G.SPECIES[u.sid]; if (sp && sp.q) bubble(u, G.pick(sp.q));
+    }
+    const anim = sk.a || G.CLASSES[u.cls].anim;
+    const isDmg = !!sk.p;
+    let targets = [];
+    if (sk.t === 'e') targets = [target && target.alive ? target : (validTargets(u, sk)[0])].filter(Boolean);
+    else if (sk.t === 'ae') targets = foes(u);
+    else if (sk.t === 's') targets = [u];
+    else if (sk.t === 'a') targets = [target && target.alive ? target : u];
+    else if (sk.t === 'aa') targets = friends(u);
+    else if (sk.t === 'dead') targets = [target || u];
+    const el = sk.el || u.type, col = G.TYPES[el].col;
+
+    if (sk.t === 'r') {
+      const hits = sk.hits || 3;
+      await animStart(u, null, anim);
+      for (let i = 0; i < hits; i++) {
+        const f = foes(u); if (!f.length) break;
+        const t = G.pick(f.filter(x => x.st.provoc).length ? f.filter(x => x.st.provoc) : f);
+        if (sk.fx === 'meteor') await vfxMeteor(t, col); else if (anim === 'magic') await projectile(u, t, col); else await G.sleep(sk.ult ? 70 : 110);
+        strike(u, t, sk, col); await G.sleep(150);
+      }
+      await animEnd(u, anim);
+    } else if (isDmg) {
+      const hits = sk.hits || 1;
+      await animStart(u, targets.length === 1 ? targets[0] : null, anim);
+      if (sk.fx === 'beam') await Promise.all(targets.map(t => vfxBeam(u, t, col)));
+      else if (sk.fx === 'bolt') await Promise.all(targets.map(t => vfxBolt(t)));
+      else if (sk.fx === 'bigbang') { await Promise.all(targets.map(t => projectile(u, t, col))); G.flash(col); G.shake(true); }
+      else if (anim === 'magic') await Promise.all(targets.map(t => projectile(u, t, col)));
+      for (let h = 0; h < hits; h++) for (const t of targets) { if (t.alive) strike(u, t, sk, col); }
+      if (sk.t === 'ae' && anim === 'slam') G.shake(false);
+      await animEnd(u, anim);
+    } else {
+      await animStart(u, null, anim === 'heal' ? 'heal' : 'buff');
+    }
+    // effets non offensifs
+    for (const t of targets) {
+      if (sk.revive && !t.alive && t.side === u.side) {
+        t.alive = true; t.hp = Math.round(t.maxhp * sk.revive); t.st = {}; t.gauge = 0;
+        t.el.classList.remove('dead'); expr(t, 'happy', 1200);
+        G.floatText(...G.centerOf(t.el), 'RÉSURRECTION !', 'heal big'); G.fx.burst(...G.centerOf(t.el), { color: ['#fff', '#7dffb2', '#ffe066'], n: 30, shape: 'star', up: 3 });
+        G.sfx('heal'); continue;
+      }
+      if (!t.alive) continue;
+      if (sk.heal && t.side === u.side) heal(t, sk.heal * u.atk * 1.3 * u.healM * sk.pw, u);
+      if (sk.sh && t.side === u.side) { const v = sk.sh * u.maxhp * sk.pw; t.shield += v; G.floatText(...G.centerOf(t.el), '🎈 +' + Math.round(v), 'shield'); G.fx.ring(...G.centerOf(t.el), '#8ee3ff'); G.sfx('shield'); }
+      if (sk.cleanse) { for (const k in t.st) if (G.STATUS[k].bad) delete t.st[k]; }
+      if (sk.gauge && t !== u) { t.gauge = 1000; G.floatText(...G.centerOf(t.el), '⚡ REJOUE !', 'status'); }
+      if (sk.st && t.side === u.side) sk.st.forEach(([id, tu, ch, stk]) => applyStatus(t, id, tu, ch, stk));
+      refresh(t);
+    }
+    if (sk.reviveAll) B.units.filter(x => x.side === u.side && !x.alive && !x.summoned).forEach(t => {
+      t.alive = true; t.hp = Math.round(t.maxhp * sk.reviveAll); t.st = {}; t.gauge = 0; t.el.classList.remove('dead'); expr(t, 'happy', 1200);
+      G.floatText(...G.centerOf(t.el), 'RÉSURRECTION !', 'heal big'); G.fx.burst(...G.centerOf(t.el), { color: ['#fff', '#7dffb2', '#ffe066'], n: 30, shape: 'star', up: 3 });
+      refresh(t);
+    });
+    if (sk.allySt) friends(u).forEach(t => sk.allySt.forEach(([id, tu]) => applyStatus(t, id, tu, 1)));
+    if (sk.allyGauge) friends(u).forEach(t => { if (t !== u) t.gauge = Math.min(999, t.gauge + sk.allyGauge); });
+    if (sk.fx === 'fortress' || sk.fx === 'miracle') friends(u).forEach(t => vfxBoom(t, sk.fx === 'miracle' ? '#7dffb2' : '#8ee3ff', 1.2));
+    if (sk.sst) sk.sst.forEach(([id, tu]) => applyStatus(u, id, tu, 1));
+    if (sk.healLow) { const low = friends(u).sort((a, b) => pct(a) - pct(b))[0]; if (low) heal(low, sk.healLow * u.atk * 1.3 * u.healM * sk.pw, u); }
+    if (sk.selfDmg && u.alive) { u.hp = Math.max(1, u.hp - u.maxhp * sk.selfDmg); G.floatText(...G.centerOf(u.el), '-' + Math.round(u.maxhp * sk.selfDmg), 'dmg small'); }
+    if (sk.summon) await summon(u, sk.summon);
+    if (!isDmg && sk.t !== 'r') await animEnd(u, anim === 'heal' ? 'heal' : 'buff');
+    refreshAll();
+    await G.sleep(260);
+  }
+
+  async function animStart(u, t, anim) {
+    const sp = u.el;
+    if (anim === 'melee' || anim === 'dash' || anim === 'slam') {
+      const [x1, y1] = G.centerOf(sp);
+      let x2, y2;
+      if (t) [x2, y2] = G.centerOf(t.el);
+      else { const side = G.$(u.side === 'A' ? '#sideB' : '#sideA'); [x2, y2] = G.centerOf(side); }
+      const k = anim === 'dash' ? 0.82 : 0.62;
+      sp.style.setProperty('--tx', ((x2 - x1) * k) + 'px'); sp.style.setProperty('--ty', ((y2 - y1) * k) + 'px');
+      sp.classList.add('a-' + anim); G.sfx('swoosh');
+      await G.sleep(anim === 'slam' ? 330 : anim === 'dash' ? 170 : 230);
+    } else if (anim === 'magic') {
+      sp.classList.add('a-magic'); G.sfx('magic');
+      G.fx.burst(...G.centerOf(sp), { color: G.TYPES[u.type].col, n: 12, speed: 3, shape: 'star', gravity: -0.05 });
+      await G.sleep(260);
+    } else {
+      sp.classList.add('a-' + anim); G.sfx(anim === 'heal' ? 'heal' : 'buff');
+      G.fx.burst(...G.centerOf(sp), { color: anim === 'heal' ? ['#7dffb2', '#fff'] : ['#ffe066', '#ff8ad8'], n: 16, speed: 3, shape: anim === 'heal' ? 'plus' : 'star', gravity: -0.08 });
+      await G.sleep(300);
+    }
+  }
+  async function animEnd(u, anim) {
+    await G.sleep(anim === 'slam' ? 260 : 180);
+    u.el.classList.remove('a-melee', 'a-dash', 'a-slam', 'a-magic', 'a-heal', 'a-buff');
+  }
+  function projectile(u, t, col) {
+    const [x1, y1] = G.centerOf(u.el), [x2, y2] = G.centerOf(t.el);
+    const p = G.h(`<div class="proj" style="left:${x1}px;top:${y1}px;--c:${col}"></div>`);
+    G.$('#ftexts').appendChild(p);
+    const a = p.animate([{ transform: 'translate(-50%,-50%) scale(.6)' }, { transform: `translate(calc(${x2 - x1}px - 50%), calc(${y2 - y1}px - 50%)) scale(1.3)` }], { duration: 260 / G.speedMul, easing: 'cubic-bezier(.5,0,.8,.6)' });
+    return a.finished.then(() => p.remove()).catch(() => p.remove());
+  }
+
+  /* Calcul et application des dégâts */
+  function strike(u, t, sk, col) {
+    if (!t.alive) return;
+    const dodge = Math.min(0.75, (t.st.esquive ? 0.5 : 0) + (t.f.dodge || 0));
+    if (dodge > 0 && Math.random() < dodge) {
+      G.floatText(...G.centerOf(t.el), 'ESQUIVÉ !', 'miss'); G.sfx('miss');
+      t.el.classList.remove('dodge'); void t.el.offsetWidth; t.el.classList.add('dodge');
+      return;
+    }
+    const aura = friends(u).reduce((a, x) => a + (x.f.auraAtk || 0), 0);
+    let atk = u.atk * (u.st.raide ? 1.35 : 1) * (u.st.gele ? 0.7 : 1) * (1 + aura);
+    if (u.f.rageLow && pct(u) < 0.5) atk *= 1 + u.f.rageLow;
+    if (u.f.berserk) atk *= 1 + u.f.berserk * Math.floor((1 - pct(u)) * 10);
+    if (sk.defScale) atk = u.atk * 0.45 + u.def * 0.85;
+    const def = t.def * (t.st.faible ? 0.65 : 1) * (1 - (sk.pierce || 0));
+    let dmg = (sk.p || 1) * (sk.pw || 1) * 1.75 * atk * atk / (atk + def);
+    const el = sk.el || u.type; let tag = '';
+    if (G.TYPES[el].beats === t.type) { dmg *= 1.5; tag = 'super'; }
+    else if (G.TYPES[t.type].beats === el) { dmg *= 0.7; tag = 'weak'; }
+    let crit = Math.random() < (u.crit + (sk.critB || 0) + (u.side === 'A' ? B.skCrit || 0 : 0));
+    if (crit) dmg *= 1.6 + (u.f.critDmg || 0);
+    if (sk.ex && pct(t) < 0.4) dmg *= sk.ex;
+    if (sk.lowHp) dmg *= 1 + (1 - pct(u));
+    if (u.side === 'A' && (t.isBoss || t.isElite)) dmg *= 1 + G.runBonus(G.RUN, 'bossDmg');
+    if (G.RUN && G.RUN.weather) dmg *= G.weatherMul(G.RUN.weather, el);
+    if (u.f.dmgUp) dmg *= 1 + u.f.dmgUp;
+    if (u.side === 'A' && B.skMul) dmg *= B.skMul;
+    if (u.f.execBonus && pct(t) < 0.3) dmg *= 1 + u.f.execBonus;
+    if (t.mech === 'resist' && tag !== 'super') dmg *= 0.35;
+    if (t.mech === 'armor' && !t.st.faible) dmg *= 0.25;
+    const cb = comboFor(el, t, crit);
+    if (cb && u.f.comboBoost) dmg *= 1 + u.f.comboBoost;
+    if (cb) {
+      dmg *= cb.mul || 1; B.combos++; if (u.side === 'A') G.stat('combos');
+      const [cx2, cy2] = G.centerOf(t.el); G.floatText(cx2, cy2 - 46, `${cb.ico} ${cb.n.toUpperCase()} !`, 'combo'); G.sfx('magic');
+      if (cb.n === 'Choc Thermique') delete t.st.gele;
+      if (cb.n === 'Vapeur') { delete t.st.brule; if (Math.random() < 0.6) setTimeout(() => applyStatus(t, 'mou', 1, 1), 0); }
+      if (cb.n === 'Infection' && t.st.irrite) t.st.irrite.stacks = Math.min(6, t.st.irrite.stacks + 2);
+      if (u.side === 'A') gainEnergy(6);
+    }
+    vfxHit(u, t, sk, crit, col);
+    dmg *= 0.92 + Math.random() * 0.16;
+    if (t.st.blinde) dmg *= 0.6;
+    dmg = Math.max(1, Math.round(dmg));
+    const dealt = hurt(t, dmg, u, { crit, tag, col });
+    if (u.side === 'A') { G.stat('damage', dealt); if (crit) { G.stat('crits'); gainEnergy(5); } if (G.RUN) G.RUN.stats.damage += dealt; }
+    // vol de vie
+    const ls = (sk.ls || 0) + (u.f.lifesteal || 0) + (u.side === 'A' ? B.skLs || 0 : 0);
+    if (u.f.teamLeech && u.alive) friends(u).forEach(a => heal(a, dealt * u.f.teamLeech, null, true));
+    if (ls > 0 && u.alive) heal(u, dealt * ls, null, true);
+    // riposte
+    const rf = (t.f.reflect || 0) + (t.st.epine ? 0.4 : 0);
+    if (rf > 0 && u.alive && u !== t) { const r = Math.max(1, Math.round(dealt * rf)); hurt(u, r, null, { reflect: true }); }
+    // statuts
+    if (t.alive) {
+      if (sk.st && t.side !== u.side) sk.st.forEach(([id, tu, ch, stk]) => applyStatus(t, id, tu, ch, stk));
+      if (u.f.burnOnHit && Math.random() < u.f.burnOnHit) applyStatus(t, 'brule', 2, 1);
+      if (u.f.stunOnHit && Math.random() < u.f.stunOnHit) applyStatus(t, 'mou', 1, 1);
+    }
+    if (u.f.echo && !B.inEcho && t.alive && u.alive && Math.random() < u.f.echo) {
+      B.inEcho = true; G.floatText(...G.centerOf(u.el), '🔁 ÉCHO !', 'combo'); strike(u, t, sk, col); B.inEcho = false;
+    }
+  }
+
+  function hurt(t, dmg, src, o = {}) {
+    let rest = dmg;
+    if (t.shield > 0) { const a = Math.min(t.shield, rest); t.shield -= a; rest -= a; }
+    t.hp -= rest;
+    if (t.isBoss && t.side === 'B') B.bossDmg += Math.min(rest, rest + Math.min(0, t.hp));
+    if (t.side === 'A' && !o.dot) gainEnergy(3);
+    if (t.charging) { t.chargeDmg = (t.chargeDmg || 0) + rest; if (t.chargeDmg >= t.maxhp * 0.2) breakCharge(t, 'Trop de dégâts encaissés !'); }
+    if (t.hp <= 0 && (t.f.tenace || 0) > t.tenaceUsed) { t.hp = 1; t.tenaceUsed++; G.floatText(...G.centerOf(t.el), 'INCREVABLE !', 'status'); }
+    const [x, y] = G.centerOf(t.el);
+    const cls = o.dot ? 'dot ' + o.dot : o.reflect ? 'dmg small' : (o.crit ? 'crit' : 'dmg') + (o.tag ? ' ' + o.tag : '');
+    G.floatText(x + (Math.random() - 0.5) * 30, y - 10, (o.crit ? '💥' : '') + dmg + (o.tag === 'super' ? '<small>SUPER EFFICACE</small>' : o.tag === 'weak' ? '<small>pas très efficace</small>' : ''), cls);
+    if (!o.dot) {
+      G.fx.burst(x, y, { color: [o.col || '#fff', '#fff'], n: o.crit ? 26 : 12, speed: o.crit ? 8 : 5, shape: o.crit ? 'star' : 'dot' });
+      G.sfx(o.crit ? 'crit' : 'hit'); if (o.crit) { G.shake(true); G.vibrate(30); }
+    }
+    const spr = t.el.querySelector('.u-sprite');
+    spr.classList.remove('hit'); void spr.offsetWidth; spr.classList.add('hit');
+    expr(t, 'hurt', 600);
+    if (t.isBoss && t.hp > 0) { const np = pct(t) < 0.33 ? 2 : pct(t) < 0.66 ? 1 : 0; if (np > t.phase) { t.phase = np; B.phasePending = t; } }
+    if (t.hp <= 0) die(t, src);
+    refresh(t);
+    if (B.phasePending && !B.phaseBusy) bossPhase();
+    return dmg;
+  }
+
+  async function bossPhase() {
+    const t = B.phasePending; B.phasePending = null; B.phaseBusy = true;
+    if (!t.alive) { B.phaseBusy = false; return; }
+    const BD = G.BOSSES[t.bossId];
+    G.flash('#ff2e4d'); G.sfx('boss'); G.shake(true);
+    t.skills.forEach(s => { s.cdLeft = 0; });
+    if (t.phase === 1) {
+      bubble(t, BD.phase, 2600);
+      applyStatus(t, 'raide', 3, 1); t.shield += t.maxhp * 0.1;
+      t.el.classList.add('enraged');
+      log(`😡 <b>${G.esc(t.name)}</b> entre en PHASE 2 !`);
+    } else {
+      bubble(t, BD.phase3 || BD.phase, 2800);
+      t.spd = Math.round(t.spd * 1.2); t.shield += t.maxhp * 0.12;
+      applyStatus(t, 'raide', 4, 1);
+      t.el.classList.add('enraged', 'enraged2');
+      t.chargeCd = Math.min(t.chargeCd, 1);
+      log(`☠️ <b>${G.esc(t.name)}</b> passe en PHASE FINALE ! Vitesse +20% !`);
+      if (BD.final) { setTimeout(() => { summon(t, 'morpion'); }, 300); }
+    }
+    G.$('#app').classList.add('phase-flash'); setTimeout(() => G.$('#app').classList.remove('phase-flash'), 900);
+    refresh(t);
+    B.phaseBusy = false;
+  }
+
+  function die(t, src) {
+    if (t.f.phoenix && !t.phoenixUsed) {
+      t.phoenixUsed = true; t.hp = Math.max(1, Math.round(t.maxhp * t.f.phoenix));
+      G.floatText(...G.centerOf(t.el), '🔥 PHÉNIX !', 'heal big'); G.fx.burst(...G.centerOf(t.el), { color: ['#ff8a3d', '#ffe066', '#fff'], n: 40, shape: 'star', up: 4 }); G.sfx('rare');
+      return;
+    }
+    t.hp = 0; t.alive = false; t.st = {}; t.shield = 0;
+    t.el.classList.add('dead'); expr(t, 'hurt');
+    G.sfx('death');
+    G.fx.burst(...G.centerOf(t.el), { color: ['#fff', '#ccc', G.TYPES[t.type].col], n: 24, speed: 4, gravity: 0.25 });
+    if (t.side === 'B') { B.kills++; if (G.RUN) G.RUN.stats.kills++; gainEnergy(12); }
+    t.charging = false;
+    if (t.isBoss) bubble(t, G.BOSSES[t.bossId].death, 2400);
+    B.units.filter(x => x.side === t.side && x.alive && x.f.vengeance).forEach(x => applyStatus(x, 'raide', 3, 1));
+  }
+
+  function heal(t, amt, src, silent) {
+    if (!t.alive) return 0;
+    if (B.units.some(x => x.alive && x.mech === 'antiheal' && x.side !== t.side)) amt *= 0.3;
+    const v = Math.max(1, Math.round(Math.min(amt, t.maxhp - t.hp)));
+    if (t.hp >= t.maxhp) return 0;
+    t.hp = Math.min(t.maxhp, t.hp + v);
+    if (t.side === 'A') G.stat('heals', v);
+    const [x, y] = G.centerOf(t.el);
+    G.floatText(x, y - 10, '+' + v, 'heal');
+    if (!silent) { G.fx.burst(x, y, { color: ['#7dffb2', '#fff'], n: 12, speed: 3, shape: 'plus', gravity: -0.1 }); }
+    refresh(t);
+    return v;
+  }
+
+  function applyStatus(t, id, tu, ch = 1, stacks = 1) {
+    if (!t.alive) return;
+    const S = G.STATUS[id];
+    if (S.bad && t.isBoss && id === 'mou' && !t.charging) ch *= 0.4;
+    if (Math.random() >= ch) return;
+    if (S.bad && t.mech === 'mirror' && Math.random() < 0.5) {
+      const tg = G.pick(alive(t.side === 'A' ? 'B' : 'A'));
+      if (tg && tg.mech !== 'mirror') { G.floatText(...G.centerOf(t.el), '🪞 RENVOYÉ !', 'status bad'); applyStatus(tg, id, tu, 1, stacks); return; }
+    }
+    if (id === 'mou' && t.charging) { breakCharge(t, 'Mollesse !'); return; }
+    if (id === 'irrite' && t.f.poisonImm) { G.floatText(...G.centerOf(t.el), 'IMMUNISÉ', 'status'); return; }
+    const cur = t.st[id];
+    if (cur) { cur.tu = Math.max(cur.tu, tu); if (S.stack) cur.stacks = Math.min(6, cur.stacks + stacks); }
+    else t.st[id] = { tu, stacks: S.stack ? stacks : 1 };
+    const [x, y] = G.centerOf(t.el);
+    G.floatText(x, y + 22, `${S.ico} ${S.n}`, 'status ' + (S.bad ? 'bad' : 'good'));
+    refresh(t);
+  }
+
+  async function summon(u, sid) {
+    if (alive(u.side).length >= 4) return;
+    const m = G.makeEnemy(sid, Math.max(1, u.lvl - 2));
+    m.summoned = true; m.name = 'Bébé ' + m.name; m.maxhp = Math.round(m.maxhp * 0.6); m.hp = m.maxhp; m.gauge = 0;
+    B.units.push(m); addCard(m, true);
+    G.sfx('boing'); G.fx.burst(...G.centerOf(m.el), { color: ['#b6ff6b', '#fff'], n: 20 });
+    await G.sleep(300);
+  }
+
+  /* ================== JAUGE, COMBOS, CHARGES ================== */
+  function gainEnergy(v) {
+    if (!B || B.over) return;
+    const before = B.energy;
+    B.energy = Math.min(100, B.energy + v);
+    if (before < 100 && B.energy >= 100) { G.sfx('level'); log('🔥 <b>JAUGE DE RAIDEUR PLEINE !</b> Un ULTIME est disponible !'); }
+    const ub = G.$('.ult-btn i'); if (ub) ub.style.width = B.energy + '%';
+  }
+  function comboFor(el, t, crit) {
+    if (el === 'CHAUD' && t.st.gele) return Object.assign({ mul: 1.5 }, G.COMBOS[0]);
+    if (el === 'FROID' && t.st.brule) return Object.assign({ mul: 1.3 }, G.COMBOS[1]);
+    if (el === 'GLUANT' && t.st.irrite) return Object.assign({ mul: 1 }, G.COMBOS[3]);
+    if (t.st.mou) return Object.assign({ mul: 1.25 }, G.COMBOS[2]);
+    if (crit && t.st.faible) return Object.assign({ mul: 1.3 }, G.COMBOS[4]);
+    return null;
+  }
+  function breakCharge(t, why) {
+    if (!t.charging) return;
+    t.charging = false; t.chargeCd = 3;
+    G.floatText(...G.centerOf(t.el), '💔 CHARGE BRISÉE !', 'combo'); G.sfx('crit'); G.shake(true);
+    log(`💔 <b>${G.esc(t.name)}</b> est interrompu ! (${why}) Il est sonné et Débandé !`);
+    t.st.faible = { tu: 2, stacks: 1 };
+    t.gauge -= 400;
+    G.stat('breaks'); gainEnergy(20);
+    refresh(t);
+  }
+
+  /* ================== EFFETS VISUELS ================== */
+  function vfxLayer() { return G.$('#ftexts'); }
+  function vfxHit(u, t, sk, crit, col) {
+    const [x, y] = G.centerOf(t.el);
+    const a = sk.a || G.CLASSES[u.cls].anim;
+    if (a === 'melee' || a === 'dash') vfxSlash(x, y, crit ? '#fff3a0' : col, a === 'dash' ? -25 + Math.random() * 50 : 35, crit);
+    if (a === 'slam' || sk.fx === 'shock') vfxRing(x, y + 30, col);
+    if (a === 'magic' || sk.fx === 'boom') vfxBoomXY(x, y, col, crit ? 1.4 : 1);
+    if (crit) { t.el.classList.add('crit-zoom'); setTimeout(() => t.el.classList.remove('crit-zoom'), 380); }
+  }
+  function vfxSlash(x, y, col, ang, big) {
+    const el = G.h(`<div class="vfx-slash ${big ? 'big' : ''}" style="left:${x}px;top:${y}px;--a:${ang}deg;--c:${col}"><svg viewBox="0 0 100 100"><path d="M10 80 Q 45 20 95 10 Q 55 35 10 80 Z" fill="var(--c)"/><path d="M18 74 Q 48 28 88 16" stroke="#fff" stroke-width="3" fill="none"/></svg></div>`);
+    vfxLayer().appendChild(el); setTimeout(() => el.remove(), 450);
+  }
+  function vfxRing(x, y, col) { const el = G.h(`<div class="vfx-ring" style="left:${x}px;top:${y}px;--c:${col}"></div>`); vfxLayer().appendChild(el); setTimeout(() => el.remove(), 600); }
+  function vfxBoomXY(x, y, col, k = 1) { const el = G.h(`<div class="vfx-boom" style="left:${x}px;top:${y}px;--c:${col};--k:${k}"></div>`); vfxLayer().appendChild(el); setTimeout(() => el.remove(), 550); G.fx.burst(x, y, { color: [col, '#fff'], n: 10, speed: 4, shape: 'star' }); }
+  function vfxBoom(t, col, k) { vfxBoomXY(...G.centerOf(t.el), col, k); }
+  function vfxBeam(u, t, col) {
+    const [x1, y1] = G.centerOf(u.el), [x2, y2] = G.centerOf(t.el);
+    const len = Math.hypot(x2 - x1, y2 - y1), ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+    const el = G.h(`<div class="vfx-beam" style="left:${x1}px;top:${y1}px;width:${len}px;--a:${ang}deg;--c:${col}"></div>`);
+    vfxLayer().appendChild(el); G.sfx('magic');
+    setTimeout(() => el.remove(), 520);
+    return G.sleep(260);
+  }
+  function vfxBolt(t) {
+    const [x, y] = G.centerOf(t.el);
+    let d = `M${x} ${y - 420}`; let cy = y - 420;
+    while (cy < y) { cy += 40; d += ` L ${x + (Math.random() - 0.5) * 50} ${Math.min(y, cy)}`; }
+    const el = G.h(`<svg class="vfx-bolt" width="100%" height="100%"><path d="${d}" stroke="#fff6a0" stroke-width="7" fill="none"/><path d="${d}" stroke="#fff" stroke-width="2.5" fill="none"/></svg>`);
+    vfxLayer().appendChild(el); G.flash('#fff6a0'); G.sfx('crit');
+    setTimeout(() => el.remove(), 380);
+    return G.sleep(160);
+  }
+  function vfxMeteor(t, col) {
+    const [x, y] = G.centerOf(t.el);
+    const el = G.h(`<div class="proj meteor" style="left:${x - 160}px;top:${y - 380}px;--c:${col}"></div>`);
+    vfxLayer().appendChild(el);
+    const a = el.animate([{ transform: 'translate(-50%,-50%) scale(.6)' }, { transform: 'translate(calc(160px - 50%), calc(380px - 50%)) scale(1.4)' }], { duration: 240 / G.speedMul, easing: 'ease-in' });
+    return a.finished.then(() => { el.remove(); vfxRing(x, y + 20, col); }).catch(() => el.remove());
+  }
+  async function ultCutscene(u, sk) {
+    const scr = G.$('.battle-screen'); if (!scr) return;
+    const sp = G.SPECIES[u.sid];
+    const el = G.h(`<div class="ult-cut" style="--c:${G.TYPES[u.type].col}"><div class="uc-band"></div><div class="uc-por">${G.speciesSVG(u.sid, u.stage, { shiny: u.shiny, cos: u.cos })}</div><div class="uc-txt"><small>ULTIME</small><b>${G.esc(sk.n)}</b><i>« ${G.esc(sp ? G.pick(sp.q) : '')} »</i></div></div>`);
+    scr.appendChild(el); G.sfx('boss'); G.flash('#fff');
+    await G.sleep(1150);
+    el.classList.add('out'); setTimeout(() => el.remove(), 300);
+  }
+  async function banner(html, cls) {
+    const scr = G.$('.battle-screen'); if (!scr) return;
+    const el = G.h(`<div class="b-banner ${cls}"><div>${html}</div></div>`);
+    scr.appendChild(el);
+    await G.sleep(cls === 'charge-warn' ? 1500 : 900);
+    el.classList.add('out'); setTimeout(() => el.remove(), 300);
+  }
+  async function bossIntro(boss) {
+    const scr = G.$('.battle-screen'); if (!scr) return;
+    const BD = G.BOSSES[boss.bossId];
+    const el = G.h(`<div class="boss-intro"><div class="bi-stripe top">⚠ DANGER ⚠ DANGER ⚠ DANGER ⚠ DANGER ⚠</div><div class="bi-por">${G.speciesSVG(boss.sid, 0, { boss: true })}</div><div class="bi-name">${G.esc(BD.n)}</div><div class="bi-sub">Niveau ${boss.lvl} · ${G.TYPES[boss.type].ico} ${G.TYPES[boss.type].n} · 3 phases</div><div class="bi-stripe bot">⚠ BOSS ⚠ BOSS ⚠ BOSS ⚠ BOSS ⚠ BOSS ⚠</div></div>`);
+    scr.appendChild(el);
+    await new Promise(r => setTimeout(r, 2000));
+    el.classList.add('out'); setTimeout(() => el.remove(), 400);
+  }
+
+  /* ================== FIN ================== */
+  function checkEnd() {
+    if (B.over) return true;
+    if (!alive('B').length) { finish(true); return true; }
+    if (!alive('A').length) {
+      const run = G.RUN;
+      if (run && G.S.upg.revive && !run.revived) {
+        run.revived = true;
+        B.units.filter(u => u.side === 'A').forEach(u => { u.alive = true; u.hp = Math.round(u.maxhp * 0.5); u.st = {}; u.el.classList.remove('dead'); });
+        G.flash('#fff'); G.sfx('level');
+        log('🫁 <b>DEUXIÈME SOUFFLE !</b> Toute l\'équipe se relève !');
+        G.fx.confetti(60); refreshAll();
+        return false;
+      }
+      finish(false); return true;
+    }
+    return false;
+  }
+
+  async function finish(win, timeUp) {
+    if (B.over) return; B.over = true; B.timeUp = !!timeUp;
+    G.$$('.unit.active').forEach(e => e.classList.remove('active'));
+    const box = G.$('#bskills'); if (box) box.classList.add('off');
+    const allies = B.units.filter(u => u.side === 'A');
+    // retour de l'état vers la run
+    allies.forEach(u => { if (u.ref) u.ref.hpPct = u.alive ? Math.max(0.01, u.hp / u.maxhp) : 0; });
+    await G.sleep(500);
+    if (win) {
+      G.sfx('win');
+      log('🏆 <b>VICTOIRE !</b>');
+      allies.filter(u => u.alive).forEach((u, i) => {
+        const s = u.el.querySelector('.u-sprite');
+        s.classList.add('expr-happy', 'v-' + G.CLASSES[u.cls].vic);
+        if (i === 0) { const sp = G.SPECIES[u.sid]; if (sp && sp.v) bubble(u, sp.v, 2200); }
+      });
+      G.fx.confetti(B.kind === 'boss' ? 140 : 50);
+      await G.sleep(1800);
+    } else if (timeUp) {
+      G.sfx('win'); log(`⏱️ <b>FIN DU COMBAT</b> — ${G.fmt(B.bossDmg)} dégâts infligés !`);
+      await G.sleep(1400);
+    } else {
+      G.sfx('lose'); log('💀 <b>DÉFAITE...</b> Tout le monde est tout mou.');
+      await G.sleep(1600);
+    }
+    B.resolve({ win, timeUp: B.timeUp, bossDmg: B.bossDmg, bossHp: (B.units.find(x => x.isBoss) || {}).maxhp || 1, kills: B.kills, kind: B.kind, combos: B.combos, enemies: B.units.filter(u => u.side === 'B' && !u.summoned) });
+  }
+})(window.G);

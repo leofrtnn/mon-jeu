@@ -1,0 +1,10 @@
+{
+  "name": "CHIBRE QUEST",
+  "short_name": "Chibre Quest",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a1046",
+  "theme_color": "#1a1046",
+  "icons": []
+}
