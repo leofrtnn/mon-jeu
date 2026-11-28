@@ -56,6 +56,25 @@ Ouvrir `index.html` directement fonctionne aussi. Le jeu est pensé pour le mobi
 - **Progression** : **garde-robe** (22 chapeaux dont 4 exclusifs de boss, 7 teintures), amélioration des objets jusqu'à +5, **affinité** (5 cœurs), paliers de collection du Bitedex, maîtrise de faction, 4 talents à 3 choix et réinitialisation, 8 nouveaux succès.
 - **Interface** : écran de chargement, bannières, finitions.
 
+## 🚀 Version 3 — « Slipland Premium »
+
+Interface entièrement refaite d'après des captures de référence (structure et ergonomie reprises, univers Slipland) :
+barre de navigation (Éclore · Zobs · Accueil · Boutique · Sac), accueil avec raccourcis, fiche créature, profil, équipe de 4 avec équipes sauvegardées et conseil de types, sac en grille, fiche objet, boutique, éclosion d'œufs avec taux et garantie, Dex (zobs / formes / ascension / objets / boss), classements par catégorie, paramètres.
+
+| Système | Détail |
+|---|---|
+| **Évolution** | 8 stades (I → VIII), nouvelles formes aux stades III et VI, cristaux + Jus + conditions (affinité, combats, ascension), compétences renforcées, passif éveillé au VII, **8 formes secrètes** (Gland Mystique + condition spéciale) |
+| **Ascension** | ★1 à ★5 : +10% stats, niveau max 30 → 80, bonus passifs par rang, objectif par rang, anneau visuel coloré |
+| **Entraînement** | ATK / DÉF / VIT / PV, 25 niveaux chacun, maîtrises Bronze → Légende, limite de points (spécialisation), coût Minerai + Jus |
+| **Équipement** | 4 emplacements (Tête, Cou, Corps, Accessoire), niveaux jusqu'à 25 avec Minerai, ascension d'objet avec doublons, 8 objets légendaires exclusifs de boss, échange d'équipement |
+| **Coffre idle** | Temps réel (fonctionne jeu fermé), ouvrable dès 30 min, plein à 24 h, production par jour, objets toutes les 6 h, récolte instantanée 6 h, niveau de coffre lié à la progression |
+| **Boss du jour** | 7 boss en rotation avec mécaniques uniques (épines, bouclier, rage, clones, caméléon, drain, bombe), 3 difficultés, 5 essais, paliers 33/66/100 %, récompenses à minuit |
+| **Boss mensuel** | Stades croissants, butin légendaire, coffre de fin de mois |
+| **Donjons à clés** | 10 clés/jour : XP Train (Jus de Zob) et donjon de Boss (Minerai, Cristaux, objets) |
+| **Méta** | Battle pass 50 niveaux (gratuit + Élite), 5 quêtes du jour + grand coffre, calendrier 30 jours, missions en chaîne, Tracks en 4 catégories, paliers d'étages |
+
+Les ressources circulent entre tous les systèmes : donjons → Minerai/Jus, boss du jour → Éclats d'ascension, coffre → équipement, expéditions → Cristaux, etc. Les anciennes sauvegardes sont migrées automatiquement.
+
 ## 🗂️ Architecture
 
 ```
@@ -70,6 +89,9 @@ js/combat.js        Moteur de combat au tour par tour + IA + animations
 js/dungeon.js       Runs, génération de carte, salles, récompenses, recrutement, fin de run
 js/events.js        Événements aléatoires
 js/screens.js       Écrans : titre, QG, Bitedex, équipe, sac, arbre, distributeur, quêtes, succès, classement, réglages
+js/meta.js          Systèmes v3 : ressources, évolution, ascension, entraînement, coffre, boss du jour, battle pass, œufs, missions, migration
+js/ui3.js / ui3b.js Interface v3 (accueil, créatures, équipe, boutique, éclosion, dex, etc.)
+css/v3.css          Style de l'interface v3
 js/main.js          Démarrage
 ```
 

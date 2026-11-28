@@ -761,3 +761,5 @@ html.lowfx .bit .squash, html.lowfx .bit .orbit, html.lowfx .bit .flame { animat
 .sh-ribbon { top: 8px; font-size: 12px; padding: 4px 18px 4px 10px; }
 .sh-in { padding-top: 40px; }
 .item3 .v3head h1 { font-size: clamp(26px, 8vw, 38px); }
+.ht-frag { top: 12px; bottom: auto; }
+.ht-frag b { bottom: -8px; }
