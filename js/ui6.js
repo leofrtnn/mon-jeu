@@ -5,6 +5,7 @@
   'use strict';
   const esc = G.esc;
   const back = (el, fn) => { const b = G.$('[data-close]', el); if (b) b.onclick = () => { G.sfx('click'); (fn || G.home)(); }; };
+  const cur = () => [...document.querySelectorAll('#screen > .screen')].pop() || document;
   const LAYOUT = { tete: 'l1', cou: 'r1', mg: 'l2', md: 'r2', pg: 'l3', pd: 'r3' };
 
   G.gearScreen = function (sid, back, flash) {
@@ -126,4 +127,40 @@
     }
     G.updatePills && G.updatePills();
   };
+
+  /* ================== SAISIE DE TEXTE INTÉGRÉE ================== */
+  G.askText = function (title, val) {
+    let v = val || '';
+    return G.choose(esc(title), `<input id="askT" class="ask-in" maxlength="20" autocomplete="off" value="${esc(v)}">`, ['Valider', 'Annuler'], (box) => {
+      const i = G.$('#askT', box); i.oninput = () => { v = i.value; }; setTimeout(() => { try { i.focus(); i.select(); } catch (e) { } }, 60);
+      i.onkeydown = (e) => { if (e.key === 'Enter') { v = i.value; const b0 = box.parentElement.querySelector('.modal-f .btn'); if (b0) b0.click(); } };
+    }).then(k => k === 0 ? v : null);
+  };
+
+  /* ================== TUILES D'INFORMATION : aucun bouton sans réponse ================== */
+  const _d30 = G.daily30Screen;
+  G.daily30Screen = function () {
+    _d30.apply(this, arguments);
+    G.$$('.d30:not(.today)', cur()).forEach(b => { if (!b.onclick) b.onclick = () => { G.sfx('click'); const i = +b.dataset.i; G.toast(b.classList.contains('got') ? `Jour ${i + 1} : déjà récupéré` : `Jour ${i + 1} : reviens ce jour-là pour le récupérer`); }; });
+  };
+  const _fl = G.floorsScreen;
+  G.floorsScreen = function () {
+    _fl.apply(this, arguments);
+    G.$$('.flr', cur()).forEach((b, i) => { if (!b.classList.contains('can') && !b.onclick) b.onclick = () => { G.sfx('click'); const m = G.FLOOR_MS[i]; G.toast(b.classList.contains('got') ? 'Récompense déjà récupérée' : `Franchis ${m ? m.f : ''} étages en expédition pour la débloquer`); }; });
+  };
+  const _evb = G.eventBossScreen;
+  G.eventBossScreen = function () {
+    _evb.apply(this, arguments);
+    const loot = G.evLoot ? G.evLoot() : [];
+    G.$$('.ev-items .evi', cur()).forEach((b, i) => { b.style.cursor = 'pointer'; b.onclick = () => { const id = loot[i]; if (id) G.alert(G.ITEMS[id].ico + ' ' + esc(G.ITEMS[id].n), G.itemRow(id)); }; });
+  };
+
+  /* ================== DOUBLONS : un seul écran par fonctionnalité ================== */
+  G.dexScreen = () => G.dex3();
+  G.bagScreen = () => G.bagGrid();
+  G.gachaScreen = () => G.hatchScreen();
+  G.questScreen = () => G.dailyQuests3();
+  G.rankScreen = () => G.leaderScreen();
+  G.prepScreen = () => G.teamPick({ mode: 'run' });
+  G.itemPicker = (sid, done) => G.gearScreen(sid, done);
 })(window.G);

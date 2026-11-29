@@ -26,6 +26,8 @@
     const el = G.h(`<div class="screen v3 ${cls}">${inner}${nav ? G.navHTML(nav) : ''}</div>`);
     G.setScreen(el, 'fade'); if (nav) G.bindNav(el); G._tickEl = el;
     G.$$('[data-close]', el).forEach(b => b.onclick = () => { G.sfx('click'); (b._back || G.home)(); });
+    const bm = G.$('#btnMis', el); if (bm) bm.onclick = () => { G.sfx('click'); G.missionsScreen(); };
+    const bd = G.$('#btnDex', el); if (bd) bd.onclick = () => { G.sfx('click'); G.dex3(); };
     return el;
   };
   G.closeBtn = (cls = '') => `<button class="v3close ${cls}" data-close>✕</button>`;

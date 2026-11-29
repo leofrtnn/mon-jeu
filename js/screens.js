@@ -234,7 +234,7 @@
       const maxSt = G.maxStage(sid);
       const xpPct = e.lvl >= G.lvlCap(e) ? 100 : Math.round(e.xp / G.xpNeed(e.lvl) * 100);
       const ecx = G.evoCheck(sid);
-      const evoBlock = `<div class="dt-evo"><div><b>Stade ${G.ROMAN[e.evo || 1]} / VIII</b> · Ascension ★${e.asc || 0}<br><small class="muted">${ecx.max ? 'Stade maximum atteint' + (G.SECRET_FORMS[sid] && !e.sf ? ' — une forme secrète existe...' : '') : 'Prochain stade : ' + ecx.checks.map(c => (c.ok ? '✓ ' : '✗ ') + c.n).join(' · ')}</small></div>
+      const evoBlock = `<div class="dt-evo"><div><b>Stade ${G.ROMAN[e.evo || 1]} / V</b> · Ascension ★${e.asc || 0}<br><small class="muted">${ecx.max ? 'Stade maximum atteint' + (G.SECRET_FORMS[sid] && !e.sf ? ' — une forme secrète existe...' : '') : 'Prochain stade : ' + ecx.checks.map(c => (c.ok ? '✓ ' : '✗ ') + c.n).join(' · ')}</small></div>
           <button class="btn ${ecx.ok ? 'primary pulse' : ''}" id="dtEvo">${ecx.max ? 'Voir' : ecx.ok ? 'ÉVOLUER !' : 'Détails'}</button></div>`;
       d.innerHTML = `<button class="btn-icon dt-close">✕</button>
         <div class="dt-head">

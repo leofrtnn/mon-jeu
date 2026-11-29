@@ -92,12 +92,12 @@
           <div class="sh-icons">${(o.eggs || []).slice(0, 2).map(egg).join('')}<span class="sh-gem">${G.resIco(Object.keys(o.give)[o.eggs ? 1 : 0] || Object.keys(o.give)[0])}</span></div>
           <div class="sh-in"><div class="sh-ribbon">${left > 0 ? left + ' disponible' + (left > 1 ? 's' : '') : 'ÉPUISÉ'}</div><h3><x-i class=ic-sparkle></x-i> ${o.n} <x-i class=ic-sparkle></x-i></h3><p>${esc(o.sub)}</p></div>
           <button class="sh-price" data-o="${o.id}" ${left <= 0 ? 'disabled' : ''}>${o.was ? `<s>${G.resIco(curK)} ${o.was}</s>` : ''}<b>${G.resIco(curK)} ${G.fmt(o.cost[curK])}</b></button></div>`; }).join('')}
-        <div class="sh-more"><button class="v3btn blue" id="shGacha"><x-i class=ic-dice></x-i> Ancien Distributeur</button><button class="v3btn dark" id="shWard"><x-i class=ic-hat></x-i> Garde-robe</button></div>
+        <div class="sh-more"><button class="v3btn blue" id="shGacha"><x-i class=ic-egg></x-i> Éclosion d'œufs</button><button class="v3btn dark" id="shWard"><x-i class=ic-hat></x-i> Garde-robe</button></div>
         <div style="height:30px"></div>
       </div>`, 'shop');
     corners(el);
     G.tick(() => { const t = G.$('#shT'); if (t) t.textContent = G.hms(G.nextMidnight() - Date.now()); });
-    G.$('#shGacha', el).onclick = () => G.gachaScreen();
+    G.$('#shGacha', el).onclick = () => G.hatchScreen();
     G.$('#shWard', el).onclick = () => G.wardrobeScreen();
     G.$$('[data-o]', el).forEach(b => b.onclick = async () => {
       const o = G.SHOP.find(x => x.id === b.dataset.o);
@@ -232,7 +232,7 @@
     G.$('#ltX', m).onclick = close;
     G.$$('[data-pick]', m).forEach(b => b.onclick = () => { const k = b.dataset.pick; pick(k === 'last' ? G.S.lastTeam : G.S.teams[+k].sids); close(); });
     G.$$('[data-del]', m).forEach(b => b.onclick = () => { G.S.teams.splice(+b.dataset.del, 1); G.save(); close(); loadTeams(cur, pick); });
-    G.$$('[data-ren]', m).forEach(b => b.onclick = () => { const n = prompt('Nom de l\'équipe :', G.S.teams[+b.dataset.ren].name); if (n) { G.S.teams[+b.dataset.ren].name = n.slice(0, 20); G.save(); close(); loadTeams(cur, pick); } });
+    G.$$('[data-ren]', m).forEach(b => b.onclick = () => { const i0 = +b.dataset.ren; G.askText('Nom de l\'équipe', G.S.teams[i0].name).then(n => { if (n) { G.S.teams[i0].name = n.slice(0, 20); G.save(); } close(); loadTeams(cur, pick); }); });
     G.$('#ltSave', m).onclick = () => { if (!cur.length) return; if (G.S.teams.length >= 6) { G.toast('6 équipes maximum.'); return; } G.S.teams.push({ name: ['Boss', 'Équipe', 'Rush', 'Tank', 'Farm', 'Fun'][G.S.teams.length], sids: cur.slice() }); G.save(); close(); loadTeams(cur, pick); };
   }
 
@@ -448,7 +448,7 @@
   /* ================== RÉCOMPENSE QUOTIDIENNE (30 jours) ================== */
   G.daily30Screen = function () {
     const c = G.S.daily.count || 0, avail = G.dailyAvailable(), base = Math.floor((avail ? c : c - 1) / 30) * 30;
-    const el = G.page('d30', `<h1 class="d30-h">CADEAU DU JOUR</h1><p class="d30-s">Série : ${G.S.daily.streak} jour(s) <x-i class=ic-fire></x-i></p>
+    const el = G.page('d30s', `<h1 class="d30-h">CADEAU DU JOUR</h1><p class="d30-s">Série : ${G.S.daily.streak} jour(s) <x-i class=ic-fire></x-i></p>
       <div class="d30-grid">${G.DAILY30.map((r, i) => { const n = base + i, got = n < c, today = avail && n === c; const k = Object.keys(r)[0]; return `<button class="d30 ${got ? 'got' : ''} ${today ? 'today' : ''}" data-i="${i}"><span>${G.resIco(k)}</span><em>${G.fmtK(r[k])}</em>${got ? '<b>✓</b>' : ''}<i>${i + 1}</i></button>`; }).join('')}</div>
       ${G.closeBtn()}`, null);
     back(el);
@@ -509,8 +509,8 @@
       <div class="v3scroll lb-list">${all.map((r, i) => `<div class="lb-r ${r.me ? 'me' : ''}"><b>#${i + 1}</b><div class="lb-av">${r.s && G.SPECIES[r.s] ? G.speciesSVG(r.s, 0, { plain: true }) : ''}</div><span>${esc(r.n)}</span><em>${G.fmtK(r.v)}</em></div>`).join('')}<p class="v3hint light">Classement local : tes records contre les légendes de Slipland. Recalculé chaque jour.</p><div style="height:120px"></div></div>${G.closeBtn()}`, null);
     back(el);
     G.$('#lbCat', el).onclick = () => {
-      const m = G.h(`<div class="modal-wrap sheet-wrap"><div class="lbsheet"><div class="lbs-top"><div class="lbs-me">${G.speciesSVG(G.S.team[0], G.S.coll[G.S.team[0]].stage)}<div><b>Slipland</b><small>${esc(G.S.name)}</small></div></div><div class="lbs-glob"><x-i class=ic-planet></x-i> Local</div></div><small class="lbs-c">Catégorie</small>
-        <div class="lbs-list">${Object.entries(LB).map(([k, c]) => `<button class="lbs ${k === lbCat ? 'on' : ''}" data-k="${k}"><span class="lbs-ico">${c.boss ? G.speciesSVG(c.boss(), 0, { boss: true }) : c.ico}</span><b>${c.n}</b>${k === 'event' ? '<em><x-i class=ic-trophy></x-i> Prix</em>' : ''}${k === lbCat ? '<i>✓</i>' : ''}</button>`).join('')}</div><p class="lbs-note">LES CLASSEMENTS SE RECALCULENT CHAQUE JOUR.</p></div></div>`);
+      const m = G.h(`<div class="modal-wrap sheet-wrap"><div class="lbsheet"><div class="lbs-top"><div class="lbs-me">${(() => { const ld = G.S.team.find(x => G.S.coll[x]) || Object.keys(G.S.coll)[0]; return ld ? G.speciesSVG(ld, G.S.coll[ld].stage) : ''; })()}<div><b>Slipland</b><small>${esc(G.S.name)}</small></div></div><div class="lbs-glob"><x-i class=ic-planet></x-i> Local</div></div><small class="lbs-c">Catégorie</small>
+        <div class="lbs-list">${Object.entries(LB).map(([k, c]) => `<button class="lbs ${k === lbCat ? 'on' : ''}" data-k="${k}"><span class="lbs-ico">${c.boss && (G.BOSSES[c.boss()] || G.SPECIES[c.boss()]) ? G.speciesSVG(c.boss(), 0, { boss: true }) : (c.ico || G.icon('trophy'))}</span><b>${c.n}</b>${k === 'event' ? '<em><x-i class=ic-trophy></x-i> Prix</em>' : ''}${k === lbCat ? '<i>✓</i>' : ''}</button>`).join('')}</div><p class="lbs-note">LES CLASSEMENTS SE RECALCULENT CHAQUE JOUR.</p></div></div>`);
       G.$('#modals').appendChild(m);
       m.onclick = (e) => { if (e.target === m) { m.classList.add('out'); setTimeout(() => m.remove(), 200); } };
       G.$$('.lbs', m).forEach(b => b.onclick = () => { lbCat = b.dataset.k; m.remove(); G.leaderScreen(); });
@@ -549,14 +549,14 @@
     }
     const el = G.page('dex3 ' + tab, `<h1 class="dx-h">DEX</h1><div class="dx-tabs">${[['pets', 'ZOBS'], ['items', 'OBJETS'], ['bosses', 'BOSS']].map(([k, n]) => `<button class="${k === tab ? 'on' : ''}" data-t="${k}">${n}</button>`).join('')}</div>
       ${tab === 'pets' ? `<div class="dx-sub">${[['base', 'BASE'], ['forms', '<x-i class=ic-planet></x-i> FORMES'], ['asc', 'ASCENSION']].map(([k, n]) => `<button class="${k === sub ? 'on' : ''}" data-s="${k}">${n}</button>`).join('')}</div>` : ''}
-      <div class="v3scroll"><div class="${tab === 'bosses' ? 'dxb-grid' : 'dx-grid'}">${grid}</div><p class="v3hint">${Object.keys(G.S.coll).length}/${G.SPECIES_LIST.length} espèces · <button class="linkb" id="dxOld">Bitedex détaillé & paliers</button></p><div style="height:120px"></div></div>${G.closeBtn()}`, null);
+      <div class="v3scroll"><div class="${tab === 'bosses' ? 'dxb-grid' : 'dx-grid'}">${grid}</div><p class="v3hint">${Object.keys(G.S.coll).length}/${G.SPECIES_LIST.length} espèces</p><div style="height:120px"></div></div>${G.closeBtn()}`, null);
     back(el);
     G.$$('.dx-tabs button', el).forEach(b => b.onclick = () => G.dex3(b.dataset.t));
     G.$$('.dx-sub button', el).forEach(b => b.onclick = () => G.dex3('pets', b.dataset.s));
     G.$$('.dx[data-sid]', el).forEach(b => b.onclick = () => G.creatureDetail(b.dataset.sid, () => G.dex3(tab, sub)));
     G.$$('.dx[data-it]', el).forEach(b => b.onclick = () => { const I = G.ITEMS[b.dataset.it]; G.alert(I.ico + ' ' + I.n, G.itemRow(b.dataset.it) + `<p class="center muted small">Emplacement : ${G.SLOTS[I.slot].n}${G.ITEM_SRC[b.dataset.it] ? ' · ' + esc(G.ITEM_SRC[b.dataset.it]) : ''}</p>`); });
     G.$$('.dxb', el).forEach(b => b.onclick = () => { const B = G.BOSSES[b.dataset.b]; G.alert('<x-i class=ic-skull></x-i> ' + B.n, `<div class="center"><div class="ev-spr">${G.speciesSVG(b.dataset.b, 0, { boss: true })}</div><p>${G.TYPES[B.t].ico} ${G.TYPES[B.t].n}</p><p class="dt-quote">« ${esc(B.intro)} »</p>${B.mech ? `<p><x-i class=ic-gear></x-i> ${esc(G.DAILY_BOSSES.find(x => 'db_' + x.id === b.dataset.b).md)}</p>` : ''}</div>`); });
-    G.$('#dxOld', el).onclick = () => G.dexScreen();
+    const dxo = G.$('#dxOld', el); if (dxo) dxo.onclick = () => G.dex3();
   };
 
   /* ================== PARAMÈTRES ================== */
@@ -586,7 +586,7 @@
     back(el);
     const on = (id, fn) => { G.$('#' + id, el).onclick = () => { G.sfx('click'); fn(); }; };
     on('sAcc', () => G.alert('<x-i class=ic-person></x-i> Profil', `<div class="center"><div class="ev-spr">${lead ? G.speciesSVG(lead, G.S.coll[lead].stage) : ''}</div><h2>${esc(G.S.name)}</h2><p>Espèces : ${Object.keys(G.S.coll).length} · Étages franchis : ${G.S.stats.floorsCleared || 0} · Record : ${G.fmt(G.S.stats.bestScore || 0)}</p><p>Victoires : ${G.S.stats.wins || 0} · Boss : ${G.S.stats.bosses || 0}</p></div>`));
-    on('sName', () => { const n = prompt('Nouveau pseudo :', G.S.name); if (n && n.trim()) { G.S.name = n.trim().slice(0, 20); G.save(); G.settings3(); } });
+    on('sName', async () => { const n = await G.askText('Nouveau pseudo', G.S.name); if (n && n.trim()) { G.S.name = n.trim().slice(0, 20); G.save(); G.settings3(); } });
     on('sAva', () => G.choose('<x-i class=ic-screen></x-i> Choisis ton avatar', `<div class="pgrid sm">${G.sortedOwned().map(s => G.petCard(s)).join('')}</div>`, ['Annuler'], (box, close) => { G.$$('.pcard', box).forEach(c => c.onclick = () => { G.S.avatar = c.dataset.sid; G.S.avatarHome = c.dataset.sid; G.save(); close(); G.settings3(); }); }));
     on('sSound', async () => { const i = await G.choose('<x-i class=ic-music></x-i> Sons & vibrations', '', [`Sons : ${st.sound ? 'ON' : 'OFF'}`, `Vibrations : ${st.vibe ? 'ON' : 'OFF'}`, 'Fermer']); if (i === 0) st.sound = st.sound ? 0 : 1; if (i === 1) st.vibe = st.vibe ? 0 : 1; G.save(); G.settings3(); });
     on('sGfx', () => { st.fx = st.fx ? 0 : 1; document.documentElement.classList.toggle('lowfx', !st.fx); G.save(); G.settings3(); });
