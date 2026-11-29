@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 const DAYS = +(process.argv[2] || 42), PROFILE = process.argv[3] || 'assidu';
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
-  await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1500);
+  await p.goto('http://localhost:8765/index.html'); await p.waitForSelector('.title-screen', { timeout: 20000 }); await p.waitForTimeout(300);
   const out = await p.evaluate(({ DAYS, PROFILE }) => {
     G.save = () => {}; G.toast = () => {}; G.checkAch = () => {};
     const casual = PROFILE === 'casual';

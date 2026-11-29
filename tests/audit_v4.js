@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 400, height: 860 } });
   p.on('console', m => { if (m.text().startsWith('[boss]')) console.log(m.text()); });
   const errs = []; p.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n')[1]));
-  await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1500);
+  await p.goto('http://localhost:8765/index.html'); await p.waitForSelector('.title-screen', { timeout: 20000 }); await p.waitForTimeout(300);
   const report = await p.evaluate(async () => {
     const fails = [], ok = []; const check = (n, c, i = '') => (c ? ok : fails).push(n + (c ? '' : ' — ' + i));
     G.save = () => {}; G.toast = () => {}; G.S.settings.sound = 0; G.dialog = async () => {}; G.S.tuto.battle = 1; G.S.tuto.ult = 1;
