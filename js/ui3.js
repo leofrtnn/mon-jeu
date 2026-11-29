@@ -100,7 +100,7 @@
   }
   async function evChestPopup() {
     const P = G.S.ev.chestPending; const c = G.evChestContent(P.stage); for (const k in c) if (!c[k]) delete c[k];
-    G.addRes(c); G.S.ev.chestPending = null; G.save(); G.sfx('rare'); G.fx.confetti(80);
+    G.addRes(c); if (G.evChestBulbiz) { const b = G.evChestBulbiz(P.stage); Object.assign(c, b); Object.defineProperty(c, '__chest', { value: true }); } G.S.ev.chestPending = null; G.save(); G.sfx('rare'); G.fx.confetti(80);
     await G.choose('<x-i class=ic-gift></x-i> Coffre du Boss Mensuel', `<div class="chest"><x-i class=ic-chest></x-i></div><p class="center">Le mois est terminé ! Tu avais atteint le stade <b>${P.stage}</b>.</p><div class="rw-mats">${G.rewardChips(c)}</div>`, ['Super !']);
   }
   function bpClaimable() { const b = G.bpState(), lv = G.bpLevel(); for (let i = 1; i <= lv; i++) { if (!b.cf[i]) return true; if (b.elite && !b.ce[i]) return true; } return false; }
@@ -120,8 +120,8 @@
       const minsTo = (k) => { const per = 1440 / r[k]; const carry = (G.S.chest.carry[k] || 0) + r[k] * el / 86400000; const frac = carry - Math.floor(carry); return { pct: frac * 100, min: Math.ceil((1 - frac) * per) }; };
       const can = el >= G.CHEST_MIN;
       box.innerHTML = `<h2>COFFRE NIV ${G.chestLv()}</h2>
-        <div class="cm-rates"><span><i><x-i class=ic-ore></x-i></i>${perDay('ore')}</span><span><i><x-i class=ic-flask></x-i></i>${perDay('jus')}</span><span><i><x-i class=ic-crystal></x-i></i>${r.cristal.toFixed(1)}/jour</span></div>
-        ${details ? `<div class="cm-det">${['cristal', 'eclat', 'frag', 'gems'].map(k => { const x = minsTo(k); return `<div class="cmd"><div class="cmd-h"><i>${G.resIco(k)}</i><b>${r[k].toFixed(1).replace('.0', '')}/jour</b><span>${x.min} minutes</span></div><div class="cmd-bar"><i style="width:${x.pct}%"></i></div></div>`; }).join('')}
+        <div class="cm-rates"><span><i><x-i class=ic-ore></x-i></i>${perDay('ore')}</span><span><i><x-i class=ic-flask></x-i></i>${perDay('jus')}</span><span><i><x-i class=ic-gem></x-i></i>${perDay('gems')}</span></div>
+        ${details ? `<div class="cm-det">${['eclat', 'frag'].map(k => { const x = minsTo(k); return `<div class="cmd"><div class="cmd-h"><i>${G.resIco(k)}</i><b>${r[k].toFixed(1).replace('.0', '')}/jour</b><span>${x.min} minutes</span></div><div class="cmd-bar"><i style="width:${x.pct}%"></i></div></div>`; }).join('')}
           <p class="cm-note">+1 objet aléatoire toutes les 6 h · Stockage max 24 h · Ouvrable dès 30 min</p>
           <div class="cm-prev"><b>Contenu potentiel :</b> objets ${['C', 'R', 'E', 'L'].map(x => `<span style="color:${G.RARITY[x].col}">${G.RARITY[x].n}</span>`).join(' · ')}</div></div>` : ''}
         <button class="cm-toggle" id="cmT">${details ? 'Masquer les détails' : 'Afficher les détails'}</button>
@@ -146,7 +146,7 @@
     const col = Object.values(G.RARITY).find(x => x.ord === best).col;
     const m = G.h(`<div class="modal-wrap chest-open"><div class="co-rays" style="--c:${col}"></div><div class="chest3 big shake"><i></i></div><div class="co-loot"></div><button class="v3btn gold" id="coOk" style="display:none">SUPER !</button></div>`);
     G.$('#modals').appendChild(m);
-    G.sfx('boing');
+    G.sfx('chest');
     await G.sleep(900); m.querySelector('.chest3').classList.remove('shake'); m.querySelector('.chest3').classList.add('open');
     G.flash(col); G.sfx(best >= 2 ? 'rare' : 'coin'); if (best >= 3) G.fx.confetti(120);
     const loot = m.querySelector('.co-loot');

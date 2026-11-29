@@ -92,7 +92,7 @@
   G.resArt = (k) => k === 'gems' ? G.ART.gems() : k.startsWith('egg_') ? `<div class="bab art">${G.babSVG(k.slice(4), 'a' + (++AID))}</div>` : G.ART[k] ? G.ART[k]() : G.resIco(k);
 
   /* ================== RÉCOMPENSES : tuiles illustrées, rareté, apparition en cascade ================== */
-  const RW_RAR = { jus: 'C', ore: 'C', keys: 'C', frag: 'R', gems: 'R', cristal: 'E', eclat: 'L', egg_mystere: 'E', egg_astral: 'L', egg_cosmique: 'M' };
+  const RW_RAR = { jus: 'C', ore: 'C', keys: 'C', frag: 'R', gems: 'R', cristal: 'R', bulbiz2: 'E', bulbiz3: 'L', eclat: 'L', egg_mystere: 'E', egg_astral: 'L', egg_cosmique: 'M' };
   G.rewardGrid = (rw, items = []) => {
     const tiles = Object.entries(rw || {}).filter(([, v]) => v > 0).map(([k, v]) => ({ r: RW_RAR[k] || 'C', art: G.resArt(k), v: G.fmtK(v), n: G.resName(k) }))
       .concat(items.map(id => ({ r: G.ITEMS[id].r, art: G.ITEMS[id].ico, v: '1', n: G.ITEMS[id].n, item: 1 })));

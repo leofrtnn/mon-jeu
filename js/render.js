@@ -16,6 +16,35 @@
     return lk;
   };
 
+
+  /* ---------- V9 : détails anatomiques qui apparaissent au fil des évolutions ---------- */
+  function anatCol(g, dl, ds = 0) { return g.sil ? '#0b0614' : hsl(g.h, g.s + ds, g.l + dl); }
+  function anatBack(list, g) {
+    const has = (k) => list.includes(k); let o = '';
+    const { cx, ballY, ballR, ballDX, sw, shaftTop, shaftBottom, gcx, gcy, grx, gry, OL } = g, top = gcy - gry;
+    const sk = `stroke="${OL}" stroke-width="3.5" stroke-linejoin="round"`;
+    if (has('tail')) o += `<path d="M${cx + ballDX + ballR * 0.6} ${ballY + 6} C ${cx + ballDX + ballR + 40} ${ballY + 20}, ${cx + ballDX + ballR + 60} ${ballY - 40}, ${cx + ballDX + ballR + 30} ${ballY - 70} C ${cx + ballDX + ballR + 50} ${ballY - 52}, ${cx + ballDX + ballR + 44} ${ballY - 10}, ${cx + ballDX + ballR + 2} ${ballY + 18} Z" fill="${anatCol(g, -6)}" ${sk}/><path d="M${cx + ballDX + ballR + 30} ${ballY - 70} l 14 -6 l -4 14 z" fill="${anatCol(g, 18)}" ${sk}/>`;
+    if (has('fins')) { const y = (shaftTop + shaftBottom) / 2; o += `<path d="M${cx - sw / 2 + 2} ${y - 18} L ${cx - sw / 2 - 34} ${y - 30} Q ${cx - sw / 2 - 26} ${y} ${cx - sw / 2 - 30} ${y + 22} L ${cx - sw / 2 + 2} ${y + 14} Z" fill="${anatCol(g, 12, 10)}" ${sk}/><path d="M${cx + sw / 2 - 2} ${y - 18} L ${cx + sw / 2 + 34} ${y - 30} Q ${cx + sw / 2 + 26} ${y} ${cx + sw / 2 + 30} ${y + 22} L ${cx + sw / 2 - 2} ${y + 14} Z" fill="${anatCol(g, 12, 10)}" ${sk}/><path d="M${cx - sw / 2 - 6} ${y - 16} L ${cx - sw / 2 - 22} ${y + 6} M${cx + sw / 2 + 6} ${y - 16} L ${cx + sw / 2 + 22} ${y + 6}" stroke="${OL}" stroke-width="2" opacity=".5"/>`; }
+    if (has('crest')) for (let i = 0; i < 5; i++) { const a = -0.9 + i * 0.45, r0 = grx * 0.92, x = gcx + Math.sin(a) * r0, y = gcy - Math.cos(a) * gry * 0.95, tx = gcx + Math.sin(a) * (r0 + 22 + (i === 2 ? 10 : 0)), ty = gcy - Math.cos(a) * (gry + 22 + (i === 2 ? 10 : 0)); o += `<path d="M${x - 8} ${y + 4} L ${tx} ${ty} L ${x + 8} ${y + 4} Z" fill="${anatCol(g, -10, 10)}" ${sk}/>`; }
+    if (has('leaves')) o += `<path d="M${gcx} ${top + 4} C ${gcx - 10} ${top - 30}, ${gcx - 44} ${top - 30}, ${gcx - 50} ${top - 14} C ${gcx - 34} ${top - 4}, ${gcx - 14} ${top}, ${gcx} ${top + 4} Z" fill="${g.sil ? '#0b0614' : '#6fd65a'}" ${sk}/><path d="M${gcx} ${top + 4} C ${gcx + 10} ${top - 34}, ${gcx + 40} ${top - 40}, ${gcx + 52} ${top - 24} C ${gcx + 36} ${top - 8}, ${gcx + 16} ${top - 2}, ${gcx} ${top + 4} Z" fill="${g.sil ? '#0b0614' : '#4fbf46'}" ${sk}/><path d="M${gcx} ${top + 2} q -22 -16 -42 -14 M${gcx} ${top + 2} q 22 -20 44 -20" stroke="${OL}" stroke-width="1.6" fill="none" opacity=".5"/>`;
+    if (has('embers')) for (let i = 0; i < 3; i++) { const x = gcx - 22 + i * 22, hgt = 30 + (i === 1 ? 16 : 0); o += `<path class="flame" style="animation-delay:${i * 0.17}s" d="M${x - 9} ${top + 10} Q ${x - 12} ${top - hgt * 0.6} ${x} ${top - hgt} Q ${x + 12} ${top - hgt * 0.6} ${x + 9} ${top + 10} Z" fill="${g.sil ? '#0b0614' : i === 1 ? '#ffb400' : '#ff5a1f'}" stroke="${OL}" stroke-width="2.5"/>`; }
+    if (has('crystals')) [[-1, -0.3], [1, -0.4], [-1, 0.5]].forEach(([sd, k], i) => { const bx = cx + sd * (ballDX + ballR * 0.55), by = ballY + k * ballR, ln = 22 + i * 6; o += `<path d="M${bx - 7} ${by} L ${bx + sd * ln * 0.7} ${by - ln} L ${bx + 7} ${by + 4} Z" fill="${g.sil ? '#0b0614' : hsl(g.h + 30, 80, 72)}" ${sk}/><path d="M${bx + sd * 2} ${by - 3} L ${bx + sd * ln * 0.55} ${by - ln * 0.8}" stroke="#fff" stroke-width="2" opacity=".7"/>`; });
+    if (has('antenna')) o += `<path d="M${gcx - grx * 0.4} ${top + 6} q -8 -30 -20 -44 M${gcx + grx * 0.4} ${top + 6} q 8 -30 20 -44" stroke="${OL}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="${gcx - grx * 0.4 - 20}" cy="${top - 38}" r="7" fill="${g.sil ? '#0b0614' : '#ff4fa3'}" stroke="${OL}" stroke-width="3"/><circle cx="${gcx + grx * 0.4 + 20}" cy="${top - 38}" r="7" fill="${g.sil ? '#0b0614' : '#4ff3ff'}" stroke="${OL}" stroke-width="3"/>`;
+    return o;
+  }
+  function anatFront(list, g) {
+    const has = (k) => list.includes(k); let o = '';
+    const { cx, sw, shaftTop, shaftBottom, gcx, gcy, grx, gry, armY, OL, ballY, ballR, ballDX } = g, top = gcy - gry;
+    const sk = `stroke="${OL}" stroke-width="3" stroke-linejoin="round"`;
+    if (has('veins')) o += `<g fill="none" stroke="${anatCol(g, -22, 10)}" stroke-width="3.2" stroke-linecap="round" opacity=".85"><path d="M${cx - sw * 0.18} ${shaftBottom - 10} q -8 -22 2 -40 q 8 -16 -2 -36"/><path d="M${cx + sw * 0.2} ${shaftBottom - 14} q 9 -18 0 -34 q -6 -10 4 -24"/><path d="M${cx - sw * 0.17} ${shaftBottom - 50} q 10 -4 16 -16"/></g>`;
+    if (has('plates')) for (let i = 0; i < 3; i++) { const y = armY + 8 + i * Math.max(12, (shaftBottom - armY - 24) / 3); o += `<path d="M${cx - sw / 2 + 1} ${y} Q ${cx} ${y + 10} ${cx + sw / 2 - 1} ${y} L ${cx + sw / 2 - 1} ${y + 7} Q ${cx} ${y + 17} ${cx - sw / 2 + 1} ${y + 7} Z" fill="${g.sil ? '#0b0614' : hsl(g.h, 15, 70)}" ${sk}/>`; }
+    if (has('bolts')) [[-0.3, 0.25], [0.3, 0.45], [-0.25, 0.7]].forEach(([dx, k]) => { const x = cx + sw * dx, y = shaftTop + gry + k * (shaftBottom - shaftTop - gry); o += `<circle cx="${x}" cy="${y}" r="4.5" fill="${g.sil ? '#0b0614' : '#c9d3e6'}" stroke="${OL}" stroke-width="2"/><path d="M${x - 2.5} ${y} h5" stroke="${OL}" stroke-width="1.5"/>`; });
+    if (has('mane')) { let m = ''; for (let i = 0; i < 9; i++) { const a = Math.PI * (0.05 + i * 0.1125), x = cx + Math.cos(a) * (sw * 0.62 + 8), y = shaftBottom - 12 - Math.sin(a) * 4; m += `<ellipse cx="${cx + (x - cx) * 1}" cy="${y}" rx="11" ry="9" fill="${anatCol(g, -14, -10)}" stroke="${OL}" stroke-width="2.5"/>`; } o += m; }
+    if (has('horns')) o += `<path d="M${gcx - grx * 0.55} ${top + 10} C ${gcx - grx * 0.9} ${top - 10}, ${gcx - grx * 1.1} ${top - 28}, ${gcx - grx * 0.8} ${top - 40} C ${gcx - grx * 0.7} ${top - 22}, ${gcx - grx * 0.45} ${top - 8}, ${gcx - grx * 0.25} ${top + 4} Z" fill="${g.sil ? '#0b0614' : '#fff1d6'}" ${sk}/><path d="M${gcx + grx * 0.55} ${top + 10} C ${gcx + grx * 0.9} ${top - 10}, ${gcx + grx * 1.1} ${top - 28}, ${gcx + grx * 0.8} ${top - 40} C ${gcx + grx * 0.7} ${top - 22}, ${gcx + grx * 0.45} ${top - 8}, ${gcx + grx * 0.25} ${top + 4} Z" fill="${g.sil ? '#0b0614' : '#fff1d6'}" ${sk}/>`;
+    if (has('eye3')) o += `<ellipse cx="${gcx}" cy="${gcy - gry * 0.52}" rx="7" ry="9" fill="#fff" ${sk}/><circle cx="${gcx}" cy="${gcy - gry * 0.5}" r="4" fill="${g.sil ? '#0b0614' : hsl(g.h + 180, 70, 45)}"/><circle cx="${gcx - 1.5}" cy="${gcy - gry * 0.56}" r="1.6" fill="#fff"/>`;
+    if (has('drops')) [[-0.45, 0.3], [0.5, 0.55]].forEach(([dx, k]) => { const x = cx + sw * dx, y = shaftTop + gry + k * (shaftBottom - shaftTop - gry); o += `<path d="M${x} ${y - 8} q 6 9 0 12 q -6 -3 0 -12 z" fill="${g.sil ? '#0b0614' : '#bff4ff'}" stroke="${OL}" stroke-width="1.8"/>`; });
+    return o;
+  }
   /* ---------- Créature SVG ---------- */
   G.creatureSVG = function (lk, opt = {}) {
     const u = 'c' + (++UID);
@@ -71,6 +100,8 @@
     }
     // aura
     if (has('aura') || opt.boss) back += `<circle class="aura" cx="${cx}" cy="${(top + ballY) / 2}" r="${110}" fill="url(#${u}a)"/>`;
+    const GEO = { cx, top, ballY, ballR, ballDX, sw, shaftTop, shaftBottom, gcx, gcy, grx, gry, armY, OL, h, s, l, sil: !!opt.silhouette, u };
+    if (lk.anat && lk.anat.length) back += anatBack(lk.anat, GEO);
     if (has('speed')) for (let i = 0; i < 4; i++) back += `<path d="M${cx - 70 - i * 6} ${130 + i * 26} h-${40 + i * 10}" stroke="${hsl(h, 90, 75)}" stroke-width="5" stroke-linecap="round" opacity=".7"/>`;
     if (has('wings')) {
       const wy = armY - 10;
@@ -197,6 +228,7 @@
     else if (lk.wpn && lk.wpn !== 'none' && !opt.silhouette) g += weapon(lk.wpn === 'daggers' ? 'dagger' : lk.wpn === 'claws' ? 'claw' : lk.wpn, handR[0], handR[1], u, OL, 1);
     g += `</g>`;
 
+    if (lk.anat && lk.anat.length) g += anatFront(lk.anat, GEO);
     mid += `<g class="lean" transform="rotate(${curve} ${cx} ${ballY - 10})">${g}</g>`;
     if (has('stars') || lk.shiny) {
       const pts = [[36, 70], [205, 60], [24, 170], [214, 160], [120, 28]];

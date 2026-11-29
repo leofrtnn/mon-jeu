@@ -75,7 +75,7 @@ const SHOTS = process.env.SHOTS || '';
   // 3. illustrations et récompenses
   await p.evaluate(() => { void G.rewardsPopup({ jus: 5000, ore: 800, cristal: 2, eclat: 1, gems: 50 }, [Object.keys(G.ITEMS).find(k => G.ITEMS[k].r === 'L')]); }); await p.waitForTimeout(900); await shot('04-recompenses');
   const rw = await p.evaluate(() => ({ tiles: document.querySelectorAll('.rw8 .t').length, art: document.querySelectorAll('.rw8 .t svg').length, rays: document.querySelectorAll('.rw8 .rays').length, rar: [...document.querySelectorAll('.rw8 .t')].map(t => t.className.match(/r-(\w)/)[1]).join('') }));
-  ok('Récompenses : tuiles illustrées, rareté visible, rayons pour légendaire', rw.tiles === 6 && rw.art >= 6 && rw.rays >= 1, JSON.stringify(rw));
+  ok('Récompenses : tuiles illustrées, rareté visible, rayons pour légendaire', rw.tiles === 5 && rw.art >= 5 && rw.rays >= 1 /* V9 : les Bulbiz n'apparaissent que dans les coffres */, JSON.stringify(rw));
   await p.evaluate(() => document.querySelectorAll('.modal-wrap').forEach(m => m.remove()));
   await p.evaluate(() => G.bagGrid()); await p.waitForTimeout(400); await shot('05-sac');
   const bag = await p.evaluate(() => { const n = [...document.querySelectorAll('.bag-res .br small')].map(s => s.textContent); return { names: n, dup: n.length !== new Set(n).size, sets: !!document.getElementById('bSets'), dust: n.some(x => /Poussi/.test(x)), art: document.querySelectorAll('.br.art8 svg').length }; });

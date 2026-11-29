@@ -14,6 +14,7 @@
     const iv = setInterval(() => {
       k++; const bar = G.$('#spBar'), m = G.$('#spMsg');
       if (bar) bar.style.width = Math.min(100, k / steps * 100) + '%';
+      const spr = document.querySelector('.splash .sp-spr'); if (spr && G.formLook) { spr.innerHTML = G.speciesSVG('kiki', Math.min(4, k - 1)); spr.classList.remove('pop9'); void spr.offsetWidth; spr.classList.add('pop9'); }
       if (m) m.textContent = msgs[Math.min(msgs.length - 1, k + Math.floor(Math.random() * 2))];
       if (k >= steps) { clearInterval(iv); setTimeout(cb, 250); }
     }, 260);

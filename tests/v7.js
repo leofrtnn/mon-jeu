@@ -33,7 +33,7 @@ const SHOTS = process.env.SHOTS || '';
     return { same: JSON.stringify(before) === JSON.stringify(after), inv: G.S.inv.length - inv0, jus: G.res('jus') - jus0, rw: out.rw, xp: out.xp, boss10: g10 };
   });
   ok('Étage normal : 0 XP, aucun objet, aucune ressource', xp.same && xp.inv === 0 && xp.jus === 0 && !Object.keys(xp.rw).length && xp.xp === 0, JSON.stringify(xp));
-  ok('Étage de boss : récompenses de progression (XP en objet, pierres, minerai)', xp.boss10.jus > 0 && xp.boss10.cristal > 0 && xp.boss10.ore > 0);
+  ok('Étage de boss : récompenses de progression (XP en objet, minerai ; V9 : Bulbiz seulement en coffre)', xp.boss10.jus > 0 && !xp.boss10.cristal && xp.boss10.ore > 0);
   const manual = await p.evaluate(() => { G.S.res.jus = 1e6; G.S.coll.zboub.lvl = 10; G.S.coll.zboub.xp = 0; const l0 = G.S.coll.zboub.lvl; const n = G.levelWithJus('zboub', 1); return { l0, l1: G.S.coll.zboub.lvl, n }; });
   ok('Le joueur donne l\'XP à la main depuis la fiche', manual.l1 === manual.l0 + 1, JSON.stringify(manual));
 

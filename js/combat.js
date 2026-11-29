@@ -27,7 +27,7 @@
   function buildScreen(opt) {
     const run = G.RUN;
     const scr = G.h(`<div class="screen battle-screen">
-      ${G.biomeBG(B.biome)}
+      ${G.battleBG ? G.battleBG(B.biome) : G.biomeBG(B.biome)}
       <div class="b-top">
         <div class="b-title">${opt.title || ''}</div>
         <div class="timeline" id="timeline"></div>
@@ -78,7 +78,8 @@
         <div class="hpbar"><div class="hpghost"></div><div class="hpfill"></div><div class="hpshield"></div><div class="hptext"></div></div><div class="gbar"><i></i></div>
       </div>
     </div>`);
-    el.addEventListener('click', () => onUnitTap(u));
+    el.addEventListener('click', () => { if (el._long && Date.now() - el._long < 700) return; onUnitTap(u); });
+    if (G.bindLongPress) G.bindLongPress(el, () => G.unitSheet(u));
     u.el = el;
     G.$(side).appendChild(el);
     refresh(u);

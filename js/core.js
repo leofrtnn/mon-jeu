@@ -36,6 +36,17 @@
     if (ac && ac.state === 'suspended') ac.resume();
     return ac;
   }
+  // V9 : bus de volume (général > effets / musique)
+  let bus = null;
+  G.audioBus = function () {
+    const a = actx(); if (!a) return null;
+    if (!bus) { bus = { master: a.createGain(), sfx: a.createGain(), music: a.createGain() }; bus.sfx.connect(bus.master); bus.music.connect(bus.master); bus.master.connect(a.destination); }
+    const st = (G.S && G.S.settings) || {};
+    const v = (k, d) => (st[k] === undefined ? d : st[k]);
+    bus.master.gain.value = v('volMaster', 0.9); bus.sfx.gain.value = st.sound === 0 ? 0 : v('volSfx', 0.9); bus.music.gain.value = st.music === 0 ? 0 : v('volMusic', 0.55);
+    return bus;
+  };
+  G.actx = actx;
   function tone(freq, dur, type = 'square', vol = 0.08, slide = 0, delay = 0) {
     const a = actx(); if (!a) return;
     const t0 = a.currentTime + delay;
@@ -43,18 +54,19 @@
     o.type = type; o.frequency.setValueAtTime(freq, t0);
     if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t0 + dur);
     g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+    o.connect(g); g.connect((G.audioBus() || {}).sfx || a.destination); o.start(t0); o.stop(t0 + dur + 0.02);
   }
   function noise(dur, vol = 0.1, delay = 0) {
     const a = actx(); if (!a) return;
     const len = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
     const s = a.createBufferSource(), g = a.createGain(); s.buffer = buf; g.gain.value = vol;
-    s.connect(g); g.connect(a.destination); s.start(a.currentTime + delay);
+    s.connect(g); g.connect((G.audioBus() || {}).sfx || a.destination); s.start(a.currentTime + delay);
   }
   G.sfx = function (name) {
     if (!G.S || !G.S.settings.sound) return;
     try {
+      G.audioBus();
       switch (name) {
         case 'click': tone(660, 0.06, 'square', 0.04); break;
         case 'hit': noise(0.12, 0.12); tone(180, 0.1, 'sawtooth', 0.05, -80); break;
@@ -73,6 +85,9 @@
         case 'boss': tone(80, 1.0, 'sawtooth', 0.09, -30); tone(120, 1.0, 'square', 0.04, -50, 0.2); noise(0.6, 0.06, 0.1); break;
         case 'shield': tone(800, 0.15, 'sine', 0.05, -300); break;
         case 'swoosh': noise(0.15, 0.05); break;
+        case 'evolve': [262, 330, 392, 523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.06, 0, i * 0.12)); tone(110, 1.6, 'sawtooth', 0.04, 220, 0); noise(0.5, 0.05, 0.9); [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.4, 'sine', 0.05, 0, 1.0 + i * 0.08)); break;
+        case 'chest': tone(196, 0.12, 'square', 0.06); tone(262, 0.12, 'square', 0.05, 0, 0.1); noise(0.25, 0.08, 0.25); [784, 988, 1319, 1568].forEach((f, i) => tone(f, 0.18, 'triangle', 0.05, 0, 0.3 + i * 0.07)); break;
+        case 'impact': noise(0.08, 0.14); tone(90, 0.16, 'sine', 0.12, -40); break;
       }
     } catch (e) { /* audio non dispo */ }
   };

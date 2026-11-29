@@ -197,7 +197,7 @@ const check = (n, ok, info = '') => { results.push({ n, ok: !!ok, info }); conso
     const after = { evo: e.evo, cap: G.lvlCap(e), atk: G.calcStats(sid, e, {}).atk, skills: G.skillsFor(sid, e.stage, false, true).filter(s => !s.ult).length };
     return { ok, before, after };
   });
-  check('13. Évolution : stade II, plafond 35, stats en hausse, 3e compétence', ev.ok && ev.after.evo === 2 && ev.after.cap === 35 && ev.after.atk > ev.before.atk && ev.after.skills === 3, JSON.stringify(ev));
+  check('13. Évolution : stade II, plafond 30, stats en hausse, 3e compétence', ev.ok && ev.after.evo === 2 && ev.after.cap === 30 && ev.after.atk > ev.before.atk && ev.after.skills === 3, JSON.stringify(ev));
 
   /* ---------- 14. Équipement ---------- */
   const eq = await p.evaluate(() => {

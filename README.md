@@ -109,6 +109,16 @@ node tests/economy.js 56 assidu   # simulation de 8 semaines de progression (ou 
 
 Tests : `node tests/v5.js` (les 19 points demandés). Recherche : `docs/RECHERCHE.md`. Rapport : `RAPPORT_V5.md`.
 
+## Version 9 — 5 formes, Bulbiz, combats, bande-son
+
+- **5 formes par Zob** : forme 1 commune à tous, puis transformation anatomique jusqu'à une forme finale unique. Plafonds 20/30/40/50/200, maîtrise au niveau 60.
+- **Bulbiz** (basique, rare, royal) : uniquement dans les coffres, selon l'étage atteint (table configurable `G.BULBIZ_LOOT`).
+- **Écran d'évolution** côte à côte et animation en 5 temps.
+- **Combats** : décor de salle de bain, noms retirés, fiche par appui long, barres de vie en forme de bite, Zobs plus grands.
+- **Bande-son originale** (accueil, combat, boss) et volumes réglables.
+
+Tests : `node tests/v9.js` · planches des formes : `node tests/forms9.js <dossier>`. Rapport : `RAPPORT_V9.md`.
+
 ## Version 7 — Respect strict du jeu de référence
 
 - **Mécaniques inventées supprimées** : météo, expéditions et leurs événements aléatoires, arbre de la Virilité, succès, défis d'étages, ultimes, combos, natures, factions, synergies, talents, entraînement de statistiques, formes secrètes, sets et sous-stats d'objets, codes secrets, garde-robe.
