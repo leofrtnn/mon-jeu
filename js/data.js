@@ -17,45 +17,45 @@ window.G = window.G || {};
 
   /* ---------- CLASSES ---------- */
   G.CLASSES = {
-    TANK:      { n: 'Gardien', ico: '🛡️', hp: 125, atk: 14, def: 30, spd: 82,  crit: 0.05, anim: 'slam',  vic: 'flex' },
-    ASSASSIN:  { n: 'Assassin', ico: '🗡️', hp: 72,  atk: 24, def: 10, spd: 130, crit: 0.22, anim: 'dash',  vic: 'spin' },
-    MAGE:      { n: 'Mage', ico: '🔮', hp: 76,  atk: 26, def: 12, spd: 100, crit: 0.10, anim: 'magic', vic: 'float' },
-    BERSERKER: { n: 'Berserker', ico: '🪓', hp: 98,  atk: 24, def: 16, spd: 104, crit: 0.14, anim: 'melee', vic: 'flex' },
-    SOIGNEUR:  { n: 'Soigneur', ico: '💊', hp: 88,  atk: 17, def: 16, spd: 100, crit: 0.05, anim: 'magic', vic: 'jump' },
-    BARDE:     { n: 'Barde', ico: '🎸', hp: 86,  atk: 18, def: 18, spd: 112, crit: 0.08, anim: 'magic', vic: 'dance' },
+    TANK:      { n: 'Gardien', ico: '<x-i class=ic-shield></x-i>', hp: 125, atk: 14, def: 30, spd: 82,  crit: 0.05, anim: 'slam',  vic: 'flex' },
+    ASSASSIN:  { n: 'Assassin', ico: '<x-i class=ic-dagger></x-i>', hp: 72,  atk: 24, def: 10, spd: 130, crit: 0.22, anim: 'dash',  vic: 'spin' },
+    MAGE:      { n: 'Mage', ico: '<x-i class=ic-orb></x-i>', hp: 76,  atk: 26, def: 12, spd: 100, crit: 0.10, anim: 'magic', vic: 'float' },
+    BERSERKER: { n: 'Berserker', ico: '<x-i class=ic-axe></x-i>', hp: 98,  atk: 24, def: 16, spd: 104, crit: 0.14, anim: 'melee', vic: 'flex' },
+    SOIGNEUR:  { n: 'Soigneur', ico: '<x-i class=ic-heal></x-i>', hp: 88,  atk: 17, def: 16, spd: 100, crit: 0.05, anim: 'magic', vic: 'jump' },
+    BARDE:     { n: 'Barde', ico: '<x-i class=ic-music></x-i>', hp: 86,  atk: 18, def: 18, spd: 112, crit: 0.08, anim: 'magic', vic: 'dance' },
   };
 
   /* ---------- TYPES (cycle de faiblesses) ---------- */
   // CHAUD > POILU > GLUANT > COSMIQUE > FROID > CHAUD
   G.TYPES = {
-    CHAUD:    { n: 'Brûlant', ico: '🔥', col: '#ff6a3d', beats: 'POILU',    why: 'Ça crame les poils' },
-    POILU:    { n: 'Poilu', ico: '🌿', col: '#7ad04f', beats: 'GLUANT',   why: 'Les poils épongent tout' },
-    GLUANT:   { n: 'Gluant', ico: '🧪', col: '#c5e83b', beats: 'COSMIQUE', why: 'Ça colle aux étoiles' },
-    COSMIQUE: { n: 'Cosmique', ico: '✨', col: '#b77bff', beats: 'FROID',    why: 'Le cosmos réchauffe' },
-    FROID:    { n: 'Glacé', ico: '❄️', col: '#6fd3ff', beats: 'CHAUD',    why: 'La douche froide calme tout' },
+    CHAUD:    { n: 'Brûlant', ico: '<x-i class=ic-fire></x-i>', col: '#ff6a3d', beats: 'POILU',    why: 'Ça crame les poils' },
+    POILU:    { n: 'Poilu', ico: '<x-i class=ic-leaf></x-i>', col: '#7ad04f', beats: 'GLUANT',   why: 'Les poils épongent tout' },
+    GLUANT:   { n: 'Gluant', ico: '<x-i class=ic-flask></x-i>', col: '#c5e83b', beats: 'COSMIQUE', why: 'Ça colle aux étoiles' },
+    COSMIQUE: { n: 'Cosmique', ico: '<x-i class=ic-sparkle></x-i>', col: '#b77bff', beats: 'FROID',    why: 'Le cosmos réchauffe' },
+    FROID:    { n: 'Glacé', ico: '<x-i class=ic-snow></x-i>', col: '#6fd3ff', beats: 'CHAUD',    why: 'La douche froide calme tout' },
   };
 
   /* ---------- FACTIONS ---------- */
   G.FACTIONS = {
-    GLAND:   { n: "L'Ordre du Gland", ico: '⚜️', bonus: { def: 0.12, hp: 0.08 }, d: 'Chevaliers droits dans leurs bottes.' },
-    VELU:    { n: 'Les Velus Sauvages', ico: '🐾', bonus: { atk: 0.12, spd: 0.04 }, d: 'Ils ne se rasent jamais. Jamais.' },
-    PREPUCE: { n: 'La Confrérie du Prépuce', ico: '🧙', bonus: { atk: 0.08, heal: 0.15 }, d: 'Des mages encapuchonnés très secrets.' },
-    COSMIC:  { n: 'Les Circoncis du Néant', ico: '🌌', bonus: { crit: 0.08, spd: 0.06 }, d: 'Venus du vide. Ils n\'ont rien à cacher.' },
+    GLAND:   { n: "L'Ordre du Gland", ico: '<x-i class=ic-shield></x-i>', bonus: { def: 0.12, hp: 0.08 }, d: 'Chevaliers droits dans leurs bottes.' },
+    VELU:    { n: 'Les Velus Sauvages', ico: '<x-i class=ic-paw></x-i>', bonus: { atk: 0.12, spd: 0.04 }, d: 'Ils ne se rasent jamais. Jamais.' },
+    PREPUCE: { n: 'La Confrérie du Prépuce', ico: '<x-i class=ic-orb></x-i>', bonus: { atk: 0.08, heal: 0.15 }, d: 'Des mages encapuchonnés très secrets.' },
+    COSMIC:  { n: 'Les Circoncis du Néant', ico: '<x-i class=ic-planet></x-i>', bonus: { crit: 0.08, spd: 0.06 }, d: 'Venus du vide. Ils n\'ont rien à cacher.' },
   };
 
   /* ---------- STATUTS ---------- */
   G.STATUS = {
-    mou:     { n: 'Mollesse', ico: '💤', d: 'Passe son tour. Trop mou pour agir.', bad: 1 },
-    brule:   { n: 'Échauffement', ico: '🔥', d: 'Perd 7% PV max par tour.', bad: 1 },
-    irrite:  { n: 'Irritation', ico: '🦠', d: 'Perd 4% PV max par tour et par cumul.', bad: 1, stack: 1 },
-    gele:    { n: 'Rétréci', ico: '🥶', d: '-30% ATK et -30% VIT. Douche froide.', bad: 1 },
-    faible:  { n: 'Débandade', ico: '📉', d: '-35% DÉF.', bad: 1 },
-    raide:   { n: 'Raideur', ico: '💪', d: '+35% ATK.', bad: 0 },
-    blinde:  { n: 'Capoté', ico: '🎈', d: 'Subit 40% de dégâts en moins.', bad: 0 },
-    esquive: { n: 'Glissant', ico: '💦', d: '50% de chance d\'esquiver.', bad: 0 },
-    regen:   { n: 'Régénération', ico: '💚', d: 'Récupère 8% PV max par tour.', bad: 0 },
-    provoc:  { n: 'Provocation', ico: '😤', d: 'Les ennemis sont obligés de le cibler.', bad: 0 },
-    epine:   { n: 'Riposte', ico: '🌵', d: 'Renvoie 40% des dégâts subis.', bad: 0 },
+    mou:     { n: 'Mollesse', ico: '<x-i class=ic-stun></x-i>', d: 'Passe son tour. Trop mou pour agir.', bad: 1 },
+    brule:   { n: 'Échauffement', ico: '<x-i class=ic-fire></x-i>', d: 'Perd 7% PV max par tour.', bad: 1 },
+    irrite:  { n: 'Irritation', ico: '<x-i class=ic-poison></x-i>', d: 'Perd 4% PV max par tour et par cumul.', bad: 1, stack: 1 },
+    gele:    { n: 'Rétréci', ico: '<x-i class=ic-snow></x-i>', d: '-30% ATK et -30% VIT. Douche froide.', bad: 1 },
+    faible:  { n: 'Débandade', ico: '<x-i class=ic-defdown></x-i>', d: '-35% DÉF.', bad: 1 },
+    raide:   { n: 'Raideur', ico: '<x-i class=ic-atkup></x-i>', d: '+35% ATK.', bad: 0 },
+    blinde:  { n: 'Capoté', ico: '<x-i class=ic-bubble></x-i>', d: 'Subit 40% de dégâts en moins.', bad: 0 },
+    esquive: { n: 'Glissant', ico: '<x-i class=ic-drop></x-i>', d: '50% de chance d\'esquiver.', bad: 0 },
+    regen:   { n: 'Régénération', ico: '<x-i class=ic-regen></x-i>', d: 'Récupère 8% PV max par tour.', bad: 0 },
+    provoc:  { n: 'Provocation', ico: '<x-i class=ic-mask></x-i>', d: 'Les ennemis sont obligés de le cibler.', bad: 0 },
+    epine:   { n: 'Riposte', ico: '<x-i class=ic-leaf></x-i>', d: 'Renvoie 40% des dégâts subis.', bad: 0 },
   };
 
   /* ---------- COMPÉTENCES ----------
@@ -151,11 +151,11 @@ window.G = window.G || {};
 
   /* ---------- COMBOS DE STATUTS ---------- */
   G.COMBOS = [
-    { n: 'Choc Thermique', ico: '💥', d: 'Attaque Brûlante sur une cible Rétrécie : x1.5 dégâts.' },
-    { n: 'Vapeur', ico: '♨️', d: 'Attaque Glacée sur une cible Échauffée : x1.3 dégâts, 60% de Mollesse.' },
-    { n: 'Coup Bas', ico: '🥊', d: 'Frapper une cible en Mollesse : x1.25 dégâts.' },
-    { n: 'Infection', ico: '🦠', d: 'Attaque Gluante sur une cible Irritée : +2 cumuls d\'Irritation.' },
-    { n: 'Brise-Armure', ico: '🔨', d: 'Critique sur une cible en Débandade : x1.3 dégâts.' },
+    { n: 'Choc Thermique', ico: '<x-i class=ic-burst></x-i>', d: 'Attaque de Feu sur une cible Rétrécie : dégâts x1,5.' },
+    { n: 'Vapeur', ico: '<x-i class=ic-fire></x-i>', d: 'Attaque d\'Eau sur une cible en Brûlure : dégâts x1,3, 60 % d\'Étourdissement.' },
+    { n: 'Coup Bas', ico: '<x-i class=ic-atkup></x-i>', d: 'Frapper une cible en Mollesse : x1.25 dégâts.' },
+    { n: 'Infection', ico: '<x-i class=ic-poison></x-i>', d: 'Attaque de Terre sur une cible empoisonnée : +2 cumuls de Poison.' },
+    { n: 'Brise-Armure', ico: '<x-i class=ic-hammer></x-i>', d: 'Critique sur une cible en Débandade : x1.3 dégâts.' },
   ];
 
   /* ---------- PASSIFS ---------- */
@@ -521,7 +521,7 @@ window.G = window.G || {};
     q: ['GRAAAOOOOOO !', '*détruit un immeuble*', 'ZILLAAAA !'], v: '*rugissement atomique*' });
 
   // SECRETS
-  S({ id: 'zigounette', n: 'Monsieur Zigounette', c: 'MAGE', t: 'COSMIQUE', f: 'PREPUCE', r: 'S', b: [], secret: 'Battez-le dans une salle secrète dorée ✨', mod: { atk: 1.12 },
+  S({ id: 'zigounette', n: 'Monsieur Zigounette', c: 'MAGE', t: 'COSMIQUE', f: 'PREPUCE', r: 'S', b: [], secret: 'Battez-le dans une salle secrète dorée <x-i class=ic-sparkle></x-i>', mod: { atk: 1.12 },
     lk: { h: 280, s: 70, l: 55, eyes: 'monocle', mouth: 'mustache', hat: 'tophat', wpn: 'staff', ex: ['cape', 'aura'] },
     sk: ['etincelle', 'the', 'laser'], ps: 'gentleman', pers: 'Gentleman mystérieux',
     d: "Personne ne sait d'où il vient. Il apparaît, il prend le thé, il désintègre tout le monde, il repart. Un gentleman.",
@@ -653,88 +653,88 @@ window.G = window.G || {};
 
   /* ---------- MÉTÉO DES ÉTAGES ---------- */
   G.WEATHER = {
-    calme:      { n: 'Temps Calme', ico: '☀️', d: 'Rien de spécial. Profitez-en, ça ne durera pas.' },
-    inondation: { n: 'Inondation de Lessive', ico: '🌊', d: 'Attaques Glacées +25%, Brûlantes -20%.', el: { FROID: 1.25, CHAUD: 0.8 } },
-    canicule:   { n: 'Canicule Torride', ico: '🥵', d: 'Attaques Brûlantes +25%, Glacées -20%.', el: { CHAUD: 1.25, FROID: 0.8 } },
-    pousse:     { n: 'Pousse de Poils', ico: '🌿', d: 'Attaques Poilues +25%. Ça gratte.', el: { POILU: 1.25 } },
-    alignement: { n: 'Alignement des Bourses', ico: '🪐', d: 'Attaques Cosmiques et Gluantes +20%.', el: { COSMIQUE: 1.2, GLUANT: 1.2 } },
-    pleinelune: { n: 'Pleine Lune', ico: '🌕', d: 'Tout le monde a +10% de critique. Les zobs hurlent.', crit: 0.1 },
-    brouillard: { n: 'Brouillard de Déo', ico: '🌫️', d: 'Tout le monde a +10% d\'esquive. On ne voit rien.', dodge: 0.1 },
-    ruee:       { n: 'Ruée vers l\'Or', ico: '🪙', d: '+40% d\'or, mais les ennemis ont +15% PV.', gold: 0.4, ehp: 0.15 },
-    happyhour:  { n: 'Happy Hour', ico: '🍹', d: 'Soins +30% pour tout le monde. Santé !', heal: 0.3 },
+    calme:      { n: 'Temps Calme', ico: '<x-i class=ic-sun></x-i>', d: 'Rien de spécial. Profitez-en, ça ne durera pas.' },
+    inondation: { n: 'Inondation de Lessive', ico: '<x-i class=ic-wave></x-i>', d: 'Attaques d\'Eau +25 %, de Feu -20 %.', el: { FROID: 1.25, CHAUD: 0.8 } },
+    canicule:   { n: 'Canicule Torride', ico: '<x-i class=ic-fire></x-i>', d: 'Attaques de Feu +25 %, d\'Eau -20 %.', el: { CHAUD: 1.25, FROID: 0.8 } },
+    pousse:     { n: 'Pousse de Poils', ico: '<x-i class=ic-leaf></x-i>', d: 'Attaques Poilues +25%. Ça gratte.', el: { POILU: 1.25 } },
+    alignement: { n: 'Alignement des Bourses', ico: '<x-i class=ic-planet></x-i>', d: 'Attaques de Métal et de Terre +20 %.', el: { COSMIQUE: 1.2, GLUANT: 1.2 } },
+    pleinelune: { n: 'Pleine Lune', ico: '<x-i class=ic-sun></x-i>', d: 'Tout le monde a +10% de critique. Les zobs hurlent.', crit: 0.1 },
+    brouillard: { n: 'Brouillard de Déo', ico: '<x-i class=ic-cloud></x-i>', d: 'Tout le monde a +10% d\'esquive. On ne voit rien.', dodge: 0.1 },
+    ruee:       { n: 'Ruée vers l\'Or', ico: '<x-i class=ic-coin></x-i>', d: '+40% d\'or, mais les ennemis ont +15% PV.', gold: 0.4, ehp: 0.15 },
+    happyhour:  { n: 'Happy Hour', ico: '<x-i class=ic-mug></x-i>', d: 'Soins +30% pour tout le monde. Santé !', heal: 0.3 },
   };
   G.weatherMul = (w, el) => { const W = G.WEATHER[w]; return (W && W.el && W.el[el]) || 1; };
 
   /* ---------- OBJETS (équipement permanent) ---------- */
   G.ITEMS = {
-    slip:       { n: 'Slip Kangourou', r: 'C', ico: '🩲', d: 'Il a vécu. Beaucoup vécu.', m: { hp: 0.1 } },
-    chaussette: { n: 'Chaussette Porte-Bonheur', r: 'C', ico: '🧦', d: 'Jamais lavée, pour ne pas faire fuir la chance.', m: { crit: 0.08 } },
-    gourmette:  { n: 'Gourmette en Toc', r: 'C', ico: '📿', d: 'Gravée « Kévin ». Personne ne sait qui est Kévin.', m: { atk: 0.08 } },
-    bonnet:     { n: 'Bonnet de Laine', r: 'C', ico: '🧶', d: 'Protège du froid. Et de la honte.', m: { def: 0.1 } },
-    baskets:    { n: 'Baskets Fluos', r: 'C', ico: '👟', d: 'Elles clignotent quand on marche.', m: { spd: 0.08 } },
-    pommade:    { n: 'Tube de Pommade', r: 'R', ico: '🧴', d: 'Pour tous les bobos. Et les autres.', f: { regen: 0.04 } },
-    piercing:   { n: 'Piercing Mystérieux', r: 'R', ico: '💍', d: 'On ne demande pas où il était placé.', m: { atk: 0.12, crit: 0.05 } },
-    string:     { n: 'String Léopard', r: 'R', ico: '🐆', d: 'Glissant. Très glissant.', f: { dodge: 0.12 }, m: { spd: 0.05 } },
-    noeudpap:   { n: 'Nœud Papillon', r: 'R', ico: '🎀', d: 'La classe inspire les alliés.', f: { auraAtk: 0.06 }, m: { def: 0.05 } },
-    spray:      { n: 'Spray au Piment', r: 'R', ico: '🌶️', d: 'Ne pas utiliser sur soi. Surtout pas là.', f: { burnOnHit: 0.2 } },
-    haltere:    { n: 'Haltère Rose', r: 'R', ico: '🏋️', d: '2 kg. Mais ça compte.', m: { atk: 0.15 } },
-    armure:     { n: 'Armure en Latex', r: 'E', ico: '🎈', d: 'Moulante et protectrice.', m: { def: 0.25, hp: 0.1 } },
-    dentier:    { n: 'Dentier de Mamie', r: 'E', ico: '🦷', d: 'Il mord tout seul.', f: { lifesteal: 0.15 } },
-    oursin:     { n: "Moumoute d'Oursin", r: 'E', ico: '🦔', d: 'Pique quiconque ose toucher.', f: { reflect: 0.25 } },
-    sablier:    { n: 'Sablier Turbo', r: 'E', ico: '⏳', d: 'Le temps passe plus vite quand on s\'amuse.', f: { cdr: 1 } },
-    marteau:    { n: 'Marteau-Piqueur', r: 'E', ico: '🔨', d: 'Vibre de manière inquiétante.', f: { stunOnHit: 0.15 }, m: { atk: 0.1 } },
-    capesuper:  { n: 'Cape de Super-Zob', r: 'E', ico: '🦸', d: 'Avec un grand Z dessus.', f: { startShield: 0.25 }, m: { hp: 0.1 } },
-    couronne:   { n: 'Couronne du Roi Slip', r: 'L', ico: '👑', d: 'Le pouvoir absolu. Elle sent un peu.', m: { hp: 0.2, atk: 0.2, def: 0.2 } },
-    pilule:     { n: 'Pilule Bleue Légendaire', r: 'L', ico: '💊', d: 'Effet garanti. Consultez un mage si ça dure plus de 4 tours.', f: { rageLow: 0.6, first: 0.5 }, m: { atk: 0.15 } },
-    excalibite: { n: 'Excalibite', r: 'L', ico: '🗡️', d: 'Seul le plus digne pourra la sortir de son fourreau.', m: { atk: 0.35, crit: 0.15 }, f: { critDmg: 0.4 } },
-    aureole:    { n: 'Auréole Sacrée', r: 'L', ico: '😇', d: 'Bénie par Sainte Vergette en personne.', f: { tenace: 1, regen: 0.06, healBoost: 0.3 } },
-    slipneant:  { n: 'Slip du Néant', r: 'M', ico: '🕳️', d: 'Un slip qui contient l\'univers entier. C\'est serré.', m: { hp: 0.3, atk: 0.3, def: 0.3, spd: 0.15 }, f: { lifesteal: 0.1 } },
+    slip:       { n: 'Slip Kangourou', r: 'C', ico: '<x-i class=ic-slip></x-i>', d: 'Il a vécu. Beaucoup vécu.', m: { hp: 0.1 } },
+    chaussette: { n: 'Chaussette Porte-Bonheur', r: 'C', ico: '<x-i class=ic-shirt></x-i>', d: 'Jamais lavée, pour ne pas faire fuir la chance.', m: { crit: 0.08 } },
+    gourmette:  { n: 'Gourmette en Toc', r: 'C', ico: '<x-i class=ic-ring></x-i>', d: 'Gravée « Kévin ». Personne ne sait qui est Kévin.', m: { atk: 0.08 } },
+    bonnet:     { n: 'Bonnet de Laine', r: 'C', ico: '<x-i class=ic-shirt></x-i>', d: 'Protège du froid. Et de la honte.', m: { def: 0.1 } },
+    baskets:    { n: 'Baskets Fluos', r: 'C', ico: '<x-i class=ic-shirt></x-i>', d: 'Elles clignotent quand on marche.', m: { spd: 0.08 } },
+    pommade:    { n: 'Tube de Pommade', r: 'R', ico: '<x-i class=ic-drop></x-i>', d: 'Pour tous les bobos. Et les autres.', f: { regen: 0.04 } },
+    piercing:   { n: 'Piercing Mystérieux', r: 'R', ico: '<x-i class=ic-crystal></x-i>', d: 'On ne demande pas où il était placé.', m: { atk: 0.12, crit: 0.05 } },
+    string:     { n: 'String Léopard', r: 'R', ico: '<x-i class=ic-paw></x-i>', d: 'Glissant. Très glissant.', f: { dodge: 0.12 }, m: { spd: 0.05 } },
+    noeudpap:   { n: 'Nœud Papillon', r: 'R', ico: '<x-i class=ic-gift></x-i>', d: 'La classe inspire les alliés.', f: { auraAtk: 0.06 }, m: { def: 0.05 } },
+    spray:      { n: 'Spray au Piment', r: 'R', ico: '<x-i class=ic-fire></x-i>', d: 'Ne pas utiliser sur soi. Surtout pas là.', f: { burnOnHit: 0.2 } },
+    haltere:    { n: 'Haltère Rose', r: 'R', ico: '<x-i class=ic-dumbbell></x-i>', d: '2 kg. Mais ça compte.', m: { atk: 0.15 } },
+    armure:     { n: 'Armure en Latex', r: 'E', ico: '<x-i class=ic-bubble></x-i>', d: 'Moulante et protectrice.', m: { def: 0.25, hp: 0.1 } },
+    dentier:    { n: 'Dentier de Mamie', r: 'E', ico: '<x-i class=ic-fang></x-i>', d: 'Il mord tout seul.', f: { lifesteal: 0.15 } },
+    oursin:     { n: "Moumoute d'Oursin", r: 'E', ico: '<x-i class=ic-paw></x-i>', d: 'Pique quiconque ose toucher.', f: { reflect: 0.25 } },
+    sablier:    { n: 'Sablier Turbo', r: 'E', ico: '<x-i class=ic-hourglass></x-i>', d: 'Le temps passe plus vite quand on s\'amuse.', f: { cdr: 1 } },
+    marteau:    { n: 'Marteau-Piqueur', r: 'E', ico: '<x-i class=ic-hammer></x-i>', d: 'Vibre de manière inquiétante.', f: { stunOnHit: 0.15 }, m: { atk: 0.1 } },
+    capesuper:  { n: 'Cape de Super-Zob', r: 'E', ico: '<x-i class=ic-person></x-i>', d: 'Avec un grand Z dessus.', f: { startShield: 0.25 }, m: { hp: 0.1 } },
+    couronne:   { n: 'Couronne du Roi Slip', r: 'L', ico: '<x-i class=ic-crown></x-i>', d: 'Le pouvoir absolu. Elle sent un peu.', m: { hp: 0.2, atk: 0.2, def: 0.2 } },
+    pilule:     { n: 'Pilule Bleue Légendaire', r: 'L', ico: '<x-i class=ic-heal></x-i>', d: 'Effet garanti. Consultez un mage si ça dure plus de 4 tours.', f: { rageLow: 0.6, first: 0.5 }, m: { atk: 0.15 } },
+    excalibite: { n: 'Excalibite', r: 'L', ico: '<x-i class=ic-dagger></x-i>', d: 'Seul le plus digne pourra la sortir de son fourreau.', m: { atk: 0.35, crit: 0.15 }, f: { critDmg: 0.4 } },
+    aureole:    { n: 'Auréole Sacrée', r: 'L', ico: '<x-i class=ic-person></x-i>', d: 'Bénie par Sainte Vergette en personne.', f: { tenace: 1, regen: 0.06, healBoost: 0.3 } },
+    slipneant:  { n: 'Slip du Néant', r: 'M', ico: '<x-i class=ic-door></x-i>', d: 'Un slip qui contient l\'univers entier. C\'est serré.', m: { hp: 0.3, atk: 0.3, def: 0.3, spd: 0.15 }, f: { lifesteal: 0.1 } },
   };
 
   /* ---------- RELIQUES (bonus de run) ---------- */
   G.RELICS = {
-    kebab:     { n: 'Kebab Sauce Blanche', r: 'C', ico: '🥙', d: 'Soigne 12% PV de l\'équipe après chaque combat.', run: { afterHeal: 0.12 } },
-    deo:       { n: 'Déo Bas de Gamme', r: 'C', ico: '🧴', d: '+10% DÉF à toute l\'équipe.', m: { def: 0.1 } },
-    proteine:  { n: 'Shaker de Protéines', r: 'C', ico: '🥤', d: '+12% ATK à toute l\'équipe.', m: { atk: 0.12 } },
-    canette:   { n: 'Canette Énergisante', r: 'C', ico: '🥫', d: '+10% VIT à toute l\'équipe.', m: { spd: 0.1 } },
-    loupe:     { n: 'Loupe du Détective', r: 'C', ico: '🔍', d: '+10% critique.', m: { crit: 0.1 } },
-    tirelire:  { n: 'Tirelire Cochon', r: 'C', ico: '🐷', d: '+30% d\'or.', run: { gold: 0.3 } },
-    filet:     { n: 'Filet à Papillons', r: 'R', ico: '🥅', d: '+15% de chance de recrutement.', run: { recruit: 0.15 } },
-    trefle:    { n: 'Trèfle à 4 Poils', r: 'R', ico: '🍀', d: '+6% critique et +15% d\'or.', m: { crit: 0.06 }, run: { gold: 0.15 } },
-    gel:       { n: 'Gel Coiffant Extra-Fort', r: 'R', ico: '💈', d: 'Bouclier de 12% en début de combat.', f: { startShield: 0.12 } },
-    clous:     { n: 'Slip à Clous', r: 'R', ico: '📌', d: 'Renvoie 12% des dégâts.', f: { reflect: 0.12 } },
-    dents:     { n: 'Fausses Dents de Vampire', r: 'R', ico: '🧛', d: '8% de vol de vie.', f: { lifesteal: 0.08 } },
-    tambour:   { n: 'Tambourin Maudit', r: 'R', ico: '🥁', d: 'Commence chaque combat avec 25% de jauge.', f: { first: 0.25 } },
-    piment:    { n: 'Piment Radioactif', r: 'R', ico: '🌶️', d: '15% d\'Échauffement à chaque attaque.', f: { burnOnHit: 0.15 } },
-    oreiller:  { n: 'Oreiller Moelleux', r: 'C', ico: '🛏️', d: 'Régénère 3% PV par tour.', f: { regen: 0.03 } },
-    bouee:     { n: 'Bouée Canard', r: 'E', ico: '🦆', d: 'Chaque allié survit une fois à un coup fatal par combat.', f: { tenace: 1 } },
-    manuel:    { n: 'Manuel du Petit Guerrier', r: 'C', ico: '📘', d: '+30% d\'XP.', run: { xp: 0.3 } },
-    cafe:      { n: 'Café Serré', r: 'C', ico: '☕', d: '+30% de jauge au départ et +5% VIT.', f: { first: 0.3 }, m: { spd: 0.05 } },
-    glandor:   { n: "Gland d'Or", r: 'E', ico: '🌰', d: '+8% à toutes les stats.', m: { hp: 0.08, atk: 0.08, def: 0.08, spd: 0.08 } },
-    disco:     { n: 'Boule Disco', r: 'R', ico: '🪩', d: 'Tous les alliés +10% ATK.', f: { auraAtk: 0.1 } },
-    lunettes:  { n: 'Lunettes 3D', r: 'C', ico: '🕶️', d: '+8% esquive.', f: { dodge: 0.08 } },
-    trompette: { n: 'Trompette de la Victoire', r: 'R', ico: '🎺', d: '+15 or et 8% de soin après chaque combat.', run: { afterHeal: 0.08, goldFlat: 15 } },
-    molotov:   { n: 'Cocktail Molotov', r: 'E', ico: '🍾', d: 'Les ennemis commencent le combat Échauffés.', run: { startBurn: 2 } },
-    chaussale: { n: 'Chaussette Sale Lancée', r: 'R', ico: '🧦', d: 'Les ennemis commencent avec 2 Irritations.', run: { startPoison: 2 } },
-    sablierd:  { n: "Sablier d'Or", r: 'L', ico: '⌛', d: '-1 tour de recharge pour tout le monde.', f: { cdr: 1 } },
-    couronnes: { n: 'Couronne en Carton', r: 'E', ico: '🎉', d: '+15% de dégâts contre les boss et élites.', run: { bossDmg: 0.15 } },
+    kebab:     { n: 'Kebab Sauce Blanche', r: 'C', ico: '<x-i class=ic-bowl></x-i>', d: 'Soigne 12% PV de l\'équipe après chaque combat.', run: { afterHeal: 0.12 } },
+    deo:       { n: 'Déo Bas de Gamme', r: 'C', ico: '<x-i class=ic-drop></x-i>', d: '+10% DÉF à toute l\'équipe.', m: { def: 0.1 } },
+    proteine:  { n: 'Shaker de Protéines', r: 'C', ico: '<x-i class=ic-drop></x-i>', d: '+12% ATK à toute l\'équipe.', m: { atk: 0.12 } },
+    canette:   { n: 'Canette Énergisante', r: 'C', ico: '<x-i class=ic-mug></x-i>', d: '+10% VIT à toute l\'équipe.', m: { spd: 0.1 } },
+    loupe:     { n: 'Loupe du Détective', r: 'C', ico: '<x-i class=ic-search></x-i>', d: '+10% critique.', m: { crit: 0.1 } },
+    tirelire:  { n: 'Tirelire Cochon', r: 'C', ico: '<x-i class=ic-paw></x-i>', d: '+30% d\'or.', run: { gold: 0.3 } },
+    filet:     { n: 'Filet à Papillons', r: 'R', ico: '<x-i class=ic-target></x-i>', d: '+15% de chance de recrutement.', run: { recruit: 0.15 } },
+    trefle:    { n: 'Trèfle à 4 Poils', r: 'R', ico: '<x-i class=ic-leaf></x-i>', d: '+6% critique et +15% d\'or.', m: { crit: 0.06 }, run: { gold: 0.15 } },
+    gel:       { n: 'Gel Coiffant Extra-Fort', r: 'R', ico: '<x-i class=ic-sparkle></x-i>', d: 'Bouclier de 12% en début de combat.', f: { startShield: 0.12 } },
+    clous:     { n: 'Slip à Clous', r: 'R', ico: '<x-i class=ic-pin></x-i>', d: 'Renvoie 12% des dégâts.', f: { reflect: 0.12 } },
+    dents:     { n: 'Fausses Dents de Vampire', r: 'R', ico: '<x-i class=ic-fang></x-i>', d: '8% de vol de vie.', f: { lifesteal: 0.08 } },
+    tambour:   { n: 'Tambourin Maudit', r: 'R', ico: '<x-i class=ic-music></x-i>', d: 'Commence chaque combat avec 25% de jauge.', f: { first: 0.25 } },
+    piment:    { n: 'Piment Radioactif', r: 'R', ico: '<x-i class=ic-fire></x-i>', d: '15% d\'Échauffement à chaque attaque.', f: { burnOnHit: 0.15 } },
+    oreiller:  { n: 'Oreiller Moelleux', r: 'C', ico: '<x-i class=ic-home></x-i>', d: 'Régénère 3% PV par tour.', f: { regen: 0.03 } },
+    bouee:     { n: 'Bouée Canard', r: 'E', ico: '<x-i class=ic-paw></x-i>', d: 'Chaque allié survit une fois à un coup fatal par combat.', f: { tenace: 1 } },
+    manuel:    { n: 'Manuel du Petit Guerrier', r: 'C', ico: '<x-i class=ic-book></x-i>', d: '+30% d\'XP.', run: { xp: 0.3 } },
+    cafe:      { n: 'Café Serré', r: 'C', ico: '<x-i class=ic-mug></x-i>', d: '+30% de jauge au départ et +5% VIT.', f: { first: 0.3 }, m: { spd: 0.05 } },
+    glandor:   { n: "Gland d'Or", r: 'E', ico: '<x-i class=ic-acorn></x-i>', d: '+8% à toutes les stats.', m: { hp: 0.08, atk: 0.08, def: 0.08, spd: 0.08 } },
+    disco:     { n: 'Boule Disco', r: 'R', ico: '<x-i class=ic-sparkle></x-i>', d: 'Tous les alliés +10% ATK.', f: { auraAtk: 0.1 } },
+    lunettes:  { n: 'Lunettes 3D', r: 'C', ico: '<x-i class=ic-glasses></x-i>', d: '+8% esquive.', f: { dodge: 0.08 } },
+    trompette: { n: 'Trompette de la Victoire', r: 'R', ico: '<x-i class=ic-music></x-i>', d: '+15 or et 8% de soin après chaque combat.', run: { afterHeal: 0.08, goldFlat: 15 } },
+    molotov:   { n: 'Cocktail Molotov', r: 'E', ico: '<x-i class=ic-potion></x-i>', d: 'Les ennemis commencent le combat Échauffés.', run: { startBurn: 2 } },
+    chaussale: { n: 'Chaussette Sale Lancée', r: 'R', ico: '<x-i class=ic-shirt></x-i>', d: 'Les ennemis commencent avec 2 Irritations.', run: { startPoison: 2 } },
+    sablierd:  { n: "Sablier d'Or", r: 'L', ico: '<x-i class=ic-hourglass></x-i>', d: '-1 tour de recharge pour tout le monde.', f: { cdr: 1 } },
+    couronnes: { n: 'Couronne en Carton', r: 'E', ico: '<x-i class=ic-sparkle></x-i>', d: '+15% de dégâts contre les boss et élites.', run: { bossDmg: 0.15 } },
   };
 
   /* ---------- AMÉLIORATIONS PERMANENTES (Arbre de la Virilité) ---------- */
   G.UPGRADES = [
-    { id: 'hp', n: 'Couilles d\'Acier', ico: '🛡️', d: '+5% PV par niveau', max: 5, cost: [20, 40, 70, 110, 160], col: 0, row: 0 },
-    { id: 'atk', n: 'Raideur Permanente', ico: '💪', d: '+5% ATK par niveau', max: 5, cost: [20, 40, 70, 110, 160], col: 1, row: 0 },
-    { id: 'gold', n: 'Bourses Pleines', ico: '💰', d: '+25 or de départ et +10% d\'or par niveau', max: 5, cost: [15, 30, 50, 80, 120], col: 2, row: 0 },
-    { id: 'def', n: 'Peau Épaisse', ico: '🦏', d: '+5% DÉF par niveau', max: 5, cost: [25, 50, 80, 120, 170], col: 0, row: 1, req: 'hp' },
-    { id: 'crit', n: 'Œil du Gland', ico: '🎯', d: '+3% critique par niveau', max: 5, cost: [25, 50, 80, 120, 170], col: 1, row: 1, req: 'atk' },
-    { id: 'recruit', n: 'Charisme Viril', ico: '😍', d: '+5% de chance de recrutement par niveau', max: 5, cost: [25, 45, 75, 110, 150], col: 2, row: 1, req: 'gold' },
-    { id: 'heal', n: 'Pommade Magique', ico: '🧴', d: 'Soigne 6% PV après chaque combat par niveau', max: 3, cost: [40, 80, 140], col: 0, row: 2, req: 'def' },
-    { id: 'xp', n: 'Expérience de Vie', ico: '📚', d: '+10% XP par niveau', max: 5, cost: [30, 55, 85, 125, 175], col: 1, row: 2, req: 'crit' },
-    { id: 'shop', n: 'Négociateur Né', ico: '🤝', d: '-10% prix en boutique par niveau', max: 3, cost: [40, 80, 140], col: 2, row: 2, req: 'recruit' },
-    { id: 'revive', n: 'Deuxième Souffle', ico: '🫁', d: 'Une fois par run, ressuscite toute l\'équipe à 50% au lieu de perdre', max: 1, cost: [250], col: 0, row: 3, req: 'heal' },
-    { id: 'choice', n: 'Embarras du Choix', ico: '🎁', d: '+1 choix de relique et d\'objet', max: 1, cost: [220], col: 1, row: 3, req: 'xp' },
-    { id: 'bench', n: 'Grand Slip', ico: '🩲', d: '+1 place dans l\'équipe de run (réserve)', max: 3, cost: [60, 120, 200], col: 2, row: 3, req: 'shop' },
-    { id: 'relic', n: 'Collectionneur', ico: '🏺', d: 'Commence chaque run avec une relique', max: 1, cost: [300], col: 1, row: 4, req: 'choice' },
+    { id: 'hp', n: 'Couilles d\'Acier', ico: '<x-i class=ic-shield></x-i>', d: '+5% PV par niveau', max: 5, cost: [20, 40, 70, 110, 160], col: 0, row: 0 },
+    { id: 'atk', n: 'Raideur Permanente', ico: '<x-i class=ic-atkup></x-i>', d: '+5% ATK par niveau', max: 5, cost: [20, 40, 70, 110, 160], col: 1, row: 0 },
+    { id: 'gold', n: 'Bourses Pleines', ico: '<x-i class=ic-moneybag></x-i>', d: '+25 or de départ et +10% d\'or par niveau', max: 5, cost: [15, 30, 50, 80, 120], col: 2, row: 0 },
+    { id: 'def', n: 'Peau Épaisse', ico: '<x-i class=ic-paw></x-i>', d: '+5% DÉF par niveau', max: 5, cost: [25, 50, 80, 120, 170], col: 0, row: 1, req: 'hp' },
+    { id: 'crit', n: 'Œil du Gland', ico: '<x-i class=ic-target></x-i>', d: '+3% critique par niveau', max: 5, cost: [25, 50, 80, 120, 170], col: 1, row: 1, req: 'atk' },
+    { id: 'recruit', n: 'Charisme Viril', ico: '<x-i class=ic-heart></x-i>', d: '+5% de chance de recrutement par niveau', max: 5, cost: [25, 45, 75, 110, 150], col: 2, row: 1, req: 'gold' },
+    { id: 'heal', n: 'Pommade Magique', ico: '<x-i class=ic-drop></x-i>', d: 'Soigne 6% PV après chaque combat par niveau', max: 3, cost: [40, 80, 140], col: 0, row: 2, req: 'def' },
+    { id: 'xp', n: 'Expérience de Vie', ico: '<x-i class=ic-book></x-i>', d: '+10% XP par niveau', max: 5, cost: [30, 55, 85, 125, 175], col: 1, row: 2, req: 'crit' },
+    { id: 'shop', n: 'Négociateur Né', ico: '<x-i class=ic-people></x-i>', d: '-10% prix en boutique par niveau', max: 3, cost: [40, 80, 140], col: 2, row: 2, req: 'recruit' },
+    { id: 'revive', n: 'Deuxième Souffle', ico: '<x-i class=ic-wind></x-i>', d: 'Une fois par run, ressuscite toute l\'équipe à 50% au lieu de perdre', max: 1, cost: [250], col: 0, row: 3, req: 'heal' },
+    { id: 'choice', n: 'Embarras du Choix', ico: '<x-i class=ic-gift></x-i>', d: '+1 choix de relique et d\'objet', max: 1, cost: [220], col: 1, row: 3, req: 'xp' },
+    { id: 'bench', n: 'Grand Slip', ico: '<x-i class=ic-slip></x-i>', d: '+1 place dans l\'équipe de run (réserve)', max: 3, cost: [60, 120, 200], col: 2, row: 3, req: 'shop' },
+    { id: 'relic', n: 'Collectionneur', ico: '<x-i class=ic-chest></x-i>', d: 'Commence chaque run avec une relique', max: 1, cost: [300], col: 1, row: 4, req: 'choice' },
   ];
 
   /* ---------- GARDE-ROBE (cosmétiques) ---------- */
@@ -763,12 +763,12 @@ window.G = window.G || {};
 
   /* ---------- DÉFIS (modificateurs de run) ---------- */
   G.CHALLENGES = [
-    { id: 'douche', n: 'Douche Froide', ico: '🚿', d: 'Ennemis +35% PV', mul: 0.25 },
-    { id: 'mou', n: 'Mode Tout Mou', ico: '🫠', d: 'Votre équipe a -15% ATK', mul: 0.25 },
-    { id: 'radin', n: 'Radin', ico: '🪙', d: 'Pas de boutique, -30% or', mul: 0.2 },
-    { id: 'insomnie', n: 'Insomnie', ico: '😵', d: 'Les repos ne soignent que 15%', mul: 0.25 },
-    { id: 'enerve', n: 'Boss Énervés', ico: '😡', d: 'Les boss ont +30% ATK', mul: 0.3 },
-    { id: 'solo', n: 'Seul au Monde', ico: '🧍', d: 'Pas de recrutement pendant la run', mul: 0.2 },
+    { id: 'douche', n: 'Douche Froide', ico: '<x-i class=ic-drop></x-i>', d: 'Ennemis +35% PV', mul: 0.25 },
+    { id: 'mou', n: 'Mode Tout Mou', ico: '<x-i class=ic-defdown></x-i>', d: 'Votre équipe a -15% ATK', mul: 0.25 },
+    { id: 'radin', n: 'Radin', ico: '<x-i class=ic-coin></x-i>', d: 'Pas de boutique, -30% or', mul: 0.2 },
+    { id: 'insomnie', n: 'Insomnie', ico: '<x-i class=ic-stun></x-i>', d: 'Les repos ne soignent que 15%', mul: 0.25 },
+    { id: 'enerve', n: 'Boss Énervés', ico: '<x-i class=ic-mask></x-i>', d: 'Les boss ont +30% ATK', mul: 0.3 },
+    { id: 'solo', n: 'Seul au Monde', ico: '<x-i class=ic-person></x-i>', d: 'Pas de recrutement pendant la run', mul: 0.2 },
   ];
 
   /* ---------- SUCCÈS ---------- */
@@ -840,13 +840,13 @@ window.G = window.G || {};
   G.LORE = "Il était une fois Slipland, un royaume joyeux où toutes les bites vivaient fièrement. Mais un jour, le terrible Seigneur Débandade surgit du Cosmos Testiculaire avec un plan diabolique : plonger le royaume dans une MOLLESSE ÉTERNELLE. Toi seul, Dresseur de Zobs, peux rassembler une équipe de héros, traverser les cinq donjons et redresser la situation. Littéralement.";
 
   G.TIPS = [
-    'Le type Glacé bat le type Brûlant : rien de tel qu\'une douche froide.',
+    'L\'Eau bat le Feu, le Feu bat le Métal, le Métal bat le Bois, le Bois bat la Terre, la Terre bat l\'Eau.',
     'Les Gardiens avec Provocation obligent les ennemis à les frapper.',
     'Les doublons ne sont pas perdus : ils donnent des étoiles (+stats) !',
     'Trois créatures de la même faction activent un gros bonus de synergie.',
     'Trois classes différentes : bonus « Équipe Équilibrée ».',
-    'Les salles dorées ✨ cachent des secrets...',
-    'Les élites 💀 lâchent de meilleures récompenses.',
+    'Les salles dorées <x-i class=ic-sparkle></x-i> cachent des secrets...',
+    'Les élites <x-i class=ic-skull></x-i> lâchent de meilleures récompenses.',
     'Monter de niveau 5, 12 et 20 débloque des talents à choisir.',
     'Les créatures évoluent aux niveaux 10 et 20 avec des Poils d\'Or.',
     'Un Morpion, ça s\'accroche. On vous aura prévenus.',

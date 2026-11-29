@@ -19,7 +19,7 @@
       opt.enemies.forEach(u => { B.units.push(u); G.markSeen(u.sid, u.stage); });
       buildScreen(opt);
       B.api = { applyStatus: (...a) => applyStatus(...a), hurt: (...a) => hurt(...a), heal: (...a) => heal(...a), summon: (...a) => summon(...a), log: (t) => log(t), banner: (...a) => banner(...a),
-        allies: () => alive('A'), floatOn: (u, t) => G.floatText(...G.centerOf(u.el), t, 'status bad'), retype: (u) => { const T = G.TYPES[u.type]; const ti = u.el.querySelector('.u-type'); if (ti) { ti.style.background = T.col; ti.textContent = T.ico; } refresh(u); } };
+        allies: () => alive('A'), floatOn: (u, t) => G.floatText(...G.centerOf(u.el), t, 'status bad'), retype: (u) => { const T = G.TYPES[u.type]; const ti = u.el.querySelector('.u-type'); if (ti) { ti.style.background = T.col; ti.innerHTML = T.ico; } refresh(u); } };
       loop().catch(err => { console.error(err); finish(false); });
     });
   };
@@ -40,7 +40,7 @@
       ${G.RUN && G.RUN.weather && G.WEATHER[G.RUN.weather] && G.RUN.weather !== 'calme' ? `<div class="b-weather">${G.WEATHER[G.RUN.weather].ico} ${G.WEATHER[G.RUN.weather].n}</div>` : ''}
       <div class="b-field">
         <div class="side side-B" id="sideB"></div>
-        <div class="b-log" id="blog">${opt.kind === 'boss' ? '⚠️ COMBAT DE BOSS' : opt.kind === 'elite' ? '💀 Combat d\'élite' : 'Le combat commence !'}</div>
+        <div class="b-log" id="blog">${opt.kind === 'boss' ? '<x-i class=ic-warning></x-i> COMBAT DE BOSS' : opt.kind === 'elite' ? '<x-i class=ic-skull></x-i> Combat d\'élite' : 'Le combat commence !'}</div>
         <div class="side side-A" id="sideA"></div>
       </div>
       <div class="b-skills" id="bskills"><div class="b-hint">...</div></div>
@@ -67,7 +67,7 @@
     const el = G.h(`<div class="unit ${u.side === 'B' ? 'foe' : 'ally'} ${u.isBoss ? 'boss' : ''} ${u.isElite ? 'elite' : ''} ${spawn ? 'spawn' : ''}" data-uid="${u.uid}">
       <div class="u-turn">▼</div>
       <div class="u-status"></div>
-      <div class="u-charge">⚠️ CHARGE</div>
+      <div class="u-charge"><x-i class=ic-warning></x-i> CHARGE</div>${G.roleOf(u.cls) === 'tank' ? '<div class="u-role" title="Tank : ciblé en priorité"><x-i class=ic-shield></x-i></div>' : ''}
       <div class="u-sprite"><div class="u-flip">${G.speciesSVG(u.sid, u.stage, { shiny: u.shiny, boss: u.isBoss, cos: u.side === 'A' ? u.cos : false, plain: u.side !== 'A' })}</div></div>
       <div class="u-info">
         <div class="u-name"><span class="u-type" style="background:${T.col}">${T.ico}</span><span class="u-lvl">${u.lvl}</span>${G.esc(u.name)}</div>
@@ -98,7 +98,7 @@
   function bossBar(u) {
     const bb = G.$('#bossBar'); if (!bb) return;
     const p = Math.max(0, u.hp / u.maxhp);
-    bb.innerHTML = `<div class="bb-name">👑 ${G.esc(u.name)} <span>Phase ${u.phase + 1}/3</span></div><div class="bb-bar"><i style="width:${p * 100}%"></i><b style="width:${Math.min(100, u.shield / u.maxhp * 100)}%"></b><s style="left:66%"></s><s style="left:33%"></s><em>${Math.max(0, Math.ceil(u.hp))} / ${u.maxhp}</em></div>${B.timeLimit ? `<div class="bb-score">💥 Dégâts : <b>${G.fmt(B.bossDmg)}</b> (${Math.min(100, Math.floor(B.bossDmg / u.maxhp * 100))}%) · ⏱️ ${B.bossTurns || 0}/${B.timeLimit}</div>` : ''}`;
+    bb.innerHTML = `<div class="bb-name"><x-i class=ic-crown></x-i> ${G.esc(u.name)} <span>Phase ${u.phase + 1}/3</span></div><div class="bb-bar"><i style="width:${p * 100}%"></i><b style="width:${Math.min(100, u.shield / u.maxhp * 100)}%"></b><s style="left:66%"></s><s style="left:33%"></s><em>${Math.max(0, Math.ceil(u.hp))} / ${u.maxhp}</em></div>${B.timeLimit ? `<div class="bb-score"><x-i class=ic-burst></x-i> Dégâts : <b>${G.fmt(B.bossDmg)}</b> (${Math.min(100, Math.floor(B.bossDmg / u.maxhp * 100))}%) · <x-i class=ic-clock></x-i> ${B.bossTurns || 0}/${B.timeLimit}</div>` : ''}`;
     bb.className = 'boss-bar ph' + u.phase;
   }
   function refreshAll() { B.units.forEach(refresh); }
@@ -126,11 +126,11 @@
     }
     if (!G.S.tuto.ult && B.units.some(u => u.side === 'A')) {
       G.S.tuto.ult = 1; G.save();
-      await G.dialog('biroute', 'Biroute (astuce)', "NOUVEAU ! Chaque action remplit la JAUGE DE RAIDEUR 💪. Quand elle est pleine, lance l'ULTIME d'une de tes créatures ! Et essaie les COMBOS : frappe une cible Rétrécie avec du Brûlant pour un CHOC THERMIQUE ! 🔥");
+      await G.dialog('biroute', 'Biroute (astuce)', "NOUVEAU ! Chaque action remplit la JAUGE DE RAIDEUR <x-i class=ic-atkup></x-i>. Quand elle est pleine, lance l'ULTIME d'une de tes créatures ! Et essaie les COMBOS : frappe une cible Rétrécie avec du Brûlant pour un CHOC THERMIQUE ! <x-i class=ic-fire></x-i>");
     }
     if (!G.S.tuto.battle) {
       G.S.tuto.battle = 1; G.save();
-      await G.dialog('kiki', 'Kiki (tuto)', "Touche une compétence en bas, puis touche un ennemi pour attaquer ! Les compétences spéciales ont une recharge. Regarde la frise en haut pour savoir qui joue ensuite. Et n'oublie pas : le type Glacé bat le Brûlant, le Brûlant bat le Poilu... Bonne chance ! 💊");
+      await G.dialog('kiki', 'Kiki (tuto)', "Touche une compétence en bas, puis touche un ennemi pour attaquer ! Les compétences spéciales ont une recharge. Regarde la frise en haut pour savoir qui joue ensuite. Et n'oublie pas : le type Glacé bat le Brûlant, le Brûlant bat le Poilu... Bonne chance ! <x-i class=ic-heal></x-i>");
     }
     // Effets de départ
     for (const u of B.units) {
@@ -154,7 +154,7 @@
     }
   }
 
-  function effSpd(u) { return u.spd * (u.st.gele ? 0.7 : 1); }
+  function effSpd(u) { return u.spd * (u.st.gele ? 0.7 : 1) * (u.st.lent ? 0.7 : 1); }
   function nextActor() {
     const al = B.units.filter(u => u.alive);
     if (!al.length) return null;
@@ -193,6 +193,7 @@
     const dots = [];
     if (u.st.brule) dots.push(['brule', u.maxhp * 0.07]);
     if (u.st.irrite) dots.push(['irrite', u.maxhp * 0.04 * u.st.irrite.stacks]);
+    if (u.st.saigne) dots.push(['saigne', u.maxhp * 0.03 * u.st.saigne.stacks]);
     for (const [k, d0] of dots) {
       await G.sleep(160);
       let d = d0;
@@ -204,7 +205,7 @@
     }
     if (B.turn > 70) {
       const k = 0.05 * Math.ceil((B.turn - 70) / 12);
-      if (B.turn === 71 || (B.turn - 71) % 12 === 0) log('😩 <b>LES CRAMPES ARRIVENT !</b> Le combat dure trop, tout le monde fatigue...');
+      if (B.turn === 71 || (B.turn - 71) % 12 === 0) log('<x-i class=ic-mask></x-i> <b>LES CRAMPES ARRIVENT !</b> Le combat dure trop, tout le monde fatigue...');
       hurt(u, Math.max(1, Math.round(u.maxhp * k)), null, { dot: 'brule' });
       if (!u.alive) { await G.sleep(300); return; }
     }
@@ -213,7 +214,7 @@
     if (checkEnd()) return;
     if (u.st.mou) {
       delete u.st.mou; refresh(u);
-      log(`💤 <b>${G.esc(u.name)}</b> est trop mou pour agir...`);
+      log(`<x-i class=ic-stun></x-i> <b>${G.esc(u.name)}</b> est trop mou pour agir...`);
       G.floatText(...G.centerOf(u.el), 'TROP MOU', 'status');
       u.el.querySelector('.u-sprite').classList.add('droop');
       G.sfx('boing'); await G.sleep(800);
@@ -227,13 +228,13 @@
       if (B.timeLimit) {
         B.bossTurns = (B.bossTurns || 0) + 1;
         const tl = G.$('#bossBar'); if (tl) tl.dataset.turns = `Actions : ${B.bossTurns}/${B.timeLimit}`;
-        if (B.bossTurns > B.timeLimit) { log('⏱️ <b>TEMPS ÉCOULÉ !</b> Le boss s\'en va en ricanant.'); finish(false, true); return; }
+        if (B.bossTurns > B.timeLimit) { log('<x-i class=ic-clock></x-i> <b>TEMPS ÉCOULÉ !</b> Le boss s\'en va en ricanant.'); finish(false, true); return; }
       }
     }
     if (u.isBoss && u.chargeSk) {
       if (u.charging) {
         u.charging = false; refresh(u);
-        await banner(`💥 ${u.chargeSk.n} 💥`, 'charge-go');
+        await banner(`<x-i class=ic-burst></x-i> ${u.chargeSk.n} <x-i class=ic-burst></x-i>`, 'charge-go');
         await exec(u, u.chargeSk, null);
         u.chargeCd = u.phase >= 2 ? 2 : 3;
         endTurn(u); await G.sleep(220); return;
@@ -242,8 +243,8 @@
       if (u.chargeCd <= 0 && foes(u).length) {
         u.charging = true; u.chargeDmg = 0; refresh(u);
         G.sfx('boss');
-        log(`⚠️ <b>${G.esc(u.name)}</b> prépare <b class="skname">${G.esc(u.chargeSk.n)}</b> ! Interromps-le avec une <b>Mollesse</b> ou en lui infligeant <b>20% de ses PV</b> !`);
-        await banner(`⚠️ ${G.esc(u.name)} PRÉPARE :<br><b>${G.esc(u.chargeSk.n)}</b><small>Mollesse ou 20% de ses PV pour l'interrompre !</small>`, 'charge-warn');
+        log(`<x-i class=ic-warning></x-i> <b>${G.esc(u.name)}</b> prépare <b class="skname">${G.esc(u.chargeSk.n)}</b> ! Interromps-le avec un <b>Étourdissement</b> ou en lui infligeant <b>20% de ses PV</b> !`);
+        await banner(`<x-i class=ic-warning></x-i> ${G.esc(u.name)} PRÉPARE :<br><b>${G.esc(u.chargeSk.n)}</b><small>Étourdissement ou 20 % de ses PV pour l'interrompre !</small>`, 'charge-warn');
         endTurn(u); return;
       }
     }
@@ -257,13 +258,13 @@
     await G.sleep(220);
   }
   function endTurn(u) {
-    for (const k in u.st) { if (k === 'irrite') { u.st[k].tu--; } else u.st[k].tu--; if (u.st[k].tu <= 0) delete u.st[k]; }
+    for (const k in u.st) { if (G.STATUS[k] && G.STATUS[k].perm) continue; u.st[k].tu--; if (u.st[k].tu <= 0) delete u.st[k]; }
     refresh(u);
   }
 
   /* ================== CHOIX JOUEUR ================== */
   function validTargets(u, sk) {
-    if (sk.t === 'e') { const f = foes(u); const tz = f.filter(x => x.st.provoc); return tz.length ? tz : f; }
+    if (sk.t === 'e') return G.targetPool(foes(u), sk);
     if (sk.t === 'a') return friends(u);
     if (sk.t === 'dead') return B.units.filter(x => x.side === u.side);
     return null;
@@ -275,12 +276,12 @@
       const box = G.$('#bskills'); box.classList.remove('off');
       const draw = () => {
         const ultSk = u.skills.find(s => s.ult), full = B.energy >= 100;
-        box.innerHTML = `<div class="b-who"><b>${G.esc(u.name)}</b> · ${G.CLASSES[u.cls].ico} ${G.CLASSES[u.cls].n}<span class="b-desc">${G.esc(sel.d)}</span></div>
-          ${ultSk ? `<button class="ult-btn ${full ? 'ready' : ''} ${sel === ultSk ? 'sel' : ''}" data-i="${u.skills.indexOf(ultSk)}" ${full ? '' : 'disabled'}><i style="width:${Math.min(100, B.energy)}%"></i><span>${full ? '🔥 ULTIME : ' + G.esc(ultSk.n) : '💪 Jauge de Raideur ' + Math.floor(B.energy) + '%'}</span></button>` : ''}
+        box.innerHTML = `<div class="b-who"><b>${G.esc(u.name)}</b><span class="b-cls">${G.CLASSES[u.cls].ico} ${G.CLASSES[u.cls].n} · ${G.ROLES[G.roleOf(u.cls)].n}${sel.pt ? ' · contourne les tanks' : ''}</span><span class="b-desc">${G.esc(sel.d)}</span></div>
+          ${ultSk ? `<button class="ult-btn ${full ? 'ready' : ''} ${sel === ultSk ? 'sel' : ''}" data-i="${u.skills.indexOf(ultSk)}" ${full ? '' : 'disabled'}><i style="width:${Math.min(100, B.energy)}%"></i><span>${full ? '<x-i class=ic-fire></x-i> ULTIME : ' + G.esc(ultSk.n) : '<x-i class=ic-atkup></x-i> Jauge de Raideur ' + Math.floor(B.energy) + '%'}</span></button>` : ''}
           <div class="sk-row">${u.skills.filter(s => !s.ult).map((s, i) => {
-          const tgtIco = { e: '🎯', ae: '💥', r: '🎲', s: '🙋', a: '🤝', aa: '👥', dead: '✝️' }[s.t];
+          const tgtIco = { e: '<x-i class=ic-target></x-i>', ae: '<x-i class=ic-burst></x-i>', r: '<x-i class=ic-dice></x-i>', s: '<x-i class=ic-person></x-i>', a: '<x-i class=ic-people></x-i>', aa: '<x-i class=ic-people></x-i>', dead: '<x-i class=ic-heal></x-i>' }[s.t];
           return `<button class="skill ${s === sel ? 'sel' : ''} ${s.cdLeft > 0 ? 'cd' : ''} ${i === 0 ? 'basic' : ''}" data-i="${i}" ${s.cdLeft > 0 ? 'disabled' : ''}>
-            <span class="sk-n">${G.esc(s.n)}</span><span class="sk-t">${tgtIco}${s.cd ? ' · ⏳' + s.cd : ''}</span>${s.cdLeft > 0 ? `<span class="sk-cd">${s.cdLeft}</span>` : ''}</button>`;
+            <span class="sk-n">${G.esc(s.n)}</span><span class="sk-t">${tgtIco}${s.cd ? ' · <x-i class=ic-hourglass></x-i>' + s.cd : ''}</span>${s.cdLeft > 0 ? `<span class="sk-cd">${s.cdLeft}</span>` : ''}</button>`;
         }).join('')}</div>`;
         G.$$('.skill, .ult-btn', box).forEach(b => b.onclick = (ev) => {
           ev.stopPropagation();
@@ -303,8 +304,9 @@
         // indicateurs d'efficacité / combos
         if (sel.p) foes(u).forEach(t => {
           const el = sel.el || u.type; let tag = '';
-          if (G.TYPES[el].beats === t.type) tag = '<b class="up">▲ x1.5</b>';
-          else if (G.TYPES[t.type].beats === el) tag = '<b class="down">▼ x0.7</b>';
+          const tm = G.typeMult(el, t.type);
+          if (tm > 1) tag = '<b class="up">▲ x' + String(tm).replace('.', ',') + '</b>';
+          else if (tm < 1) tag = '<b class="down">▼ x' + String(tm).replace('.', ',') + '</b>';
           const cb = comboFor(el, t, false);
           if (cb) tag += `<b class="cb">${cb.ico} ${cb.n}</b>`;
           if (tag) t.el.appendChild(G.h(`<div class="eff">${tag}</div>`));
@@ -329,7 +331,7 @@
     const ultSk = u.skills.find(s => s.ult);
     if (ultSk && u.side === 'A' && B.energy >= 100) {
       let tgt = null;
-      if (ultSk.t === 'e') { const tz = foes(u).filter(x => x.st.provoc); tgt = (tz.length ? tz : foes(u)).slice().sort((a, b) => (b.isBoss ? 1 : 0) - (a.isBoss ? 1 : 0) || pct(a) - pct(b))[0]; }
+      if (ultSk.t === 'e') { tgt = G.targetPool(foes(u), ultSk).slice().sort((a, b) => (b.isBoss ? 1 : 0) - (a.isBoss ? 1 : 0) || pct(a) - pct(b))[0]; }
       const deadN = B.units.filter(x => x.side === 'A' && !x.alive).length;
       if (!(ultSk.reviveAll && deadN === 0 && friends(u).every(x => pct(x) > 0.6))) return { sk: ultSk, target: tgt };
     }
@@ -339,12 +341,12 @@
     const hurtFr = fr.filter(x => pct(x) < 0.55).sort((a, b) => pct(a) - pct(b));
     const pickTarget = (sk) => {
       if (sk.t === 'e') {
-        const tz = fo.filter(x => x.st.provoc); if (tz.length) return G.pick(tz);
-        if (Math.random() < 0.55) return fo.slice().sort((a, b) => pct(a) - pct(b))[0];
-        // préfère l'avantage de type
-        const adv = fo.filter(x => G.TYPES[sk.el || u.type].beats === x.type);
+        const pool = G.targetPool(fo, sk); if (pool.length === 1) return pool[0];
+        if (Math.random() < 0.55) return pool.slice().sort((a, b) => pct(a) - pct(b))[0];
+        // préfère l'avantage d'élément
+        const adv = pool.filter(x => G.typeMult(sk.el || u.type, x.type) > 1);
         if (adv.length && Math.random() < 0.6) return G.pick(adv);
-        return G.pick(fo);
+        return G.pick(pool);
       }
       if (sk.t === 'a') {
         if (sk.heal) return fr.slice().sort((a, b) => pct(a) - pct(b))[0];
@@ -375,7 +377,7 @@
     if (sk.ult) { B.energy = 0; G.stat('ults'); await ultCutscene(u, sk); }
     if (sk.cd) { sk.cdLeft = Math.max(1, sk.cd - (u.f.cdr || 0)); if (u.side === 'A') G.stat('skills'); }
     if (u.side === 'A' && !sk.ult) gainEnergy(sk.cd ? 13 : 8);
-    log(`${u.side === 'A' ? '🟢' : '🔴'} <b>${G.esc(u.name)}</b> utilise <b class="skname">${G.esc(sk.n)}</b> !`);
+    log(`${u.side === 'A' ? '<x-i class=ic-dotg></x-i>' : '<x-i class=ic-dotr></x-i>'} <b>${G.esc(u.name)}</b> utilise <b class="skname">${G.esc(sk.n)}</b> !`);
     B.skMul = 1; B.skCrit = 0; B.skLs = 0;
     if (u.side === 'A' && sk.p && G.skillCombo) {
       const sc = G.skillCombo(B.lastAllySk, sk, u);
@@ -429,9 +431,9 @@
       }
       if (!t.alive) continue;
       if (sk.heal && t.side === u.side) heal(t, sk.heal * u.atk * 1.3 * u.healM * sk.pw, u);
-      if (sk.sh && t.side === u.side) { const v = sk.sh * u.maxhp * sk.pw; t.shield += v; G.floatText(...G.centerOf(t.el), '🎈 +' + Math.round(v), 'shield'); G.fx.ring(...G.centerOf(t.el), '#8ee3ff'); G.sfx('shield'); }
+      if (sk.sh && t.side === u.side) { const v = sk.sh * u.maxhp * sk.pw; t.shield += v; G.floatText(...G.centerOf(t.el), '<x-i class=ic-bubble></x-i> +' + Math.round(v), 'shield'); G.fx.ring(...G.centerOf(t.el), '#8ee3ff'); G.sfx('shield'); }
       if (sk.cleanse) { for (const k in t.st) if (G.STATUS[k].bad) delete t.st[k]; }
-      if (sk.gauge && t !== u) { t.gauge = 1000; G.floatText(...G.centerOf(t.el), '⚡ REJOUE !', 'status'); }
+      if (sk.gauge && t !== u) { t.gauge = 1000; G.floatText(...G.centerOf(t.el), '<x-i class=ic-bolt></x-i> REJOUE !', 'status'); }
       if (sk.st && t.side === u.side) sk.st.forEach(([id, tu, ch, stk]) => applyStatus(t, id, tu, ch, stk));
       refresh(t);
     }
@@ -499,11 +501,12 @@
     if (u.f.rageLow && pct(u) < 0.5) atk *= 1 + u.f.rageLow;
     if (u.f.berserk) atk *= 1 + u.f.berserk * Math.floor((1 - pct(u)) * 10);
     if (sk.defScale) atk = u.atk * 0.45 + u.def * 0.85;
-    const def = t.def * (t.st.faible ? 0.65 : 1) * (1 - (sk.pierce || 0));
+    const def = t.def * (t.st.faible ? 0.65 : 1) * (t.st.defup ? 1.4 : 1) * (1 - (sk.pierce || 0));
     let dmg = (sk.p || 1) * (sk.pw || 1) * 1.75 * atk * atk / (atk + def);
     const el = sk.el || u.type; let tag = '';
-    if (G.TYPES[el].beats === t.type) { dmg *= 1.5; tag = 'super'; }
-    else if (G.TYPES[t.type].beats === el) { dmg *= 0.7; tag = 'weak'; }
+    const tm = G.typeMult(el, t.type);
+    if (tm > 1) { dmg *= tm; tag = 'super'; }
+    else if (tm < 1) { dmg *= tm; tag = 'weak'; }
     let crit = Math.random() < (u.crit + (sk.critB || 0) + (u.side === 'A' ? B.skCrit || 0 : 0));
     if (crit) dmg *= 1.6 + (u.f.critDmg || 0);
     if (sk.ex && pct(t) < 0.4) dmg *= sk.ex;
@@ -532,12 +535,17 @@
     const dealt = hurt(t, dmg, u, { crit, tag, col });
     if (u.side === 'A') { G.stat('damage', dealt); if (crit) { G.stat('crits'); gainEnergy(5); } if (G.RUN) G.RUN.stats.damage += dealt; }
     // vol de vie
-    const ls = (sk.ls || 0) + (u.f.lifesteal || 0) + (u.side === 'A' ? B.skLs || 0 : 0);
+    const ls = (sk.ls || 0) + (u.f.lifesteal || 0) + (u.st.vampire ? 0.3 : 0) + (u.side === 'A' ? B.skLs || 0 : 0);
     if (u.f.teamLeech && u.alive) friends(u).forEach(a => heal(a, dealt * u.f.teamLeech, null, true));
     if (ls > 0 && u.alive) heal(u, dealt * ls, null, true);
     // riposte
-    const rf = (t.f.reflect || 0) + (t.st.epine ? 0.4 : 0);
+    const rf = t.f.reflect || 0;
     if (rf > 0 && u.alive && u !== t) { const r = Math.max(1, Math.round(dealt * rf)); hurt(u, r, null, { reflect: true }); }
+    // contre-attaque : le porteur riposte avec 60 % de son attaque quand il est visé par une attaque ciblée
+    if (t.st.epine && t.alive && u.alive && u !== t && sk.t === 'e' && !B.inCounter) {
+      B.inCounter = true; G.floatText(...G.centerOf(t.el), 'CONTRE-ATTAQUE', 'combo');
+      strike(t, u, { p: 0.6, t: 'e', a: 'melee', n: 'Contre-attaque' }, G.TYPES[t.type].col); B.inCounter = false;
+    }
     // statuts
     if (t.alive) {
       if (sk.st && t.side !== u.side) sk.st.forEach(([id, tu, ch, stk]) => applyStatus(t, id, tu, ch, stk));
@@ -545,7 +553,7 @@
       if (u.f.stunOnHit && Math.random() < u.f.stunOnHit) applyStatus(t, 'mou', 1, 1);
     }
     if (u.f.echo && !B.inEcho && t.alive && u.alive && Math.random() < u.f.echo) {
-      B.inEcho = true; G.floatText(...G.centerOf(u.el), '🔁 ÉCHO !', 'combo'); strike(u, t, sk, col); B.inEcho = false;
+      B.inEcho = true; G.floatText(...G.centerOf(u.el), '<x-i class=ic-counter></x-i> ÉCHO !', 'combo'); strike(u, t, sk, col); B.inEcho = false;
     }
   }
 
@@ -559,7 +567,7 @@
     if (t.hp <= 0 && (t.f.tenace || 0) > t.tenaceUsed) { t.hp = 1; t.tenaceUsed++; G.floatText(...G.centerOf(t.el), 'INCREVABLE !', 'status'); }
     const [x, y] = G.centerOf(t.el);
     const cls = o.dot ? 'dot ' + o.dot : o.reflect ? 'dmg small' : (o.crit ? 'crit' : 'dmg') + (o.tag ? ' ' + o.tag : '');
-    G.floatText(x + (Math.random() - 0.5) * 30, y - 10, (o.crit ? '💥' : '') + dmg + (o.tag === 'super' ? '<small>SUPER EFFICACE</small>' : o.tag === 'weak' ? '<small>pas très efficace</small>' : ''), cls);
+    G.floatText(x + (Math.random() - 0.5) * 30, y - 10, (o.crit ? '<x-i class=ic-burst></x-i>' : '') + dmg + (o.tag === 'super' ? '<small>SUPER EFFICACE</small>' : o.tag === 'weak' ? '<small>pas très efficace</small>' : ''), cls);
     if (!o.dot) {
       G.fx.burst(x, y, { color: [o.col || '#fff', '#fff'], n: o.crit ? 26 : 12, speed: o.crit ? 8 : 5, shape: o.crit ? 'star' : 'dot' });
       G.sfx(o.crit ? 'crit' : 'hit'); if (o.crit) { G.shake(true); G.vibrate(30); }
@@ -584,14 +592,14 @@
       bubble(t, BD.phase, 2600);
       applyStatus(t, 'raide', 3, 1); t.shield += t.maxhp * 0.1;
       t.el.classList.add('enraged');
-      log(`😡 <b>${G.esc(t.name)}</b> entre en PHASE 2 !`);
+      log(`<x-i class=ic-mask></x-i> <b>${G.esc(t.name)}</b> entre en PHASE 2 !`);
     } else {
       bubble(t, BD.phase3 || BD.phase, 2800);
       t.spd = Math.round(t.spd * 1.2); t.shield += t.maxhp * 0.12;
       applyStatus(t, 'raide', 4, 1);
       t.el.classList.add('enraged', 'enraged2');
       t.chargeCd = Math.min(t.chargeCd, 1);
-      log(`☠️ <b>${G.esc(t.name)}</b> passe en PHASE FINALE ! Vitesse +20% !`);
+      log(`<x-i class=ic-skull></x-i> <b>${G.esc(t.name)}</b> passe en PHASE FINALE ! Vitesse +20% !`);
       if (BD.final) { setTimeout(() => { summon(t, 'morpion'); }, 300); }
     }
     G.$('#app').classList.add('phase-flash'); setTimeout(() => G.$('#app').classList.remove('phase-flash'), 900);
@@ -602,7 +610,7 @@
   function die(t, src) {
     if (t.f.phoenix && !t.phoenixUsed) {
       t.phoenixUsed = true; t.hp = Math.max(1, Math.round(t.maxhp * t.f.phoenix));
-      G.floatText(...G.centerOf(t.el), '🔥 PHÉNIX !', 'heal big'); G.fx.burst(...G.centerOf(t.el), { color: ['#ff8a3d', '#ffe066', '#fff'], n: 40, shape: 'star', up: 4 }); G.sfx('rare');
+      G.floatText(...G.centerOf(t.el), '<x-i class=ic-fire></x-i> PHÉNIX !', 'heal big'); G.fx.burst(...G.centerOf(t.el), { color: ['#ff8a3d', '#ffe066', '#fff'], n: 40, shape: 'star', up: 4 }); G.sfx('rare');
       return;
     }
     t.hp = 0; t.alive = false; t.st = {}; t.shield = 0;
@@ -636,12 +644,12 @@
     if (Math.random() >= ch) return;
     if (S.bad && t.mech === 'mirror' && Math.random() < 0.5) {
       const tg = G.pick(alive(t.side === 'A' ? 'B' : 'A'));
-      if (tg && tg.mech !== 'mirror') { G.floatText(...G.centerOf(t.el), '🪞 RENVOYÉ !', 'status bad'); applyStatus(tg, id, tu, 1, stacks); return; }
+      if (tg && tg.mech !== 'mirror') { G.floatText(...G.centerOf(t.el), '<x-i class=ic-counter></x-i> RENVOYÉ !', 'status bad'); applyStatus(tg, id, tu, 1, stacks); return; }
     }
-    if (id === 'mou' && t.charging) { breakCharge(t, 'Mollesse !'); return; }
+    if (id === 'mou' && t.charging) { breakCharge(t, 'Étourdi !'); return; }
     if (id === 'irrite' && t.f.poisonImm) { G.floatText(...G.centerOf(t.el), 'IMMUNISÉ', 'status'); return; }
     const cur = t.st[id];
-    if (cur) { cur.tu = Math.max(cur.tu, tu); if (S.stack) cur.stacks = Math.min(6, cur.stacks + stacks); }
+    if (cur) { cur.tu = Math.max(cur.tu, tu); if (S.stack) cur.stacks = Math.min(S.max || 6, cur.stacks + stacks); }
     else t.st[id] = { tu, stacks: S.stack ? stacks : 1 };
     const [x, y] = G.centerOf(t.el);
     G.floatText(x, y + 22, `${S.ico} ${S.n}`, 'status ' + (S.bad ? 'bad' : 'good'));
@@ -662,7 +670,7 @@
     if (!B || B.over) return;
     const before = B.energy;
     B.energy = Math.min(100, B.energy + v);
-    if (before < 100 && B.energy >= 100) { G.sfx('level'); log('🔥 <b>JAUGE DE RAIDEUR PLEINE !</b> Un ULTIME est disponible !'); }
+    if (before < 100 && B.energy >= 100) { G.sfx('level'); log('<x-i class=ic-fire></x-i> <b>JAUGE DE RAIDEUR PLEINE !</b> Un ULTIME est disponible !'); }
     const ub = G.$('.ult-btn i'); if (ub) ub.style.width = B.energy + '%';
   }
   function comboFor(el, t, crit) {
@@ -676,8 +684,8 @@
   function breakCharge(t, why) {
     if (!t.charging) return;
     t.charging = false; t.chargeCd = 3;
-    G.floatText(...G.centerOf(t.el), '💔 CHARGE BRISÉE !', 'combo'); G.sfx('crit'); G.shake(true);
-    log(`💔 <b>${G.esc(t.name)}</b> est interrompu ! (${why}) Il est sonné et Débandé !`);
+    G.floatText(...G.centerOf(t.el), '<x-i class=ic-heartbroken></x-i> CHARGE BRISÉE !', 'combo'); G.sfx('crit'); G.shake(true);
+    log(`<x-i class=ic-heartbroken></x-i> <b>${G.esc(t.name)}</b> est interrompu ! (${why}) Il est sonné : Brise-armure !`);
     t.st.faible = { tu: 2, stacks: 1 };
     t.gauge -= 400;
     G.stat('breaks'); gainEnergy(20);
@@ -743,7 +751,7 @@
   async function bossIntro(boss) {
     const scr = G.$('.battle-screen'); if (!scr) return;
     const BD = G.BOSSES[boss.bossId];
-    const el = G.h(`<div class="boss-intro"><div class="bi-stripe top">⚠ DANGER ⚠ DANGER ⚠ DANGER ⚠ DANGER ⚠</div><div class="bi-por">${G.speciesSVG(boss.sid, 0, { boss: true })}</div><div class="bi-name">${G.esc(BD.n)}</div><div class="bi-sub">Niveau ${boss.lvl} · ${G.TYPES[boss.type].ico} ${G.TYPES[boss.type].n} · 3 phases</div><div class="bi-stripe bot">⚠ BOSS ⚠ BOSS ⚠ BOSS ⚠ BOSS ⚠ BOSS ⚠</div></div>`);
+    const el = G.h(`<div class="boss-intro"><div class="bi-stripe top"><x-i class=ic-warning></x-i> DANGER <x-i class=ic-warning></x-i> DANGER <x-i class=ic-warning></x-i> DANGER <x-i class=ic-warning></x-i> DANGER <x-i class=ic-warning></x-i></div><div class="bi-por">${G.speciesSVG(boss.sid, 0, { boss: true })}</div><div class="bi-name">${G.esc(BD.n)}</div><div class="bi-sub">Niveau ${boss.lvl} · ${G.TYPES[boss.type].ico} ${G.TYPES[boss.type].n} · 3 phases</div><div class="bi-stripe bot"><x-i class=ic-warning></x-i> BOSS <x-i class=ic-warning></x-i> BOSS <x-i class=ic-warning></x-i> BOSS <x-i class=ic-warning></x-i> BOSS <x-i class=ic-warning></x-i> BOSS <x-i class=ic-warning></x-i></div></div>`);
     scr.appendChild(el);
     await new Promise(r => setTimeout(r, 2000));
     el.classList.add('out'); setTimeout(() => el.remove(), 400);
@@ -759,7 +767,7 @@
         run.revived = true;
         B.units.filter(u => u.side === 'A').forEach(u => { u.alive = true; u.hp = Math.round(u.maxhp * 0.5); u.st = {}; u.el.classList.remove('dead'); });
         G.flash('#fff'); G.sfx('level');
-        log('🫁 <b>DEUXIÈME SOUFFLE !</b> Toute l\'équipe se relève !');
+        log('<x-i class=ic-wind></x-i> <b>DEUXIÈME SOUFFLE !</b> Toute l\'équipe se relève !');
         G.fx.confetti(60); refreshAll();
         return false;
       }
@@ -778,7 +786,7 @@
     await G.sleep(500);
     if (win) {
       G.sfx('win');
-      log('🏆 <b>VICTOIRE !</b>');
+      log('<x-i class=ic-trophy></x-i> <b>VICTOIRE !</b>');
       allies.filter(u => u.alive).forEach((u, i) => {
         const s = u.el.querySelector('.u-sprite');
         s.classList.add('expr-happy', 'v-' + G.CLASSES[u.cls].vic);
@@ -787,10 +795,10 @@
       G.fx.confetti(B.kind === 'boss' ? 140 : 50);
       await G.sleep(1800);
     } else if (timeUp) {
-      G.sfx('win'); log(`⏱️ <b>FIN DU COMBAT</b> — ${G.fmt(B.bossDmg)} dégâts infligés !`);
+      G.sfx('win'); log(`<x-i class=ic-clock></x-i> <b>FIN DU COMBAT</b> — ${G.fmt(B.bossDmg)} dégâts infligés !`);
       await G.sleep(1400);
     } else {
-      G.sfx('lose'); log('💀 <b>DÉFAITE...</b> Tout le monde est tout mou.');
+      G.sfx('lose'); log('<x-i class=ic-skull></x-i> <b>DÉFAITE...</b> Tout le monde est tout mou.');
       await G.sleep(1600);
     }
     B.resolve({ win, timeUp: B.timeUp, bossDmg: B.bossDmg, bossHp: (B.units.find(x => x.isBoss) || {}).maxhp || 1, kills: B.kills, kind: B.kind, combos: B.combos, enemies: B.units.filter(u => u.side === 'B' && !u.summoned) });

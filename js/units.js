@@ -20,12 +20,12 @@
       }
     }
     for (const t in tc) if (tc[t] >= 3) out.push({ ico: G.TYPES[t].ico, n: 'Monotype ' + G.TYPES[t].n, d: '+15% ATK', m: { atk: 0.15 } });
-    if (sps.length >= 3 && Object.keys(cc).length === sps.length) out.push({ ico: '⚖️', n: 'Équipe Équilibrée', d: '+7% PV, ATK, DÉF', m: { hp: 0.07, atk: 0.07, def: 0.07 } });
-    if (cc.TANK && cc.SOIGNEUR) out.push({ ico: '🤝', n: 'Duo Couillu', d: 'Gardien + Soigneur : +10% DÉF', m: { def: 0.1 } });
-    if ((cc.ASSASSIN || 0) >= 2) out.push({ ico: '🔪', n: 'Gang des Pointus', d: '2 Assassins : +10% critique', m: { crit: 0.1 } });
-    if (cc.BARDE && cc.BERSERKER) out.push({ ico: '🤘', n: "Rock'n'Rage", d: 'Barde + Berserker : +8% ATK, +5% VIT', m: { atk: 0.08, spd: 0.05 } });
-    if ((cc.MAGE || 0) >= 2) out.push({ ico: '🎩', n: 'Club des Capuches', d: '2 Mages : +12% ATK', m: { atk: 0.12 } });
-    if ((cc.SOIGNEUR || 0) >= 2) out.push({ ico: '🏥', n: 'Clinique du Zob', d: '2 Soigneurs : +20% soins', m: { heal: 0.2 } });
+    if (sps.length >= 3 && Object.keys(cc).length === sps.length) out.push({ ico: '<x-i class=ic-scales></x-i>', n: 'Équipe Équilibrée', d: '+7% PV, ATK, DÉF', m: { hp: 0.07, atk: 0.07, def: 0.07 } });
+    if (cc.TANK && cc.SOIGNEUR) out.push({ ico: '<x-i class=ic-people></x-i>', n: 'Duo Couillu', d: 'Gardien + Soigneur : +10% DÉF', m: { def: 0.1 } });
+    if ((cc.ASSASSIN || 0) >= 2) out.push({ ico: '<x-i class=ic-dagger></x-i>', n: 'Gang des Pointus', d: '2 Assassins : +10% critique', m: { crit: 0.1 } });
+    if (cc.BARDE && cc.BERSERKER) out.push({ ico: '<x-i class=ic-music></x-i>', n: "Rock'n'Rage", d: 'Barde + Berserker : +8% ATK, +5% VIT', m: { atk: 0.08, spd: 0.05 } });
+    if ((cc.MAGE || 0) >= 2) out.push({ ico: '<x-i class=ic-hat></x-i>', n: 'Club des Capuches', d: '2 Mages : +12% ATK', m: { atk: 0.12 } });
+    if ((cc.SOIGNEUR || 0) >= 2) out.push({ ico: '<x-i class=ic-heal></x-i>', n: 'Clinique du Zob', d: '2 Soigneurs : +20% soins', m: { heal: 0.2 } });
     return out;
   };
   function statName(a) { return { hp: 'PV', atk: 'ATK', def: 'DÉF', spd: 'VIT', crit: 'CRIT', heal: 'soins' }[a] || a; }

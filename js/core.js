@@ -122,7 +122,7 @@
       if (G.S.ach[a.id]) continue;
       if ((st[a.st] || 0) >= a.v) {
         G.S.ach[a.id] = { t: Date.now(), claimed: false };
-        G.toast(`🏆 Succès débloqué : <b>${a.n}</b>`, 'gold');
+        G.toast(`<x-i class=ic-trophy></x-i> Succès débloqué : <b>${a.n}</b>`, 'gold');
       }
     }
   };

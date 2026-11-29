@@ -45,14 +45,15 @@
       const lk = G.lookFor(sid, 0, false, boss);
       const d = G.h(`<div class="modal-wrap dlg-wrap"><div class="dlg ${boss ? 'boss' : ''}">
         <div class="dlg-por">${G.creatureSVG(lk, { boss })}</div>
-        <div class="dlg-box"><div class="dlg-name">${G.esc(name)}</div><div class="dlg-text"></div><div class="dlg-next">▶</div></div>
+        <div class="dlg-box"><div class="dlg-name">${G.esc(name)}</div><div class="dlg-text"></div><div class="dlg-next">►</div></div>
       </div></div>`);
       G.$('#modals').appendChild(d);
       const tx = G.$('.dlg-text', d);
       let i = 0, full = false;
-      const iv = setInterval(() => { i += 2; tx.textContent = text.slice(0, i); if (i >= text.length) { clearInterval(iv); full = true; } }, 18);
+      const plain = String(text).replace(/<[^>]+>/g, '');
+      const iv = setInterval(() => { i += 2; tx.textContent = plain.slice(0, i); if (i >= plain.length) { clearInterval(iv); tx.innerHTML = text; full = true; } }, 18);
       d.onclick = () => {
-        if (!full) { clearInterval(iv); tx.textContent = text; full = true; return; }
+        if (!full) { clearInterval(iv); tx.innerHTML = text; full = true; return; }
         G.sfx('click'); d.classList.add('out'); setTimeout(() => d.remove(), 220); resolve();
       };
     });
@@ -67,9 +68,9 @@
       <div class="rv-title">${title}</div>
       <div class="rv-rays" style="--rc:${R.col}"></div>
       <div class="rv-spr">${G.speciesSVG(sid, e.stage, { shiny: e.shiny })}</div>
-      <div class="rv-name" style="color:${R.col}">${e.shiny ? '✨ ' : ''}${G.esc(G.formName(sid, e.stage))}</div>
+      <div class="rv-name" style="color:${R.col}">${e.shiny ? '<x-i class=ic-sparkle></x-i> ' : ''}${G.esc(G.formName(sid, e.stage))}</div>
       <div class="rv-tags"><span class="rtag" style="background:${R.col}">${R.n}</span> ${G.CLASSES[sp.c].ico} ${G.CLASSES[sp.c].n} · ${G.TYPES[sp.t].ico} ${G.TYPES[sp.t].n}</div>
-      <div class="rv-info">${res.isNew ? '<span class="newtag">NOUVEAU !</span>' : res.star ? `⭐ Étoile +1 (${e.stars}/5)` : '🧔 +15 Poils d\'Or (déjà 5 étoiles)'}</div>
+      <div class="rv-info">${res.isNew ? '<span class="newtag">NOUVEAU !</span>' : res.star ? `<x-i class=ic-star></x-i> Étoile +1 (${e.stars}/5)` : '<x-i class=ic-poil></x-i> +15 Poils d\'Or (déjà 5 étoiles)'}</div>
       <div class="rv-desc">${G.esc(sp.d)}</div>
     </div>`, ['Génial !'], null, { cls: 'reveal-wrap' });
   };
@@ -78,7 +79,7 @@
   G.topbar = function (title, back = true, extra = '') {
     return `<div class="topbar">
       <div class="tb-left">${back ? '<button class="btn-icon" data-back>←</button>' : ''}<div class="tb-title">${title}</div></div>
-      <div class="tb-right">${extra}<div class="pill gems" title="Gemmes">💎 <span data-cur="gems">${G.fmt(G.S.gems)}</span></div><div class="pill poils" title="Poils d'Or">🧔 <span data-cur="poils">${G.fmt(G.S.poils)}</span></div></div>
+      <div class="tb-right">${extra}<div class="pill gems" title="Gemmes"><x-i class=ic-gem></x-i> <span data-cur="gems">${G.fmt(G.S.gems)}</span></div><div class="pill poils" title="Poils d'Or"><x-i class=ic-poil></x-i> <span data-cur="poils">${G.fmt(G.S.poils)}</span></div></div>
     </div>`;
   };
   G.bindBack = function (el, fn) { G.$$('[data-back]', el).forEach(b => b.onclick = () => { G.sfx('click'); (fn || G.hub)(); }); };
@@ -92,11 +93,11 @@
     const sp = G.SPECIES[sid], e = G.S.coll[sid], R = G.RARITY[sp.r];
     if (!e) {
       const seen = Object.keys(G.S.dex.seen).some(k => k.startsWith(sid + '_'));
-      return `<div class="ccard locked r-${sp.r}" data-sid="${sid}"><div class="cc-spr">${G.speciesSVG(sid, 0, { silhouette: !seen })}</div><div class="cc-name">${seen ? G.esc(sp.n) : '???'}</div><div class="cc-sub">${sp.secret ? '🔒 Secret' : seen ? 'Vu' : 'Inconnu'}</div></div>`;
+      return `<div class="ccard locked r-${sp.r}" data-sid="${sid}"><div class="cc-spr">${G.speciesSVG(sid, 0, { silhouette: !seen })}</div><div class="cc-name">${seen ? G.esc(sp.n) : '???'}</div><div class="cc-sub">${sp.secret ? '<x-i class=ic-lock></x-i> Secret' : seen ? 'Vu' : 'Inconnu'}</div></div>`;
     }
     const perk = G.pendingPerk(sid) >= 0, evo = G.canEvolve(sid);
     return `<div class="ccard r-${sp.r} ${opt.sel ? 'sel' : ''} ${e.shiny ? 'shiny' : ''}" data-sid="${sid}">
-      ${perk || evo ? `<span class="cc-badge">${evo ? '✨' : '🌟'}</span>` : ''}
+      ${perk || evo ? `<span class="cc-badge">${evo ? '<x-i class=ic-sparkle></x-i>' : '<x-i class=ic-star></x-i>'}</span>` : ''}
       ${opt.order ? `<span class="cc-order">${opt.order}</span>` : ''}
       <div class="cc-spr">${G.speciesSVG(sid, e.stage, { shiny: e.shiny })}</div>
       <div class="cc-name">${G.esc(G.formName(sid, e.stage))}</div>

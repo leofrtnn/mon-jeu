@@ -10,13 +10,13 @@
 
   /* ================== RESSOURCES ================== */
   G.RES = {
-    jus:    { n: 'Jus de Zob', ico: '🧪', d: 'Potion d\'XP. Sert à monter le niveau des créatures.' },
-    ore:    { n: 'Minerai de Burne', ico: '🪨', d: 'Sert à monter le niveau des objets, à l\'entraînement et à l\'ascension.' },
-    cristal:{ n: 'Cristal d\'Évolution', ico: '💠', d: 'Indispensable pour faire évoluer une créature.' },
-    eclat:  { n: 'Éclat d\'Ascension', ico: '🌟', d: 'Permet de dépasser les limites d\'une créature.' },
-    gland:  { n: 'Gland Mystique', ico: '🌰', d: 'Ultra rare. Débloque les évolutions secrètes.' },
-    frag:   { n: 'Fragment d\'Œuf', ico: '🥚', d: '5 fragments = 1 Œuf Mystère.' },
-    keys:   { n: 'Clé de Donjon', ico: '🗝️', d: 'Permet d\'entrer dans les donjons d\'entraînement.' },
+    jus:    { n: 'Jus de Zob', ico: '<x-i class=ic-flask></x-i>', d: 'Potion d\'XP. Sert à monter le niveau des créatures.' },
+    ore:    { n: 'Minerai de Burne', ico: '<x-i class=ic-ore></x-i>', d: 'Sert à monter le niveau des objets, à l\'entraînement et à l\'ascension.' },
+    cristal:{ n: 'Cristal d\'Évolution', ico: '<x-i class=ic-crystal></x-i>', d: 'Indispensable pour faire évoluer une créature.' },
+    eclat:  { n: 'Éclat d\'Ascension', ico: '<x-i class=ic-star></x-i>', d: 'Permet de dépasser les limites d\'une créature.' },
+    gland:  { n: 'Gland Mystique', ico: '<x-i class=ic-acorn></x-i>', d: 'Ultra rare. Débloque les évolutions secrètes.' },
+    frag:   { n: 'Fragment d\'Œuf', ico: '<x-i class=ic-egg></x-i>', d: '5 fragments = 1 Œuf Mystère.' },
+    keys:   { n: 'Clé de Donjon', ico: '<x-i class=ic-key></x-i>', d: 'Permet d\'entrer dans les donjons d\'entraînement.' },
   };
   G.res = (k) => (G.S.res && G.S.res[k]) || 0;
   G.addRes = function (obj, mult = 1) {
@@ -29,12 +29,12 @@
       else G.S.res[k] = (G.S.res[k] || 0) + v;
       if (k === 'jus' || k === 'ore') G.stat(k + 'Got', Math.max(0, v));
     }
-    while ((G.S.res.frag || 0) >= 5) { G.S.res.frag -= 5; G.S.eggs.mystere = (G.S.eggs.mystere || 0) + 1; G.toast('🥚 5 fragments → 1 Œuf Mystère !'); }
+    while ((G.S.res.frag || 0) >= 5) { G.S.res.frag -= 5; G.S.eggs.mystere = (G.S.eggs.mystere || 0) + 1; G.toast('<x-i class=ic-egg></x-i> 5 fragments → 1 Œuf Mystère !'); }
     G.save();
   };
   G.canPay = (cost) => Object.entries(cost).every(([k, v]) => (k === 'gems' ? G.S.gems : k === 'poils' ? G.S.poils : G.res(k)) >= v);
   G.pay = function (cost) { if (!G.canPay(cost)) return false; const neg = {}; for (const k in cost) neg[k] = -cost[k]; G.addRes(neg); return true; };
-  G.resIco = (k) => k === 'gems' ? '💎' : k === 'poils' ? '🧔' : k.startsWith('egg_') ? G.EGGS[k.slice(4)].ico : (G.RES[k] || {}).ico || '?';
+  G.resIco = (k) => k === 'gems' ? '<x-i class=ic-gem></x-i>' : k === 'poils' ? '<x-i class=ic-poil></x-i>' : k.startsWith('egg_') ? G.EGGS[k.slice(4)].ico : (G.RES[k] || {}).ico || '?';
   G.resName = (k) => k === 'gems' ? 'Gemmes' : k === 'poils' ? 'Poils d\'Or' : k.startsWith('egg_') ? G.EGGS[k.slice(4)].n : (G.RES[k] || {}).n || k;
   G.fmtK = (n) => { n = Math.round(n); if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.0', '') + 'M'; if (n >= 1e4) return (n / 1e3).toFixed(1).replace('.0', '') + 'K'; return G.fmt(n); };
   G.rewardChips = (obj) => Object.entries(obj).map(([k, v]) => `<span class="rchip"><i>${G.resIco(k)}</i>${G.fmtK(v)}</span>`).join('');
@@ -48,21 +48,21 @@
   G.dayIndex = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * MIN) / DAY);
 
   /* ================== ÉQUIPEMENT : 4 EMPLACEMENTS ================== */
-  G.SLOTS = { tete: { n: 'Tête', ico: '🎩' }, cou: { n: 'Cou', ico: '📿' }, corps: { n: 'Corps', ico: '👕' }, charme: { n: 'Accessoire', ico: '💍' } };
+  G.SLOTS = { tete: { n: 'Tête', ico: '<x-i class=ic-hat></x-i>' }, cou: { n: 'Cou', ico: '<x-i class=ic-ring></x-i>' }, corps: { n: 'Corps', ico: '<x-i class=ic-shirt></x-i>' }, charme: { n: 'Accessoire', ico: '<x-i class=ic-crystal></x-i>' } };
   const SLOT_OF = { slip: 'corps', chaussette: 'charme', gourmette: 'cou', bonnet: 'tete', baskets: 'corps', pommade: 'charme', piercing: 'tete', string: 'corps', noeudpap: 'cou', spray: 'charme', haltere: 'charme', armure: 'corps', dentier: 'tete', oursin: 'corps', sablier: 'charme', marteau: 'charme', capesuper: 'cou', couronne: 'tete', pilule: 'charme', excalibite: 'charme', aureole: 'tete', slipneant: 'corps' };
   Object.assign(G.ITEMS, {
-    cornezob:   { n: 'Corne de Licorne-Zob', r: 'L', ico: '🦄', d: 'Gagne 3% d\'attaque à chaque tour. Ça monte, ça monte...', m: { atk: 0.1 }, f: { rampAtk: 0.03 }, ex: 1 },
-    echarpemor: { n: 'Écharpe en Morpion', r: 'L', ico: '🧣', d: 'Tricotée avec amour par 400 morpions. Ça gratte mais ça soigne.', m: { hp: 0.2 }, f: { regen: 0.03 }, ex: 1 },
-    capotetit:  { n: 'Capote en Titane', r: 'L', ico: '🛡️', d: 'Résiste à tout. Même aux mauvaises blagues.', m: { def: 0.3 }, f: { startShield: 0.15 }, ex: 1 },
-    bagueraid:  { n: 'Bague de Raideur', r: 'L', ico: '💍', d: 'Remplit la jauge de Raideur dès le début du combat.', m: { atk: 0.12 }, f: { startEnergy: 25 }, ex: 1 },
-    casqueviki: { n: 'Casque du Viking Mou', r: 'L', ico: '⛑️', d: 'Les cornes sont un peu tombantes. Personne n\'ose le dire.', m: { hp: 0.15, def: 0.15 }, ex: 1 },
-    lanterne:   { n: 'Chapeau Lanterne', r: 'L', ico: '🏮', d: 'Éclaire les points faibles de l\'ennemi.', m: { crit: 0.08 }, f: { critDmg: 0.5 }, ex: 1 },
-    talisman:   { n: 'Talisman Explosif', r: 'L', ico: '🧨', d: 'Ne pas secouer. Surtout ne pas secouer.', f: { burnOnHit: 0.3, stunOnHit: 0.05 }, ex: 1 },
-    monocle:    { n: 'Monocle du Prépuce', r: 'L', ico: '🧐', d: 'Voir tout, comprendre tout, esquiver tout.', m: { crit: 0.1 }, f: { dodge: 0.15 }, ex: 1 },
-    chemisette: { n: 'Chemisette Hawaïenne', r: 'E', ico: '🌺', d: 'Tellement détendue qu\'elle régénère.', m: { hp: 0.12 }, f: { regen: 0.02 } },
-    lunsoleil:  { n: 'Lunettes de Soleil Zob', r: 'R', ico: '🕶️', d: 'La classe absolue.', m: { crit: 0.06, spd: 0.04 } },
-    collierdent:{ n: 'Collier de Dents', r: 'E', ico: '🦷', d: 'Les dents de ses ennemis. Brr.', m: { atk: 0.14 }, f: { lifesteal: 0.05 } },
-    toque:      { n: 'Toque Étoilée', r: 'R', ico: '👨‍🍳', d: 'Trois étoiles au guide Zoblin.', m: { def: 0.1, hp: 0.06 } },
+    cornezob:   { n: 'Corne de Licorne-Zob', r: 'L', ico: '<x-i class=ic-paw></x-i>', d: 'Gagne 3% d\'attaque à chaque tour. Ça monte, ça monte...', m: { atk: 0.1 }, f: { rampAtk: 0.03 }, ex: 1 },
+    echarpemor: { n: 'Écharpe en Morpion', r: 'L', ico: '<x-i class=ic-shirt></x-i>', d: 'Tricotée avec amour par 400 morpions. Ça gratte mais ça soigne.', m: { hp: 0.2 }, f: { regen: 0.03 }, ex: 1 },
+    capotetit:  { n: 'Capote en Titane', r: 'L', ico: '<x-i class=ic-shield></x-i>', d: 'Résiste à tout. Même aux mauvaises blagues.', m: { def: 0.3 }, f: { startShield: 0.15 }, ex: 1 },
+    bagueraid:  { n: 'Bague de Raideur', r: 'L', ico: '<x-i class=ic-crystal></x-i>', d: 'Remplit la jauge de Raideur dès le début du combat.', m: { atk: 0.12 }, f: { startEnergy: 25 }, ex: 1 },
+    casqueviki: { n: 'Casque du Viking Mou', r: 'L', ico: '<x-i class=ic-shield></x-i>', d: 'Les cornes sont un peu tombantes. Personne n\'ose le dire.', m: { hp: 0.15, def: 0.15 }, ex: 1 },
+    lanterne:   { n: 'Chapeau Lanterne', r: 'L', ico: '<x-i class=ic-fire></x-i>', d: 'Éclaire les points faibles de l\'ennemi.', m: { crit: 0.08 }, f: { critDmg: 0.5 }, ex: 1 },
+    talisman:   { n: 'Talisman Explosif', r: 'L', ico: '<x-i class=ic-fire></x-i>', d: 'Ne pas secouer. Surtout ne pas secouer.', f: { burnOnHit: 0.3, stunOnHit: 0.05 }, ex: 1 },
+    monocle:    { n: 'Monocle du Prépuce', r: 'L', ico: '<x-i class=ic-glasses></x-i>', d: 'Voir tout, comprendre tout, esquiver tout.', m: { crit: 0.1 }, f: { dodge: 0.15 }, ex: 1 },
+    chemisette: { n: 'Chemisette Hawaïenne', r: 'E', ico: '<x-i class=ic-leaf></x-i>', d: 'Tellement détendue qu\'elle régénère.', m: { hp: 0.12 }, f: { regen: 0.02 } },
+    lunsoleil:  { n: 'Lunettes de Soleil Zob', r: 'R', ico: '<x-i class=ic-glasses></x-i>', d: 'La classe absolue.', m: { crit: 0.06, spd: 0.04 } },
+    collierdent:{ n: 'Collier de Dents', r: 'E', ico: '<x-i class=ic-fang></x-i>', d: 'Les dents de ses ennemis. Brr.', m: { atk: 0.14 }, f: { lifesteal: 0.05 } },
+    toque:      { n: 'Toque Étoilée', r: 'R', ico: '<x-i class=ic-person></x-i>', d: 'Trois étoiles au guide Zoblin.', m: { def: 0.1, hp: 0.06 } },
   });
   Object.assign(SLOT_OF, { cornezob: 'tete', echarpemor: 'cou', capotetit: 'corps', bagueraid: 'charme', casqueviki: 'tete', lanterne: 'tete', talisman: 'charme', monocle: 'tete', chemisette: 'corps', lunsoleil: 'tete', collierdent: 'cou', toque: 'tete' });
   for (const k in G.ITEMS) G.ITEMS[k].slot = SLOT_OF[k] || 'charme';
@@ -96,7 +96,7 @@
     { lvl: 50, cristal: 25, jus: 120000, cond: 'asc2' },
   ];
   G.COND = {
-    aff1: { n: 'Affinité ❤️ 1', ok: (e) => G.affinity(e) >= 1 },
+    aff1: { n: 'Affinité <x-i class=ic-heart></x-i> 1', ok: (e) => G.affinity(e) >= 1 },
     bat15: { n: '15 combats gagnés avec elle', ok: (e) => (e.bat || 0) >= 15 },
     asc1: { n: 'Ascension ★1', ok: (e) => (e.asc || 0) >= 1 },
     asc2: { n: 'Ascension ★2', ok: (e) => (e.asc || 0) >= 2 },
@@ -136,7 +136,7 @@
   G.SECRET_FORMS = {
     popaul:     { n: 'Popaul Ultra Instinct', lk: { h: 200, s: 90, l: 72, hat: 'mohawk', eyes: 'star', ex: ['aura', 'flames', 'stars'] }, cond: 'Avoir gagné 60 combats avec lui', ok: (e) => (e.bat || 0) >= 60 },
     kiki:       { n: 'Archange Kiki', lk: { hat: 'halo', eyes: 'anime', ex: ['wings', 'aura', 'stars'] }, cond: 'Avoir soigné 20 000 PV au total', ok: () => (G.S.stats.heals || 0) >= 20000 },
-    zboub:      { n: 'Zboub Divin', lk: { h: 46, s: 90, l: 62, hat: 'crown', ex: ['cape', 'aura', 'wings'] }, cond: 'Affinité ❤️ 5', ok: (e) => G.affinity(e) >= 5 },
+    zboub:      { n: 'Zboub Divin', lk: { h: 46, s: 90, l: 62, hat: 'crown', ex: ['cape', 'aura', 'wings'] }, cond: 'Affinité <x-i class=ic-heart></x-i> 5', ok: (e) => G.affinity(e) >= 5 },
     zizi:       { n: 'Zizi Géant (ironie)', lk: { len: 1.6, w: 1.3, hat: 'ninja', ex: ['aura', 'speed'] }, cond: 'Infliger 200 coups critiques', ok: () => (G.S.stats.crits || 0) >= 200 },
     glandalf:   { n: 'Glandalf l\'Éternel', lk: { l: 96, eyes: 'star', ex: ['aura', 'stars', 'wings'] }, cond: 'Vaincre le boss final 3 fois', ok: () => (G.S.stats.finalWins || 0) >= 3 },
     morpion:    { n: 'Empereur Morpion', lk: { hat: 'crown', w: 1.3, len: 0.8, ex: ['crab', 'aura', 'cape'] }, cond: 'Recruter 50 créatures', ok: () => (G.S.stats.recruits || 0) >= 50 },
@@ -145,7 +145,7 @@
   };
   G.secretCheck = function (sid) {
     const SF = G.SECRET_FORMS[sid], e = G.S.coll[sid]; if (!SF || !e || e.sf) return null;
-    const checks = [{ n: 'Stade VIII', ok: (e.evo || 1) >= 8 }, { n: '3 🌰 Glands Mystiques', ok: G.res('gland') >= 3 }, { n: SF.cond, ok: SF.ok(e) }];
+    const checks = [{ n: 'Stade VIII', ok: (e.evo || 1) >= 8 }, { n: '3 <x-i class=ic-acorn></x-i> Glands Mystiques', ok: G.res('gland') >= 3 }, { n: SF.cond, ok: SF.ok(e) }];
     return { checks, ok: checks.every(c => c.ok) };
   };
   G.doSecret = function (sid) { const c = G.secretCheck(sid); if (!c || !c.ok) return false; G.addRes({ gland: -3 }); G.S.coll[sid].sf = 1; G.stat('secretEvos'); G.save(); return true; };
@@ -158,7 +158,7 @@
     { eclat: 25, ore: 5000, obj: { n: 'Atteindre le stade IV', ok: (e) => (e.evo || 1) >= 4 } },
     { eclat: 45, ore: 12000, obj: { n: 'Affronter un boss du jour avec elle', ok: (e) => (e.dbk || 0) >= 1 } },
     { eclat: 75, ore: 25000, obj: { n: 'Atteindre le stade VI', ok: (e) => (e.evo || 1) >= 6 } },
-    { eclat: 120, ore: 50000, obj: { n: 'Affinité ❤️ 5', ok: (e) => G.affinity(e) >= 5 } },
+    { eclat: 120, ore: 50000, obj: { n: 'Affinité <x-i class=ic-heart></x-i> 5', ok: (e) => G.affinity(e) >= 5 } },
   ];
   G.ASC_BONUS = [
     { n: '★1 — Éveil', d: '+10% stats, niveau max 40, +5% critique' },
@@ -173,8 +173,8 @@
     const R = G.ASC_REQ[a];
     const checks = [
       { n: `Niveau ${G.lvlCap(e)} (max actuel)`, ok: e.lvl >= G.lvlCap(e) },
-      { n: `${R.eclat} 🌟 Éclats`, ok: G.res('eclat') >= R.eclat },
-      { n: `${G.fmtK(R.ore)} 🪨 Minerai`, ok: G.res('ore') >= R.ore },
+      { n: `${R.eclat} <x-i class=ic-star></x-i> Éclats`, ok: G.res('eclat') >= R.eclat },
+      { n: `${G.fmtK(R.ore)} <x-i class=ic-ore></x-i> Minerai`, ok: G.res('ore') >= R.ore },
       { n: R.obj.n, ok: R.obj.ok(e), obj: 1 },
     ];
     return { a, R, checks, ok: checks.every(c => c.ok), objDone: checks.filter(c => c.ok).length };
@@ -183,10 +183,10 @@
 
   /* ================== ENTRAÎNEMENT ================== */
   G.TRAIN = {
-    atk: { n: 'Attaque', ico: '⚔️', per: 0.025, d: '+2,5% ATK / niveau', mast: '+2% critique / maîtrise', mf: { crit: 0.02 } },
-    def: { n: 'Défense', ico: '🛡️', per: 0.03, d: '+3% DÉF / niveau', mast: '+3% bouclier de départ / maîtrise', ff: { startShield: 0.03 } },
-    spd: { n: 'Vitesse', ico: '💨', per: 0.015, d: '+1,5% VIT / niveau', mast: '+6% jauge de départ / maîtrise', ff: { first: 0.06 } },
-    hp:  { n: 'Santé', ico: '❤️', per: 0.03, d: '+3% PV / niveau', mast: '+1% régénération / maîtrise', ff: { regen: 0.01 } },
+    atk: { n: 'Attaque', ico: '<x-i class=ic-sword></x-i>', per: 0.025, d: '+2,5% ATK / niveau', mast: '+2% critique / maîtrise', mf: { crit: 0.02 } },
+    def: { n: 'Défense', ico: '<x-i class=ic-shield></x-i>', per: 0.03, d: '+3% DÉF / niveau', mast: '+3% bouclier de départ / maîtrise', ff: { startShield: 0.03 } },
+    spd: { n: 'Vitesse', ico: '<x-i class=ic-cloud></x-i>', per: 0.015, d: '+1,5% VIT / niveau', mast: '+6% jauge de départ / maîtrise', ff: { first: 0.06 } },
+    hp:  { n: 'Santé', ico: '<x-i class=ic-heart></x-i>', per: 0.03, d: '+3% PV / niveau', mast: '+1% régénération / maîtrise', ff: { regen: 0.01 } },
   };
   G.MASTERY = ['Novice', 'Bronze', 'Argent', 'Or', 'Platine', 'Légende'];
   G.TRAIN_STAT_MAX = 25;
@@ -381,16 +381,16 @@
     u.mturn = (u.mturn || 0) + 1;
     const n = u.mturn;
     switch (u.mech) {
-      case 'thorns': if (n === 1) api.log('🌵 Le Hérisson est couvert d\'épines : 30% des dégâts sont renvoyés !'); break;
-      case 'shield': if (n % 3 === 1) { u.shield += u.maxhp * 0.12; api.applyStatus(u, 'blinde', 2, 1); api.log('🎈 <b>Capotator</b> enfile une CAPOTE GÉANTE !'); await api.banner('🎈 CAPOTE GÉANTE ! 🎈<small>Gros bouclier + Capoté</small>', 'charge-go'); } break;
-      case 'enrage': u.atk = Math.round(u.atk * 1.12); api.floatOn(u, `😡 ATK +12% (x${(Math.pow(1.12, n)).toFixed(1)})`); break;
-      case 'clones': if (n % 4 === 1) { api.log('👯 Le Multi-Zob se dédouble !'); await api.summon(u, 'zigoto'); await api.summon(u, 'zigoto'); } break;
-      case 'elements': if (n % 2 === 0) { const ks = Object.keys(G.TYPES).filter(t => t !== u.type); u.type = G.pick(ks); api.retype(u); api.log(`🦎 Le Caméléobite devient ${G.TYPES[u.type].ico} <b>${G.TYPES[u.type].n}</b> !`); } break;
-      case 'drain': { let tot = 0; api.allies().forEach(a => { const d = Math.max(1, Math.round(a.maxhp * 0.06)); api.hurt(a, d, null, { dot: 'irrite' }); tot += d; }); api.heal(u, tot); api.log('🧛 Le Suceur Nocturne aspire votre vigueur !'); break; }
+      case 'thorns': if (n === 1) api.log('<x-i class=ic-leaf></x-i> Le Hérisson est couvert d\'épines : 30% des dégâts sont renvoyés !'); break;
+      case 'shield': if (n % 3 === 1) { u.shield += u.maxhp * 0.12; api.applyStatus(u, 'blinde', 2, 1); api.log('<x-i class=ic-bubble></x-i> <b>Capotator</b> enfile une CAPOTE GÉANTE !'); await api.banner('<x-i class=ic-bubble></x-i> CAPOTE GÉANTE ! <x-i class=ic-bubble></x-i><small>Gros bouclier + Capoté</small>', 'charge-go'); } break;
+      case 'enrage': u.atk = Math.round(u.atk * 1.12); api.floatOn(u, `<x-i class=ic-mask></x-i> ATK +12% (x${(Math.pow(1.12, n)).toFixed(1)})`); break;
+      case 'clones': if (n % 4 === 1) { api.log('<x-i class=ic-people></x-i> Le Multi-Zob se dédouble !'); await api.summon(u, 'zigoto'); await api.summon(u, 'zigoto'); } break;
+      case 'elements': if (n % 2 === 0) { const ks = Object.keys(G.TYPES).filter(t => t !== u.type); u.type = G.pick(ks); api.retype(u); api.log(`<x-i class=ic-paw></x-i> Le Caméléobite devient ${G.TYPES[u.type].ico} <b>${G.TYPES[u.type].n}</b> !`); } break;
+      case 'drain': { let tot = 0; api.allies().forEach(a => { const d = Math.max(1, Math.round(a.maxhp * 0.06)); api.hurt(a, d, null, { dot: 'irrite' }); tot += d; }); api.heal(u, tot); api.log('<x-i class=ic-fang></x-i> Le Suceur Nocturne aspire votre vigueur !'); break; }
       case 'bomb': {
-        const left = 10 - n; api.floatOn(u, left > 0 ? `💣 ${left}` : '💥');
-        if (left === 3) await api.banner('💣 PLUS QUE 3 ACTIONS !', 'charge-warn');
-        if (left <= 0) { await api.banner('💥 KABOOOOM ! 💥', 'charge-go'); G.shake(true); G.flash('#ff8a3d'); api.allies().forEach(a => api.hurt(a, Math.round(a.maxhp * 0.6), null, {})); u.mturn = 0; }
+        const left = 10 - n; api.floatOn(u, left > 0 ? `<x-i class=ic-burst></x-i> ${left}` : '<x-i class=ic-burst></x-i>');
+        if (left === 3) await api.banner('<x-i class=ic-burst></x-i> PLUS QUE 3 ACTIONS !', 'charge-warn');
+        if (left <= 0) { await api.banner('<x-i class=ic-burst></x-i> KABOOOOM ! <x-i class=ic-burst></x-i>', 'charge-go'); G.shake(true); G.flash('#ff8a3d'); api.allies().forEach(a => api.hurt(a, Math.round(a.maxhp * 0.6), null, {})); u.mturn = 0; }
         break;
       }
     }
@@ -417,7 +417,7 @@
   G.bpEnds = () => { const start = G.bpSeason() * 30; return (start + 30) * DAY + new Date().getTimezoneOffset() * MIN; };
   G.bpState = function () { const b = G.S.bp; if (b.season !== G.bpSeason()) Object.assign(b, { season: G.bpSeason(), pts: 0, elite: false, cf: {}, ce: {} }); return b; };
   G.bpLevel = () => Math.min(G.BP_LEVELS, Math.floor(G.bpState().pts / G.BP_PTS) + 1);
-  G.addBP = function (v) { if (!G.S.bp) return; const b = G.bpState(); const before = G.bpLevel(); b.pts += v; if (G.bpLevel() > before) G.toast(`🎫 Battle Pass niveau ${G.bpLevel()} !`); };
+  G.addBP = function (v) { if (!G.S.bp) return; const b = G.bpState(); const before = G.bpLevel(); b.pts += v; if (G.bpLevel() > before) G.toast(`<x-i class=ic-ticket></x-i> Battle Pass niveau ${G.bpLevel()} !`); };
   G.bpReward = function (lv, elite) {
     const cyc = [{ jus: 3000 }, { cristal: 1 }, { ore: 400 }, { eclat: 2 }, { gems: 20 }, { frag: 2 }, { jus: 5000 }, { keys: 2 }, { ore: 700 }, { cristal: 2 }];
     let r = Object.assign({}, cyc[(lv - 1) % cyc.length]);
@@ -431,9 +431,9 @@
 
   /* ================== ŒUFS ================== */
   G.EGGS = {
-    mystere:  { n: 'Œuf Mystère', ico: '🥚', col: ['#9fb6d9', '#3c5a8a'], cost: 200, rates: { C: 60, R: 31.5, E: 8, L: 0.5 }, pity: 120, pityR: 'L' },
-    astral:   { n: 'Œuf Astral', ico: '🔮', col: ['#c56cff', '#3a1470'], cost: 650, rates: { E: 91, L: 9 }, pity: 30, pityR: 'L' },
-    cosmique: { n: 'Œuf Cosmique', ico: '🌌', col: ['#5cc8ff', '#1640a8'], cost: 1500, rates: { L: 88, M: 12 }, pity: 15, pityR: 'M' },
+    mystere:  { n: 'Œuf Mystère', ico: '<x-i class=ic-egg></x-i>', col: ['#9fb6d9', '#3c5a8a'], cost: 200, rates: { C: 60, R: 31.5, E: 8, L: 0.5 }, pity: 120, pityR: 'L' },
+    astral:   { n: 'Œuf Astral', ico: '<x-i class=ic-orb></x-i>', col: ['#c56cff', '#3a1470'], cost: 650, rates: { E: 91, L: 9 }, pity: 30, pityR: 'L' },
+    cosmique: { n: 'Œuf Cosmique', ico: '<x-i class=ic-planet></x-i>', col: ['#5cc8ff', '#1640a8'], cost: 1500, rates: { L: 88, M: 12 }, pity: 15, pityR: 'M' },
   };
   G.hatch = function (type, useStock) {
     const E = G.EGGS[type];
@@ -485,7 +485,7 @@
     { n: 'Ascensionner une créature', st: 'ascends', v: 1, r: { eclat: 10 }, go: 'pets' },
     { n: 'Utiliser 10 clés de donjon', st: 'keysUsed', v: 10, r: { keys: 5 }, go: 'train' },
     { n: 'Vaincre le Seigneur Débandade', st: 'finalWins', v: 1, r: { egg_astral: 1 }, go: 'battle' },
-    { n: 'Atteindre le stade VI', st: 'maxEvo', v: 6, r: { gland: 1 }, go: 'pets' },
+    { n: 'Atteindre le stade V', st: 'maxEvo', v: 5, r: { gland: 1 }, go: 'pets' },
     { n: 'Battre 5 boss du jour à 100%', st: 'dbossWins', v: 5, r: { egg_astral: 1 }, go: 'dboss' },
     { n: 'Atteindre la Raideur 3', st: 'maxAsc', v: 3, r: { egg_cosmique: 1 }, go: 'battle' },
   ];
@@ -512,8 +512,8 @@
     ] },
     growth: { n: 'Croissance', parts: [
       [T('Évoluer au stade III', () => G.S.stats.maxEvo || 1, 3, { cristal: 2 }), T('Entraîner 10 fois', () => G.S.stats.trains || 0, 10, { ore: 1000 }), T('Atteindre une maîtrise Bronze', () => countColl(e => Object.values(e.train || {}).some(v => v >= 5)), 1, { ore: 1500 })],
-      [T('Évoluer au stade V', () => G.S.stats.maxEvo || 1, 5, { cristal: 5 }), T('Ascension ★1', () => G.S.stats.maxAscCre || 0, 1, { eclat: 8 }), T('Entraîner 50 fois', () => G.S.stats.trains || 0, 50, { ore: 5000 })],
-      [T('Évoluer au stade VIII', () => G.S.stats.maxEvo || 1, 8, { gland: 2 }), T('Ascension ★3', () => G.S.stats.maxAscCre || 0, 3, { eclat: 30 }), T('Débloquer une évolution secrète', () => G.S.stats.secretEvos || 0, 1, { egg_cosmique: 1 })],
+      [T('Évoluer au stade IV', () => G.S.stats.maxEvo || 1, 4, { cristal: 5 }), T('Ascension ★1', () => G.S.stats.maxAscCre || 0, 1, { eclat: 8 }), T('Entraîner 50 fois', () => G.S.stats.trains || 0, 50, { ore: 5000 })],
+      [T('Évoluer au stade V', () => G.S.stats.maxEvo || 1, 5, { gland: 2 }), T('Ascension ★3', () => G.S.stats.maxAscCre || 0, 3, { eclat: 30 }), T('Débloquer une évolution secrète', () => G.S.stats.secretEvos || 0, 1, { egg_cosmique: 1 })],
     ] },
   };
   G.TRACK_PART_REWARD = { egg_mystere: 1, gems: 50 };

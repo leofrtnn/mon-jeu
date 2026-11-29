@@ -1,10 +1,10 @@
-# 🍆 CHIBRE QUEST — Les Donjons du Zob Éternel
+# CHIBRE QUEST — Les Donjons du Zob Éternel
 
 Un **roguelite dungeon crawler** mobile complètement absurde, avec collection de créatures et combats au tour par tour, où **tous les personnages sont des bites cartoon**.
 
 > *Il était une fois Slipland, un royaume joyeux où toutes les bites vivaient fièrement. Mais le terrible **Seigneur Débandade** surgit du Cosmos Testiculaire avec un plan diabolique : plonger le royaume dans une **MOLLESSE ÉTERNELLE**. Toi seul, Dresseur de Zobs, peux redresser la situation. Littéralement.*
 
-## ▶️ Jouer
+## Jouer
 
 Aucune installation, aucun build : c'est du HTML/CSS/JS pur.
 
@@ -16,7 +16,7 @@ python3 -m http.server 8000
 
 Ouvrir `index.html` directement fonctionne aussi. Le jeu est pensé pour le mobile en mode portrait (installable comme application web) et marche aussi sur ordinateur.
 
-## 🎮 Boucle de jeu
+## Boucle de jeu
 
 1. **QG** : on choisit son équipe de 3, on fait évoluer ses créatures, on dépense ses ressources.
 2. **Expédition** : 5 étages générés procéduralement, chacun avec sa carte à embranchements et son boss.
@@ -24,14 +24,14 @@ Ouvrir `index.html` directement fonctionne aussi. Le jeu est pensé pour le mobi
 4. Après les combats : **recrutement** d'ennemis vaincus, XP, butin, reliques, talents.
 5. Fin de run : score, **Poils d'Or** (monnaie permanente) et gemmes → améliorations permanentes → on repart plus fort.
 
-## 🧠 Systèmes
+## Systèmes
 
 | Système | Détail |
 |---|---|
 | **Créatures** | 46 espèces, 85+ formes avec évolutions, versions dorées (1/60), 12 personnalités → plus de 2000 variantes |
 | **Raretés** | Commun, Rare, Épique, Légendaire, Mythique, Secret |
 | **Classes** | Gardien, Assassin, Mage, Berserker, Soigneur, Barde |
-| **Types** | Cycle à 5 : Brûlant > Poilu > Gluant > Cosmique > Glacé > Brûlant (la douche froide calme tout) |
+| **Éléments** | Cycle à 5 : Bois > Terre > Eau > Feu > Métal > Bois (x2 / x0,5) |
 | **Factions** | Ordre du Gland, Velus Sauvages, Confrérie du Prépuce, Circoncis du Néant (synergies à 2 et 3 membres) |
 | **Synergies** | Faction, monotype, équipe équilibrée, Duo Couillu, Gang des Pointus, Rock'n'Rage… |
 | **Combat** | Jauge de vitesse, 3 compétences par créature, recharges, critiques, esquive, boucliers, 11 statuts (Mollesse, Échauffement, Irritation cumulable, Rétréci, Capoté, Riposte…) |
@@ -44,19 +44,19 @@ Ouvrir `index.html` directement fonctionne aussi. Le jeu est pensé pour le mobi
 | **Méta** | Arbre de la Virilité (13 améliorations permanentes avec prérequis) |
 | **Rétention** | Cadeau du jour (série de 7 jours), 3 quêtes quotidiennes, 26 succès, classement, niveaux de difficulté « Raideur », 6 défis de run |
 | **Gacha** | Le Distributeur de Capsules Magiques (x1 / x10, palier de pitié) |
-| **Secrets** | Monsieur Zigounette (salle dorée ✨), Zizi Top (code secret), Seigneur Débandade (boss final), easter egg sur le logo… |
+| **Secrets** | Monsieur Zigounette (salle dorée ), Zizi Top (code secret), Seigneur Débandade (boss final), easter egg sur le logo… |
 | **Sauvegarde** | Automatique (localStorage) + export/import ; les runs en cours sont reprenables |
 
-## ✨ Nouveautés de la version 2 (« Premium »)
+## Nouveautés de la version 2 (« Premium »)
 
 - **Graphismes** : chaque créature a sa signature visuelle (motifs, accessoires, regards, sourcils), clignement des yeux, aura animée selon la rareté, 7 nouveaux chapeaux.
 - **Combats** : jauge de Raideur et **ultimes** avec cinématique (un par classe, noms personnalisés pour les stars), effets visuels (entailles, ondes de choc, rayons, éclairs, météores), 5 **combos de statuts** (Choc Thermique, Vapeur, Coup Bas…), indicateurs d'efficacité sur les cibles.
 - **Boss** : intro cinématique, barre de vie dédiée, **3 phases**, **attaques chargées** annoncées qu'on peut interrompre (Mollesse ou 20% de PV), 2 nouveaux boss (Coffre-Bite Mimic, Le Zob Doré).
-- **Donjons** : **météo** par étage (9 effets), 4 nouvelles salles (🎰 Casino, 🗿 Autel, ⚒️ Forge, 🏟️ Arène), coffres piégés, 5 types de salles secrètes, 30 événements.
+- **Donjons** : **météo** par étage (9 effets), 4 nouvelles salles (Casino, Autel, Forge, Arène), coffres piégés, 5 types de salles secrètes, 30 événements.
 - **Progression** : **garde-robe** (22 chapeaux dont 4 exclusifs de boss, 7 teintures), amélioration des objets jusqu'à +5, **affinité** (5 cœurs), paliers de collection du Bitedex, maîtrise de faction, 4 talents à 3 choix et réinitialisation, 8 nouveaux succès.
 - **Interface** : écran de chargement, bannières, finitions.
 
-## 🚀 Version 3 — « Slipland Premium »
+## Version 3 — « Slipland Premium »
 
 Interface entièrement refaite d'après des captures de référence (structure et ergonomie reprises, univers Slipland) :
 barre de navigation (Éclore · Zobs · Accueil · Boutique · Sac), accueil avec raccourcis, fiche créature, profil, équipe de 4 avec équipes sauvegardées et conseil de types, sac en grille, fiche objet, boutique, éclosion d'œufs avec taux et garantie, Dex (zobs / formes / ascension / objets / boss), classements par catégorie, paramètres.
@@ -64,7 +64,7 @@ barre de navigation (Éclore · Zobs · Accueil · Boutique · Sac), accueil ave
 | Système | Détail |
 |---|---|
 | **Évolution** | 8 stades (I → VIII), nouvelles formes aux stades III et VI, cristaux + Jus + conditions (affinité, combats, ascension), compétences renforcées, passif éveillé au VII, **8 formes secrètes** (Gland Mystique + condition spéciale) |
-| **Ascension** | ★1 à ★5 : +10% stats, niveau max 30 → 80, bonus passifs par rang, objectif par rang, anneau visuel coloré |
+| **Ascension** | 1 à 5 : +10% stats, niveau max 30 → 80, bonus passifs par rang, objectif par rang, anneau visuel coloré |
 | **Entraînement** | ATK / DÉF / VIT / PV, 25 niveaux chacun, maîtrises Bronze → Légende, limite de points (spécialisation), coût Minerai + Jus |
 | **Équipement** | 4 emplacements (Tête, Cou, Corps, Accessoire), niveaux jusqu'à 25 avec Minerai, ascension d'objet avec doublons, 8 objets légendaires exclusifs de boss, échange d'équipement |
 | **Coffre idle** | Temps réel (fonctionne jeu fermé), ouvrable dès 30 min, plein à 24 h, production par jour, objets toutes les 6 h, récolte instantanée 6 h, niveau de coffre lié à la progression |
@@ -75,7 +75,7 @@ barre de navigation (Éclore · Zobs · Accueil · Boutique · Sac), accueil ave
 
 Les ressources circulent entre tous les systèmes : donjons → Minerai/Jus, boss du jour → Éclats d'ascension, coffre → équipement, expéditions → Cristaux, etc. Les anciennes sauvegardes sont migrées automatiquement.
 
-## 🧪 Version 4 — Audit, équipement profond, synergies, économie
+## Version 4 — Audit, équipement profond, synergies, économie
 
 | Domaine | Nouveautés |
 |---|---|
@@ -95,7 +95,21 @@ node tests/audit_v4.js       # 30 vérifications v4 (sets, sous-stats, éveil, r
 node tests/economy.js 56 assidu   # simulation de 8 semaines de progression (ou « casual »)
 ```
 
-## 🗂️ Architecture
+
+## Version 5 — Refonte stratégique (inspirée des mécaniques de Voidpet Dungeon)
+
+- **5 éléments** : Bois > Terre > Eau > Feu > Métal > Bois. Dégâts x2 avec l'avantage, x0,5 avec le désavantage. Le tableau des avantages s'affiche avant chaque combat.
+- **3 rôles** : Tank, Attaquant, Soigneur. Les attaques ciblées doivent viser un tank vivant, sauf attaques de zone et compétences « contourne les tanks ».
+- **Statuts** : brûlure, poison, saignement permanent, étourdissement, protection, attaque +, défense +, ralentissement, vol de vie, contre-attaque…
+- **Évolution en 5 stades**, niveau maximum 20 / 35 / 50 / 65 / 80. Compétences débloquées au niveau 5 et au stade II.
+- **Le Gouffre** : donjon principal sans fin, boss tous les 10 niveaux, gardiens tous les 50, paliers de récompenses.
+- **Événements hebdomadaires** pilotés par des données, avec boss, jetons, boutique et créatures exclusives.
+- **6 quêtes du jour**, dont toujours : franchir des niveaux du Gouffre, monter de niveau, s'entraîner, vaincre un boss.
+- **Aucun emoji** : 100 icônes vectorielles dessinées (`js/icons.js`).
+
+Tests : `node tests/v5.js` (les 19 points demandés). Recherche : `docs/RECHERCHE.md`. Rapport : `RAPPORT_V5.md`.
+
+## Architecture
 
 ```
 index.html          Coquille de l'application
@@ -121,11 +135,11 @@ js/main.js          Démarrage
 
 Pour ajouter du contenu, tout se passe dans `data.js` : une nouvelle créature, c'est un appel `S({...})` avec son apparence, ses compétences et ses répliques. Le rendu est entièrement procédural, donc aucun asset graphique à dessiner.
 
-## 🔑 Codes secrets
+## Codes secrets
 
 Il y en a plusieurs, à entrer dans les paramètres. Indice : un groupe de rock barbu…
 
-## 🌐 Jouer en ligne (GitHub Pages)
+## Jouer en ligne (GitHub Pages)
 
 Le workflow `.github/workflows/pages.yml` publie le jeu à chaque push sur `main`.
 Activation (une seule fois) : **Settings → Pages → Build and deployment → Source : « GitHub Actions »**.

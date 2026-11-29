@@ -11,15 +11,15 @@
 
   /* ---------- barre de navigation ---------- */
   const NAV = [
-    { id: 'hatch', n: 'ÉCLORE', ico: '🥚', go: () => G.hatchScreen() },
+    { id: 'hatch', n: 'ÉCLORE', ico: '<x-i class=ic-egg></x-i>', go: () => G.hatchScreen() },
     { id: 'pets', n: 'ZOBS', ico: null, go: () => G.petsScreen() },
-    { id: 'home', n: 'ACCUEIL', ico: '⚔️', go: () => G.home() },
-    { id: 'shop', n: 'BOUTIQUE', ico: '🏪', go: () => G.shopScreen() },
-    { id: 'bag', n: 'SAC', ico: '🎒', go: () => G.bagGrid() },
+    { id: 'home', n: 'ACCUEIL', ico: '<x-i class=ic-sword></x-i>', go: () => G.home() },
+    { id: 'shop', n: 'BOUTIQUE', ico: '<x-i class=ic-home></x-i>', go: () => G.shopScreen() },
+    { id: 'bag', n: 'SAC', ico: '<x-i class=ic-bag></x-i>', go: () => G.bagGrid() },
   ];
   G.navHTML = function (active) {
     const lead = G.S.team[0] || Object.keys(G.S.coll)[0];
-    return `<nav class="v3nav">${NAV.map(n => `<button class="nv ${n.id === active ? 'on' : ''}" data-nav="${n.id}"><span class="nv-ico">${n.ico || (lead ? G.speciesSVG(lead, G.S.coll[lead].stage, { plain: true }) : '🍆')}</span>${n.id === active ? `<b>${n.n}</b>` : ''}</button>`).join('')}</nav>`;
+    return `<nav class="v3nav">${NAV.map(n => `<button class="nv ${n.id === active ? 'on' : ''}" data-nav="${n.id}"><span class="nv-ico">${n.ico || (lead ? G.speciesSVG(lead, G.S.coll[lead].stage, { plain: true }) : '<x-i class=ic-zob></x-i>')}</span>${n.id === active ? `<b>${n.n}</b>` : ''}</button>`).join('')}</nav>`;
   };
   G.bindNav = function (el) { G.$$('[data-nav]', el).forEach(b => b.onclick = () => { G.sfx('click'); NAV.find(n => n.id === b.dataset.nav).go(); }); };
   G.page = function (cls, inner, nav) {
@@ -31,8 +31,8 @@
   G.closeBtn = (cls = '') => `<button class="v3close ${cls}" data-close>✕</button>`;
   G.pills = (keys) => keys.map(k => `<div class="v3pill"><i>${G.resIco(k)}</i><span data-res="${k}">${G.fmtK(k === 'gems' ? G.S.gems : k === 'poils' ? G.S.poils : G.res(k))}</span></div>`).join('');
   G.updatePills = () => G.$$('[data-res]').forEach(e => { const k = e.dataset.res; e.textContent = G.fmtK(k === 'gems' ? G.S.gems : k === 'poils' ? G.S.poils : G.res(k)); });
-  const missionsBtn = () => `<button class="v3corner r" id="btnMis"><span>📋</span><b>MISSIONS</b>${missionReady() ? '<i class="bang">!</i>' : ''}</button>`;
-  const dexBtn = () => `<button class="v3corner l" id="btnDex"><span>📖</span><b>DEX</b></button>`;
+  const missionsBtn = () => `<button class="v3corner r" id="btnMis"><span><x-i class=ic-clipboard></x-i></span><b>MISSIONS</b>${missionReady() ? '<i class="bang">!</i>' : ''}</button>`;
+  const dexBtn = () => `<button class="v3corner l" id="btnDex"><span><x-i class=ic-book></x-i></span><b>DEX</b></button>`;
   function bindCorners(el) { const m = G.$('#btnMis', el); if (m) m.onclick = () => G.missionsScreen(); const d = G.$('#btnDex', el); if (d) d.onclick = () => G.dex3(); }
   function missionReady() { const M = G.mission(); return (G.S.stats[M.st] || 0) >= M.v; }
 
@@ -41,7 +41,7 @@
     G.refreshQuests(); G.refreshKeys(); G.dbState(); G.evState(); G.bpState();
     if (!G.S.team.length) G.S.team = Object.keys(G.S.coll).slice(0, 4);
     const lead = G.S.avatarHome || G.S.team[0];
-    const zoneI = Math.min(4, Math.max(0, (G.S.stats.maxFloor || 1) - 1));
+    const gf = G.gouffreState(), zoneI = Math.floor((gf.lvl - 1) / 10) % 5;
     const B = G.BIOMES[zoneI];
     const db = G.dailyBoss(), ev = G.S.ev, EVB = G.BOSSES[ev.boss];
     const run = G.S.run;
@@ -58,27 +58,27 @@
         ${missionsBtn()}
       </div>
       <div class="h3-garland"></div>
-      <div class="h3-zone"><small>- ZONE ${['I', 'II', 'III', 'IV', 'V'][zoneI]} -</small><h1>${esc(B.n.toUpperCase())}</h1></div>
-      <button class="h3-event" id="hEvent"><small>BOSS MENSUEL :</small><b>${esc(EVB.n.toUpperCase())}</b><i>${G.dh(G.monthEnd() - Date.now())}</i></button>
-      <div class="h3-side l">${side('hFloors', '📣', 'DÉFIS<br>D\'ÉTAGES', dots.floors)}${side('hDaily', '📅', 'CADEAU<br>DU JOUR', dots.daily)}${side('hTree', '🌳', 'ARBRE', dots.tree)}${side('hAch', '🏆', 'SUCCÈS', dots.ach)}</div>
-      <div class="h3-side r">${side('hBP', '🎫', 'BATTLE<br>PASS', dots.bp)}${side('hRank', '🏅', 'CLASSE-<br>MENT', false)}${side('hQuests', '📜', 'QUÊTES<br>DU JOUR', dots.quests)}${side('hTracks', '🚩', 'TRACKS', dots.tracks)}</div>
+      <div class="h3-zone"><small>- GOUFFRE · NIVEAU ${gf.lvl} -</small><h1>${esc(B.n.toUpperCase())}</h1></div>
+      <button class="h3-event" id="hEvent"><small>ÉVÉNEMENT DE LA SEMAINE :</small><b>${esc(G.eventNow().n.toUpperCase())}</b><i>${G.dh(G.eventNow().endsIn)}</i></button>
+      <div class="h3-side l">${side('hFloors', '<x-i class=ic-taunt></x-i>', 'DÉFIS<br>D\'ÉTAGES', dots.floors)}${side('hDaily', '<x-i class=ic-calendar></x-i>', 'CADEAU<br>DU JOUR', dots.daily)}${side('hTree', '<x-i class=ic-tree></x-i>', 'ARBRE', dots.tree)}${side('hAch', '<x-i class=ic-trophy></x-i>', 'SUCCÈS', dots.ach)}</div>
+      <div class="h3-side r">${side('hBP', '<x-i class=ic-ticket></x-i>', 'BATTLE<br>PASS', dots.bp)}${side('hRank', '<x-i class=ic-medal></x-i>', 'CLASSE-<br>MENT', false)}${side('hQuests', '<x-i class=ic-scroll></x-i>', 'QUÊTES<br>DU JOUR', dots.quests)}${side('hTracks', '<x-i class=ic-flag></x-i>', 'TRACKS', dots.tracks)}${side('hRun', '<x-i class=ic-door></x-i>', 'EXPÉ-<br>DITION', !!run)}</div>
       <div class="h3-stage"><div class="h3-plinth"></div><div class="h3-lead" id="hLead">${lead ? G.speciesSVG(lead, G.S.coll[lead].stage) : ''}</div></div>
       <div class="h3-row">
         <button class="h3-mini" id="hEv"><div class="h3m-spr">${G.speciesSVG(ev.boss, 0, { boss: true })}</div><b>BOSS MENSUEL</b><small>Stade ${ev.stage}</small></button>
         <button class="h3-mini" id="hDB"><div class="h3m-spr">${G.speciesSVG('db_' + db.id, 0, { boss: true })}</div><b>BOSS DU JOUR</b><small>${G.S.dboss.chances}/${G.DB_CHANCES} chances</small></button>
-        <button class="h3-chest" id="hChest"><div class="chest3 ${G.chestElapsed() >= G.CHEST_MAX ? 'full' : ''}"><i></i></div><div class="h3c-txt"><b>NIV ${G.chestLv()}</b><span id="chestT">00:00:00</span></div><small>💎 100</small></button>
+        <button class="h3-chest" id="hChest"><div class="chest3 ${G.chestElapsed() >= G.CHEST_MAX ? 'full' : ''}"><i></i></div><div class="h3c-txt"><b>NIV ${G.chestLv()}</b><span id="chestT">00:00:00</span></div><small><x-i class=ic-gem></x-i> 100</small></button>
       </div>
       <div class="h3-btns">
         <button class="v3btn blue big" id="hTrain">ENTRAÎNEMENT</button>
-        <button class="v3btn red big" id="hBattle"><em>${run ? 'ÉTAGE ' + run.floor + '/5' : G.S.asc ? 'RAIDEUR ' + G.S.asc : 'ÉTAGE 1'}</em>${run ? 'CONTINUER' : 'LANCER LE COMBAT'}</button>
+        <button class="v3btn red big" id="hBattle"><em>NIVEAU ${gf.lvl}</em>LE GOUFFRE</button>
       </div>`, 'home');
     const on = (id, fn) => { const b = G.$('#' + id, el); if (b) b.onclick = () => { G.sfx('click'); fn(); }; };
     bindCorners(el);
-    on('hAva', () => G.settings3()); on('hEvent', () => G.eventBossScreen()); on('hEv', () => G.eventBossScreen());
+    on('hAva', () => G.settings3()); on('hEvent', () => G.eventScreen()); on('hEv', () => G.eventBossScreen());
     on('hFloors', () => G.floorsScreen()); on('hDaily', () => G.daily30Screen()); on('hTree', () => G.treeScreen()); on('hAch', () => G.achScreen());
     on('hBP', () => G.bpScreen()); on('hRank', () => G.leaderScreen()); on('hQuests', () => G.dailyQuests3()); on('hTracks', () => G.tracksScreen());
     on('hLead', () => lead && G.creatureScreen(lead)); on('hDB', () => G.dailyBossScreen()); on('hChest', () => G.chestModal());
-    on('hTrain', () => G.trainingScreen()); on('hBattle', () => run ? G.resumeRun() : G.teamPick({ mode: 'run' }));
+    on('hTrain', () => G.trainingScreen()); on('hBattle', () => G.gouffreScreen()); on('hRun', () => run ? G.resumeRun() : G.teamPick({ mode: 'run' })); on('hEvt', () => G.eventScreen());
     G.tick(() => { const t = G.$('#chestT'); if (t) t.textContent = G.hms(G.chestElapsed()); });
     // popups d'arrivée
     setTimeout(async () => {
@@ -92,15 +92,15 @@
   async function dbResultPopup(r) {
     const B = G.DAILY_BOSSES.find(x => x.id === r.boss) || G.dailyBoss();
     G.sfx('rare');
-    await G.choose('📊 Résultats du Boss du jour', `<div class="center"><div class="ev-spr">${G.speciesSVG('db_' + B.id, 0, { boss: true })}</div><b>${esc(B.n)}</b>
-      ${r.lines.map(l => `<p>${G.DB_DIFF[l.diff].n} : <b>${Math.round(l.pct * 100)}%</b> ${'🏅'.repeat(l.tier) || '—'}</p>`).join('')}
+    await G.choose('<x-i class=ic-chart></x-i> Résultats du Boss du jour', `<div class="center"><div class="ev-spr">${G.speciesSVG('db_' + B.id, 0, { boss: true })}</div><b>${esc(B.n)}</b>
+      ${r.lines.map(l => `<p>${G.DB_DIFF[l.diff].n} : <b>${Math.round(l.pct * 100)}%</b> ${'<x-i class=ic-medal></x-i>'.repeat(l.tier) || '—'}</p>`).join('')}
       <div class="rw-mats">${G.rewardChips(r.total)}</div>${r.items.map(i => G.itemRow(i)).join('')}</div>`, ['Récupérer']);
     G.updatePills();
   }
   async function evChestPopup() {
     const P = G.S.ev.chestPending; const c = G.evChestContent(P.stage); for (const k in c) if (!c[k]) delete c[k];
     G.addRes(c); G.S.ev.chestPending = null; G.save(); G.sfx('rare'); G.fx.confetti(80);
-    await G.choose('🎁 Coffre du Boss Mensuel', `<div class="chest">🧰</div><p class="center">Le mois est terminé ! Tu avais atteint le stade <b>${P.stage}</b>.</p><div class="rw-mats">${G.rewardChips(c)}</div>`, ['Super !']);
+    await G.choose('<x-i class=ic-gift></x-i> Coffre du Boss Mensuel', `<div class="chest"><x-i class=ic-chest></x-i></div><p class="center">Le mois est terminé ! Tu avais atteint le stade <b>${P.stage}</b>.</p><div class="rw-mats">${G.rewardChips(c)}</div>`, ['Super !']);
   }
   function bpClaimable() { const b = G.bpState(), lv = G.bpLevel(); for (let i = 1; i <= lv; i++) { if (!b.cf[i]) return true; if (b.elite && !b.ce[i]) return true; } return false; }
   function tracksClaimable() { for (const k in G.TRACKS) if (trackClaimable(k)) return true; return false; }
@@ -119,21 +119,21 @@
       const minsTo = (k) => { const per = 1440 / r[k]; const carry = (G.S.chest.carry[k] || 0) + r[k] * el / 86400000; const frac = carry - Math.floor(carry); return { pct: frac * 100, min: Math.ceil((1 - frac) * per) }; };
       const can = el >= G.CHEST_MIN;
       box.innerHTML = `<h2>COFFRE NIV ${G.chestLv()}</h2>
-        <div class="cm-rates"><span><i>🪨</i>${perDay('ore')}</span><span><i>🧪</i>${perDay('jus')}</span><span><i>💠</i>${r.cristal.toFixed(1)}/jour</span></div>
+        <div class="cm-rates"><span><i><x-i class=ic-ore></x-i></i>${perDay('ore')}</span><span><i><x-i class=ic-flask></x-i></i>${perDay('jus')}</span><span><i><x-i class=ic-crystal></x-i></i>${r.cristal.toFixed(1)}/jour</span></div>
         ${details ? `<div class="cm-det">${['cristal', 'eclat', 'frag', 'gems'].map(k => { const x = minsTo(k); return `<div class="cmd"><div class="cmd-h"><i>${G.resIco(k)}</i><b>${r[k].toFixed(1).replace('.0', '')}/jour</b><span>${x.min} minutes</span></div><div class="cmd-bar"><i style="width:${x.pct}%"></i></div></div>`; }).join('')}
           <p class="cm-note">+1 objet aléatoire toutes les 6 h · Stockage max 24 h · Ouvrable dès 30 min</p>
           <div class="cm-prev"><b>Contenu potentiel :</b> objets ${['C', 'R', 'E', 'L'].map(x => `<span style="color:${G.RARITY[x].col}">${G.RARITY[x].n}</span>`).join(' · ')}</div></div>` : ''}
         <button class="cm-toggle" id="cmT">${details ? 'Masquer les détails' : 'Afficher les détails'}</button>
         <div class="cm-bar"><i style="width:${el / G.CHEST_MAX * 100}%"></i></div>
-        <p class="cm-acc">${el >= G.CHEST_MAX ? '⚠️ Coffre PLEIN ! Récupère-le vite.' : `Le butin s'accumule depuis <b>${G.hms(el)}</b>`}</p>
+        <p class="cm-acc">${el >= G.CHEST_MAX ? '<x-i class=ic-warning></x-i> Coffre PLEIN ! Récupère-le vite.' : `Le butin s'accumule depuis <b>${G.hms(el)}</b>`}</p>
         <button class="v3btn ${can ? 'gold' : 'dis'} wide" id="cmOpen" ${can ? '' : 'disabled'}>${can ? 'OUVRIR LE COFFRE' : 'Disponible dans ' + G.hms(G.CHEST_MIN - el)}</button>
-        <button class="v3btn blue wide" id="cmInst">RÉCOLTE INSTANTANÉE 6H <small>💎 100 · ${3 - (G.S.chest.inst === G.today() ? G.S.chest.instN : 0)}/3 aujourd'hui</small></button>`;
+        <button class="v3btn blue wide" id="cmInst">RÉCOLTE INSTANTANÉE 6H <small><x-i class=ic-gem></x-i> 100 · ${3 - (G.S.chest.inst === G.today() ? G.S.chest.instN : 0)}/3 aujourd'hui</small></button>`;
       G.$('#cmT', box).onclick = () => { details = !details; draw(); };
       G.$('#cmOpen', box).onclick = () => { const r2 = G.claimChest(false); if (r2) { close(); openAnim(r2); } };
       G.$('#cmInst', box).onclick = () => {
         if (G.S.chest.inst !== G.today()) { G.S.chest.inst = G.today(); G.S.chest.instN = 0; }
         if (G.S.chest.instN >= 3) { G.toast('Limite de 3 récoltes instantanées par jour.'); return; }
-        if (G.S.gems < 100) { G.toast('Pas assez de 💎'); return; }
+        if (G.S.gems < 100) { G.toast('Pas assez de <x-i class=ic-gem></x-i>'); return; }
         G.S.gems -= 100; G.S.chest.instN++; const r2 = G.claimChest(true); close(); openAnim(r2);
       };
     };
@@ -179,15 +179,15 @@
 
   /* ================== LISTE DES CRÉATURES ================== */
   G.SORTS = [
-    { k: 'vivid', n: 'BRILLANT', ico: '✨', f: (s, e) => (e.shiny ? 1 : 0) },
-    { k: 'species', n: 'ESPÈCE', ico: '🥚', f: (s) => -G.SPECIES_LIST.findIndex(x => x.id === s) },
-    { k: 'stage', n: 'STADE', ico: '🔢', f: (s, e) => e.evo || 1 },
+    { k: 'vivid', n: 'BRILLANT', ico: '<x-i class=ic-sparkle></x-i>', f: (s, e) => (e.shiny ? 1 : 0) },
+    { k: 'species', n: 'ESPÈCE', ico: '<x-i class=ic-egg></x-i>', f: (s) => -G.SPECIES_LIST.findIndex(x => x.id === s) },
+    { k: 'stage', n: 'STADE', ico: '<x-i class=ic-chart></x-i>', f: (s, e) => e.evo || 1 },
     { k: 'level', n: 'NIVEAU', ico: '123', f: (s, e) => e.lvl },
-    { k: 'asc', n: 'ASCENSION', ico: '⭐', f: (s, e) => e.asc || 0 },
-    { k: 'element', n: 'ÉLÉMENT', ico: '🔥', f: (s) => -Object.keys(G.TYPES).indexOf(G.SPECIES[s].t) },
+    { k: 'asc', n: 'ASCENSION', ico: '<x-i class=ic-star></x-i>', f: (s, e) => e.asc || 0 },
+    { k: 'element', n: 'ÉLÉMENT', ico: '<x-i class=ic-fire></x-i>', f: (s) => -Object.keys(G.TYPES).indexOf(G.SPECIES[s].t) },
     { k: 'bp', n: 'PUISSANCE', ico: '◔', f: (s) => G.bp(s) },
-    { k: 'rarity', n: 'RARETÉ', ico: '💎', f: (s) => G.RARITY[G.SPECIES[s].r].ord },
-    { k: 'role', n: 'RÔLE', ico: '🛡️', f: (s) => -Object.keys(G.CLASSES).indexOf(G.SPECIES[s].c) },
+    { k: 'rarity', n: 'RARETÉ', ico: '<x-i class=ic-gem></x-i>', f: (s) => G.RARITY[G.SPECIES[s].r].ord },
+    { k: 'role', n: 'RÔLE', ico: '<x-i class=ic-shield></x-i>', f: (s) => -Object.keys(G.CLASSES).indexOf(G.SPECIES[s].c) },
   ];
   G.sortedOwned = function () {
     const S = G.SORTS.find(x => x.k === G.S.sortBy.k) || G.SORTS[3];
@@ -225,7 +225,7 @@
       ${missionsBtn().replace('v3corner r', 'v3corner r dark')}
       <div class="c3-body">
         <div class="c3-left"><small>NIVEAU</small><b class="big">${e.lvl}</b><small class="lcap">/ ${cap}</small>
-          <div class="c3-chips"><span style="color:${R.col}">💎 ${R.n.toUpperCase()}</span><span>${G.TYPES[sp.t].ico} ${G.TYPES[sp.t].n.toUpperCase()}</span><span>${G.FACTIONS[sp.f].ico} ${esc(sp.f)}</span><span>${G.CLASSES[sp.c].ico} ${G.CLASSES[sp.c].n.toUpperCase()}</span></div>
+          <div class="c3-chips"><span style="color:${R.col}"><x-i class=ic-gem></x-i> ${R.n.toUpperCase()}</span><span>${G.TYPES[sp.t].ico} ${G.TYPES[sp.t].n.toUpperCase()}</span><span>${G.FACTIONS[sp.f].ico} ${esc(sp.f)}</span><span>${G.CLASSES[sp.c].ico} ${G.CLASSES[sp.c].n.toUpperCase()}</span>${G.roleTag(sp.c)}</div>
           <small>STADE</small><b class="roman">${G.ROMAN[e.evo]}</b></div>
         <div class="c3-spr idle" id="cSpr">${G.speciesSVG(sid, e.stage, { shiny: e.shiny })}</div>
         <div class="c3-bp"><span>PUISSANCE</span><b>${G.fmt(G.power(st))}</b></div>
@@ -233,13 +233,13 @@
         <div class="c3-gear">${Object.entries(G.SLOTS).map(([k, S]) => { const iid = e.items[k], it = iid && G.S.inv.find(i => i.iid === iid); return it ? `<button class="gslot r-${G.itR(it)}" data-slot="${k}"><span class="gs-lv">Niv${(it.lv || 0) + 1}</span><span class="gs-ico">${G.ITEMS[it.id].ico}</span><i>${S.ico}</i></button>` : `<button class="gslot empty" data-slot="${k}"><span class="gs-ico">＋</span><i>${S.ico}</i></button>`; }).join('')}</div>
         <div class="c3-actions">
           <div class="c3a-l">
-            <button class="v3btn blue" id="cEvo">${ec.max ? 'STADE MAX' : '⬆ ÉVOLUER'}${ec.max ? '' : `<em class="badge">💠 ${G.res('cristal')}/${ec.R.cristal}</em>`}${ec.ok ? '<i class="bang">!</i>' : ''}</button>
+            <button class="v3btn blue" id="cEvo">${ec.max ? 'STADE MAX' : '<x-i class=ic-arrowup></x-i> ÉVOLUER'}${ec.max ? '' : `<em class="badge"><x-i class=ic-crystal></x-i> ${G.res('cristal')}/${ec.R.cristal}</em>`}${ec.ok ? '<i class="bang">!</i>' : ''}</button>
             <button class="v3btn orange" id="cAsc">✦ ASCENSION${ac.max ? '' : `<em class="badge">${ac.objDone}/4</em>`}${ac.ok ? '<i class="bang">!</i>' : ''}</button>
           </div>
           <div class="c3a-r">
-            <button class="c3-eff" id="cEff">✨ ${effects.length} effets actifs</button>
-            <div class="c3-icons"><button id="cVivid"><span>${e.shiny ? '🌟' : '🎨'}</span><b>STYLE</b></button><button id="cStats"><span>📊</span><b>STATS</b></button><button id="cTrain"><span>🏋️</span><b>ENTRAÎN.</b></button></div>
-            <button class="v3btn teal" id="cLvl" ${atCap ? 'disabled' : ''}>${atCap ? 'MAX' : '⬆ NIVEAU'}<em class="badge ${atCap ? 'warn' : ''}">${atCap ? (e.asc < 5 ? 'Ascension requise' : 'Niveau max') : '🧪 ' + G.fmtK(need)}</em></button>
+            <button class="c3-eff" id="cEff"><x-i class=ic-sparkle></x-i> ${effects.length} effets actifs</button>
+            <div class="c3-icons"><button id="cVivid"><span>${e.shiny ? '<x-i class=ic-star></x-i>' : '<x-i class=ic-sparkle></x-i>'}</span><b>STYLE</b></button><button id="cStats"><span><x-i class=ic-chart></x-i></span><b>STATS</b></button><button id="cTrain"><span><x-i class=ic-dumbbell></x-i></span><b>ENTRAÎN.</b></button></div>
+            <button class="v3btn teal" id="cLvl" ${atCap ? 'disabled' : ''}>${atCap ? 'MAX' : '<x-i class=ic-arrowup></x-i> NIVEAU'}<em class="badge ${atCap ? 'warn' : ''}">${atCap ? (e.asc < 5 ? 'Ascension requise' : 'Niveau max') : '<x-i class=ic-flask></x-i> ' + G.fmtK(need)}</em></button>
           </div>
         </div>
       </div>
@@ -253,14 +253,14 @@
     G.$('#cStats', el).onclick = () => G.profile3(sid, again);
     G.$('#cTrain', el).onclick = () => G.trainingScreen('train', sid);
     G.$('#cVivid', el).onclick = () => { G.cosPicker(sid); };
-    G.$('#cEff', el).onclick = () => G.alert(`✨ Effets actifs (${effects.length})`, `<div class="effl">${effects.map(x => `<p>${x}</p>`).join('') || '<p class="muted">Aucun</p>'}</div>`);
+    G.$('#cEff', el).onclick = () => G.alert(`<x-i class=ic-sparkle></x-i> Effets actifs (${effects.length})`, `<div class="effl">${effects.map(x => `<p>${x}</p>`).join('') || '<p class="muted">Aucun</p>'}</div>`);
     G.$('#cLvl', el).onclick = async () => {
-      const i = await G.choose('⬆ Monter de niveau', `<p class="center">Niveau ${e.lvl} → ? · Tu as 🧪 <b>${G.fmtK(G.res('jus'))}</b> Jus de Zob</p><p class="center muted">Prochain niveau : 🧪 ${G.fmtK(need)}</p>`, ['+1 niveau', '+5 niveaux', 'Maximum possible', 'Annuler']);
+      const i = await G.choose('<x-i class=ic-arrowup></x-i> Monter de niveau', `<p class="center">Niveau ${e.lvl} → ? · Tu as <x-i class=ic-flask></x-i> <b>${G.fmtK(G.res('jus'))}</b> Jus de Zob</p><p class="center muted">Prochain niveau : <x-i class=ic-flask></x-i> ${G.fmtK(need)}</p>`, ['+1 niveau', '+5 niveaux', 'Maximum possible', 'Annuler']);
       if (i > 2 || i < 0) return;
       const n = G.levelWithJus(sid, i === 0 ? 1 : i === 1 ? 5 : 999);
-      if (!n) { G.toast('Pas assez de 🧪 Jus de Zob ! (coffre, donjons XP, récompenses)'); G.sfx('miss'); return; }
+      if (!n) { G.toast('Pas assez de <x-i class=ic-flask></x-i> Jus de Zob ! (coffre, donjons XP, récompenses)'); G.sfx('miss'); return; }
       G.sfx('level'); G.fx.burst(innerWidth / 2, innerHeight * 0.4, { color: ['#ff6fd8', '#fff'], n: 30, shape: 'star', gravity: -0.05 });
-      G.toast(`⬆ +${n} niveau${n > 1 ? 'x' : ''} !`); G.save();
+      G.toast(`<x-i class=ic-arrowup></x-i> +${n} niveau${n > 1 ? 'x' : ''} !`); G.save();
       await G.perkPrompt(sid); again();
     };
     G.$$('.gslot', el).forEach(b => b.onclick = () => {
@@ -270,12 +270,12 @@
   };
   function activeEffects(sid, e, st) {
     const out = [];
-    for (const k in st.f) if (st.f[k]) out.push('🔹 ' + G.flagName(k, st.f[k]));
-    (e.perks || []).filter(Boolean).forEach(p => out.push('🌟 Talent : ' + G.PERKS[p].n + ' — ' + G.PERKS[p].d));
-    if (e.asc) out.push(`⭐ Ascension ★${e.asc}`);
-    if (e.evo >= 7) out.push('✨ Passif éveillé (x1.5)');
-    if (e.sf) out.push('🌰 Forme secrète : +12% ATK/PV, compétences +10%');
-    for (const k in G.TRAIN) { const ms = G.mastery((e.train || {})[k] || 0); if (ms) out.push(`🏋️ Maîtrise ${G.TRAIN[k].n} : ${G.MASTERY[ms]}`); }
+    for (const k in st.f) if (st.f[k]) out.push('<x-i class=ic-crystal></x-i> ' + G.flagName(k, st.f[k]));
+    (e.perks || []).filter(Boolean).forEach(p => out.push('<x-i class=ic-star></x-i> Talent : ' + G.PERKS[p].n + ' — ' + G.PERKS[p].d));
+    if (e.asc) out.push(`<x-i class=ic-star></x-i> Ascension ★${e.asc}`);
+    if (e.evo >= 4) out.push('<x-i class=ic-sparkle></x-i> Passif éveillé (x1,5)');
+    if (e.sf) out.push('<x-i class=ic-acorn></x-i> Forme secrète : +12% ATK/PV, compétences +10%');
+    for (const k in G.TRAIN) { const ms = G.mastery((e.train || {})[k] || 0); if (ms) out.push(`<x-i class=ic-dumbbell></x-i> Maîtrise ${G.TRAIN[k].n} : ${G.MASTERY[ms]}`); }
     return out;
   }
   const _flagName = G.flagName;
@@ -296,17 +296,17 @@
     const e = G.S.coll[sid], c = G.evoCheck(sid), sc = G.secretCheck(sid);
     if (c.max) {
       if (G.SECRET_FORMS[sid] && !e.sf) return secretModal(sid, done);
-      G.alert('✨ Stade maximum', `<div class="center"><div class="ev-spr">${G.speciesSVG(sid, e.stage)}</div><p>${esc(G.formName(sid, e.stage))} a atteint le stade <b>VIII</b>. ${e.sf ? 'Sa forme secrète est débloquée !' : G.SECRET_FORMS[sid] ? '' : 'Aucune forme secrète connue... pour l\'instant.'}</p></div>`); return;
+      G.alert('<x-i class=ic-sparkle></x-i> Stade maximum', `<div class="center"><div class="ev-spr">${G.speciesSVG(sid, e.stage)}</div><p>${esc(G.formName(sid, e.stage))} a atteint le stade <b>VIII</b>. ${e.sf ? 'Sa forme secrète est débloquée !' : G.SECRET_FORMS[sid] ? '' : 'Aucune forme secrète connue... pour l\'instant.'}</p></div>`); return;
     }
     const nextStage = G.stageFromEvo(sid, c.s + 1);
-    G.choose(`⬆ Évolution : stade ${G.ROMAN[c.s]} → ${G.ROMAN[c.s + 1]}`, `<div class="evo3">
+    G.choose(`<x-i class=ic-arrowup></x-i> Évolution : stade ${G.ROMAN[c.s]} → ${G.ROMAN[c.s + 1]}`, `<div class="evo3">
       <div class="e3-row"><div class="e3-spr">${G.speciesSVG(sid, e.stage, { evo: c.s })}<b>${G.ROMAN[c.s]}</b></div><div class="e3-arrow">➜</div><div class="e3-spr next">${G.speciesSVG(sid, nextStage, { evo: c.s + 1 })}<b>${G.ROMAN[c.s + 1]}</b></div></div>
-      ${nextStage !== e.stage ? `<p class="center e3-new">🌟 NOUVELLE FORME : <b>${esc(G.formName(sid, nextStage))}</b></p>` : ''}
+      ${nextStage !== e.stage ? `<p class="center e3-new"><x-i class=ic-star></x-i> NOUVELLE FORME : <b>${esc(G.formName(sid, nextStage))}</b></p>` : ''}
       <div class="e3-bonus">Bonus : <b>+7% PV/ATK/DÉF</b>, compétences +5%${G.EVO_BONUS[c.s + 1] ? ' · ' + G.EVO_BONUS[c.s + 1] : ''}</div>
       <div class="reqs">${c.checks.map(x => `<div class="rq ${x.ok ? 'ok' : ''}"><i>${x.ok ? '✓' : '✗'}</i>${esc(x.n)}</div>`).join('')}</div>
       <div class="e3-track">${G.ROMAN.slice(1).map((r, i) => `<span class="${i + 1 <= c.s ? 'done' : ''} ${i + 1 === c.s + 1 ? 'nx' : ''}">${r}</span>`).join('')}</div>
-      ${G.SECRET_FORMS[sid] ? '<p class="muted center small">🌰 Cette créature cache une ÉVOLUTION SECRÈTE au stade VIII...</p>' : ''}
-    </div>`, [c.ok ? '⬆ ÉVOLUER' : '🔒 Conditions manquantes', 'Fermer']).then(async i => {
+      ${G.SECRET_FORMS[sid] ? '<p class="muted center small"><x-i class=ic-acorn></x-i> Cette créature cache une ÉVOLUTION SECRÈTE au stade V...</p>' : ''}
+    </div>`, [c.ok ? '<x-i class=ic-arrowup></x-i> ÉVOLUER' : '<x-i class=ic-lock></x-i> Conditions manquantes', 'Fermer']).then(async i => {
       if (i !== 0 || !c.ok) return;
       const from = G.speciesSVG(sid, e.stage, { evo: c.s }), fromN = G.formName(sid, e.stage);
       G.doEvolve(sid);
@@ -316,8 +316,8 @@
   };
   async function secretModal(sid, done) {
     const SF = G.SECRET_FORMS[sid], c = G.secretCheck(sid);
-    const i = await G.choose('🌰 ÉVOLUTION SECRÈTE', `<div class="evo3 secret"><div class="e3-row"><div class="e3-spr">${G.speciesSVG(sid, G.S.coll[sid].stage, { sf: false })}</div><div class="e3-arrow">➜</div><div class="e3-spr next">${c.ok ? G.creatureSVG(Object.assign(G.lookFor(sid, G.S.coll[sid].stage), SF.lk)) : G.speciesSVG(sid, G.S.coll[sid].stage, { silhouette: true })}</div></div>
-      <p class="center"><b>${c.ok ? esc(SF.n) : '???'}</b></p><div class="reqs">${c.checks.map(x => `<div class="rq ${x.ok ? 'ok' : ''}"><i>${x.ok ? '✓' : '✗'}</i>${esc(x.n)}</div>`).join('')}</div><p class="muted center small">Forme secrète : nouveau look, +12% ATK/PV, compétences +10%.</p></div>`, [c.ok ? '🌰 RÉVÉLER' : '🔒 Conditions manquantes', 'Fermer']);
+    const i = await G.choose('<x-i class=ic-acorn></x-i> ÉVOLUTION SECRÈTE', `<div class="evo3 secret"><div class="e3-row"><div class="e3-spr">${G.speciesSVG(sid, G.S.coll[sid].stage, { sf: false })}</div><div class="e3-arrow">➜</div><div class="e3-spr next">${c.ok ? G.creatureSVG(Object.assign(G.lookFor(sid, G.S.coll[sid].stage), SF.lk)) : G.speciesSVG(sid, G.S.coll[sid].stage, { silhouette: true })}</div></div>
+      <p class="center"><b>${c.ok ? esc(SF.n) : '???'}</b></p><div class="reqs">${c.checks.map(x => `<div class="rq ${x.ok ? 'ok' : ''}"><i>${x.ok ? '✓' : '✗'}</i>${esc(x.n)}</div>`).join('')}</div><p class="muted center small">Forme secrète : nouveau look, +12% ATK/PV, compétences +10%.</p></div>`, [c.ok ? '<x-i class=ic-acorn></x-i> RÉVÉLER' : '<x-i class=ic-lock></x-i> Conditions manquantes', 'Fermer']);
     if (i !== 0 || !c.ok) return;
     const from = G.speciesSVG(sid, G.S.coll[sid].stage, { sf: false });
     G.doSecret(sid);
@@ -346,7 +346,7 @@
       <p class="center muted small">L'ascension ne change pas la forme : elle repousse les limites (niveau max, stats, entraînement) et débloque des bonus passifs.</p>
       <div class="a3-ranks">${G.ASC_BONUS.map((b, i) => `<div class="a3r ${i < e.asc ? 'done' : i === e.asc ? 'next' : ''}"><b style="color:${G.ASC_COL[i + 1]}">${b.n}</b><span>${b.d}</span></div>`).join('')}</div>
       ${c.max ? '<p class="center"><b>✦ Ascension maximale atteinte ! ✦</b></p>' : `<div class="dt-h">Objectifs pour ★${c.a + 1}</div><div class="reqs">${c.checks.map(x => `<div class="rq ${x.ok ? 'ok' : ''}"><i>${x.ok ? '✓' : '✗'}</i>${esc(x.n)}</div>`).join('')}</div>`}
-    </div>`, [c.max ? 'Fermer' : c.ok ? '✦ ASCENSIONNER' : '🔒 Objectifs manquants', ...(c.max ? [] : ['Fermer'])]).then(async i => {
+    </div>`, [c.max ? 'Fermer' : c.ok ? '✦ ASCENSIONNER' : '<x-i class=ic-lock></x-i> Objectifs manquants', ...(c.max ? [] : ['Fermer'])]).then(async i => {
       if (c.max || i !== 0 || !c.ok) return;
       G.doAscend(sid);
       const m = G.h(`<div class="modal-wrap asc-wrap"><div class="asc-pillar" style="--c:${G.ASC_COL[e.asc]}"></div><div class="asc-spr">${G.speciesSVG(sid, e.stage)}</div><div class="asc-txt">ASCENSION ★${e.asc}<small>${esc(G.ASC_BONUS[e.asc - 1].n)}</small></div></div>`);
@@ -369,14 +369,15 @@
     const el = G.page('prof3', `<div class="p3-head"><i>${G.CLASSES[sp.c].ico}</i><h1>${esc(G.formName(sid, e.stage).toUpperCase())}</h1></div>
       <div class="v3scroll">
         <div class="p3-forms">${forms.map(f => `<div class="pf ${f === e.stage ? 'on' : ''} ${G.S.dex.caught[G.formKey(sid, f)] ? '' : 'lock'}">${G.speciesSVG(sid, f, { silhouette: !G.S.dex.caught[G.formKey(sid, f)], plain: true })}</div>`).join('')}${G.SECRET_FORMS[sid] ? `<div class="pf ${e.sf ? '' : 'lock'}">${e.sf ? G.speciesSVG(sid, e.stage) : G.speciesSVG(sid, e.stage, { silhouette: true })}</div>` : ''}</div>
-        <div class="p3-badges"><span>💎 ${G.RARITY[sp.r].n.toUpperCase()}</span><span>${G.TYPES[sp.t].ico} ${G.TYPES[sp.t].n.toUpperCase()}</span><span>${G.FACTIONS[sp.f].ico} ${esc(G.FACTIONS[sp.f].n)}</span><span>${G.CLASSES[sp.c].ico} ${G.CLASSES[sp.c].n.toUpperCase()}</span></div>
+        <div class="p3-badges"><span><x-i class=ic-gem></x-i> ${G.RARITY[sp.r].n.toUpperCase()}</span><span>${G.TYPES[sp.t].ico} ${G.TYPES[sp.t].n.toUpperCase()}</span><span>${G.FACTIONS[sp.f].ico} ${esc(G.FACTIONS[sp.f].n)}</span><span>${G.CLASSES[sp.c].ico} ${G.CLASSES[sp.c].n.toUpperCase()}</span>${G.roleTag(sp.c)}</div>
+        <p class="p3-role">${G.ROLES[G.roleOf(sp.c)].d}</p>
         <div class="p3-sec">≋ CAPACITÉ PASSIVE</div>
-        <div class="p3-card"><div class="p3-pass">${esc(P.n.toUpperCase())}</div><p>${esc(P.d)}${e.evo >= 7 ? ' <b class="up">(éveillé x1.5)</b>' : ''}</p></div>
-        <div class="p3-sec">📊 STATS</div>
-        <div class="p3-card">${statRow('❤️', 'ENDURANCE', st.hp, 'hp')}${statRow('⚡', 'ATTAQUE', st.atk, 'atk')}${statRow('🛡️', 'DÉFENSE', st.def, 'def')}${statRow('💨', 'VITESSE', st.spd, 'spd')}${statRow('🎯', 'CRITIQUE', st.crit, 'crit', (st.crit * 100).toFixed(1) + '%')}</div>
-        <div class="p3-sec">🔖 COMPÉTENCES</div>
-        <div class="p3-card">${skills.map((s, i) => `<div class="p3k"><div class="p3k-ico" style="--c:${G.TYPES[s.el || sp.t].col}">${s.ult ? '🔥' : s.heal ? '💚' : s.sh ? '🛡️' : s.st && !s.p ? '✨' : i === 0 ? '👊' : '💥'}</div><div class="p3k-t"><b>${esc(s.n)}</b><span>${esc(s.d)}</span></div>${s.ult ? '<em class="kb ult">ULT</em>' : s.heal ? `<em class="kb heal">💚 ${Math.round(s.heal * st.atk * 1.3 * st.heal * s.pw)}</em>` : s.cd ? `<em class="kb">⏳ ${s.cd}</em>` : `<em class="kb dmg">⚡ ${Math.round((s.p || 0) * s.pw * 100)}%</em>`}</div>`).join('')}</div>
-        <div class="p3-sec">📜 HISTOIRE</div>
+        <div class="p3-card"><div class="p3-pass">${esc(P.n.toUpperCase())}</div><p>${esc(P.d)}${e.evo >= 4 ? ' <b class="up">(éveillé x1,5)</b>' : ''}</p></div>
+        <div class="p3-sec"><x-i class=ic-chart></x-i> STATS</div>
+        <div class="p3-card">${statRow('<x-i class=ic-heart></x-i>', 'ENDURANCE', st.hp, 'hp')}${statRow('<x-i class=ic-bolt></x-i>', 'ATTAQUE', st.atk, 'atk')}${statRow('<x-i class=ic-shield></x-i>', 'DÉFENSE', st.def, 'def')}${statRow('<x-i class=ic-cloud></x-i>', 'VITESSE', st.spd, 'spd')}${statRow('<x-i class=ic-target></x-i>', 'CRITIQUE', st.crit, 'crit', (st.crit * 100).toFixed(1) + '%')}</div>
+        <div class="p3-sec"><x-i class=ic-ticket></x-i> COMPÉTENCES</div>
+        <div class="p3-card">${skills.map((s, i) => `<div class="p3k ${!s.ult && !G.skillUnlocked(e, i) ? 'locked' : ''}"><div class="p3k-ico" style="--c:${G.TYPES[s.el || sp.t].col}">${s.ult ? '<x-i class=ic-fire></x-i>' : s.heal ? '<x-i class=ic-regen></x-i>' : s.sh ? '<x-i class=ic-shield></x-i>' : s.st && !s.p ? '<x-i class=ic-sparkle></x-i>' : i === 0 ? '<x-i class=ic-atkup></x-i>' : '<x-i class=ic-burst></x-i>'}</div><div class="p3k-t"><b>${esc(s.n)}</b><span>${esc(s.d)}${s.pt ? '' : ''}</span>${!s.ult && !G.skillUnlocked(e, i) ? `<small class="p3k-lock"><x-i class=ic-lock></x-i> ${G.SKILL_UNLOCK[i].n}</small>` : ''}</div>${s.ult ? '<em class="kb ult">ULT</em>' : s.heal ? `<em class="kb heal"><x-i class=ic-regen></x-i> ${Math.round(s.heal * st.atk * 1.3 * st.heal * s.pw)}</em>` : s.cd ? `<em class="kb"><x-i class=ic-hourglass></x-i> ${s.cd}</em>` : `<em class="kb dmg"><x-i class=ic-bolt></x-i> ${Math.round((s.p || 0) * s.pw * 100)}%</em>`}</div>`).join('')}</div>
+        <div class="p3-sec"><x-i class=ic-scroll></x-i> HISTOIRE</div>
         <div class="p3-card"><p><b>${esc(sp.pers)}</b> · Nature ${G.NATURES[e.nature].n} (${G.NATURES[e.nature].d})</p><p class="dt-desc">${esc(sp.d)}</p><p class="dt-quote">« ${esc(sp.q[0])} »</p>
           <button class="v3btn blue" id="pOld">Talents, équipement & détails complets</button></div>
         <div style="height:120px"></div>

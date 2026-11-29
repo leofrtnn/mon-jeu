@@ -13,13 +13,13 @@
 
   /* ================== SETS ================== */
   G.SETS = {
-    burnes:    { n: 'Armure des Burnes', ico: '🛡️', col: '#4fb0ff', b2: { m: { def: 0.15 } }, b4: { f: { startShield: 0.2, reflect: 0.1 } }, d2: '+15% DÉF', d4: 'Bouclier de 20% au départ, renvoie 10% des dégâts' },
-    furie:     { n: 'Furie du Gland', ico: '🔥', col: '#ff6a3d', b2: { m: { atk: 0.15 } }, b4: { f: { rageLow: 0.35, lifesteal: 0.08 } }, d2: '+15% ATK', d4: '+35% ATK sous 50% PV, 8% vol de vie' },
-    vent:      { n: 'Slip du Vent', ico: '💨', col: '#7dffe0', b2: { m: { spd: 0.12 } }, b4: { f: { first: 0.4, dodge: 0.1 } }, d2: '+12% VIT', d4: '+40% de jauge au départ, +10% esquive' },
-    lynx:      { n: 'Œil du Lynx-Zob', ico: '🎯', col: '#ffd23f', b2: { m: { crit: 0.1 } }, b4: { f: { critDmg: 0.5 } }, d2: '+10% critique', d4: '+50% dégâts critiques' },
-    pommade:   { n: 'Pommade Éternelle', ico: '💚', col: '#7dffb2', b2: { m: { hp: 0.18 } }, b4: { f: { regen: 0.05, healBoost: 0.25 } }, d2: '+18% PV', d4: 'Régén. 5%/tour, soins +25%' },
-    prepuce:   { n: 'Mystères du Prépuce', ico: '🔮', col: '#c065ff', b2: { f: { startEnergy: 15 } }, b4: { f: { cdr: 1, stunOnHit: 0.08 } }, d2: '+15 jauge de Raideur au départ', d4: '-1 recharge, 8% de Mollesse par coup' },
-    trophee:   { n: 'Trophée de Boss', ico: '👑', col: '#ffb627', b2: { m: { atk: 0.08, hp: 0.08 } }, b4: { f: { dmgUp: 0.12, tenace: 1 } }, d2: '+8% ATK et PV', d4: '+12% dégâts, survit à un coup fatal', boss: 1 },
+    burnes:    { n: 'Armure des Burnes', ico: '<x-i class=ic-shield></x-i>', col: '#4fb0ff', b2: { m: { def: 0.15 } }, b4: { f: { startShield: 0.2, reflect: 0.1 } }, d2: '+15% DÉF', d4: 'Bouclier de 20% au départ, renvoie 10% des dégâts' },
+    furie:     { n: 'Furie du Gland', ico: '<x-i class=ic-fire></x-i>', col: '#ff6a3d', b2: { m: { atk: 0.15 } }, b4: { f: { rageLow: 0.35, lifesteal: 0.08 } }, d2: '+15% ATK', d4: '+35% ATK sous 50% PV, 8% vol de vie' },
+    vent:      { n: 'Slip du Vent', ico: '<x-i class=ic-cloud></x-i>', col: '#7dffe0', b2: { m: { spd: 0.12 } }, b4: { f: { first: 0.4, dodge: 0.1 } }, d2: '+12% VIT', d4: '+40% de jauge au départ, +10% esquive' },
+    lynx:      { n: 'Œil du Lynx-Zob', ico: '<x-i class=ic-target></x-i>', col: '#ffd23f', b2: { m: { crit: 0.1 } }, b4: { f: { critDmg: 0.5 } }, d2: '+10% critique', d4: '+50% dégâts critiques' },
+    pommade:   { n: 'Pommade Éternelle', ico: '<x-i class=ic-regen></x-i>', col: '#7dffb2', b2: { m: { hp: 0.18 } }, b4: { f: { regen: 0.05, healBoost: 0.25 } }, d2: '+18% PV', d4: 'Régén. 5%/tour, soins +25%' },
+    prepuce:   { n: 'Mystères du Prépuce', ico: '<x-i class=ic-orb></x-i>', col: '#c065ff', b2: { f: { startEnergy: 15 } }, b4: { f: { cdr: 1, stunOnHit: 0.08 } }, d2: '+15 jauge de Raideur au départ', d4: '-1 recharge, 8% de Mollesse par coup' },
+    trophee:   { n: 'Trophée de Boss', ico: '<x-i class=ic-crown></x-i>', col: '#ffb627', b2: { m: { atk: 0.08, hp: 0.08 } }, b4: { f: { dmgUp: 0.12, tenace: 1 } }, d2: '+8% ATK et PV', d4: '+12% dégâts, survit à un coup fatal', boss: 1 },
   };
   const FARM_SETS = Object.keys(G.SETS).filter(k => !G.SETS[k].boss);
 
@@ -72,7 +72,7 @@
   G.reforgeCost = (it) => ({ dust: 15 * (RORD.indexOf(G.itR(it)) + 1) });
   G.reforgeSub = function (it, idx) { if (!G.pay(G.reforgeCost(it))) return false; const r = G.itR(it); const old = it.subs[idx]; const ns = rollSub(r, it.subs.filter((_, i) => i !== idx).map(s => s.k)); ns.v = +(ns.v + (old.v / (G.SUBS[old.k].base * RAR_K[r]) > 1 ? 0 : 0)).toFixed(4); it.subs[idx] = ns; for (let i = 0; i < (it.subUp || 0); i++) if (Math.random() < 1 / it.subs.length) ns.v = +(ns.v + G.SUBS[ns.k].base * RAR_K[r] * 0.6).toFixed(4); G.save(); return true; };
   G.changeSet = function (it, set) { if (!G.pay({ dust: 60 })) return false; it.set = set; G.save(); return true; };
-  G.RES.dust = { n: 'Poussière de Slip', ico: '✨', d: 'Obtenue en recyclant. Sert à reforger les stats secondaires, changer de set et éveiller.' };
+  G.RES.dust = { n: 'Poussière de Slip', ico: '<x-i class=ic-sparkle></x-i>', d: 'Obtenue en recyclant. Sert à reforger les stats secondaires, changer de set et éveiller.' };
   G.recycleValue = (it) => { const o = RORD.indexOf(G.itR(it)); return { ore: 60 * (o + 1) * (1 + (it.lv || 0) * 0.3), dust: 4 * Math.pow(2, o) + (it.lv || 0), poils: [2, 5, 12, 30, 70][o] }; };
   G.recycle = function (iids) {
     const tot = {};
@@ -121,7 +121,7 @@
   G.compareHTML = function (sid, iid) {
     const c = G.compareGear(sid, iid); if (!c) return '';
     const row = (n, a, b, pct) => { const d = b - a; const f = (v) => pct ? (v * 100).toFixed(1) + '%' : G.fmt(v); return `<div class="cmp-r"><span>${n}</span><b>${f(a)}</b><em>→</em><b>${f(b)}</b><i class="${d > 0.0001 ? 'up' : d < -0.0001 ? 'down' : ''}">${d > 0.0001 ? '▲' : d < -0.0001 ? '▼' : '='} ${pct ? (Math.abs(d) * 100).toFixed(1) + '%' : G.fmt(Math.abs(d))}</i></div>`; };
-    return `<div class="cmp"><div class="cmp-h">⚖️ Avec cet objet sur ${esc(G.formName(sid, G.S.coll[sid].stage))}</div>${row('❤️ PV', c.before.hp, c.after.hp)}${row('⚔️ ATK', c.before.atk, c.after.atk)}${row('🛡️ DÉF', c.before.def, c.after.def)}${row('💨 VIT', c.before.spd, c.after.spd)}${row('🎯 CRIT', c.before.crit, c.after.crit, true)}<div class="cmp-bp ${c.dBP >= 0 ? 'up' : 'down'}">PUISSANCE ${c.dBP >= 0 ? '+' : ''}${G.fmt(c.dBP)}</div></div>`;
+    return `<div class="cmp"><div class="cmp-h"><x-i class=ic-scales></x-i> Avec cet objet sur ${esc(G.formName(sid, G.S.coll[sid].stage))}</div>${row('<x-i class=ic-heart></x-i> PV', c.before.hp, c.after.hp)}${row('<x-i class=ic-sword></x-i> ATK', c.before.atk, c.after.atk)}${row('<x-i class=ic-shield></x-i> DÉF', c.before.def, c.after.def)}${row('<x-i class=ic-cloud></x-i> VIT', c.before.spd, c.after.spd)}${row('<x-i class=ic-target></x-i> CRIT', c.before.crit, c.after.crit, true)}<div class="cmp-bp ${c.dBP >= 0 ? 'up' : 'down'}">PUISSANCE ${c.dBP >= 0 ? '+' : ''}${G.fmt(c.dBP)}</div></div>`;
   };
   G.itemStatLines = function (it) {
     const I = G.ITEMS[it.id], k = G.itemK(it), lines = [];
@@ -135,20 +135,20 @@
 
   /* ================== SYNERGIES ÉTENDUES ================== */
   G.DUOS = [
-    { a: ['zboub', 'popaul'], n: 'Les Frères Burnes', ico: '👬', d: '+12% ATK et DÉF', m: { atk: 0.12, def: 0.12 } },
-    { a: ['kiki', 'vergette'], n: 'Clinique du Gland', ico: '🏥', d: 'Soins +30%', m: { heal: 0.3 } },
-    { a: ['glandalf', 'maitrezobi'], n: 'Conseil des Sages', ico: '🧙', d: '+20 de jauge de Raideur au départ', f: { startEnergy: 5 } },
-    { a: ['biroute', 'zizitop'], n: 'Blues des Caleçons', ico: '🎸', d: '+15% ATK, +10% VIT', m: { atk: 0.15, spd: 0.1 } },
-    { a: ['jeanmichel', 'zboub'], n: 'Garde Royale', ico: '⚜️', d: '+20% DÉF, bouclier 10% au départ', m: { def: 0.2 }, f: { startShield: 0.1 } },
-    { a: ['dardevil', 'lavazob'], n: 'Barbecue Infernal', ico: '🍖', d: '20% d\'Échauffement par coup', f: { burnOnHit: 0.2 } },
-    { a: ['paf', 'bigorneau'], n: 'Rapides et Furieux', ico: '🏎️', d: '+15% VIT, +20% de jauge au départ', m: { spd: 0.15 }, f: { first: 0.2 } },
-    { a: ['pinocchibre', 'zigoto'], n: 'Menteurs & Farceurs', ico: '🤥', d: '+12% esquive', f: { dodge: 0.12 } },
-    { a: ['phallussine', 'biroutelee'], n: 'Ombres du Kung-Zob', ico: '🥷', d: '+12% critique, +25% dégâts crit.', m: { crit: 0.12 }, f: { critDmg: 0.25 } },
-    { a: ['chibrator', 'teubinator'], n: 'Robots du Futur', ico: '🤖', d: '+15% PV, renvoie 10%', m: { hp: 0.15 }, f: { reflect: 0.1 } },
-    { a: ['bitezilla', 'chibrosaure'], n: 'Jurassique Zob', ico: '🦖', d: '+18% ATK', m: { atk: 0.18 } },
-    { a: ['zeus', 'phallusdivin'], n: 'L\'Olympe', ico: '⚡', d: '+10% stats, +10% dégâts', m: { hp: 0.1, atk: 0.1, def: 0.1 }, f: { dmgUp: 0.1 } },
-    { a: ['morpion', 'teub'], n: 'Colocs Douteux', ico: '🛋️', d: 'Immunisés à l\'Irritation, régén. 3%', f: { poisonImm: 1, regen: 0.03 } },
-    { a: ['quequette', 'kekette'], n: 'Sœurs Sorcières', ico: '🧹', d: '+15% ATK, -1 recharge', m: { atk: 0.15 }, f: { cdr: 1 } },
+    { a: ['zboub', 'popaul'], n: 'Les Frères Burnes', ico: '<x-i class=ic-people></x-i>', d: '+12% ATK et DÉF', m: { atk: 0.12, def: 0.12 } },
+    { a: ['kiki', 'vergette'], n: 'Clinique du Gland', ico: '<x-i class=ic-heal></x-i>', d: 'Soins +30%', m: { heal: 0.3 } },
+    { a: ['glandalf', 'maitrezobi'], n: 'Conseil des Sages', ico: '<x-i class=ic-orb></x-i>', d: '+20 de jauge de Raideur au départ', f: { startEnergy: 5 } },
+    { a: ['biroute', 'zizitop'], n: 'Blues des Caleçons', ico: '<x-i class=ic-music></x-i>', d: '+15% ATK, +10% VIT', m: { atk: 0.15, spd: 0.1 } },
+    { a: ['jeanmichel', 'zboub'], n: 'Garde Royale', ico: '<x-i class=ic-shield></x-i>', d: '+20% DÉF, bouclier 10% au départ', m: { def: 0.2 }, f: { startShield: 0.1 } },
+    { a: ['dardevil', 'lavazob'], n: 'Barbecue Infernal', ico: '<x-i class=ic-bowl></x-i>', d: '20% d\'Échauffement par coup', f: { burnOnHit: 0.2 } },
+    { a: ['paf', 'bigorneau'], n: 'Rapides et Furieux', ico: '<x-i class=ic-fast></x-i>', d: '+15% VIT, +20% de jauge au départ', m: { spd: 0.15 }, f: { first: 0.2 } },
+    { a: ['pinocchibre', 'zigoto'], n: 'Menteurs & Farceurs', ico: '<x-i class=ic-mask></x-i>', d: '+12% esquive', f: { dodge: 0.12 } },
+    { a: ['phallussine', 'biroutelee'], n: 'Ombres du Kung-Zob', ico: '<x-i class=ic-dagger></x-i>', d: '+12% critique, +25% dégâts crit.', m: { crit: 0.12 }, f: { critDmg: 0.25 } },
+    { a: ['chibrator', 'teubinator'], n: 'Robots du Futur', ico: '<x-i class=ic-gear></x-i>', d: '+15% PV, renvoie 10%', m: { hp: 0.15 }, f: { reflect: 0.1 } },
+    { a: ['bitezilla', 'chibrosaure'], n: 'Jurassique Zob', ico: '<x-i class=ic-paw></x-i>', d: '+18% ATK', m: { atk: 0.18 } },
+    { a: ['zeus', 'phallusdivin'], n: 'L\'Olympe', ico: '<x-i class=ic-bolt></x-i>', d: '+10% stats, +10% dégâts', m: { hp: 0.1, atk: 0.1, def: 0.1 }, f: { dmgUp: 0.1 } },
+    { a: ['morpion', 'teub'], n: 'Colocs Douteux', ico: '<x-i class=ic-home></x-i>', d: 'Immunisés au Poison, régén. 3%', f: { poisonImm: 1, regen: 0.03 } },
+    { a: ['quequette', 'kekette'], n: 'Sœurs Sorcières', ico: '<x-i class=ic-trash></x-i>', d: '+15% ATK, -1 recharge', m: { atk: 0.15 }, f: { cdr: 1 } },
   ];
   G.LEADER = {
     TANK: { n: 'Chef Gardien', d: 'Équipe : +10% DÉF et PV', m: { def: 0.1, hp: 0.1 } },
@@ -170,27 +170,27 @@
       out.push({ cat: 'Faction', ico: F.ico, n: `${F.n} (${fc[f]})`, d: Object.entries(m).map(([a, v]) => `+${Math.round(v * 100)}% ${G.statName(a)}`).join(', '), m });
     }
     for (const t in tc) if (tc[t] >= 3) out.push({ cat: 'Élément', ico: G.TYPES[t].ico, n: 'Monotype ' + G.TYPES[t].n + (tc[t] >= 4 ? ' ★' : ''), d: tc[t] >= 4 ? '+25% ATK' : '+15% ATK', m: { atk: tc[t] >= 4 ? 0.25 : 0.15 } });
-    if (Object.keys(tc).length >= 4) out.push({ cat: 'Élément', ico: '🌈', n: 'Arc-en-Zob', d: '4 éléments différents : +8% partout', m: { hp: 0.08, atk: 0.08, def: 0.08, spd: 0.04 } });
-    if (tc.CHAUD && tc.FROID) out.push({ cat: 'Élément', ico: '🌡️', n: 'Thermostat', d: 'Brûlant + Glacé : combos de statuts +25%', f: { comboBoost: 0.25 } });
-    if (tc.POILU && tc.GLUANT) out.push({ cat: 'Élément', ico: '🧽', n: 'Éponge Velue', d: 'Poilu + Gluant : +10% PV, immunité Irritation', m: { hp: 0.1 }, f: { poisonImm: 1 } });
-    if (sps.length >= 3 && Object.keys(cc).length === sps.length) out.push({ cat: 'Classe', ico: '⚖️', n: 'Équipe Équilibrée', d: '+7% PV, ATK, DÉF', m: { hp: 0.07, atk: 0.07, def: 0.07 } });
-    if (cc.TANK && cc.SOIGNEUR) out.push({ cat: 'Classe', ico: '🤝', n: 'Duo Couillu', d: 'Gardien + Soigneur : +10% DÉF', m: { def: 0.1 } });
-    if ((cc.ASSASSIN || 0) >= 2) out.push({ cat: 'Classe', ico: '🔪', n: 'Gang des Pointus', d: '2 Assassins : +10% critique', m: { crit: 0.1 } });
-    if (cc.BARDE && cc.BERSERKER) out.push({ cat: 'Classe', ico: '🤘', n: "Rock'n'Rage", d: 'Barde + Berserker : +8% ATK, +5% VIT', m: { atk: 0.08, spd: 0.05 } });
-    if ((cc.MAGE || 0) >= 2) out.push({ cat: 'Classe', ico: '🎩', n: 'Club des Capuches', d: '2 Mages : +12% ATK', m: { atk: 0.12 } });
-    if ((cc.SOIGNEUR || 0) >= 2) out.push({ cat: 'Classe', ico: '🏥', n: 'Clinique du Zob', d: '2 Soigneurs : +20% soins', m: { heal: 0.2 } });
+    if (Object.keys(tc).length >= 4) out.push({ cat: 'Élément', ico: '<x-i class=ic-sparkle></x-i>', n: 'Arc-en-Zob', d: '4 éléments différents : +8% partout', m: { hp: 0.08, atk: 0.08, def: 0.08, spd: 0.04 } });
+    if (tc.CHAUD && tc.FROID) out.push({ cat: 'Élément', ico: '<x-i class=ic-fire></x-i>', n: 'Thermostat', d: 'Feu + Eau : combos de statuts +25 %', f: { comboBoost: 0.25 } });
+    if (tc.POILU && tc.GLUANT) out.push({ cat: 'Élément', ico: '<x-i class=ic-drop></x-i>', n: 'Éponge Velue', d: 'Bois + Terre : +10% PV, immunité au Poison', m: { hp: 0.1 }, f: { poisonImm: 1 } });
+    if (sps.length >= 3 && Object.keys(cc).length === sps.length) out.push({ cat: 'Classe', ico: '<x-i class=ic-scales></x-i>', n: 'Équipe Équilibrée', d: '+7% PV, ATK, DÉF', m: { hp: 0.07, atk: 0.07, def: 0.07 } });
+    if (cc.TANK && cc.SOIGNEUR) out.push({ cat: 'Classe', ico: '<x-i class=ic-people></x-i>', n: 'Duo Couillu', d: 'Gardien + Soigneur : +10% DÉF', m: { def: 0.1 } });
+    if ((cc.ASSASSIN || 0) >= 2) out.push({ cat: 'Classe', ico: '<x-i class=ic-dagger></x-i>', n: 'Gang des Pointus', d: '2 Assassins : +10% critique', m: { crit: 0.1 } });
+    if (cc.BARDE && cc.BERSERKER) out.push({ cat: 'Classe', ico: '<x-i class=ic-music></x-i>', n: "Rock'n'Rage", d: 'Barde + Berserker : +8% ATK, +5% VIT', m: { atk: 0.08, spd: 0.05 } });
+    if ((cc.MAGE || 0) >= 2) out.push({ cat: 'Classe', ico: '<x-i class=ic-hat></x-i>', n: 'Club des Capuches', d: '2 Mages : +12% ATK', m: { atk: 0.12 } });
+    if ((cc.SOIGNEUR || 0) >= 2) out.push({ cat: 'Classe', ico: '<x-i class=ic-heal></x-i>', n: 'Clinique du Zob', d: '2 Soigneurs : +20% soins', m: { heal: 0.2 } });
     G.DUOS.forEach(D => { if (D.a.every(x => sids.includes(x))) out.push({ cat: 'Duo', ico: D.ico, n: D.n, d: D.d, m: D.m || {}, f: D.f }); });
-    const lead = G.SPECIES[sids[0]]; if (lead && G.LEADER[lead.c]) { const L = G.LEADER[lead.c]; out.push({ cat: 'Chef', ico: '👑', n: L.n + ' (' + lead.n + ')', d: L.d, m: L.m || {}, f: L.f }); }
+    const lead = G.SPECIES[sids[0]]; if (lead && G.LEADER[lead.c]) { const L = G.LEADER[lead.c]; out.push({ cat: 'Chef', ico: '<x-i class=ic-crown></x-i>', n: L.n + ' (' + lead.n + ')', d: L.d, m: L.m || {}, f: L.f }); }
     return out;
   };
 
   /* ================== COMBOS DE COMPÉTENCES ================== */
   G.SKILL_COMBOS = [
-    { n: 'Concert Destructeur', ico: '🎶', d: 'Hymne / Solo d\'un Barde, puis une attaque d\'un allié : dégâts x1.3', a: ['chant', 'solo', 'ult_BARDE'], ok: (sk) => !!sk.p, mul: 1.3 },
-    { n: 'Coup en Traître', ico: '🗡️', d: 'Provocation / Mur d\'un Gardien, puis un Assassin : +40% critique et x1.2', a: ['provoc', 'mur', 'ult_TANK'], ok: (sk, u) => u.cls === 'ASSASSIN' && !!sk.p, mul: 1.2, crit: 0.4 },
-    { n: 'Choc Thermique Total', ico: '🌡️', d: 'Douche Glaciale, puis une attaque Brûlante : x1.5', a: ['glace'], ok: (sk, u) => (sk.el || u.type) === 'CHAUD' && !!sk.p, mul: 1.5 },
-    { n: 'Adrénaline', ico: '💉', d: 'Un soin, puis un Berserker : x1.25 et 30% de vol de vie', a: ['soin', 'soinzone', 'purge', 'tisane', 'resu', 'ult_SOIGNEUR'], ok: (sk, u) => u.cls === 'BERSERKER' && !!sk.p, mul: 1.25, ls: 0.3 },
-    { n: 'Coup de Grâce', ico: '⚰️', d: 'Hypnose / Berceuse, puis Coup du Lapin / Kamikaze / Frappe de l\'Ombre : x1.6', a: ['hypnose', 'berceuse'], ok: (sk) => ['executer', 'kamikaze', 'ombre'].includes(sk.id), mul: 1.6 },
+    { n: 'Concert Destructeur', ico: '<x-i class=ic-music></x-i>', d: 'Hymne / Solo d\'un Barde, puis une attaque d\'un allié : dégâts x1.3', a: ['chant', 'solo', 'ult_BARDE'], ok: (sk) => !!sk.p, mul: 1.3 },
+    { n: 'Coup en Traître', ico: '<x-i class=ic-dagger></x-i>', d: 'Provocation / Mur d\'un Gardien, puis un Assassin : +40% critique et x1.2', a: ['provoc', 'mur', 'ult_TANK'], ok: (sk, u) => u.cls === 'ASSASSIN' && !!sk.p, mul: 1.2, crit: 0.4 },
+    { n: 'Choc Thermique Total', ico: '<x-i class=ic-fire></x-i>', d: 'Douche Glaciale, puis une attaque de Feu : x1,5', a: ['glace'], ok: (sk, u) => (sk.el || u.type) === 'CHAUD' && !!sk.p, mul: 1.5 },
+    { n: 'Adrénaline', ico: '<x-i class=ic-heal></x-i>', d: 'Un soin, puis un Berserker : x1.25 et 30% de vol de vie', a: ['soin', 'soinzone', 'purge', 'tisane', 'resu', 'ult_SOIGNEUR'], ok: (sk, u) => u.cls === 'BERSERKER' && !!sk.p, mul: 1.25, ls: 0.3 },
+    { n: 'Coup de Grâce', ico: '<x-i class=ic-skull></x-i>', d: 'Hypnose / Berceuse, puis Coup du Lapin / Kamikaze / Frappe de l\'Ombre : x1.6', a: ['hypnose', 'berceuse'], ok: (sk) => ['executer', 'kamikaze', 'ombre'].includes(sk.id), mul: 1.6 },
   ];
   G.skillCombo = function (last, sk, u) {
     if (!last) return null;
@@ -211,11 +211,11 @@
       lk: { h: 200, s: 15, l: 85, w: 1.3, eyes: 'star', mouth: 'grin', hat: 'none', wpn: 'shield', ex: ['aura', 'stars'], hair: 2, pat: 'stars' }, sk: ['claque', 'epines', 'boule'], intro: 'Miroir, mon beau miroir... qui est le plus beau ? MOI. Et tes attaques ? À TOI.' },
   ];
   Object.assign(G.ITEMS, {
-    armurezob:   { n: 'Armure Élémentaire', r: 'L', ico: '🦺', d: 'Absorbe un peu de tout.', m: { def: 0.25, hp: 0.15 }, ex: 1, slot: 'corps' },
-    gantstitan:  { n: 'Gants du Titan', r: 'L', ico: '🥊', d: 'Lourds. Très lourds.', m: { atk: 0.2 }, f: { stunOnHit: 0.1 }, ex: 1, slot: 'charme' },
-    encens:      { n: 'Encens du Gourou', r: 'L', ico: '🪔', d: 'Sent le patchouli et la victoire.', f: { regen: 0.04, startEnergy: 15 }, ex: 1, slot: 'cou' },
-    sablierrein: { n: 'Sablier de la Reine', r: 'L', ico: '⏳', d: 'Le temps, c\'est de la raideur.', m: { spd: 0.15 }, f: { first: 0.3 }, ex: 1, slot: 'charme' },
-    miroirpoche: { n: 'Miroir de Poche', r: 'L', ico: '🪞', d: 'Pour admirer son reflet entre deux coups.', f: { reflect: 0.2, dodge: 0.08 }, ex: 1, slot: 'cou' },
+    armurezob:   { n: 'Armure Élémentaire', r: 'L', ico: '<x-i class=ic-shield></x-i>', d: 'Absorbe un peu de tout.', m: { def: 0.25, hp: 0.15 }, ex: 1, slot: 'corps' },
+    gantstitan:  { n: 'Gants du Titan', r: 'L', ico: '<x-i class=ic-atkup></x-i>', d: 'Lourds. Très lourds.', m: { atk: 0.2 }, f: { stunOnHit: 0.1 }, ex: 1, slot: 'charme' },
+    encens:      { n: 'Encens du Gourou', r: 'L', ico: '<x-i class=ic-fire></x-i>', d: 'Sent le patchouli et la victoire.', f: { regen: 0.04, startEnergy: 15 }, ex: 1, slot: 'cou' },
+    sablierrein: { n: 'Sablier de la Reine', r: 'L', ico: '<x-i class=ic-hourglass></x-i>', d: 'Le temps, c\'est de la raideur.', m: { spd: 0.15 }, f: { first: 0.3 }, ex: 1, slot: 'charme' },
+    miroirpoche: { n: 'Miroir de Poche', r: 'L', ico: '<x-i class=ic-counter></x-i>', d: 'Pour admirer son reflet entre deux coups.', f: { reflect: 0.2, dodge: 0.08 }, ex: 1, slot: 'cou' },
   });
   NEW_DB.forEach(b => {
     G.DAILY_BOSSES.push(b);
@@ -224,10 +224,10 @@
   });
   const _mech = G.dailyMech;
   G.dailyMech = async function (u, api) {
-    if (u.mech === 'haste') { u.mturn = (u.mturn || 0) + 1; if (!u.st.gele && !u.st.mou) { u.gauge += 650; if (u.mturn === 1) api.log('⏩ <b>La Reine Pressée</b> rejoue sans cesse ! Rétrécis-la pour la ralentir !'); } else api.floatOn(u, '🥶 RALENTIE'); return; }
+    if (u.mech === 'haste') { u.mturn = (u.mturn || 0) + 1; if (!u.st.gele && !u.st.mou) { u.gauge += 650; if (u.mturn === 1) api.log('<x-i class=ic-fast></x-i> <b>La Reine Pressée</b> rejoue sans cesse ! Rétrécis-la pour la ralentir !'); } else api.floatOn(u, '<x-i class=ic-snow></x-i> RALENTIE'); return; }
     if (['resist', 'armor', 'antiheal', 'mirror'].includes(u.mech)) {
       u.mturn = (u.mturn || 0) + 1;
-      if (u.mturn === 1) api.log({ resist: '🛡️ Seuls les coups <b>super efficaces</b> passent son armure !', armor: '🪨 Applique-lui <b>Débandade</b> pour percer sa carapace !', antiheal: '🚫 Tes soins sont réduits de 70% !', mirror: '🪞 Ses reflets renvoient tes statuts négatifs !' }[u.mech]);
+      if (u.mturn === 1) api.log({ resist: '<x-i class=ic-shield></x-i> Seuls les coups <b>super efficaces</b> passent son armure !', armor: '<x-i class=ic-ore></x-i> Applique-lui <b>Débandade</b> pour percer sa carapace !', antiheal: '<x-i class=ic-no></x-i> Tes soins sont réduits de 70% !', mirror: '<x-i class=ic-counter></x-i> Ses reflets renvoient tes statuts négatifs !' }[u.mech]);
       if (u.mech === 'mirror') u.f.reflect = 0.2;
       return;
     }
@@ -245,18 +245,18 @@
   G.RARE_ROOMS = {
     library: async (nd) => {
       const run = G.RUN;
-      const i = await G.choose('📚 La Bibliothèque Interdite', `<div class="event"><div class="chest">📚</div><p class="ev-d">Des milliers de grimoires sur l'art du zob. Un vieux bibliothécaire chuchote : « Chut. Choisis UN livre. »</p></div>`, ['📗 « Réapprendre ses talents » (réinitialiser les talents d\'un zob, gratuit)', '📕 « Le Zob pour les Nuls » (+beaucoup d\'XP pour l\'équipe)', '📘 « Théorie des Synergies » (+6% stats à toute l\'équipe pour la run)']);
+      const i = await G.choose('<x-i class=ic-book></x-i> La Bibliothèque Interdite', `<div class="event"><div class="chest"><x-i class=ic-book></x-i></div><p class="ev-d">Des milliers de grimoires sur l'art du zob. Un vieux bibliothécaire chuchote : « Chut. Choisis UN livre. »</p></div>`, ['<x-i class=ic-book></x-i> « Réapprendre ses talents » (réinitialiser les talents d\'un zob, gratuit)', '<x-i class=ic-book></x-i> « Le Zob pour les Nuls » (+beaucoup d\'XP pour l\'équipe)', '<x-i class=ic-book></x-i> « Théorie des Synergies » (+6% stats à toute l\'équipe pour la run)']);
       if (i === 0) {
         const sid = await G.choose('Quel zob ?', `<div class="pgrid sm">${run.party.map(p => G.petCard(p.sid)).join('')}</div>`, [], (box, close) => G.$$('.pcard', box).forEach(c => c.onclick = () => close(c.dataset.sid)));
         if (sid && G.S.coll[sid]) { G.S.coll[sid].perks = []; G.S.coll[sid].reroll = (G.S.coll[sid].reroll || 0) + 1; await G.perkPrompt(sid); }
-      } else if (i === 1) { run.party.forEach(p => G.gainXp(p.sid, 150 + run.floor * 120)); G.toast('📕 Vous avez tout compris. Enfin, presque.'); for (const p of run.party) await G.perkPrompt(p.sid); }
-      else { run.party.forEach(p => { ['hp', 'atk', 'def'].forEach(k => { p.mods[k] = (p.mods[k] || 0) + 0.06; }); }); G.toast('📘 Synergie intellectuelle activée !'); }
+      } else if (i === 1) { run.party.forEach(p => G.gainXp(p.sid, 150 + run.floor * 120)); G.toast('<x-i class=ic-book></x-i> Vous avez tout compris. Enfin, presque.'); for (const p of run.party) await G.perkPrompt(p.sid); }
+      else { run.party.forEach(p => { ['hp', 'atk', 'def'].forEach(k => { p.mods[k] = (p.mods[k] || 0) + 0.06; }); }); G.toast('<x-i class=ic-book></x-i> Synergie intellectuelle activée !'); }
     },
     tavern: async (nd) => {
       const run = G.RUN; const biome = run.floor - 1;
       const pool = G.SPECIES_LIST.filter(s => !s.secret && (s.b.includes(biome) || G.RARITY[s.r].ord >= 2));
       const pick = G.shuffle(pool).slice(0, 3);
-      const i = await G.choose('🍺 Le Bar des Zobs', `<div class="event"><p class="ev-d">Trois zobs accoudés au comptoir te regardent. « Tu payes ta tournée et l'un de nous te suit. » (🪙 40)</p><div class="starter-pick">${pick.map(s => `<div class="stp">${G.speciesSVG(s.id, 0)}<b style="color:${G.RARITY[s.r].col}">${esc(s.n)}</b><small>${G.RARITY[s.r].n}</small></div>`).join('')}</div></div>`, pick.map(s => s.n).concat(['Partir sans payer']));
+      const i = await G.choose('<x-i class=ic-mug></x-i> Le Bar des Zobs', `<div class="event"><p class="ev-d">Trois zobs accoudés au comptoir te regardent. « Tu payes ta tournée et l'un de nous te suit. » (<x-i class=ic-coin></x-i> 40)</p><div class="starter-pick">${pick.map(s => `<div class="stp">${G.speciesSVG(s.id, 0)}<b style="color:${G.RARITY[s.r].col}">${esc(s.n)}</b><small>${G.RARITY[s.r].n}</small></div>`).join('')}</div></div>`, pick.map(s => s.n).concat(['Partir sans payer']));
       if (i >= 0 && i < 3) {
         if (run.gold < 40) { G.toast('Pas assez d\'or pour la tournée !'); return; }
         run.gold -= 40; const r = G.addCreature(pick[i].id, { lvl: Math.max(1, G.enemyLevel(run, 2) - 1) }); if (r.isNew) G.addToParty(pick[i].id); G.stat('recruits');
@@ -267,25 +267,25 @@
       const run = G.RUN;
       let msg = 'Un puits qui brille. Une pancarte : « Jette une pièce. Fais un vœu. Pas de remboursement. »';
       for (let n = 0; n < 3; n++) {
-        const i = await G.choose('⛲ Le Puits aux Souhaits', `<div class="event"><div class="chest">⛲</div><p class="ev-res">${msg}</p><div class="pill gold big">🪙 ${run.gold}</div></div>`, [run.gold >= 30 ? '🪙 Jeter 30 pièces' : '—', 'Partir']);
+        const i = await G.choose('<x-i class=ic-drop></x-i> Le Puits aux Souhaits', `<div class="event"><div class="chest"><x-i class=ic-drop></x-i></div><p class="ev-res">${msg}</p><div class="pill gold big"><x-i class=ic-coin></x-i> ${run.gold}</div></div>`, [run.gold >= 30 ? '<x-i class=ic-coin></x-i> Jeter 30 pièces' : '—', 'Partir']);
         if (i !== 0 || run.gold < 30) break;
         run.gold -= 30; const r = Math.random();
-        if (r < 0.1) { const it = G.randomItemOfRarity('L'); G.giveItem(it); msg = `✨ JACKPOT ! Un objet légendaire remonte du puits : ${G.ITEMS[it].ico} <b>${G.ITEMS[it].n}</b> !`; G.sfx('rare'); G.fx.confetti(90); }
+        if (r < 0.1) { const it = G.randomItemOfRarity('L'); G.giveItem(it); msg = `<x-i class=ic-sparkle></x-i> JACKPOT ! Un objet légendaire remonte du puits : ${G.ITEMS[it].ico} <b>${G.ITEMS[it].n}</b> !`; G.sfx('rare'); G.fx.confetti(90); }
         else if (r < 0.35) { const k = G.pick(Object.keys(G.RELICS).filter(x => !run.relics.includes(x))); if (k) run.relics.push(k); msg = `Une relique flotte à la surface : ${k ? G.RELICS[k].ico + ' <b>' + G.RELICS[k].n + '</b>' : 'rien'} !`; G.sfx('coin'); }
-        else if (r < 0.6) { G.addRes({ dust: 30, cristal: 1 }); msg = 'Le puits recrache ✨ 30 Poussières de Slip et 💠 1 Cristal. Pas mal !'; }
+        else if (r < 0.6) { G.addRes({ dust: 30, cristal: 1 }); msg = 'Le puits recrache <x-i class=ic-sparkle></x-i> 30 Poussières de Slip et <x-i class=ic-crystal></x-i> 1 Cristal. Pas mal !'; }
         else msg = G.pick(['Plouf. Rien.', 'Une grenouille te regarde avec pitié.', 'Le puits rote. C\'est tout.']);
       }
     },
     cursed: async (nd) => {
       const run = G.RUN;
-      const i = await G.choose('💀 Le Trésor Maudit', `<div class="event"><div class="chest wobble">🧰</div><p class="ev-d">Un coffre couvert de toiles d'araignée. Une voix d'outre-tombe : « Prends l'or... et la MALÉDICTION qui va avec. »</p></div>`, ['💰 Prendre le trésor (+or, objet épique+, mais -10% PV max pour la run)', '🚶 Laisser le trésor']);
+      const i = await G.choose('<x-i class=ic-skull></x-i> Le Trésor Maudit', `<div class="event"><div class="chest wobble"><x-i class=ic-chest></x-i></div><p class="ev-d">Un coffre couvert de toiles d'araignée. Une voix d'outre-tombe : « Prends l'or... et la MALÉDICTION qui va avec. »</p></div>`, ['<x-i class=ic-moneybag></x-i> Prendre le trésor (+or, objet épique+, mais -10% PV max pour la run)', '<x-i class=ic-person></x-i> Laisser le trésor']);
       if (i !== 0) return;
       const g = G.gainGold(120 + run.floor * 30); const it = G.rollItem(1.2); G.giveItem(it);
       run.party.forEach(p => { p.mods.hp = (p.mods.hp || 0) - 0.1; });
-      G.sfx('rare'); await G.alert('💀 Trésor pris !', `<p class="center big">🪙 +${g}</p>${G.itemRow(it)}<p class="center muted">La malédiction s'abat : -10% PV max pour toute l'équipe.</p>`);
+      G.sfx('rare'); await G.alert('<x-i class=ic-skull></x-i> Trésor pris !', `<p class="center big"><x-i class=ic-coin></x-i> +${g}</p>${G.itemRow(it)}<p class="center muted">La malédiction s'abat : -10% PV max pour toute l'équipe.</p>`);
     },
   };
-  Object.assign(G.NODE, { library: { ico: '📚', n: 'Bibliothèque' }, tavern: { ico: '🍺', n: 'Bar des Zobs' }, well: { ico: '⛲', n: 'Puits' }, cursed: { ico: '💀', n: 'Trésor Maudit' } });
+  Object.assign(G.NODE, { library: { ico: '<x-i class=ic-book></x-i>', n: 'Bibliothèque' }, tavern: { ico: '<x-i class=ic-mug></x-i>', n: 'Bar des Zobs' }, well: { ico: '<x-i class=ic-drop></x-i>', n: 'Puits' }, cursed: { ico: '<x-i class=ic-skull></x-i>', n: 'Trésor Maudit' } });
 
   /* ================== ÉVÉNEMENTS À EMBRANCHEMENTS ================== */
   const R = () => G.RUN;
@@ -295,43 +295,43 @@
   G.EVENTS.push(
     { t: 'Le Labyrinthe des Slips', sp: 'speleo', d: "Trois couloirs tapissés de slips. Une flèche indique « SORTIE », une autre « TRÉSOR », la dernière « NE PAS ENTRER ».",
       o: [
-        { l: '🚪 Sortie', f: () => { healAll(0.2); return 'Tu sors tranquillement. Un peu de repos (+20% PV).'; } },
-        { l: '💰 Trésor', f: () => ({ text: 'Le couloir se divise encore ! Un coffre en or... et un coffre en bois.', next: { t: 'Deux coffres', sp: 'mandrin', d: 'Lequel ouvrir ?', o: [
-          { l: '🥇 Coffre en or', f: () => { if (Math.random() < 0.5) { const g = G.gainGold(150); return `Rempli d'or ! +${g} 🪙`; } hurtAll(0.2); return 'C\'était un Mimic miniature ! Il mord tout le monde (-20% PV).'; } },
-          { l: '🪵 Coffre en bois', f: () => { const it = G.rollItem(0.8); G.giveItem(it); return `Modeste mais honnête : ${G.ITEMS[it].ico} <b>${G.ITEMS[it].n}</b>.`; } },
+        { l: '<x-i class=ic-door></x-i> Sortie', f: () => { healAll(0.2); return 'Tu sors tranquillement. Un peu de repos (+20% PV).'; } },
+        { l: '<x-i class=ic-moneybag></x-i> Trésor', f: () => ({ text: 'Le couloir se divise encore ! Un coffre en or... et un coffre en bois.', next: { t: 'Deux coffres', sp: 'mandrin', d: 'Lequel ouvrir ?', o: [
+          { l: '<x-i class=ic-star></x-i> Coffre en or', f: () => { if (Math.random() < 0.5) { const g = G.gainGold(150); return `Rempli d'or ! +${g} <x-i class=ic-coin></x-i>`; } hurtAll(0.2); return 'C\'était un Mimic miniature ! Il mord tout le monde (-20% PV).'; } },
+          { l: '<x-i class=ic-leaf></x-i> Coffre en bois', f: () => { const it = G.rollItem(0.8); G.giveItem(it); return `Modeste mais honnête : ${G.ITEMS[it].ico} <b>${G.ITEMS[it].n}</b>.`; } },
         ] } }) },
-        { l: '⛔ Ne pas entrer', f: () => ({ text: 'Évidemment, tu entres. Une créature dort au fond...', next: { t: 'La Chose Endormie', sp: 'teub', d: 'C\'est La Teub, géante, qui ronfle sur une pile de cristaux.', o: [
-          { l: '🤫 Voler des cristaux', f: () => { if (Math.random() < 0.6) { G.addRes({ cristal: 3 }); return 'Tu repars avec 💠 3 Cristaux. Elle n\'a rien vu.'; } hurtAll(0.3); return 'Elle se réveille. Elle s\'assoit sur toi. -30% PV.'; } },
-          { l: '🛏️ Faire la sieste avec elle', f: () => { healAll(1); return 'Meilleure sieste de ta vie. Équipe soignée à 100%.'; } },
+        { l: '<x-i class=ic-no></x-i> Ne pas entrer', f: () => ({ text: 'Évidemment, tu entres. Une créature dort au fond...', next: { t: 'La Chose Endormie', sp: 'teub', d: 'C\'est La Teub, géante, qui ronfle sur une pile de cristaux.', o: [
+          { l: '<x-i class=ic-mask></x-i> Voler des cristaux', f: () => { if (Math.random() < 0.6) { G.addRes({ cristal: 3 }); return 'Tu repars avec <x-i class=ic-crystal></x-i> 3 Cristaux. Elle n\'a rien vu.'; } hurtAll(0.3); return 'Elle se réveille. Elle s\'assoit sur toi. -30% PV.'; } },
+          { l: '<x-i class=ic-home></x-i> Faire la sieste avec elle', f: () => { healAll(1); return 'Meilleure sieste de ta vie. Équipe soignée à 100%.'; } },
         ] } }) },
       ] },
     { t: 'Le Procès du Siècle', sp: 'prepuce', d: "Tu es accusé d'avoir « marché sur le slip du Juge ». Le tribunal des zobs est réuni.",
       o: [
-        { l: '🙇 Plaider coupable', f: () => { R().gold = Math.max(0, R().gold - 30); return 'Amende de 30 🪙. Le juge te pardonne en reniflant.'; } },
-        { l: '🎤 Se défendre soi-même', f: () => ({ text: 'Tu te lèves. Silence dans la salle. Quelle stratégie ?', next: { t: 'Plaidoirie', sp: 'tetedenoeud', d: 'Le jury attend.', o: [
-          { l: '😭 Pleurer', f: () => { if (Math.random() < 0.5) { mod('crit', 0.05); return 'Le jury fond en larmes. Acquitté ! Ta confiance monte (+5% critique).'; } R().gold = Math.max(0, R().gold - 60); return 'Personne n\'y croit. Amende doublée : -60 🪙.'; } },
-          { l: '🤡 Faire une blague', f: () => { const g = G.gainGold(80); return `Le juge rit tellement qu\'il t'offre ${g} 🪙 de dédommagement.`; } },
-          { l: '🧾 Accuser le juge', f: () => ({ text: 'Retournement de situation !', next: { t: 'Le juge vacille', sp: 'zboub', d: 'Le juge transpire. Il propose un marché.', o: [
-            { l: '🤝 Accepter le marché', f: () => { const k = G.pick(Object.keys(G.RELICS).filter(x => !R().relics.includes(x))); if (k) R().relics.push(k); return `Il te donne en douce ${k ? G.RELICS[k].ico + ' <b>' + G.RELICS[k].n + '</b>' : 'rien'}. Affaire classée.`; } },
-            { l: '⚖️ Exiger la justice', f: () => { mod('atk', 0.06); mod('def', 0.06); return 'Le juge est destitué. Ton équipe se sent invincible (+6% ATK et DÉF).'; } },
+        { l: '<x-i class=ic-person></x-i> Plaider coupable', f: () => { R().gold = Math.max(0, R().gold - 30); return 'Amende de 30 <x-i class=ic-coin></x-i>. Le juge te pardonne en reniflant.'; } },
+        { l: '<x-i class=ic-music></x-i> Se défendre soi-même', f: () => ({ text: 'Tu te lèves. Silence dans la salle. Quelle stratégie ?', next: { t: 'Plaidoirie', sp: 'tetedenoeud', d: 'Le jury attend.', o: [
+          { l: '<x-i class=ic-mask></x-i> Pleurer', f: () => { if (Math.random() < 0.5) { mod('crit', 0.05); return 'Le jury fond en larmes. Acquitté ! Ta confiance monte (+5% critique).'; } R().gold = Math.max(0, R().gold - 60); return 'Personne n\'y croit. Amende doublée : -60 <x-i class=ic-coin></x-i>.'; } },
+          { l: '<x-i class=ic-mask></x-i> Faire une blague', f: () => { const g = G.gainGold(80); return `Le juge rit tellement qu\'il t'offre ${g} <x-i class=ic-coin></x-i> de dédommagement.`; } },
+          { l: '<x-i class=ic-scroll></x-i> Accuser le juge', f: () => ({ text: 'Retournement de situation !', next: { t: 'Le juge vacille', sp: 'zboub', d: 'Le juge transpire. Il propose un marché.', o: [
+            { l: '<x-i class=ic-people></x-i> Accepter le marché', f: () => { const k = G.pick(Object.keys(G.RELICS).filter(x => !R().relics.includes(x))); if (k) R().relics.push(k); return `Il te donne en douce ${k ? G.RELICS[k].ico + ' <b>' + G.RELICS[k].n + '</b>' : 'rien'}. Affaire classée.`; } },
+            { l: '<x-i class=ic-scales></x-i> Exiger la justice', f: () => { mod('atk', 0.06); mod('def', 0.06); return 'Le juge est destitué. Ton équipe se sent invincible (+6% ATK et DÉF).'; } },
           ] } }) },
         ] } }) },
       ] },
     { t: 'L\'Expérience du Savant Fou', sp: 'chibrator', d: "« BIP. Volontaire pour une expérience scientifique ? 3 fioles : rouge, bleue, verte. BIP. »",
       o: [
-        { l: '🔴 Rouge', f: () => { mod('atk', 0.12); mod('hp', -0.06); return 'Tes muscles gonflent (+12% ATK) mais tu fondes un peu (-6% PV max).'; } },
-        { l: '🔵 Bleue', f: () => { mod('def', 0.12); mod('spd', -0.05); return 'Ta peau durcit (+12% DÉF). Tu bouges comme un frigo (-5% VIT).'; } },
-        { l: '🟢 Verte', f: () => ({ text: 'Tu te sens bizarre... Une deuxième fiole apparaît, violette et fumante.', next: { t: 'La fiole violette', sp: 'chibrator', d: '« BIP. Combinaison expérimentale. 50% de génie, 50% de catastrophe. »', o: [
-          { l: '🧪 La boire aussi', f: () => { if (Math.random() < 0.5) { mod('atk', 0.15); mod('def', 0.15); mod('spd', 0.08); return '🧬 MUTATION RÉUSSIE ! +15% ATK/DÉF, +8% VIT !'; } hurtAll(0.4); return '💥 BOUM. -40% PV pour tout le monde. Le savant prend des notes.'; } },
-          { l: '🚫 Refuser poliment', f: () => { healAll(0.25); return 'La fiole verte seule était un tonique. +25% PV.'; } },
+        { l: '<x-i class=ic-dotr></x-i> Rouge', f: () => { mod('atk', 0.12); mod('hp', -0.06); return 'Tes muscles gonflent (+12% ATK) mais tu fondes un peu (-6% PV max).'; } },
+        { l: '<x-i class=ic-dotb></x-i> Bleue', f: () => { mod('def', 0.12); mod('spd', -0.05); return 'Ta peau durcit (+12% DÉF). Tu bouges comme un frigo (-5% VIT).'; } },
+        { l: '<x-i class=ic-dotg></x-i> Verte', f: () => ({ text: 'Tu te sens bizarre... Une deuxième fiole apparaît, violette et fumante.', next: { t: 'La fiole violette', sp: 'chibrator', d: '« BIP. Combinaison expérimentale. 50% de génie, 50% de catastrophe. »', o: [
+          { l: '<x-i class=ic-flask></x-i> La boire aussi', f: () => { if (Math.random() < 0.5) { mod('atk', 0.15); mod('def', 0.15); mod('spd', 0.08); return '<x-i class=ic-flask></x-i> MUTATION RÉUSSIE ! +15% ATK/DÉF, +8% VIT !'; } hurtAll(0.4); return '<x-i class=ic-burst></x-i> BOUM. -40% PV pour tout le monde. Le savant prend des notes.'; } },
+          { l: '<x-i class=ic-no></x-i> Refuser poliment', f: () => { healAll(0.25); return 'La fiole verte seule était un tonique. +25% PV.'; } },
         ] } }) },
       ] },
     { t: 'Le Dragon de Poussière', sp: 'chibrosaure', d: "Un énorme tas de poussière bouge. C'est un dragon. Un dragon fait de poussière. Il éternue.",
       o: [
-        { l: '🧹 Le balayer', f: () => { G.addRes({ dust: 40 }); return 'Tu récupères ✨ 40 Poussières de Slip. Le dragon disparaît, vexé.'; } },
-        { l: '🗣️ Lui parler', f: () => ({ text: '« Atchoum. Personne ne me parle jamais. Tu veux... un trésor ou un conseil ? »', next: { t: 'Le Dragon de Poussière', sp: 'chibrosaure', d: 'Il attend ta réponse en reniflant.', o: [
-          { l: '💎 Un trésor', f: () => { G.S.gems += 30; return 'Il te crache 💎 30 gemmes poussiéreuses. Merci ?'; } },
-          { l: '🧠 Un conseil', f: () => { R().party.forEach(p => G.gainXp(p.sid, 200)); return '« Range ta chambre. » Profond. Toute l\'équipe gagne beaucoup d\'XP.'; } },
+        { l: '<x-i class=ic-trash></x-i> Le balayer', f: () => { G.addRes({ dust: 40 }); return 'Tu récupères <x-i class=ic-sparkle></x-i> 40 Poussières de Slip. Le dragon disparaît, vexé.'; } },
+        { l: '<x-i class=ic-person></x-i> Lui parler', f: () => ({ text: '« Atchoum. Personne ne me parle jamais. Tu veux... un trésor ou un conseil ? »', next: { t: 'Le Dragon de Poussière', sp: 'chibrosaure', d: 'Il attend ta réponse en reniflant.', o: [
+          { l: '<x-i class=ic-gem></x-i> Un trésor', f: () => { G.S.gems += 30; return 'Il te crache <x-i class=ic-gem></x-i> 30 gemmes poussiéreuses. Merci ?'; } },
+          { l: '<x-i class=ic-mask></x-i> Un conseil', f: () => { R().party.forEach(p => G.gainXp(p.sid, 200)); return '« Range ta chambre. » Profond. Toute l\'équipe gagne beaucoup d\'XP.'; } },
         ] } }) },
       ] },
   );
@@ -342,12 +342,12 @@
     G.stat('events'); run.stats.events++;
     while (ev && depth < 5) {
       const opts = ev.o.filter(o => !o.req || o.req());
-      const i = await G.choose('❓ ' + ev.t, `<div class="event"><div class="ev-spr">${G.speciesSVG(ev.sp, 0)}</div><p class="ev-d">${ev.d}</p>${depth ? '<p class="muted center small">↳ Suite de l\'événement</p>' : ''}</div>`, opts.map(o => o.l));
+      const i = await G.choose('<x-i class=ic-question></x-i> ' + ev.t, `<div class="event"><div class="ev-spr">${G.speciesSVG(ev.sp, 0)}</div><p class="ev-d">${ev.d}</p>${depth ? '<p class="muted center small">↳ Suite de l\'événement</p>' : ''}</div>`, opts.map(o => o.l));
       let res = await (opts[i] || opts[0]).f();
       const next = res && typeof res === 'object' ? res.next : null;
       const txt = res && typeof res === 'object' ? res.text : res;
       G.sfx('coin');
-      await G.choose('❓ ' + ev.t, `<div class="event"><div class="ev-spr">${G.speciesSVG(ev.sp, 0)}</div><p class="ev-res">${txt}</p></div>`, [next ? 'Continuer ➜' : 'Continuer']);
+      await G.choose('<x-i class=ic-question></x-i> ' + ev.t, `<div class="event"><div class="ev-spr">${G.speciesSVG(ev.sp, 0)}</div><p class="ev-res">${txt}</p></div>`, [next ? 'Continuer ➜' : 'Continuer']);
       ev = next; depth++;
     }
     for (const p of run.party) await G.perkPrompt(p.sid);

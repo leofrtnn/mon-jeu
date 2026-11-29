@@ -15,7 +15,7 @@
 | 9 | Une boucle de combat pouvait continuer si son écran disparaissait | Faible | Arrêt propre |
 | 10 | Un combat annexe qui se terminait pouvait écraser une partie en cours | Faible | Restauration conditionnelle |
 
-Vérifiés et sans bug : timers hors ligne (coffre plafonné à 24 h, horloge reculée → 0, fermé avant 30 min, production exacte sur 24 h), taux des œufs (100 %), 100 récompenses de battle pass, calendrier 30 jours, migration idempotente, interactions évolution / ascension / entraînement / équipement (stade VIII bloqué sans ascension, niveau max 80 à ★5, plafonds d'entraînement, un objet par emplacement).
+Vérifiés et sans bug : timers hors ligne (coffre plafonné à 24 h, horloge reculée → 0, fermé avant 30 min, production exacte sur 24 h), taux des œufs (100 %), 100 récompenses de battle pass, calendrier 30 jours, migration idempotente, interactions évolution / ascension / entraînement / équipement (stade VIII bloqué sans ascension, niveau max 80 à 5, plafonds d'entraînement, un objet par emplacement).
 
 ## 2. Nouveautés v4
 
@@ -29,13 +29,13 @@ Vérifiés et sans bug : timers hors ligne (coffre plafonné à 24 h, horloge re
 
 | Suite | Résultat |
 |---|---|
-| `tests/audit.js` — invariants v1-v3 | ✅ 36 / 36 |
-| `tests/audit_v4.js` — systèmes v4, dont 12 boss du jour en combat réel | ✅ 30 / 30 |
-| Nouvelle partie complète (titre → tuto → QG → expédition → combat → récompenses) | ✅ 0 erreur |
-| Migration d'une sauvegarde v2 + écrans v3 (accueil, coffre, créature, évolution, ascension) | ✅ 0 erreur |
-| Équipe, boss du jour, boss mensuel, donjons, BP, quêtes, missions, tracks, classement, dex, paramètres, boutique, œufs, sac | ✅ 0 erreur |
-| Salles de donjon v2 (casino, autel, forge, arène, trésor, secret) | ✅ 0 erreur |
-| Interface v4 (fiche objet, reforge, comparaison, éveil, sélecteur, recyclage, synergies, donjon d'équipement, 4 salles rares, embranchements) | ✅ 0 erreur |
+| `tests/audit.js` — invariants v1-v3 | 36 / 36 |
+| `tests/audit_v4.js` — systèmes v4, dont 12 boss du jour en combat réel | 30 / 30 |
+| Nouvelle partie complète (titre → tuto → QG → expédition → combat → récompenses) | 0 erreur |
+| Migration d'une sauvegarde v2 + écrans v3 (accueil, coffre, créature, évolution, ascension) | 0 erreur |
+| Équipe, boss du jour, boss mensuel, donjons, BP, quêtes, missions, tracks, classement, dex, paramètres, boutique, œufs, sac | 0 erreur |
+| Salles de donjon v2 (casino, autel, forge, arène, trésor, secret) | 0 erreur |
+| Interface v4 (fiche objet, reforge, comparaison, éveil, sélecteur, recyclage, synergies, donjon d'équipement, 4 salles rares, embranchements) | 0 erreur |
 | Difficulté du boss du jour (9 combats, équipe niv. 15) | Normal 70-89 %, Difficile 33-41 %, Cauchemar 13-24 % |
 | Simulation économique 56 jours | voir §4 |
 
@@ -43,15 +43,15 @@ Note : le test « armure du Titan » a d'abord échoué. C'est ce qui a révél�
 
 ## 4. Simulation économique (56 jours, avant le dernier recalibrage du boss du jour)
 
-- **Avant correctifs** : équipe au maximum (niv 80, stade VIII, ★5) en 14 jours, 19 M de Jus et 2,4 M de Minerai inutilisés, battle pass bouclé en 7 jours.
-- **Après, joueur assidu** : niv 39 (J7), 50 (J14), 62 (J28), 75 (J56) ; ascension ★4,75 et stade VII en moyenne à J56. Jus et Minerai entièrement dépensés, battle pass complété vers J28.
-- **Après, joueur occasionnel** : niv 64 et ★4 à J56, aucun blocage dur.
+- **Avant correctifs** : équipe au maximum (niv 80, stade VIII, 5) en 14 jours, 19 M de Jus et 2,4 M de Minerai inutilisés, battle pass bouclé en 7 jours.
+- **Après, joueur assidu** : niv 39 (J7), 50 (J14), 62 (J28), 75 (J56) ; ascension 4,75 et stade VII en moyenne à J56. Jus et Minerai entièrement dépensés, battle pass complété vers J28.
+- **Après, joueur occasionnel** : niv 64 et 4 à J56, aucun blocage dur.
 - **Glands Mystiques** : environ 1 tous les 9-12 jours, donc une forme secrète accessible vers 1 mois.
 
 ## 5. Problèmes restants / limites connues
 
 1. La simulation économique **modélise** les revenus des expéditions (étage estimé selon le niveau) au lieu de jouer les combats : c'est une estimation.
-2. Le joueur simulé ne dépense pas ses gemmes : environ 19 000 💎 s'accumulent en 8 semaines. Elles servent en jeu (œufs, pass Élite, boutique), mais il faudra peut-être un puits de gemmes supplémentaire.
+2. Le joueur simulé ne dépense pas ses gemmes : environ 19 000 s'accumulent en 8 semaines. Elles servent en jeu (œufs, pass Élite, boutique), mais il faudra peut-être un puits de gemmes supplémentaire.
 3. Cristaux et Éclats restent excédentaires pour 4 créatures. Ils servent à faire progresser le reste de la collection et à l'éveil d'objets, mais un convertisseur pourrait être utile.
 4. Le dernier recalibrage du boss du jour (PV ×0,8) n'a pas été repassé dans la simulation de 56 jours.
 5. Performances : le cache SVG accélère la génération ×20, mais l'essentiel du temps d'affichage (75 ms pour l'écran Zobs, 153 ms pour l'écran Équipe en headless) vient de la mise en page. Non mesuré sur un vrai téléphone.

@@ -1,0 +1,106 @@
+/* ===== SLIPLAND V5 : rôles, avantages élémentaires, Gouffre, événements ===== */
+.role-tag { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 900; color: #fff; background: rgba(0,0,0,.35); }
+.role-tag.r-tank { background: #2f5fc4; } .role-tag.r-atk { background: #c8452a; } .role-tag.r-sup { background: #23964d; }
+.p3-role { margin: 4px 14px 0; font-size: 12px; color: #d9d2f5; text-align: center; }
+.p3k.locked { opacity: .55; filter: grayscale(.6); }
+.p3k-lock { display: block; margin-top: 3px; font-size: 11px; font-weight: 900; color: #ffd36e; }
+.u-role { position: absolute; top: 2px; left: 2px; z-index: 3; font-size: 15px; filter: drop-shadow(0 1px 0 rgba(0,0,0,.5)); }
+/* adversaires dans la sélection d'équipe */
+.tm-foes { align-items: center; }
+.tmf-row { display: flex; gap: 2px; justify-content: flex-end; flex: 1; min-width: 0; overflow: hidden; }
+.tmf-row .tmf-spr { position: relative; width: 48px; height: 56px; flex: none; }
+.tmf-row .tmf-spr svg { width: 100%; height: 100%; }
+.tmf-row .tmf-lv { position: absolute; top: -4px; left: 0; font-size: 9px; padding: 1px 4px; white-space: nowrap; }
+.tmf-tank { position: absolute; bottom: 0; right: 0; font-size: 13px; }
+.mu-strip { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: -4px 12px 6px; font-size: 12px; font-weight: 800; }
+.mu-strip span { padding: 3px 8px; border-radius: 999px; background: rgba(0,0,0,.35); color: #fff; }
+.mu-strip .mu-g { color: #8dffad; } .mu-strip .mu-b { color: #ff9aa6; } .mu-strip .mu-t { color: #bcd2ff; }
+/* tableau des avantages */
+.mu-modal { max-height: 86vh; overflow-y: auto; }
+.cy-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin: 6px 0 4px; }
+.cy { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; } .cy x-i { width: 20px; height: 20px; }
+.cy-a { opacity: .6; font-style: normal; font-weight: 900; }
+.mu-leg { font-size: 12px; text-align: center; margin: 6px 4px; color: inherit; }
+.mu { padding: 1px 5px; border-radius: 6px; background: rgba(0,0,0,.25); font-size: 11px; }
+.mu.up { background: #23964d; color: #fff; } .mu.down { background: #c8333f; color: #fff; }
+.mu-wrap { overflow-x: auto; max-width: 100%; }
+.mu-tab { border-collapse: collapse; margin: 0 auto; }
+.mu-tab th, .mu-tab td { padding: 3px; text-align: center; vertical-align: middle; }
+.mu-tab td + td, .mu-tab th + th { border-left: 1px solid rgba(255,255,255,.12); }
+.mu-spr { width: 38px; height: 44px; margin: 0 auto; } .mu-spr svg { width: 100%; height: 100%; }
+.mu-a, .mu-d { display: flex; align-items: center; gap: 2px; justify-content: center; margin: 1px 0; }
+/* Le Gouffre */
+.gouf3 .v3scroll { padding-top: 6px; }
+.gf-top { display: flex; gap: 8px; margin: 0 12px 10px; }
+.gf-top div { flex: 1; background: rgba(15,8,40,.65); border-radius: 14px; padding: 8px 4px; text-align: center; border: 2px solid rgba(255,255,255,.12); }
+.gf-top small { display: block; font-size: 10px; font-weight: 900; color: #b9addb; letter-spacing: .04em; }
+.gf-top b { font-family: var(--font-t); font-size: 24px; color: #fff; }
+.gf-ladder { display: flex; gap: 6px; overflow-x: auto; padding: 4px 12px 10px; scrollbar-width: none; }
+.gl { flex: none; width: 48px; text-align: center; padding: 6px 0; border-radius: 12px; background: rgba(15,8,40,.6); border: 2px solid rgba(255,255,255,.1); }
+.gl span x-i { width: 22px; height: 22px; } .gl b { display: block; font-size: 12px; color: #fff; }
+.gl.done { opacity: .55; } .gl.cur { border-color: #ffc93c; background: rgba(255,201,60,.22); transform: scale(1.08); }
+.gl.k-boss, .gl.k-major { border-color: #ff4d5e; }
+.gf-card { margin: 0 12px 10px; padding: 12px; border-radius: 18px; background: rgba(15,8,40,.72); border: 2px solid rgba(255,255,255,.14); color: #fff; }
+.gf-kind { font-family: var(--font-t); font-size: 17px; text-align: center; margin-bottom: 6px; }
+.gf-kind.k-boss, .gf-kind.k-major { color: #ff8a95; } .gf-kind.k-elite { color: #ffd36e; }
+.gf-theme { font-size: 13px; text-align: center; margin: 4px 0 8px; }
+.gf-theme span { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center; margin-right: 5px; vertical-align: middle; }
+.gf-foes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.gf-foe { width: 66px; text-align: center; } .gf-foe.boss { width: 92px; }
+.gf-fs { height: 70px; } .gf-foe.boss .gf-fs { height: 96px; } .gf-fs svg { width: 100%; height: 100%; }
+.gf-foe small { font-size: 10px; font-weight: 800; white-space: nowrap; }
+.gf-sec { margin: 12px 14px 6px; font-family: var(--font-t); font-size: 14px; color: #ffd36e; letter-spacing: .05em; }
+.gf-card .gf-sec { margin: 10px 0 6px; }
+.gf-ms { display: flex; flex-direction: column; gap: 6px; margin: 0 12px; }
+.gfm { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 14px; background: rgba(15,8,40,.6); color: #fff; flex-wrap: wrap; }
+.gfm > b { min-width: 86px; } .gfm .rw-mats { flex: 1; min-width: 0; justify-content: flex-start; margin: 0; }
+.gfm.ok { border: 2px solid #ffc93c; }
+.gf-btns { position: absolute; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 96px; padding: 0 12px; z-index: 5; }
+.gf-btns .v3btn { flex: 1; }
+/* Événement */
+.ev5-head { margin: 4px 12px 10px; padding: 14px; border-radius: 18px; background: linear-gradient(135deg, var(--c), #2a1454 80%); color: #fff; text-align: center; border: 2px solid rgba(255,255,255,.2); }
+.ev5-head small { font-weight: 900; font-size: 11px; } .ev5-head h2 { font-family: var(--font-t); margin: 4px 0; font-size: 22px; } .ev5-head p { font-size: 13px; margin: 0; }
+.ev5-row { display: flex; gap: 8px; margin: 0 12px 10px; }
+.ev5-box { flex: 1; text-align: center; background: rgba(15,8,40,.65); border-radius: 14px; padding: 8px 2px; color: #fff; }
+.ev5-box small { display: block; font-size: 10px; font-weight: 900; color: #b9addb; } .ev5-box b { font-family: var(--font-t); font-size: 20px; }
+.ev5-boss, .ev5-excl { display: flex; gap: 10px; align-items: center; margin: 0 12px 6px; padding: 10px; border-radius: 16px; background: rgba(15,8,40,.65); color: #fff; }
+.ev5-bs, .ev5-xs { width: 90px; height: 100px; flex: none; } .ev5-bs svg, .ev5-xs svg { width: 100%; height: 100%; }
+.ev5-boss small, .ev5-excl small { display: block; font-size: 12px; font-weight: 800; }
+.ev5-shop { display: flex; flex-direction: column; gap: 6px; margin: 0 12px; }
+.ev5-it { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-radius: 14px; background: rgba(15,8,40,.6); color: #fff; }
+.ev5-it > b { flex: 1; min-width: 120px; } .ev5-it .rw-mats { margin: 0; } .ev5-it.done { opacity: .55; }
+.v3btn.grey { background: #6b6588; }
+.h3-side .hs { margin-bottom: 0; }
+.gf-btns > .v3btn:only-child { flex: 0 1 auto; width: calc(50% - 50px); }
+/* Écran Équipe : le bouton Vider restait sous les emplacements sur téléphone */
+.tm-top { z-index: 3; padding-bottom: 16px; }
+.tm-clear { top: auto; bottom: -4px; right: 12px; z-index: 4; padding: 4px 8px; border-radius: 999px; background: rgba(0,0,0,.25); font-size: 13px; }
+/* Écran Équipe : les cartes se chevauchaient quand la grille défilait (hauteur de rangée écrasée) */
+.tm-sheet { container-type: inline-size; }
+.tm-grid { grid-auto-rows: max(96px, calc((100cqw - 36px) / 5 * 1.27)); }
+.tm-grid > .tmc { aspect-ratio: auto; height: 100%; }
+@media (max-width: 380px) { .tm-grid { grid-auto-rows: max(96px, calc((100cqw - 30px) / 4 * 1.27)); } }
+.tm-warn { pointer-events: none; font-size: 14px; padding: 7px 16px; bottom: calc(96px + env(safe-area-inset-bottom)); }
+.tm-grid { grid-auto-rows: max(104px, calc((100cqw - 36px) / 5 * 1.34)); }
+.tm-foes { width: 94%; min-height: 72px; padding-left: 16px; }
+.tm-foes > div:first-child { flex: none; }
+.tmf-row .tmf-spr { width: 44px; height: 54px; margin-left: 0; }
+.tms { max-height: 26vh; }
+/* Accueil : colonnes de raccourcis compactes pour ne plus passer sous la rangée des boss */
+.hs-ico { font-size: 32px; }
+.h3-side { gap: 4px; }
+.h3-side.r { top: 150px; }
+@media (max-height: 760px) {
+  .h3-zone h1 { font-size: clamp(22px, 7.4vw, 30px); }
+  .h3-side.l { top: 212px; } .h3-side.r { top: 136px; }
+  .hs-ico { font-size: 26px; } .hs b { font-size: 9px; } .hs { width: 64px; }
+}
+@media (max-height: 800px) {
+  .h3-side { display: grid; grid-template-columns: repeat(2, 46px); gap: 4px 2px; }
+  .h3-side.l { top: 214px; left: 4px; } .h3-side.r { top: 156px; right: 4px; }
+  .h3-side .hs { width: 46px; }
+  .h3-side .hs-ico { font-size: 24px; }
+  .h3-side .hs b { font-size: 7.5px; line-height: 1.1; }
+  .h3-side .hs .bang { transform: scale(.7); top: -6px; right: -4px; }
+}
+.b-cls { display: block; font-size: 12px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

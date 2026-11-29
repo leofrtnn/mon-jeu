@@ -357,11 +357,11 @@
     if (ce && opt.plain !== true) {
       if (stage === ce.stage) {
         const ev = opt.evo || ce.evo || 1;
-        lk.scale = (lk.scale || 1) * (1 + 0.02 * (ev - 1));
+        lk.scale = (lk.scale || 1) * (1 + 0.035 * (ev - 1));
         lk.ex = (lk.ex || []).slice();
-        if (ev >= 7 && !lk.ex.includes('aura')) lk.ex.push('aura');
-        if (ev >= 8 && !lk.ex.includes('stars')) lk.ex.push('stars');
-        if (ev >= 5 && !lk.acc) lk.acc = 'medal';
+        if (ev >= 4 && !lk.ex.includes('aura')) lk.ex.push('aura');
+        if (ev >= 5 && !lk.ex.includes('stars')) lk.ex.push('stars');
+        if (ev >= 2 && !lk.acc) lk.acc = 'medal';
         if (ce.sf && G.SECRET_FORMS[sid] && opt.sf !== false) Object.assign(lk, G.SECRET_FORMS[sid].lk);
       }
       if (opt.asc === undefined) opt = Object.assign({}, opt, { asc: ce.asc || 0 });

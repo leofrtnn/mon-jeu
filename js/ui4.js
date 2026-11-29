@@ -9,7 +9,7 @@
   G.itemCard = function (it, opt = {}) {
     const I = G.ITEMS[it.id], own = G.itemOwner(it.iid), r = G.itR(it), S = it.set && G.SETS[it.set];
     return `<div class="icard r-${r} ${opt.sel ? 'picked' : ''}" data-iid="${it.iid}"><div class="ic-lv">Niv${(it.lv || 0) + 1}</div><div class="ic-ico">${I.ico}</div>
-      ${S ? `<div class="ic-set" style="--c:${S.col}" title="${esc(S.n)}">${S.ico}</div>` : ''}${it.leg ? '<div class="ic-leg">★</div>' : ''}${it.lock ? '<div class="ic-lock">🔒</div>' : ''}
+      ${S ? `<div class="ic-set" style="--c:${S.col}" title="${esc(S.n)}">${S.ico}</div>` : ''}${it.leg ? '<div class="ic-leg">★</div>' : ''}${it.lock ? '<div class="ic-lock"><x-i class=ic-lock></x-i></div>' : ''}
       ${opt.delta !== undefined ? `<div class="ic-delta ${opt.delta >= 0 ? 'up' : 'down'}">${opt.delta >= 0 ? '▲' : '▼'}${G.fmtK(Math.abs(opt.delta))}</div>` : ''}
       <div class="ic-bot"><i>${G.SLOTS[I.slot].ico}</i>${it.asc ? G.ascStars(it.asc, 'sm') : ''}</div>
       ${own ? `<div class="ic-own">${G.speciesSVG(own, G.S.coll[own].stage, { plain: true })}</div>` : ''}</div>`;
@@ -23,34 +23,34 @@
     const dups = G.S.inv.filter(x => x.id === it.id && x.iid !== iid && !G.itemOwner(x.iid) && !x.lock);
     const ctx = sidCtx || own;
     const ac = G.awakenCost(it);
-    const el = G.page('item3', `<div class="v3head"><h1>INFO OBJET</h1><button class="v3corner r" id="iiLock"><span>${it.lock ? '🔒' : '🔓'}</span><b>${it.lock ? 'VERROUILLÉ' : 'VERROU'}</b></button></div><div class="v3pills c">${G.pills(['ore', 'dust', 'gems'])}</div>
+    const el = G.page('item3', `<div class="v3head"><h1>INFO OBJET</h1><button class="v3corner r" id="iiLock"><span>${it.lock ? '<x-i class=ic-lock></x-i>' : '<x-i class=ic-unlock></x-i>'}</span><b>${it.lock ? 'VERROUILLÉ' : 'VERROU'}</b></button></div><div class="v3pills c">${G.pills(['ore', 'dust', 'gems'])}</div>
       <div class="v3scroll">
       <div class="ii-card"><div class="ii-band r-${r}">${R.n.toUpperCase()} · ${G.SLOTS[I.slot].n.toUpperCase()}${r !== I.r ? ' · ÉVEILLÉ' : ''}</div>
         <div class="ii-top">${G.itemCard(it).replace('class="icard', 'class="icard big')}<div><h2>${esc(I.n.toUpperCase())}</h2><p>${esc(I.d)}</p></div></div>
         <div class="ii-stats">${G.itemStatLines(it)}<p class="muted small">Niveau ${lv + 1}/${maxLv + 1} · Ascension ${it.asc || 0}/3 · Sous-stats améliorées tous les 5 niveaux</p></div>
         <div class="ii-btns">
           <button class="v3btn orange" id="iiAsc" ${(it.asc || 0) >= 3 ? 'disabled' : ''}>✦ ASCENSION<em class="badge">${Math.min(dups.length, 1)}/1</em></button>
-          <button class="v3btn teal" id="iiLvl" ${lv >= maxLv ? 'disabled' : ''}>⚡ NIVEAU +1<em class="badge ${G.res('ore') < cost ? 'warn' : ''}">${lv >= maxLv ? 'MAX' : '🪨 ' + G.fmtK(G.res('ore')) + '/' + G.fmtK(cost)}</em></button>
+          <button class="v3btn teal" id="iiLvl" ${lv >= maxLv ? 'disabled' : ''}><x-i class=ic-bolt></x-i> NIVEAU +1<em class="badge ${G.res('ore') < cost ? 'warn' : ''}">${lv >= maxLv ? 'MAX' : '<x-i class=ic-ore></x-i> ' + G.fmtK(G.res('ore')) + '/' + G.fmtK(cost)}</em></button>
         </div>
         <div class="ii-btns">
-          <button class="v3btn gold" id="iiAwk" ${G.canAwaken(it) ? '' : 'disabled'}>🌟 ÉVEIL<small>${r === 'M' ? 'Rareté max' : (lv < 9 ? 'Niveau 10 requis' : `🪨${G.fmtK(ac.ore)} 💠${ac.cristal} ✨${ac.dust}`)}</small></button>
-          <button class="v3btn blue" id="iiForge">🔨 REFORGER<small>✨ ${G.reforgeCost(it).dust} / stat</small></button>
+          <button class="v3btn gold" id="iiAwk" ${G.canAwaken(it) ? '' : 'disabled'}><x-i class=ic-star></x-i> ÉVEIL<small>${r === 'M' ? 'Rareté max' : (lv < 9 ? 'Niveau 10 requis' : `<x-i class=ic-ore></x-i>${G.fmtK(ac.ore)} <x-i class=ic-crystal></x-i>${ac.cristal} <x-i class=ic-sparkle></x-i>${ac.dust}`)}</small></button>
+          <button class="v3btn blue" id="iiForge"><x-i class=ic-hammer></x-i> REFORGER<small><x-i class=ic-sparkle></x-i> ${G.reforgeCost(it).dust} / stat</small></button>
         </div>
         <div class="ii-btns">
-          <button class="v3btn blue" id="iiEq">${own ? '🔁 Changer de porteur' : '🧩 Équiper'}</button>
-          ${own ? '<button class="v3btn dark" id="iiUn">Retirer</button>' : `<button class="v3btn dark" id="iiRec" ${it.lock ? 'disabled' : ''}>♻️ Recycler</button>`}
+          <button class="v3btn blue" id="iiEq">${own ? '<x-i class=ic-counter></x-i> Changer de porteur' : '<x-i class=ic-puzzle></x-i> Équiper'}</button>
+          ${own ? '<button class="v3btn dark" id="iiUn">Retirer</button>' : `<button class="v3btn dark" id="iiRec" ${it.lock ? 'disabled' : ''}><x-i class=ic-recycle></x-i> Recycler</button>`}
         </div>
-        <div class="ii-btns one"><button class="v3btn dark" id="iiCmp">⚖️ Comparer avec un autre objet</button></div>
+        <div class="ii-btns one"><button class="v3btn dark" id="iiCmp"><x-i class=ic-scales></x-i> Comparer avec un autre objet</button></div>
       </div>
       ${ctx ? `<div class="ii-cmpbox">${G.compareHTML(ctx, iid)}</div>` : ''}
-      <p class="ii-src">${G.ITEM_SRC[it.id] ? '🎯 OBTENU SUR : ' + esc(G.ITEM_SRC[it.id].toUpperCase()) : I.ex ? '🎯 OBJET EXCLUSIF DE BOSS' : '🎯 COFFRES, DONJONS, BOSS ET BOUTIQUES'}</p>
+      <p class="ii-src">${G.ITEM_SRC[it.id] ? '<x-i class=ic-target></x-i> OBTENU SUR : ' + esc(G.ITEM_SRC[it.id].toUpperCase()) : I.ex ? '<x-i class=ic-target></x-i> OBJET EXCLUSIF DE BOSS' : '<x-i class=ic-target></x-i> COFFRES, DONJONS, BOSS ET BOUTIQUES'}</p>
       <div style="height:110px"></div></div>${G.closeBtn()}`, null);
     const again = () => G.itemInfo(iid, backFn, sidCtx);
     G.$('[data-close]', el).onclick = () => { G.sfx('click'); (backFn || G.bagGrid)(); };
     G.$('#iiLock', el).onclick = () => { it.lock = !it.lock; G.save(); G.sfx('click'); again(); };
     G.$('#iiLvl', el).onclick = () => {
       if (lv >= maxLv) return;
-      if (!G.pay({ ore: cost })) { G.toast('Pas assez de 🪨 Minerai !'); G.sfx('miss'); return; }
+      if (!G.pay({ ore: cost })) { G.toast('Pas assez de <x-i class=ic-ore></x-i> Minerai !'); G.sfx('miss'); return; }
       it.lv = lv + 1; const ups = G.applySubUps(it); G.stat('forges'); G.save(); G.sfx('level');
       G.fx.burst(innerWidth / 2, innerHeight * 0.35, { color: ['#7dffe0', '#fff'], n: 26, shape: 'star' });
       if (ups.length) G.toast(`◆ Sous-stat améliorée : ${ups.map(k => G.SUBS[k].n).join(', ')} !`, 'gold');
@@ -65,16 +65,16 @@
     G.$('#iiAwk', el).onclick = async () => {
       if (!G.canAwaken(it)) return;
       const nr = ['C', 'R', 'E', 'L', 'M'][['C', 'R', 'E', 'L', 'M'].indexOf(r) + 1];
-      const i = await G.choose('🌟 Éveil d\'objet', `<p class="center">Faire passer <b>${esc(I.n)}</b> de <b style="color:${R.col}">${R.n}</b> à <b style="color:${G.RARITY[nr].col}">${G.RARITY[nr].n}</b> ?</p><p class="center">Stats principales augmentées, ${it.subs.length < 4 ? '+1 sous-stat' : 'sous-stats +20%'}${(nr === 'L' || nr === 'M') && !it.leg ? ', + effet légendaire !' : ''}.</p><div class="rw-mats">${G.rewardChips(ac)}</div>`, ['🌟 Éveiller', 'Annuler']);
+      const i = await G.choose('<x-i class=ic-star></x-i> Éveil d\'objet', `<p class="center">Faire passer <b>${esc(I.n)}</b> de <b style="color:${R.col}">${R.n}</b> à <b style="color:${G.RARITY[nr].col}">${G.RARITY[nr].n}</b> ?</p><p class="center">Stats principales augmentées, ${it.subs.length < 4 ? '+1 sous-stat' : 'sous-stats +20%'}${(nr === 'L' || nr === 'M') && !it.leg ? ', + effet légendaire !' : ''}.</p><div class="rw-mats">${G.rewardChips(ac)}</div>`, ['<x-i class=ic-star></x-i> Éveiller', 'Annuler']);
       if (i !== 0) return;
       if (!G.awaken(it)) { G.toast('Ressources insuffisantes.'); G.sfx('miss'); return; }
       G.sfx('rare'); G.flash(G.RARITY[nr].col); G.fx.confetti(90); again();
     };
     G.$('#iiForge', el).onclick = () => {
-      G.choose('🔨 Reforger', `<p class="center muted">Relance UNE sous-stat (✨ ${G.reforgeCost(it).dust}) ou change le set de l'objet (✨ 60). Tu as ✨ ${G.res('dust')}.</p><div class="forge-subs">${it.subs.map((s, i) => `<button class="fsub" data-i="${i}">◆ ${G.SUBS[s.k].n} +${(s.v * 100).toFixed(1)}% <em>🎲</em></button>`).join('')}</div>
+      G.choose('<x-i class=ic-hammer></x-i> Reforger', `<p class="center muted">Relance UNE sous-stat (<x-i class=ic-sparkle></x-i> ${G.reforgeCost(it).dust}) ou change le set de l'objet (<x-i class=ic-sparkle></x-i> 60). Tu as <x-i class=ic-sparkle></x-i> ${G.res('dust')}.</p><div class="forge-subs">${it.subs.map((s, i) => `<button class="fsub" data-i="${i}">◆ ${G.SUBS[s.k].n} +${(s.v * 100).toFixed(1)}% <em><x-i class=ic-dice></x-i></em></button>`).join('')}</div>
         <div class="set-pick sm">${Object.entries(G.SETS).filter(([k, S]) => !S.boss && k !== it.set).map(([k, S]) => `<button class="setc" data-set="${k}" style="--c:${S.col}"><i>${S.ico}</i><b>${S.n}</b></button>`).join('')}</div>`, ['Fermer'], (box, close) => {
-        G.$$('.fsub', box).forEach(b => b.onclick = () => { if (!G.reforgeSub(it, +b.dataset.i)) { G.toast('Pas assez de ✨ Poussière de Slip (recycle des objets !)'); return; } G.sfx('magic'); close(); again(); });
-        G.$$('[data-set]', box).forEach(b => b.onclick = () => { if (G.ITEMS[it.id].ex) { G.toast('Les objets de boss restent dans le set Trophée.'); return; } if (!G.changeSet(it, b.dataset.set)) { G.toast('Il faut ✨ 60 Poussières de Slip.'); return; } G.sfx('magic'); close(); again(); });
+        G.$$('.fsub', box).forEach(b => b.onclick = () => { if (!G.reforgeSub(it, +b.dataset.i)) { G.toast('Pas assez de <x-i class=ic-sparkle></x-i> Poussière de Slip (recycle des objets !)'); return; } G.sfx('magic'); close(); again(); });
+        G.$$('[data-set]', box).forEach(b => b.onclick = () => { if (G.ITEMS[it.id].ex) { G.toast('Les objets de boss restent dans le set Trophée.'); return; } if (!G.changeSet(it, b.dataset.set)) { G.toast('Il faut <x-i class=ic-sparkle></x-i> 60 Poussières de Slip.'); return; } G.sfx('magic'); close(); again(); });
       });
     };
     G.$('#iiEq', el).onclick = () => {
@@ -85,21 +85,21 @@
     const un = G.$('#iiUn', el); if (un) un.onclick = () => { G.unequip(own, I.slot); G.sfx('click'); again(); };
     const rc = G.$('#iiRec', el); if (rc) rc.onclick = async () => {
       const v = G.recycleValue(it);
-      const i = await G.choose('♻️ Recycler ?', `<p class="center">Recycler <b>${esc(I.n)}</b> contre :</p><div class="rw-mats">${G.rewardChips(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Math.round(x)])))}</div>`, ['Recycler', 'Annuler']);
+      const i = await G.choose('<x-i class=ic-recycle></x-i> Recycler ?', `<p class="center">Recycler <b>${esc(I.n)}</b> contre :</p><div class="rw-mats">${G.rewardChips(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Math.round(x)])))}</div>`, ['Recycler', 'Annuler']);
       if (i !== 0) return;
       G.recycle([iid]); G.sfx('coin'); (backFn || G.bagGrid)();
     };
     G.$('#iiCmp', el).onclick = () => {
       const others = G.S.inv.filter(x => x.iid !== iid && G.ITEMS[x.id].slot === I.slot);
       if (!others.length) { G.toast('Aucun autre objet de cet emplacement.'); return; }
-      G.choose('⚖️ Comparer avec...', `<div class="igrid sm">${others.map(x => G.itemCard(x)).join('')}</div>`, ['Annuler'], (box, close) => {
+      G.choose('<x-i class=ic-scales></x-i> Comparer avec...', `<div class="igrid sm">${others.map(x => G.itemCard(x)).join('')}</div>`, ['Annuler'], (box, close) => {
         G.$$('.icard', box).forEach(c => c.onclick = () => { close(); compareTwo(it, G.S.inv.find(x => x.iid === +c.dataset.iid), ctx); });
       });
     };
   };
   function compareTwo(a, b, sid) {
     const col = (it) => `<div class="cmp2-c">${G.itemCard(it)}<b>${esc(G.ITEMS[it.id].n)}</b>${G.itemStatLines(it)}${sid ? `<p class="cmp2-bp">Puissance sur ${esc(G.formName(sid, G.S.coll[sid].stage))} : <b>${G.fmt(G.power(G.compareGear(sid, it.iid).after))}</b></p>` : ''}</div>`;
-    G.alert('⚖️ Comparaison', `<div class="cmp2">${col(a)}${col(b)}</div>`);
+    G.alert('<x-i class=ic-scales></x-i> Comparaison', `<div class="cmp2">${col(a)}${col(b)}</div>`);
   }
 
   /* ---------- sélecteur d'équipement avec écart de puissance ---------- */
@@ -116,9 +116,9 @@
     _bag();
     const head = G.$('.bag3 .v3pills');
     if (!head) return;
-    head.insertAdjacentHTML('afterend', `<div class="bag-tools"><button class="v3btn dark" id="bRec">♻️ Recycler en masse</button><button class="v3btn dark" id="bSets">🧩 Sets</button></div>`);
+    head.insertAdjacentHTML('afterend', `<div class="bag-tools"><button class="v3btn dark" id="bRec"><x-i class=ic-recycle></x-i> Recycler en masse</button><button class="v3btn dark" id="bSets"><x-i class=ic-puzzle></x-i> Sets</button></div>`);
     G.$('#bRec').onclick = bulkRecycle;
-    G.$('#bSets').onclick = () => G.alert('🧩 Sets d\'équipement', Object.values(G.SETS).map(S => `<div class="setrow" style="--c:${S.col}"><b>${S.ico} ${S.n}</b><span>2 pièces : ${S.d2}</span><span>4 pièces : ${S.d4}</span></div>`).join('') + '<p class="muted small center">Le Donjon d\'Équipement (Entraînement → ÉQUIP.) permet de cibler un set.</p>');
+    G.$('#bSets').onclick = () => G.alert('<x-i class=ic-puzzle></x-i> Sets d\'équipement', Object.values(G.SETS).map(S => `<div class="setrow" style="--c:${S.col}"><b>${S.ico} ${S.n}</b><span>2 pièces : ${S.d2}</span><span>4 pièces : ${S.d4}</span></div>`).join('') + '<p class="muted small center">Le Donjon d\'Équipement (Entraînement → ÉQUIP.) permet de cibler un set.</p>');
   };
   function bulkRecycle() {
     let rar = { C: true, R: false, E: false };
@@ -131,9 +131,9 @@
       G.$$('[data-r]', box).forEach(b => b.onclick = () => { rar[b.dataset.r] = !rar[b.dataset.r]; draw(box); });
       box._pick = pick;
     };
-    G.choose('♻️ Recyclage en masse', '', ['Recycler', 'Annuler'], (box) => { draw(box); G._recBox = box; }).then(i => {
+    G.choose('<x-i class=ic-recycle></x-i> Recyclage en masse', '', ['Recycler', 'Annuler'], (box) => { draw(box); G._recBox = box; }).then(i => {
       if (i !== 0) return; const box = G._recBox; if (!box._pick.length) return;
-      const tot = G.recycle(box._pick.map(it => it.iid)); G.sfx('coin'); G.toast('♻️ ' + G.rewardChips(tot)); G.bagGrid();
+      const tot = G.recycle(box._pick.map(it => it.iid)); G.sfx('coin'); G.toast('<x-i class=ic-recycle></x-i> ' + G.rewardChips(tot)); G.bagGrid();
     });
   }
 
@@ -142,13 +142,13 @@
     const syn = G.synergies(sel || []);
     const cats = ['Chef', 'Duo', 'Faction', 'Élément', 'Classe'];
     G.choose('⁂ Synergies de l\'équipe', `${syn.length ? cats.map(c => { const l = syn.filter(s => s.cat === c); return l.length ? `<div class="syn-cat">${c}</div>${l.map(s => `<div class="syn-l"><i>${s.ico}</i><div><b>${esc(s.n)}</b><small>${esc(s.d)}</small></div></div>`).join('')}` : ''; }).join('') : '<p class="muted center">Aucune synergie active.</p>'}
-      <p class="muted small center">👑 Le premier zob de l'équipe est le CHEF : il donne un passif d'équipe selon sa classe.</p>`, ['📖 Toutes les synergies & combos', 'Fermer']).then(i => { if (i === 0) G.synergyGuide(); });
+      <p class="muted small center"><x-i class=ic-crown></x-i> Le premier zob de l'équipe est le CHEF : il donne un passif d'équipe selon sa classe.</p>`, ['<x-i class=ic-book></x-i> Toutes les synergies & combos', 'Fermer']).then(i => { if (i === 0) G.synergyGuide(); });
   };
   G.synergyGuide = function () {
-    G.alert('📖 Synergies & combos', `<div class="syn-cat">Duos d'espèces</div>${G.DUOS.map(D => `<div class="syn-l"><i>${D.ico}</i><div><b>${esc(D.n)}</b><small>${D.a.map(x => esc(G.SPECIES[x].n)).join(' + ')} — ${esc(D.d)}</small></div></div>`).join('')}
+    G.alert('<x-i class=ic-book></x-i> Synergies & combos', `<div class="syn-cat">Duos d'espèces</div>${G.DUOS.map(D => `<div class="syn-l"><i>${D.ico}</i><div><b>${esc(D.n)}</b><small>${D.a.map(x => esc(G.SPECIES[x].n)).join(' + ')} — ${esc(D.d)}</small></div></div>`).join('')}
       <div class="syn-cat">Chefs d'équipe</div>${Object.entries(G.LEADER).map(([c, L]) => `<div class="syn-l"><i>${G.CLASSES[c].ico}</i><div><b>${L.n}</b><small>${L.d}</small></div></div>`).join('')}
       <div class="syn-cat">Combos de compétences</div>${G.SKILL_COMBOS.map(c => `<div class="syn-l"><i>${c.ico}</i><div><b>${c.n}</b><small>${c.d}</small></div></div>`).join('')}
-      <div class="syn-cat">Éléments</div><div class="syn-l"><i>🌈</i><div><b>Arc-en-Zob</b><small>4 éléments différents : +8% partout</small></div></div><div class="syn-l"><i>🌡️</i><div><b>Thermostat</b><small>Brûlant + Glacé : combos de statuts +25%</small></div></div><div class="syn-l"><i>🧽</i><div><b>Éponge Velue</b><small>Poilu + Gluant : +10% PV, immunité Irritation</small></div></div><div class="syn-l"><i>🔥</i><div><b>Monotype</b><small>3 du même élément : +15% ATK, 4 : +25%</small></div></div>
+      <div class="syn-cat">Éléments</div><div class="syn-l"><i><x-i class=ic-sparkle></x-i></i><div><b>Arc-en-Zob</b><small>4 éléments différents : +8% partout</small></div></div><div class="syn-l"><i><x-i class=ic-fire></x-i></i><div><b>Thermostat</b><small>Brûlant + Glacé : combos de statuts +25%</small></div></div><div class="syn-l"><i><x-i class=ic-drop></x-i></i><div><b>Éponge Velue</b><small>Poilu + Gluant : +10% PV, immunité Irritation</small></div></div><div class="syn-l"><i><x-i class=ic-fire></x-i></i><div><b>Monotype</b><small>3 du même élément : +15% ATK, 4 : +25%</small></div></div>
       <div class="syn-cat">Factions</div><p class="small">2 membres : x0.5 · 3 membres : x1.2 · 4 membres : x2 du bonus de faction.</p>`);
   };
 

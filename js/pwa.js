@@ -13,7 +13,7 @@
   }
   // Android / Chrome : invite d'installation
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; G.canInstall = true; });
-  window.addEventListener('appinstalled', () => { deferred = null; G.canInstall = false; G.toast && G.toast('📲 Slipland est installé sur ton écran d\'accueil !', 'gold'); });
+  window.addEventListener('appinstalled', () => { deferred = null; G.canInstall = false; G.toast && G.toast('<x-i class=ic-screen></x-i> Slipland est installé sur ton écran d\'accueil !', 'gold'); });
 
   // Stockage persistant : demande au navigateur de ne jamais effacer la sauvegarde
   G.persistStorage = async function () {
@@ -48,11 +48,11 @@
 
   // Bouton « Installer l'application »
   G.installApp = async function () {
-    if (isStandalone()) { G.toast('✅ Slipland est déjà installé !'); return; }
-    if (deferred) { deferred.prompt(); const c = await deferred.userChoice; deferred = null; if (c.outcome === 'accepted') G.toast('📲 Installation en cours !', 'gold'); return; }
+    if (isStandalone()) { G.toast('<x-i class=ic-check></x-i> Slipland est déjà installé !'); return; }
+    if (deferred) { deferred.prompt(); const c = await deferred.userChoice; deferred = null; if (c.outcome === 'accepted') G.toast('<x-i class=ic-screen></x-i> Installation en cours !', 'gold'); return; }
     const ios = isIOS();
-    G.alert('📲 Installer Slipland', ios
-      ? `<div class="inst"><p><b>Sur iPhone / iPad (Safari) :</b></p><ol><li>Touche le bouton <b>Partager</b> <span class="ib">⬆️</span> en bas de Safari</li><li>Choisis <b>« Sur l'écran d'accueil »</b> <span class="ib">➕</span></li><li>Touche <b>Ajouter</b></li></ol><p class="muted small">L'icône Slipland apparaît sur ton écran d'accueil et le jeu s'ouvre en plein écran.</p></div>`
+    G.alert('<x-i class=ic-screen></x-i> Installer Slipland', ios
+      ? `<div class="inst"><p><b>Sur iPhone / iPad (Safari) :</b></p><ol><li>Touche le bouton <b>Partager</b> <span class="ib"><x-i class=ic-arrowup></x-i></span> en bas de Safari</li><li>Choisis <b>« Sur l'écran d'accueil »</b> <span class="ib"><x-i class=ic-plus></x-i></span></li><li>Touche <b>Ajouter</b></li></ol><p class="muted small">L'icône Slipland apparaît sur ton écran d'accueil et le jeu s'ouvre en plein écran.</p></div>`
       : `<div class="inst"><p><b>Sur Android (Chrome) :</b></p><ol><li>Touche le menu <b>⋮</b> en haut à droite</li><li>Choisis <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b></li></ol><p class="muted small">Si l'option n'apparaît pas, ouvre le lien dans Chrome (pas dans une autre app).</p></div>`);
   };
   G.isStandalone = isStandalone;
