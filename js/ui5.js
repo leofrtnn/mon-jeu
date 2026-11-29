@@ -48,8 +48,8 @@
           <div class="gf-kind k-${kind}">${G.icon(KIND[kind].ico)} ${KIND[kind].n.toUpperCase()} — NIVEAU ${n}</div>
           <p class="gf-theme"><span style="background:${T.col}">${T.ico}</span>Élément dominant : <b>${T.n}</b>. Aligne des zobs de <b>${G.TYPES[counter].ico} ${G.TYPES[counter].n}</b> (dégâts x2).</p>
           <div class="gf-foes">${foes.map(f => `<div class="gf-foe ${f.boss ? 'boss' : ''}"><div class="gf-fs">${G.speciesSVG(f.sid, f.stage || 0, { boss: f.boss, plain: true })}</div><small>${G.TYPES[f.t].ico} Niv${f.lvl}${f.role === 'tank' ? ' ' + G.ROLES.tank.ico : ''}</small></div>`).join('')}</div>
-          <div class="gf-sec">RÉCOMPENSES</div>
-          <div class="rw-mats">${G.rewardChips(rw)}<span class="rchip"><i>${G.icon('arrowup')}</i>${G.fmt(G.gouffreXp(n))} XP</span>${kind === 'boss' || kind === 'major' ? `<span class="rchip"><i>${G.icon('ring')}</i>Équipement</span>` : ''}</div>
+          ${Object.keys(rw).length || G.gouffreXp(n) > 0 || kind === 'boss' || kind === 'major' ? '<div class="gf-sec">RÉCOMPENSES</div>' : '<div class="gf-sec dim">Progression : avance vers le prochain boss et les coffres</div>'}
+          <div class="rw-mats">${G.rewardChips(rw)}${G.gouffreXp(n) > 0 ? `<span class="rchip"><i>${G.icon('arrowup')}</i>${G.fmt(G.gouffreXp(n))} XP</span>` : ''}${kind === 'boss' || kind === 'major' ? `<span class="rchip"><i>${G.icon('ring')}</i>Équipement</span>` : ''}</div>
         </div>
         <div class="gf-sec">PALIERS</div>
         <div class="gf-ms">${ms.map(x => `<div class="gfm ${x.ok ? 'ok' : ''}"><b>Niveau ${x.m}</b><div class="rw-mats">${G.rewardChips(Object.fromEntries(Object.entries(x.r).filter(([, v]) => v)))}</div>${x.ok ? `<button class="v3btn gold" data-ms="${x.m}">RÉCUPÉRER</button>` : `<span class="muted small">${x.m - g.best} niveaux</span>`}</div>`).join('')}</div>
@@ -80,7 +80,7 @@
         if (go === 0) G.gouffreFight(backFn); else (backFn || G.home)();
       } else {
         g.tries = (g.tries || 0) + 1; G.save();
-        await G.alert(G.icon('skull') + ' Défaite', `<p class="center">Le niveau ${n} résiste. Pistes :</p><p class="center small">• monte le niveau de tes créatures avec le Jus de Zob<br>• fais-les évoluer pour débloquer le niveau max suivant<br>• équipe et améliore des objets<br>• utilise des zobs de <b>${G.TYPES[counter].n}</b> contre ce niveau<br>• l'entraînement et le coffre donnent des ressources</p>`);
+        await G.alert(G.icon('skull') + ' Défaite', `<p class="center">Le niveau ${n} résiste. Pistes :</p><p class="center small">• monte le niveau de tes créatures avec le Goutte de sperme<br>• fais-les évoluer pour débloquer le niveau max suivant<br>• équipe et améliore des objets<br>• utilise des zobs de <b>${G.TYPES[counter].n}</b> contre ce niveau<br>• l'entraînement et le coffre donnent des ressources</p>`);
         G.gouffreFight(backFn);
       }
     } });

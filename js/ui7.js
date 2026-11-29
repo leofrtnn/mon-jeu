@@ -98,7 +98,7 @@
         let rw = {}; const items = [];
         if (res.win) {
           const l = avgLvl(sids);
-          // XP TRAIN : des potions d'XP (Jus de Zob) à donner ensuite depuis la fiche du Zob
+          // XP TRAIN : des Gouttes de sperme (XP) à donner ensuite depuis la fiche du Zob
           if (tab === 'xp') rw = { jus: G.ECO.xpTrain(l, 1) };
           else {
             // BOSS : pierres d'évolution, XP, minerai et parfois un objet (référence : écran « Rewards »)
@@ -107,7 +107,7 @@
           }
           G.addRes(rw); G.stat('wins');
         }
-        if (res.win) await G.rewardsPopup(rw, items, tab === 'xp' ? 'Donne le Jus de Zob à tes Zobs depuis leur fiche (bouton NIVEAU).' : '');
+        if (res.win) await G.rewardsPopup(rw, items, tab === 'xp' ? 'Donne les Gouttes de sperme à tes Zobs depuis leur fiche (bouton NIVEAU).' : '');
         else await G.alert('<x-i class=ic-skull></x-i> Échec', '<p class="center">La clé est perdue. Renforce ton équipe et reviens !</p>');
         G.trainingScreen(tab);
       } });

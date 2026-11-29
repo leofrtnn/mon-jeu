@@ -29,21 +29,20 @@
     const e = G.S.coll[sid]; if (!e) return;
     const back = done || (() => G.creatureScreen(sid));
     const c = G.evoCheck(sid), f = G.formOf(e), names = G.formNames(sid);
-    const card = (stage, cls, extra = '') => `<div class="ev9-card ${cls}"><div class="ev9-spr">${G.speciesSVG(sid, stage, { shiny: e.shiny })}</div><b>${esc(names[stage])}</b><small>FORME ${stage + 1}/5</small>${extra}</div>`;
+    const card = (stage, cls, extra = '') => `<div class="ev9-card ${cls}"><div class="ev9-spr">${G.speciesSVG(sid, stage, { shiny: e.shiny })}</div><b>${esc(names[stage])}</b><small>FORME ${stage + 1}/${G.EVO_MAX}</small>${extra}</div>`;
     let body;
     if (c.max) {
       const mast = G.isMastered(e);
-      body = `<div class="ev9-final">${card(4, 'cur', `<em class="ev9-tag ${mast ? 'gold' : ''}">${mast ? 'FORME FINALE MAÎTRISÉE' : 'FORME FINALE'}</em>`)}</div>
+      body = `<div class="ev9-final">${card(G.EVO_MAX - 1, 'cur', `<em class="ev9-tag ${mast ? 'gold' : ''}">FORME ULTIME</em>`)}</div>
         <div class="ev9-req">
-          <div class="rq9 ${mast ? 'ok' : ''}"><span>${G.icon('star')}</span><b>Maîtrise</b><em>Niv ${Math.min(e.lvl, G.MASTERY_LVL)}/${G.MASTERY_LVL}</em></div>
           <div class="rq9"><span>${G.icon('arrowup')}</span><b>Niveau max</b><em>${e.lvl}/${G.MAX_LVL}</em></div>
         </div>`;
     } else {
-      const R = c.R, ok1 = e.lvl >= R.lvl, ok2 = c.have >= c.need;
+      const R = c.R, ok1 = e.lvl >= R.lvl;
       body = `<div class="ev9-pair">${card(f - 1, 'cur', `<em class="ev9-lv">Niv ${e.lvl}/${G.lvlCap(e)}</em>`)}<div class="ev9-arrow">${G.icon('arrowup')}</div>${card(f, 'next', `<em class="ev9-lv">Niv max ${G.EVO_CAPS[f + 1]}</em>`)}</div>
         <div class="ev9-req">
           <div class="rq9 ${ok1 ? 'ok' : ''}"><span>${G.icon(ok1 ? 'check' : 'lock')}</span><b>Niveau ${R.lvl}</b><em>${Math.min(e.lvl, R.lvl)}/${R.lvl}</em></div>
-          <div class="rq9 big ${ok2 ? 'ok' : ''}"><span class="art">${G.ART[c.k]()}</span><b>${esc(G.RES[c.k].n)}</b><em><strong>${c.have}</strong>/${c.need}</em>${ok2 ? '' : `<small>Il en manque ${c.missing} · coffres dès l'étage ${c.minFloor}</small>`}</div>
+          ${(c.items || [{ k: c.k, have: c.have, need: c.need, missing: c.missing, minFloor: c.minFloor }]).map(x => { const okx = x.have >= x.need; return `<div class="rq9 big ${okx ? 'ok' : ''}"><span class="art">${G.ART[x.k]()}</span><b>${esc(G.RES[x.k].n)}</b><em><strong>${x.have}</strong>/${x.need}</em>${okx ? '' : `<small>Il en manque ${x.missing} · coffres dès l'étage ${x.minFloor}</small>`}</div>`; }).join('')}
         </div>`;
     }
     const el = G.page('evo9', `<button class="tm-back abs" data-close>‹</button><div class="v3head"><h1>ÉVOLUTION</h1></div>
@@ -66,7 +65,7 @@
   G.evoAnim = async function (sid, from, to, before, after) {
     const e = G.S.coll[sid], names = G.formNames(sid);
     const m = G.h(`<div class="modal-wrap evo9-anim"><div class="ea-rays"></div><div class="ea-stage"><div class="ea-spr old">${G.speciesSVG(sid, from, { shiny: e.shiny })}</div><div class="ea-spr new">${G.speciesSVG(sid, to, { shiny: e.shiny })}</div><div class="ea-ring"></div><div class="ea-ring r2"></div></div>
-      <div class="ea-name"><small>FORME ${to + 1}/5</small><b>${esc(names[to])}</b></div>
+      <div class="ea-name"><small>FORME ${to + 1}/${G.EVO_MAX}</small><b>${esc(names[to])}</b></div>
       <div class="ea-stats">${[['hp', 'heart', 'PV'], ['atk', 'bolt', 'ATQ'], ['def', 'shield', 'DÉF'], ['spd', 'fast', 'VIT']].map(([k, ic, n], i) => `<div style="--i:${i}"><span>${G.icon(ic)}</span><small>${n}</small><b>${G.fmt(before[k])} → <em>${G.fmt(after[k])}</em></b></div>`).join('')}</div>
       <button class="v3btn teal big ea-ok">SUPER !</button></div>`);
     G.$('#modals').appendChild(m);
@@ -91,7 +90,7 @@
     _cre(sid, back);
     const el = document.querySelector('.cre3'); if (!el) return;
     const e = G.S.coll[sid], c = G.evoCheck(sid);
-    const st = G.$('.c3-left b.roman', el); if (st) st.textContent = G.formOf(e) + '/5';
+    const st = G.$('.c3-left b.roman', el); if (st) st.textContent = G.formOf(e) + '/' + G.EVO_MAX;
     const sl = G.$('.c3-left small:nth-of-type(3)', el); if (sl && /STADE/.test(sl.textContent)) sl.textContent = 'FORME';
     G.$$('.c3-left small', el).forEach(s => { if (s.textContent.trim() === 'STADE') s.textContent = 'FORME'; });
     const ev = G.$('#cEvo', el);

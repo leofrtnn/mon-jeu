@@ -53,7 +53,7 @@
     G.S.team = ['zboub', 'popaul', 'kiki', pick];
     G.S.starter = true; G.save(true);
     await G.revealCreature(pick, r, 'Bienvenue dans l\'équipe !');
-    await G.dialog('kiki', 'Kiki', "Descends dans le Gouffre étage par étage avec le bouton COMBATTRE. Les étages ne donnent pas d'XP : fais monter tes Zobs en leur donnant du Jus de Zob depuis leur fiche. Le Jus se gagne à l'ENTRAÎNEMENT, sur les boss et dans le coffre. Et avec tes gemmes, va branler la Bite à branler pour invoquer de nouveaux Zobs ! <x-i class=ic-gem></x-i>");
+    await G.dialog('kiki', 'Kiki', "Descends dans le Gouffre étage par étage avec le bouton COMBATTRE. Les étages ne donnent pas d'XP : fais monter tes Zobs en leur donnant des Gouttes de sperme depuis leur fiche. Les Gouttes de sperme se gagnent à l'ENTRAÎNEMENT, sur les boss et dans le coffre. Et avec tes gemmes, va branler la Bite à branler pour invoquer de nouveaux Zobs ! <x-i class=ic-gem></x-i>");
     G.hub();
   };
 

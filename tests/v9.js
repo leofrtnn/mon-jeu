@@ -20,13 +20,13 @@ const SHOTS = process.env.SHOTS || '';
     const same = f1.every(l => l.len === f1[0].len && l.w === f1[0].w && l.bs === f1[0].bs && !l.anat.length);
     const eyesVary = new Set(f1.map(l => l.eyes + l.mouth + l.h)).size > ids.length * 0.6;
     const prog = ids.every(s => [0, 1, 2, 3, 4].every((f, i, a) => i === 0 || G.formLook(s, f).anat.length >= G.formLook(s, a[i - 1]).anat.length) && G.formLook(s, 4).anat.length >= 3);
-    const svgDiff = ids.every(s => new Set([0, 1, 2, 3, 4].map(f => G.speciesSVG(s, f).replace(/c\d+/g, ''))).size === 5);
+    const svgDiff = ids.every(s => new Set([0, 1, 2, 3, 4, 5, 6].map(f => G.speciesSVG(s, f).replace(/c\d+/g, ''))).size === 7);
     const finals = new Set(ids.map(s => JSON.stringify([G.formLook(s, 4).anat, G.formLook(s, 4).h, G.formLook(s, 4).eyes]))).size;
-    const names = ids.every(s => new Set(G.formNames(s)).size === 5);
+    const names = ids.every(s => new Set(G.formNames(s)).size === 7);
     return { n: ids.length, same, eyesVary, prog, svgDiff, finals, names, max: G.maxStage('zboub') };
   });
   ok('Forme 1 : même silhouette pour tous les Zobs, identité par yeux/expression/couleur', forms.same && forms.eyesVary, JSON.stringify(forms));
-  ok('5 formes différentes par Zob, transformation progressive, 5 noms', forms.prog && forms.svgDiff && forms.names && forms.max === 4);
+  ok('V10 : 7 formes différentes par Zob, transformation progressive, 7 noms', forms.prog && forms.svgDiff && forms.names && forms.max === 6, JSON.stringify(forms));
   ok('Formes finales toutes différentes entre Zobs', forms.finals === forms.n, forms.finals + '/' + forms.n);
 
   // ---------- 2. niveaux et évolutions ----------
@@ -36,16 +36,16 @@ const SHOTS = process.env.SHOTS || '';
     G.S.res.jus = 1e12; G.S.res.cristal = 0; G.S.res.bulbiz2 = 0; G.S.res.bulbiz3 = 0;
     G.levelWithJus(sid, 999); out.at20 = e.lvl; G.levelWithJus(sid, 5); out.blocked20 = e.lvl;
     out.noBulbiz = G.doEvolve(sid);
-    G.grantChest({ cristal: 9, bulbiz2: 3, bulbiz3: 2 });
+    G.grantChest({ cristal: 9, bulbiz2: 9, bulbiz3: 10, bulbiz4: 1 });
     const steps = [];
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 6; i++) {
       const c = G.evoCheck(sid); const before = G.res(c.k); const okk = G.doEvolve(sid);
       steps.push({ to: e.evo, stage: e.stage, k: c.k, spent: before - G.res(c.k), cap: G.lvlCap(e) });
       G.levelWithJus(sid, 999); steps[i].lvl = e.lvl; if (!okk) break;
     }
     out.steps = steps; out.final = [e.evo, e.stage, e.lvl, G.lvlCap(e)];
     out.sixth = G.doEvolve(sid); out.mastered = G.isMastered(e);
-    out.finalLook = G.formLook(sid, 4).ex.includes('stars');
+    out.finalLook = G.formLook(sid, 6).ex.includes('stars');
     G.save(true); return out;
   });
   ok('Création forme 1 (niveau 1, plafond 20)', evo.start.join() === '1,0,1,20', JSON.stringify(evo.start));
@@ -55,8 +55,9 @@ const SHOTS = process.env.SHOTS || '';
   ok('Forme 2 (3 Bulbiz) → plafond 30', st[0] && st[0].to === 2 && st[0].k === 'cristal' && st[0].spent === 3 && st[0].cap === 30 && st[0].lvl === 30, JSON.stringify(st[0]));
   ok('Forme 3 (6 Bulbiz) → plafond 40', st[1] && st[1].to === 3 && st[1].k === 'cristal' && st[1].spent === 6 && st[1].cap === 40 && st[1].lvl === 40, JSON.stringify(st[1]));
   ok('Forme 4 (3 Bulbiz Rares) → plafond 50', st[2] && st[2].to === 4 && st[2].k === 'bulbiz2' && st[2].spent === 3 && st[2].cap === 50 && st[2].lvl === 50, JSON.stringify(st[2]));
-  ok('Forme 5 finale (2 Bulbiz Royaux) → niveau 200', st[3] && st[3].to === 5 && st[3].k === 'bulbiz3' && st[3].spent === 2 && st[3].cap === 200 && st[3].lvl === 200, JSON.stringify(st[3]));
-  ok('Pas de 6e forme ; forme finale conservée et maîtrisée après 60', evo.sixth === false && evo.final.join() === '5,4,200,200' && evo.mastered && evo.finalLook, JSON.stringify(evo.final));
+  ok('V10 : Forme 5 (6 Bulbiz Rares) → plafond 100', st[3] && st[3].to === 5 && st[3].k === 'bulbiz2' && st[3].spent === 6 && st[3].cap === 100 && st[3].lvl === 100, JSON.stringify(st[3]));
+  ok('V10 : Forme 6 au niveau 100 (4 Bulbiz Royaux) → plafond 200', st[4] && st[4].to === 6 && st[4].k === 'bulbiz3' && st[4].spent === 4 && st[4].cap === 200 && st[4].lvl === 200, JSON.stringify(st[4]));
+  ok('V10 : Forme 7 ultime au niveau 200 ; pas de 8e forme', st[5] && st[5].to === 7 && evo.sixth === false && evo.final.join() === '7,6,200,200' && evo.mastered && evo.finalLook, JSON.stringify([st[5], evo.final]));
   const stats = await p.evaluate(() => { const e = G.S.coll.kiki; const at = (l) => G.calcStats('kiki', Object.assign({}, e, { lvl: l }), {}).atk; return [at(20), at(60), at(120), at(200)].map(Math.round); });
   ok('Les statistiques continuent de progresser jusqu\'à 200', stats[0] < stats[1] && stats[1] < stats[2] && stats[2] < stats[3], stats.join(' → '));
 
@@ -83,8 +84,8 @@ const SHOTS = process.env.SHOTS || '';
     return o;
   });
   ok('Aucun Bulbiz hors coffres (combat, boss, paliers, donjons, boutique, génération passive)', bz.direct === 0 && bz.afterBoss === 0 && !bz.defs && !bz.shop && !bz.rates, JSON.stringify({ d: bz.direct, b: bz.afterBoss, defs: bz.defs, shop: bz.shop, rates: bz.rates }));
-  ok('Étages minimum respectés (Rare dès 30, Royal dès 55)', bz.f5.bulbiz2 === 0 && bz.f5.bulbiz3 === 0 && bz.f40.bulbiz3 === 0 && bz.f40.bulbiz2 > 0 && bz.f80.bulbiz3 > 0, JSON.stringify({ f5: bz.f5, f40: bz.f40, f80: bz.f80 }));
-  ok('Plus l\'étage est haut, plus les Bulbiz rares tombent', bz.f200.bulbiz3 > bz.f80.bulbiz3 && bz.f200.bulbiz2 >= bz.f80.bulbiz2 * 0.9, JSON.stringify({ f80: bz.f80, f200: bz.f200 }));
+  ok('V10 : Étages minimum respectés (Rare dès 30, Royal dès 120)', bz.f5.bulbiz2 === 0 && bz.f5.bulbiz3 === 0 && bz.f40.bulbiz3 === 0 && bz.f40.bulbiz2 > 0 && bz.f80.bulbiz3 === 0 && bz.f200.bulbiz3 > 0, JSON.stringify({ f5: bz.f5, f40: bz.f40, f80: bz.f80, f200: bz.f200 }));
+  ok('Plus l\'étage est haut, plus les Bulbiz rares tombent', bz.f200.bulbiz3 > bz.f80.bulbiz3 && bz.f80.bulbiz2 >= bz.f40.bulbiz2 * 0.9, JSON.stringify({ f80: bz.f80, f200: bz.f200 }));
   ok('Plafond de Bulbiz par coffre respecté', bz.cap <= 8, 'max ' + bz.cap);
   ok('Coffre réel : Bulbiz obtenus, affichés et sauvegardés', bz.chestGain > 0 && bz.chestShown && bz.saved, JSON.stringify(bz.chest));
 
@@ -92,7 +93,7 @@ const SHOTS = process.env.SHOTS || '';
   await p.evaluate(() => { const s = 'popaul'; const e = G.S.coll[s]; e.evo = 1; e.stage = 0; e.lvl = 20; G.S.res.cristal = 1; G.evolveModal(s); });
   await p.waitForTimeout(500); await shot('01-evolution-bloquee');
   const ev1 = await p.evaluate(() => ({ cards: document.querySelectorAll('.ev9-card').length, bar: [...document.querySelectorAll('.bzbar .bz b')].map(x => x.textContent), miss: (document.querySelector('.rq9 small') || {}).textContent || '', dis: document.getElementById('ev9Go').disabled }));
-  ok('Écran d\'évolution : forme actuelle et suivante côte à côte, Bulbiz possédés/manquants, étage minimum', ev1.cards === 2 && ev1.bar.length === 3 && /manque 2/.test(ev1.miss) && /étage 1/.test(ev1.miss) && ev1.dis, JSON.stringify(ev1));
+  ok('Écran d\'évolution : forme actuelle et suivante côte à côte, Bulbiz possédés/manquants, étage minimum', ev1.cards === 2 && ev1.bar.length === 4 && /manque 2/.test(ev1.miss) && /étage 1/.test(ev1.miss) && ev1.dis, JSON.stringify(ev1));
   const vis = await p.evaluate(() => { const bz = document.querySelector('.bzbar'); const r = bz.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return bz.contains(t); });
   ok('Le compteur de Bulbiz n\'est caché par rien', vis);
   await p.evaluate(() => { G.S.res.cristal = 5; G.evolveModal('popaul'); }); await p.waitForTimeout(300); await shot('02-evolution-prete');
@@ -103,7 +104,7 @@ const SHOTS = process.env.SHOTS || '';
   await p.click('.ea-ok'); await p.waitForTimeout(400);
   await p.evaluate(() => G.creatureScreen('popaul')); await p.waitForTimeout(400); await shot('05-fiche');
   const cf = await p.evaluate(() => ({ bar: !!document.querySelector('.cre3 .bzbar'), form: document.querySelector('.c3-left b.roman').textContent }));
-  ok('Fiche : compteur de Bulbiz visible et forme affichée', cf.bar && cf.form === '2/5', JSON.stringify(cf));
+  ok('Fiche : compteur de Bulbiz visible et forme affichée', cf.bar && cf.form === '2/7', JSON.stringify(cf));
 
   // ---------- 5. combat ----------
   await p.evaluate(() => { G.S.settings.auto = 1; G.speedMul = 1; window.__bt = G.sideBattle(['zboub', 'popaul', 'kiki', 'zizi'], G.gouffreFoes(3), { title: 'Gouffre' }); });

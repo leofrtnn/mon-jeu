@@ -109,6 +109,14 @@ node tests/economy.js 56 assidu   # simulation de 8 semaines de progression (ou 
 
 Tests : `node tests/v5.js` (les 19 points demandés). Recherche : `docs/RECHERCHE.md`. Rapport : `RAPPORT_V5.md`.
 
+## Version 10 — 7 formes, Bulbiz, 10 000 étages, comptes et classement en ligne
+- 7 formes par Zob (formes 6 et 7 aux niveaux 100 et 200), morphologie propre à chaque Zob.
+- 4 types de Bulbiz (un par paire d'évolutions), uniquement dans les coffres, selon l'étage.
+- 10 000 étages, « Goutte de sperme », nouvelles barres en forme de bite, objets et inventaire refaits, invocation retravaillée.
+- Compte obligatoire et classement réel : backend Supabase (Auth + PostgreSQL). Schéma et règles de sécurité : `server/schema.sql`. Configuration publique : `js/online-config.js`.
+
+Tests : `node tests/v10.js` · en ligne (vrai serveur) : `node tests/online10.js` puis `tools/cleanup_test_accounts.sql`. Rapport : `RAPPORT_V10.md`.
+
 ## Version 9 — 5 formes, Bulbiz, combats, bande-son
 
 - **5 formes par Zob** : forme 1 commune à tous, puis transformation anatomique jusqu'à une forme finale unique. Plafonds 20/30/40/50/200, maîtrise au niveau 60.

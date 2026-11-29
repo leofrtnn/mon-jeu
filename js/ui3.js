@@ -120,7 +120,7 @@
       const minsTo = (k) => { const per = 1440 / r[k]; const carry = (G.S.chest.carry[k] || 0) + r[k] * el / 86400000; const frac = carry - Math.floor(carry); return { pct: frac * 100, min: Math.ceil((1 - frac) * per) }; };
       const can = el >= G.CHEST_MIN;
       box.innerHTML = `<h2>COFFRE NIV ${G.chestLv()}</h2>
-        <div class="cm-rates"><span><i><x-i class=ic-ore></x-i></i>${perDay('ore')}</span><span><i><x-i class=ic-flask></x-i></i>${perDay('jus')}</span><span><i><x-i class=ic-gem></x-i></i>${perDay('gems')}</span></div>
+        <div class="cm-rates"><span><i><x-i class=ic-ore></x-i></i>${perDay('ore')}</span><span><i><x-i class=ic-goutte></x-i></i>${perDay('jus')}</span><span><i><x-i class=ic-gem></x-i></i>${perDay('gems')}</span></div>
         ${details ? `<div class="cm-det">${['eclat', 'frag'].map(k => { const x = minsTo(k); return `<div class="cmd"><div class="cmd-h"><i>${G.resIco(k)}</i><b>${r[k].toFixed(1).replace('.0', '')}/jour</b><span>${x.min} minutes</span></div><div class="cmd-bar"><i style="width:${x.pct}%"></i></div></div>`; }).join('')}
           <p class="cm-note">+1 objet aléatoire toutes les 6 h · Stockage max 24 h · Ouvrable dès 30 min</p>
           <div class="cm-prev"><b>Contenu potentiel :</b> objets ${['C', 'R', 'E', 'L'].map(x => `<span style="color:${G.RARITY[x].col}">${G.RARITY[x].n}</span>`).join(' · ')}</div></div>` : ''}
@@ -240,7 +240,7 @@
           <div class="c3a-r">
             <button class="c3-eff" id="cEff"><x-i class=ic-sparkle></x-i> ${effects.length} effets actifs</button>
             <div class="c3-icons"><button id="cVivid"><span>${e.shiny ? '<x-i class=ic-star></x-i>' : '<x-i class=ic-sparkle></x-i>'}</span><b>STYLE</b></button><button id="cStats"><span><x-i class=ic-chart></x-i></span><b>STATS</b></button><button id="cTrain"><span><x-i class=ic-dumbbell></x-i></span><b>ENTRAÎN.</b></button></div>
-            <button class="v3btn teal" id="cLvl" ${atCap ? 'disabled' : ''}>${atCap ? 'MAX' : '<x-i class=ic-arrowup></x-i> NIVEAU'}<em class="badge ${atCap ? 'warn' : ''}">${atCap ? (e.asc < 5 ? 'Ascension requise' : 'Niveau max') : '<x-i class=ic-flask></x-i> ' + G.fmtK(need)}</em></button>
+            <button class="v3btn teal" id="cLvl" ${atCap ? 'disabled' : ''}>${atCap ? 'MAX' : '<x-i class=ic-arrowup></x-i> NIVEAU'}<em class="badge ${atCap ? 'warn' : ''}">${atCap ? (e.asc < 5 ? 'Ascension requise' : 'Niveau max') : '<x-i class=ic-goutte></x-i> ' + G.fmtK(need)}</em></button>
           </div>
         </div>
       </div>
@@ -256,10 +256,10 @@
     G.$('#cVivid', el).onclick = () => { G.cosPicker(sid); };
     G.$('#cEff', el).onclick = () => G.alert(`<x-i class=ic-sparkle></x-i> Effets actifs (${effects.length})`, `<div class="effl">${effects.map(x => `<p>${x}</p>`).join('') || '<p class="muted">Aucun</p>'}</div>`);
     G.$('#cLvl', el).onclick = async () => {
-      const i = await G.choose('<x-i class=ic-arrowup></x-i> Monter de niveau', `<p class="center">Niveau ${e.lvl} → ? · Tu as <x-i class=ic-flask></x-i> <b>${G.fmtK(G.res('jus'))}</b> Jus de Zob</p><p class="center muted">Prochain niveau : <x-i class=ic-flask></x-i> ${G.fmtK(need)}</p>`, ['+1 niveau', '+5 niveaux', 'Maximum possible', 'Annuler']);
+      const i = await G.choose('<x-i class=ic-arrowup></x-i> Monter de niveau', `<p class="center">Niveau ${e.lvl} → ? · Tu as <x-i class=ic-goutte></x-i> <b>${G.fmtK(G.res('jus'))}</b> Goutte de sperme</p><p class="center muted">Prochain niveau : <x-i class=ic-goutte></x-i> ${G.fmtK(need)}</p>`, ['+1 niveau', '+5 niveaux', 'Maximum possible', 'Annuler']);
       if (i > 2 || i < 0) return;
       const n = G.levelWithJus(sid, i === 0 ? 1 : i === 1 ? 5 : 999);
-      if (!n) { G.toast('Pas assez de <x-i class=ic-flask></x-i> Jus de Zob ! (coffre, donjons XP, récompenses)'); G.sfx('miss'); return; }
+      if (!n) { G.toast('Pas assez de <x-i class=ic-goutte></x-i> Goutte de sperme ! (coffre, donjons XP, récompenses)'); G.sfx('miss'); return; }
       G.sfx('level'); G.fx.burst(innerWidth / 2, innerHeight * 0.4, { color: ['#ff6fd8', '#fff'], n: 30, shape: 'star', gravity: -0.05 });
       G.toast(`<x-i class=ic-arrowup></x-i> +${n} niveau${n > 1 ? 'x' : ''} !`); G.save();
       await G.perkPrompt(sid); again();

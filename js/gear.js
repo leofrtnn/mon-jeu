@@ -64,7 +64,7 @@
     epeebois:    { n: 'Épée en Bois', r: 'C', ico: I('sword'), d: 'Ça pique quand même.', m: { atk: 0.1 } },
     bouclierbois:{ n: 'Bouclier en Bois', r: 'C', ico: I('shield'), d: 'Absorbe une partie des coups.', m: { def: 0.1 }, f: { dmgRed: 0.04 } },
     dague:       { n: 'Dague Rouillée', r: 'C', ico: I('dagger'), d: 'Petite, rapide, critique.', m: { crit: 0.08, atk: 0.04 } },
-    fiole:       { n: 'Fiole de Jus Tiède', r: 'C', ico: I('flask'), d: 'Une gorgée de temps en temps.', f: { regen: 0.03 } },
+    fiole:       { n: 'Fiole Tiède', r: 'C', ico: I('flask'), d: 'Une gorgée de temps en temps.', f: { regen: 0.03 } },
     micro:       { n: 'Micro de Karaoké', r: 'C', ico: I('music'), d: 'Motive toute l\'équipe.', f: { auraAtk: 0.03 } },
     baguette:    { n: 'Baguette Magique', r: 'R', ico: I('sparkle'), d: 'Renforce les soins et les boucliers.', m: { atk: 0.06 }, f: { healBoost: 0.2 } },
     baton:       { n: 'Bâton de Druide', r: 'R', ico: I('tree'), d: 'Un soigneur ne sort jamais sans.', m: { hp: 0.08 }, f: { healBoost: 0.15 } },

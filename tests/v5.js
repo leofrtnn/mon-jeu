@@ -15,7 +15,8 @@ const check = (n, ok, info = '') => { results.push({ n, ok: !!ok, info }); conso
   const ctx = await b.newContext({ ...devices['iPhone 13'], ignoreHTTPSErrors: true });
   const p = await ctx.newPage(); watch(p);
   await p.goto(URL); await p.waitForSelector('.title-screen', { timeout: 20000 });
-  await p.click('#tsPlay', { force: true });
+  // V10 : JOUER exige un compte en ligne (testé dans tests/online10.js) ; ici on lance directement la nouvelle partie
+  await p.evaluate(() => { void G.intro(); });
   // on joue le tutoriel à la main : dialogues, choix, puis le combat du tutoriel (compétence + cible)
   for (let i = 0; i < 400; i++) {
     await p.waitForTimeout(250);

@@ -117,7 +117,7 @@
     const checks = [
       { n: `Niveau ${R.lvl} (niveau max du stade ${G.ROMAN[s]})`, ok: e.lvl >= R.lvl },
       { n: `${R.cristal} ${G.RES.cristal.ico} Cristaux`, ok: G.res('cristal') >= R.cristal, have: G.res('cristal'), need: R.cristal },
-      { n: `${G.fmtK(R.jus)} ${G.RES.jus.ico} Jus de Zob`, ok: G.res('jus') >= R.jus },
+      { n: `${G.fmtK(R.jus)} ${G.RES.jus.ico} Goutte de sperme`, ok: G.res('jus') >= R.jus },
     ];
     if (R.cond) checks.push({ n: G.COND[R.cond].n, ok: G.COND[R.cond].ok(e) });
     return { s, R, checks, ok: checks.every(c => c.ok) };

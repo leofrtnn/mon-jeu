@@ -56,7 +56,7 @@ const SHOTS = process.env.SHOTS || '';
   ok('Écran « Bite à branler » sans œufs', h.title === 'BITE À BRANLER' && h.svg && !h.egg, JSON.stringify(h));
   const n0 = await p.evaluate(() => Object.keys(G.S.coll).length);
   await p.click('#h1'); await p.waitForTimeout(1000); await shot('04-branle');
-  await p.waitForSelector('.reveal', { timeout: 8000 }); await shot('05-revelation');
+  await p.waitForSelector('.reveal, .rv10', { timeout: 8000 }); await shot('05-revelation');
   const rv = await p.evaluate(() => ({ t: document.querySelector('.rv-title').textContent, n: Object.keys(G.S.coll).length }));
   ok('Le sperme révèle le Zob, ajouté à la collection', /sperme/.test(rv.t) && rv.n >= n0, JSON.stringify(rv));
   await p.evaluate(() => document.querySelectorAll('.modal-wrap').forEach(m => m.remove()));

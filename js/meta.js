@@ -10,7 +10,7 @@
 
   /* ================== RESSOURCES ================== */
   G.RES = {
-    jus:    { n: 'Jus de Zob', ico: '<x-i class=ic-flask></x-i>', d: 'Potion d\'XP. Sert à monter le niveau des créatures.' },
+    jus:    { n: 'Goutte de sperme', ico: '<x-i class=ic-flask></x-i>', d: 'Potion d\'XP. Sert à monter le niveau des créatures.' },
     ore:    { n: 'Minerai de Burne', ico: '<x-i class=ic-ore></x-i>', d: 'Sert à monter le niveau des objets, à l\'entraînement et à l\'ascension.' },
     cristal:{ n: 'Cristal d\'Évolution', ico: '<x-i class=ic-crystal></x-i>', d: 'Indispensable pour faire évoluer une créature.' },
     eclat:  { n: 'Vœu', ico: '<x-i class=ic-wish></x-i>', d: 'Sert à l\'ascension des Zobs (1 vœu pour ★1, 2 pour ★2... jusqu\'à ★5).' },
@@ -115,7 +115,7 @@
     const checks = [
       { n: `Niveau ${R.lvl}`, ok: e.lvl >= R.lvl },
       { n: `${R.cristal} ${G.RES.cristal.ico} Cristaux`, ok: G.res('cristal') >= R.cristal, have: G.res('cristal'), need: R.cristal },
-      { n: `${G.fmtK(R.jus)} ${G.RES.jus.ico} Jus de Zob`, ok: G.res('jus') >= R.jus },
+      { n: `${G.fmtK(R.jus)} ${G.RES.jus.ico} Goutte de sperme`, ok: G.res('jus') >= R.jus },
     ];
     if (R.cond) checks.push({ n: G.COND[R.cond].n, ok: G.COND[R.cond].ok(e) });
     return { s, R, checks, ok: checks.every(c => c.ok) };
@@ -523,13 +523,13 @@
 
   /* ================== BOUTIQUE ================== */
   G.SHOP = [
-    { id: 'deal', n: 'OFFRE DU JOUR', sub: '1 Bite Astrale + 300 Jus', cost: { gems: 300 }, was: 900, give: { egg_astral: 1, jus: 300 }, lim: 1, eggs: ['astral'], hot: 1 },
+    { id: 'deal', n: 'OFFRE DU JOUR', sub: '1 Bite Astrale + 300 Gouttes de sperme', cost: { gems: 300 }, was: 900, give: { egg_astral: 1, jus: 300 }, lim: 1, eggs: ['astral'], hot: 1 },
     { id: 'small', n: 'PETIT PACK', sub: '1 Bite à branler + 5 Pierres d\'évolution', cost: { gems: 250 }, was: 400, give: { egg_mystere: 1, cristal: 5 }, lim: 2, eggs: ['mystere'] },
     { id: 'medium', n: 'PACK MOYEN', sub: '3 Bites à branler + 2 Vœux', cost: { gems: 700 }, was: 1100, give: { egg_mystere: 3, eclat: 2 }, lim: 1, eggs: ['mystere', 'mystere'] },
     { id: 'big', n: 'PACK DU SEIGNEUR', sub: '1 Bite Cosmique + 2 Vœux', cost: { gems: 2000 }, was: 3500, give: { egg_cosmique: 1, eclat: 2 }, lim: 1, eggs: ['cosmique'] },
     { id: 'keys', n: 'TROUSSEAU', sub: '5 Clés de Donjon', cost: { gems: 100 }, give: { keys: 5 }, lim: 3 },
     { id: 'ore', n: 'SAC DE MINERAI', sub: '3 000 Minerai de Burne', cost: { poils: 60 }, give: { ore: 3000 }, lim: 5 },
-    { id: 'jus', n: 'TONNEAU DE JUS', sub: '20 000 Jus de Zob', cost: { poils: 60 }, give: { jus: 20000 }, lim: 5 },
+    { id: 'jus', n: 'TONNEAU DE GOUTTES', sub: '20 000 Gouttes de sperme', cost: { poils: 60 }, give: { jus: 20000 }, lim: 5 },
     { id: 'cris', n: 'GÉODE', sub: '4 Cristaux d\'Évolution', cost: { poils: 90 }, give: { cristal: 4 }, lim: 3 },
   ];
 

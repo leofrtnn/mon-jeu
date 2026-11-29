@@ -45,6 +45,79 @@
     if (has('drops')) [[-0.45, 0.3], [0.5, 0.55]].forEach(([dx, k]) => { const x = cx + sw * dx, y = shaftTop + gry + k * (shaftBottom - shaftTop - gry); o += `<path d="M${x} ${y - 8} q 6 9 0 12 q -6 -3 0 -12 z" fill="${g.sil ? '#0b0614' : '#bff4ff'}" stroke="${OL}" stroke-width="1.8"/>`; });
     return o;
   }
+
+  /* ---------- V10 : morphologies propres à chaque Zob ---------- */
+  function shaftShape(type, o) {
+    const { cx, sw, shaftTop: t, shaftBottom: b, u, OL, dark, light } = o, H = b - t + 4, x0 = cx - sw / 2, x1 = cx + sw / 2, r = sw / 2;
+    const st = `fill="url(#${u}s)" stroke="${OL}" stroke-width="4" stroke-linejoin="round"`;
+    if (type === 'taper') return `<path d="M${cx - sw * 0.36} ${t + r} Q ${cx - sw * 0.36} ${t} ${cx} ${t} Q ${cx + sw * 0.36} ${t} ${cx + sw * 0.36} ${t + r} L ${x1 + 2} ${b - r * 0.4} Q ${x1 + 2} ${b + 4} ${cx} ${b + 4} Q ${x0 - 2} ${b + 4} ${x0 - 2} ${b - r * 0.4} Z" ${st}/>`;
+    if (type === 'bulge') { const m = t + H * 0.55; return `<path d="M${x0 + 4} ${t + r} Q ${x0 + 4} ${t} ${cx} ${t} Q ${x1 - 4} ${t} ${x1 - 4} ${t + r} Q ${x1 + sw * 0.22} ${m} ${x1 - 2} ${b - 6} Q ${x1 - 2} ${b + 4} ${cx} ${b + 4} Q ${x0 + 2} ${b + 4} ${x0 + 2} ${b - 6} Q ${x0 - sw * 0.22} ${m} ${x0 + 4} ${t + r} Z" ${st}/>`; }
+    if (type === 'wave') { const a = sw * 0.18; return `<path d="M${x0} ${t + r} Q ${x0} ${t} ${cx} ${t} Q ${x1} ${t} ${x1} ${t + r} C ${x1 + a} ${t + H * 0.4}, ${x1 - a} ${t + H * 0.6}, ${x1} ${b - 4} Q ${x1} ${b + 4} ${cx} ${b + 4} Q ${x0} ${b + 4} ${x0} ${b - 4} C ${x0 - a} ${t + H * 0.6}, ${x0 + a} ${t + H * 0.4}, ${x0} ${t + r} Z" ${st}/>`; }
+    let out = `<rect x="${x0}" y="${t}" width="${sw}" height="${H}" rx="${r}" ${st}/>`;
+    if (type === 'segment') for (let i = 1; i <= 3; i++) { const y = t + r + (H - r - 10) * i / 4; out += `<path d="M${x0 + 1} ${y} Q ${cx} ${y + 9} ${x1 - 1} ${y}" stroke="${OL}" stroke-width="3" fill="none" opacity=".75"/><path d="M${x0 + 4} ${y + 4} Q ${cx} ${y + 12} ${x1 - 4} ${y + 4}" stroke="${light}" stroke-width="2" fill="none" opacity=".5"/>`; }
+    if (type === 'twist') { let sp = ''; for (let i = 0; i < 5; i++) { const y = t + r + i * (H - r) / 5; sp += `<path d="M${x0 - 2} ${y + 14} L ${x1 + 2} ${y}" />`; } out += `<g clip-path="url(#${u}c)" stroke="${dark}" stroke-width="7" opacity=".45">${sp}</g>`; }
+    return out;
+  }
+  function headShape(type, o) {
+    const { gcx, gcy, grx, gry, u, OL, top, glD } = o, st = `fill="url(#${u}g)" stroke="${OL}" stroke-width="4" stroke-linejoin="round"`;
+    const corona = (k = 1) => `<path d="M${gcx - grx * k + 3} ${gcy + gry * 0.45} Q ${gcx} ${gcy + gry * 1.28} ${gcx + grx * k - 3} ${gcy + gry * 0.45}" stroke="${OL}" stroke-width="3" fill="none" opacity=".8"/>`;
+    if (type === 'mushroom') { const R = grx * 1.55, H = gry * 1.05; return `<path d="M${gcx - R} ${gcy + gry * 0.5} Q ${gcx - R} ${gcy - H * 1.25} ${gcx} ${gcy - H * 1.2} Q ${gcx + R} ${gcy - H * 1.25} ${gcx + R} ${gcy + gry * 0.5} Q ${gcx} ${gcy + gry * 0.15} ${gcx - R} ${gcy + gry * 0.5} Z" ${st}/><path d="M${gcx - R + 6} ${gcy + gry * 0.42} Q ${gcx} ${gcy + gry * 0.95} ${gcx + R - 6} ${gcy + gry * 0.42}" stroke="${glD}" stroke-width="6" fill="none" opacity=".7"/>`; }
+    if (type === 'pointed') return `<path d="M${gcx - grx} ${gcy + gry * 0.55} Q ${gcx - grx * 1.05} ${gcy - gry * 0.4} ${gcx} ${gcy - gry * 1.65} Q ${gcx + grx * 1.05} ${gcy - gry * 0.4} ${gcx + grx} ${gcy + gry * 0.55} Q ${gcx} ${gcy + gry * 0.9} ${gcx - grx} ${gcy + gry * 0.55} Z" ${st}/>` + corona(0.96);
+    if (type === 'bulb') return `<circle cx="${gcx}" cy="${gcy - gry * 0.15}" r="${grx * 1.18}" ${st}/>` + corona(1.05);
+    if (type === 'flat') return `<ellipse cx="${gcx}" cy="${gcy + 4}" rx="${grx * 1.32}" ry="${gry * 0.78}" ${st}/>` + corona(1.25);
+    if (type === 'heart') return `<path d="M${gcx} ${gcy + gry * 0.9} C ${gcx - grx * 1.5} ${gcy + gry * 0.2}, ${gcx - grx * 1.25} ${gcy - gry * 1.55}, ${gcx} ${gcy - gry * 0.65} C ${gcx + grx * 1.25} ${gcy - gry * 1.55}, ${gcx + grx * 1.5} ${gcy + gry * 0.2}, ${gcx} ${gcy + gry * 0.9} Z" ${st}/>`;
+    return `<ellipse cx="${gcx}" cy="${gcy}" rx="${grx}" ry="${gry}" ${st}/>` + corona(1);
+  }
+  function extraHeads(lk, g, c) {
+    const { cx, sw, armY, OL, gcy, grx, gry } = g, n = lk.heads; let o = '';
+    const sides = n >= 3 ? [-1, 1] : [lk.headSide || 1];
+    for (const sd of sides) {
+      const nx = cx + sd * (sw / 2 + 34), ny = gcy + 4, r = grx * 0.62, ry = gry * 0.62;
+      o += `<path d="M${cx + sd * sw * 0.2} ${armY + 4} Q ${cx + sd * (sw / 2 + 30)} ${armY - 6} ${nx} ${ny + ry}" stroke="${OL}" stroke-width="${sw * 0.38 + 7}" fill="none" stroke-linecap="round"/><path d="M${cx + sd * sw * 0.2} ${armY + 4} Q ${cx + sd * (sw / 2 + 30)} ${armY - 6} ${nx} ${ny + ry}" stroke="${c.body}" stroke-width="${sw * 0.38}" fill="none" stroke-linecap="round"/>`;
+      o += `<ellipse cx="${nx}" cy="${ny}" rx="${r}" ry="${ry}" fill="${c.gl}" stroke="${OL}" stroke-width="3.5"/><path d="M${nx - r + 2} ${ny + ry * 0.4} Q ${nx} ${ny + ry * 1.2} ${nx + r - 2} ${ny + ry * 0.4}" stroke="${OL}" stroke-width="2.4" fill="none" opacity=".8"/>`;
+      o += `<circle cx="${nx - r * 0.35}" cy="${ny}" r="4" fill="#fff" stroke="${OL}" stroke-width="1.8"/><circle cx="${nx + r * 0.35}" cy="${ny}" r="4" fill="#fff" stroke="${OL}" stroke-width="1.8"/><circle cx="${nx - r * 0.35 + 1}" cy="${ny + 0.5}" r="2" fill="#140a1c"/><circle cx="${nx + r * 0.35 + 1}" cy="${ny + 0.5}" r="2" fill="#140a1c"/><path d="M${nx - 4} ${ny + ry * 0.5} q 4 3 8 0" stroke="${OL}" stroke-width="2" fill="none"/>`;
+    }
+    return o;
+  }
+  // couleurs de l'aboutissement par élément
+  const ELC = { CHAUD: ['#ffb400', '#ff4d1f', '#fff1a8'], FROID: ['#6fe3ff', '#2f7bff', '#e6fbff'], POILU: ['#9cff5a', '#2fae4a', '#f3ffd6'], GLUANT: ['#ffd27a', '#b5651d', '#fff2d6'], COSMIQUE: ['#e6ecff', '#8a7dff', '#ffffff'] };
+  function tierCols(lk) { const hh = lk.hue10 === undefined ? 260 : lk.hue10, E = ELC[lk.el] || ELC.COSMIQUE; return [hsl(hh + 35, 95, 66), hsl(hh, 75, 48), E[2], hsl(hh + 180, 85, 70)]; }
+  function wingPath(type, sd, cx, wy, k, c1, c2, c3, OL) {
+    const X = (v) => cx + sd * v, sk = `stroke="${OL}" stroke-width="3.5" stroke-linejoin="round"`;
+    switch (type) {
+      case 'bat': return `<path d="M${X(16)} ${wy} L ${X(60 * k)} ${wy - 80 * k} L ${X(84 * k)} ${wy - 40 * k} L ${X(120 * k)} ${wy - 70 * k} L ${X(122 * k)} ${wy - 10 * k} L ${X(150 * k)} ${wy - 22 * k} Q ${X(110 * k)} ${wy + 30} ${X(24)} ${wy + 30} Z" fill="${c2}" ${sk}/><path d="M${X(20)} ${wy + 8} L ${X(60 * k)} ${wy - 76 * k} M${X(24)} ${wy + 12} L ${X(118 * k)} ${wy - 64 * k} M${X(26)} ${wy + 18} L ${X(146 * k)} ${wy - 20 * k}" stroke="${c1}" stroke-width="2.5" opacity=".8"/>`;
+      case 'fin': return `<path d="M${X(18)} ${wy + 6} C ${X(60 * k)} ${wy - 20}, ${X(100 * k)} ${wy - 110 * k}, ${X(140 * k)} ${wy - 120 * k} C ${X(120 * k)} ${wy - 60 * k}, ${X(110 * k)} ${wy - 10}, ${X(28)} ${wy + 34} Z" fill="${c1}" ${sk} opacity=".92"/>${[0.3, 0.5, 0.7].map(t => `<path d="M${X(24)} ${wy + 20} Q ${X(80 * k)} ${wy - 40 * k * t * 2} ${X((60 + 80 * t) * k)} ${wy - 110 * k * t}" stroke="${c3}" stroke-width="2" fill="none" opacity=".7"/>`).join('')}`;
+      case 'flame': return [0, 1, 2].map(i => `<path class="flame" style="animation-delay:${i * 0.15}s" d="M${X(20)} ${wy + 20 - i * 4} Q ${X((60 + i * 22) * k)} ${wy - (40 + i * 25) * k} ${X((100 + i * 22) * k)} ${wy - (90 + i * 10) * k} Q ${X((80 + i * 20) * k)} ${wy - (30 + i * 10) * k} ${X(30)} ${wy + 30} Z" fill="${i === 1 ? c1 : c2}" ${sk}/>`).join('');
+      case 'crystal': return [[50, 80], [86, 112], [120, 70], [140, 30]].map(([x, y], i) => `<path d="M${X(22 + i * 6)} ${wy + 16} L ${X(x * k - 12)} ${wy - y * k + 18} L ${X(x * k)} ${wy - y * k} L ${X(x * k + 10)} ${wy - y * k + 26} Z" fill="${i % 2 ? c1 : c3}" ${sk}/>`).join('');
+      case 'leaf': return [[-20, 1], [10, 0.8], [40, 0.6]].map(([rot, sc]) => `<g transform="rotate(${sd * rot} ${X(20)} ${wy + 10})"><path d="M${X(20)} ${wy + 10} C ${X(60 * k * sc)} ${wy - 70 * k * sc}, ${X(130 * k * sc)} ${wy - 40 * k * sc}, ${X(140 * k * sc)} ${wy - 4} C ${X(100 * k * sc)} ${wy + 26}, ${X(50 * k * sc)} ${wy + 30}, ${X(20)} ${wy + 10} Z" fill="${c1}" ${sk}/><path d="M${X(22)} ${wy + 10} Q ${X(80 * k * sc)} ${wy - 20 * k} ${X(138 * k * sc)} ${wy - 4}" stroke="${c2}" stroke-width="2.5" fill="none"/></g>`).join('');
+      case 'mech': return [0, 1, 2, 3].map(i => `<rect x="${sd > 0 ? X(20 + i * 6) : X(20 + i * 6) - (70 + i * 14) * k}" y="${wy - 18 - i * 18 * k}" width="${(70 + i * 14) * k}" height="${12 * k + 4}" rx="5" fill="${i % 2 ? c2 : c3}" ${sk} transform="rotate(${-sd * (18 + i * 10)} ${X(20)} ${wy})"/>`).join('') + `<circle cx="${X(22)}" cy="${wy}" r="9" fill="${c1}" ${sk}/>`;
+      default: return `<path d="M${X(18)} ${wy} C ${X(70 * k)} ${wy - 90 * k}, ${X(130 * k)} ${wy - 60 * k}, ${X(118 * k)} ${wy + 10} C ${X(100 * k)} ${wy - 4}, ${X(96 * k)} ${wy + 22}, ${X(76 * k)} ${wy + 16} C ${X(66 * k)} ${wy + 34}, ${X(46 * k)} ${wy + 26}, ${X(26)} ${wy + 30} Z" fill="${c2}" ${sk} opacity=".95"/><path d="M${X(26)} ${wy + 6} Q ${X(80 * k)} ${wy - 50 * k} ${X(112 * k)} ${wy}" stroke="${c3}" stroke-width="3" fill="none" opacity=".7"/>`;
+    }
+  }
+  function tierBack(lk, g) {
+    const { cx, top, ballY, gcx, gcy, grx, OL } = g, [c1, c2, c3, c4] = tierCols(lk); let o = '';
+    if (lk.tier >= 7) {
+      const my = (top + ballY) / 2;
+      o += `<g class="rays10">${Array.from({ length: 12 }, (_, i) => { const a = i * 30; return `<path d="M${cx} ${my} L ${cx + 150 * Math.cos((a - 4) * Math.PI / 180)} ${my + 150 * Math.sin((a - 4) * Math.PI / 180)} L ${cx + 150 * Math.cos((a + 4) * Math.PI / 180)} ${my + 150 * Math.sin((a + 4) * Math.PI / 180)} Z" fill="${c1}" opacity=".18"/>`; }).join('')}</g>`;
+      if (lk.halo10 === 'ring') o += `<ellipse cx="${gcx}" cy="${gcy - 32}" rx="${grx + 26}" ry="12" fill="none" stroke="${c3}" stroke-width="6"/><ellipse cx="${gcx}" cy="${gcy - 32}" rx="${grx + 26}" ry="12" fill="none" stroke="${c1}" stroke-width="2.5"/>`;
+      else if (lk.halo10 === 'sun') o += `<circle cx="${gcx}" cy="${gcy - 6}" r="${grx + 34}" fill="none" stroke="${c1}" stroke-width="5" stroke-dasharray="6 7" opacity=".9"/>`;
+      else o += `<path d="M${gcx - grx - 30} ${gcy + 8} A ${grx + 30} ${grx + 30} 0 0 1 ${gcx + grx + 30} ${gcy + 8}" fill="none" stroke="${c4}" stroke-width="6" opacity=".85"/>`;
+    }
+    const k = lk.tier >= 7 ? 1.2 : 0.78, wy = g.armY - 6;
+    if (lk.wings10) o += wingPath(lk.wingType || 'feather', -1, cx, wy, k, c1, c2, c3, OL) + wingPath(lk.wingType || 'feather', 1, cx, wy, k, c1, c2, c3, OL);
+    return o;
+  }
+  function tierFront(lk, g) {
+    const { cx, sw, shaftTop, shaftBottom, gcx, gcy, grx, gry, top, OL } = g, [c1, c2, c3] = tierCols(lk); let o = '';
+    // veines lumineuses (forme 6+)
+    o += `<g fill="none" stroke="${c1}" stroke-width="2.6" stroke-linecap="round" opacity=".9" class="glow10"><path d="M${cx - sw * 0.12} ${shaftBottom - 8} q -10 -30 4 -56 q 10 -20 -2 -44"/><path d="M${cx + sw * 0.16} ${shaftBottom - 20} q 8 -24 -2 -46"/></g>`;
+    if (lk.tier >= 7) {
+      // couronne de lumière et orbes
+      for (let i = 0; i < 5; i++) { const a = -0.8 + i * 0.4, x = gcx + Math.sin(a) * (grx + 10), y = top - 6 - Math.cos(a) * 10; o += `<path d="M${x - 5} ${y + 6} L ${x} ${y - 16 - (i === 2 ? 10 : 0)} L ${x + 5} ${y + 6} Z" fill="${c3}" stroke="${OL}" stroke-width="2"/>`; }
+      o += [[-1, 0.2], [1, 0.4], [-1, 0.75], [1, 0.9]].map(([sd, k], i) => `<circle class="orb10" style="animation-delay:${i * 0.4}s" cx="${cx + sd * (sw / 2 + 40)}" cy="${shaftTop + (shaftBottom - shaftTop) * k}" r="${5 - i * 0.6}" fill="${c1}" stroke="${c3}" stroke-width="2"/>`).join('');
+    }
+    return o;
+  }
   /* ---------- Créature SVG ---------- */
   G.creatureSVG = function (lk, opt = {}) {
     const u = 'c' + (++UID);
@@ -102,6 +175,7 @@
     if (has('aura') || opt.boss) back += `<circle class="aura" cx="${cx}" cy="${(top + ballY) / 2}" r="${110}" fill="url(#${u}a)"/>`;
     const GEO = { cx, top, ballY, ballR, ballDX, sw, shaftTop, shaftBottom, gcx, gcy, grx, gry, armY, OL, h, s, l, sil: !!opt.silhouette, u };
     if (lk.anat && lk.anat.length) back += anatBack(lk.anat, GEO);
+    if (lk.tier >= 6) back += tierBack(lk, GEO);
     if (has('speed')) for (let i = 0; i < 4; i++) back += `<path d="M${cx - 70 - i * 6} ${130 + i * 26} h-${40 + i * 10}" stroke="${hsl(h, 90, 75)}" stroke-width="5" stroke-linecap="round" opacity=".7"/>`;
     if (has('wings')) {
       const wy = armY - 10;
@@ -123,13 +197,17 @@
     if (lk.hat === 'afro') back += `<g fill="#3b2314" stroke="${OL}" stroke-width="3">${[[-30, -6], [30, -6], [0, -22], [-20, -28], [20, -28], [-38, 12], [38, 12]].map(([dx, dy]) => `<circle cx="${gcx + dx * W}" cy="${top + 10 + dy}" r="${24 * Math.min(W, 1.2)}"/>`).join('')}</g>`;
     if (lk.hat === 'cowl') back += `<path d="M${gcx - grx - 14} ${gcy + gry + 6} Q ${gcx - grx - 20} ${top - 20} ${gcx} ${top - 26} Q ${gcx + grx + 20} ${top - 20} ${gcx + grx + 14} ${gcy + gry + 6} Z" fill="#241634" stroke="${OL}" stroke-width="3.5"/>`;
 
-    // jambes
+    // jambes (V10 : selon la morphologie)
     const lx = ballDX * 0.75;
+    if (lk.legs === 'none') mid += `<ellipse cx="${cx}" cy="258" rx="${50 * W}" ry="7" fill="${hsl(h, 80, 70)}" opacity=".35" class="hover10"/>`;
+    else if (lk.legs === 'tentacles') { let tt = ''; for (let i = 0; i < 4; i++) { const x0 = cx - ballDX * 0.9 + i * ballDX * 0.6; tt += `<path d="M${x0} ${ballY + ballR - 8} q ${i % 2 ? 14 : -14} 18 ${i % 2 ? -4 : 4} 34 q ${i % 2 ? -10 : 10} 8 ${i % 2 ? 6 : -6} 12"/>`; } mid += `<g stroke="${OL}" stroke-width="13" fill="none" stroke-linecap="round">${tt}</g><g stroke="${dark}" stroke-width="8" fill="none" stroke-linecap="round">${tt}</g>`; }
+    else {
     mid += `<g stroke="${OL}" stroke-width="3.5" fill="${dark}">
       <rect x="${cx - lx - 7}" y="${ballY + ballR - 14}" width="14" height="${30 - ballR * 0.1 + 10}" rx="6"/>
       <rect x="${cx + lx - 7}" y="${ballY + ballR - 14}" width="14" height="${30 - ballR * 0.1 + 10}" rx="6"/>
       <ellipse cx="${cx - lx - 6}" cy="${Math.min(258, ballY + ballR + 22)}" rx="15" ry="8" fill="${lk.shiny ? '#8a5a00' : '#3a2a4a'}"/>
       <ellipse cx="${cx + lx + 6}" cy="${Math.min(258, ballY + ballR + 22)}" rx="15" ry="8" fill="${lk.shiny ? '#8a5a00' : '#3a2a4a'}"/></g>`;
+    }
     // chaussures (pied gauche à l'écran / pied droit)
     const footY = Math.min(258, ballY + ballR + 22);
     if (GE.pg && !opt.silhouette) mid += shoe(GE.pg.v, cx - lx - 6, footY, OL, -1, u);
@@ -143,6 +221,7 @@
       }
       mid += `<g stroke="${OL}" stroke-width="9" fill="none" stroke-linecap="round">${cl}</g><g stroke="${hsl(h, s, l - 8)}" stroke-width="5" fill="none" stroke-linecap="round">${cl}</g>`;
     }
+    if (lk.balls === 3) mid += `<circle cx="${cx}" cy="${ballY + ballR * 0.35}" r="${ballR * 0.92}" fill="url(#${u}b)" stroke="${OL}" stroke-width="4"/>`;
     // bourses
     mid += `<g stroke="${OL}" stroke-width="4"><circle cx="${cx - ballDX}" cy="${ballY}" r="${ballR}" fill="url(#${u}b)"/><circle cx="${cx + ballDX}" cy="${ballY}" r="${ballR}" fill="url(#${u}b)"/></g>
       <ellipse cx="${cx - ballDX - ballR * 0.35}" cy="${ballY - ballR * 0.4}" rx="${ballR * 0.25}" ry="${ballR * 0.16}" fill="#fff" opacity=".35"/>
@@ -184,7 +263,8 @@
     if (lk.wpn === 'daggers') g += weapon('dagger', handL[0], handL[1], u, OL, -1);
     if (lk.wpn === 'claws') g += weapon('claw', handL[0], handL[1], u, OL, -1);
     // tige
-    g += `<rect x="${cx - sw / 2}" y="${shaftTop}" width="${sw}" height="${shaftBottom - shaftTop + 4}" rx="${sw / 2}" fill="url(#${u}s)" stroke="${OL}" stroke-width="4"/>`;
+    if (lk.heads > 1 && !opt.silhouette) g += extraHeads(lk, GEO, { gl, glD, glL, body, dark, light });
+    g += shaftShape(lk.shaft, { cx, sw, shaftTop, shaftBottom, u, OL, dark, light, gry });
     g += `<rect x="${cx - sw / 2 + sw * 0.2}" y="${shaftTop + gry}" width="${sw * 0.12}" height="${Math.max(10, shaftBottom - shaftTop - gry - 30)}" rx="${sw * 0.06}" fill="#fff" opacity=".22"/>`;
     g += `<path d="M${cx + sw / 2 - 5} ${shaftTop + gry + 6} V ${shaftBottom - 14}" stroke="${light}" stroke-width="3" stroke-linecap="round" opacity=".55"/>`;
     if (!opt.silhouette) {
@@ -201,8 +281,7 @@
     if (has('bandana')) g += `<path d="M${cx - sw / 2 - 2} ${gcy + gry + 2} L ${cx + sw / 2 + 2} ${gcy + gry + 2} L ${cx} ${gcy + gry + 34} Z" fill="#d6283f" stroke="${OL}" stroke-width="3.5"/><circle cx="${cx - 6}" cy="${gcy + gry + 12}" r="2.5" fill="#fff"/><circle cx="${cx + 7}" cy="${gcy + gry + 16}" r="2.5" fill="#fff"/>`;
     if (lk.acc && !opt.silhouette && lk.acc !== 'earring') g += accessory(lk.acc, { cx, sw, gcy, gry, armY, shaftBottom, OL, h, u });
     // gland
-    g += `<ellipse cx="${gcx}" cy="${gcy}" rx="${grx}" ry="${gry}" fill="url(#${u}g)" stroke="${OL}" stroke-width="4"/>`;
-    g += `<path d="M${gcx - grx + 3} ${gcy + gry * 0.45} Q ${gcx} ${gcy + gry * 1.28} ${gcx + grx - 3} ${gcy + gry * 0.45}" stroke="${OL}" stroke-width="3" fill="none" opacity=".8"/>`;
+    g += headShape(lk.head, { gcx, gcy, grx, gry, u, OL, top, glD });
     g += `<path d="M${gcx} ${top + 3} v 7" stroke="${OL}" stroke-width="2.6" stroke-linecap="round" opacity=".55"/>`;
     g += `<ellipse cx="${gcx - grx * 0.45}" cy="${gcy - gry * 0.5}" rx="${grx * 0.22}" ry="${gry * 0.16}" fill="#fff" opacity=".55" transform="rotate(-25 ${gcx - grx * 0.45} ${gcy - gry * 0.5})"/>`;
     if (lk.hat === 'cowl') g += `<path fill-rule="evenodd" d="M${gcx - grx - 12} ${gcy + gry + 4} Q ${gcx - grx - 18} ${top - 18} ${gcx} ${top - 22} Q ${gcx + grx + 18} ${top - 18} ${gcx + grx + 12} ${gcy + gry + 4} Q ${gcx} ${gcy + gry - 6} ${gcx - grx - 12} ${gcy + gry + 4} Z M ${gcx - grx + 4} ${gcy + 6} Q ${gcx} ${top - 6} ${gcx + grx - 4} ${gcy + 6} Q ${gcx} ${gcy + gry + 6} ${gcx - grx + 4} ${gcy + 6} Z" fill="#2e1d44" stroke="${OL}" stroke-width="3"/>`;
@@ -229,6 +308,7 @@
     g += `</g>`;
 
     if (lk.anat && lk.anat.length) g += anatFront(lk.anat, GEO);
+    if (lk.tier >= 6 && !opt.silhouette) g += tierFront(lk, GEO);
     mid += `<g class="lean" transform="rotate(${curve} ${cx} ${ballY - 10})">${g}</g>`;
     if (has('stars') || lk.shiny) {
       const pts = [[36, 70], [205, 60], [24, 170], [214, 160], [120, 28]];

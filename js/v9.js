@@ -51,7 +51,7 @@
     return lk;
   };
   G.lookFor = function (sid, stage, shiny, boss) {
-    if (!boss && G.SPECIES[sid] && G.SPECIES[sid].sk && !(G.BOSSES && G.BOSSES[sid])) { const lk = G.formLook(sid, stage || 0); if (shiny) lk.shiny = 1; return lk; }
+    if (!boss && G.SPECIES[sid] && G.SPECIES[sid].sk && (!(G.BOSSES && G.BOSSES[sid]) || stage > 0 || (G.S && G.S.coll && G.S.coll[sid]))) { const lk = G.formLook(sid, stage || 0); if (shiny) lk.shiny = 1; return lk; }
     return _lookFor(sid, stage, shiny, boss);
   };
   G.formNames = function (sid) {
@@ -129,7 +129,7 @@
   if (G.DB6 && G.DB6.tranches) G.DB6.tranches.forEach(t => { const f = t.rw; t.rw = (k) => strip(f(k)); });
   if (G.SHOP) {
     G.SHOP = G.SHOP.filter(p => !(p.give && p.give.cristal && Object.keys(p.give).length === 1));
-    G.SHOP.forEach(p => { if (p.give && p.give.cristal) { p.give = Object.assign(strip(p.give), { jus: 2000 }); p.sub = p.sub.replace(/ \+ 5 Pierres d.évolution/, ' + 2 000 Jus'); } });
+    G.SHOP.forEach(p => { if (p.give && p.give.cristal) { p.give = Object.assign(strip(p.give), { jus: 2000 }); p.sub = p.sub.replace(/ \+ 5 Pierres d.évolution/, ' + 2 000 Gouttes de sperme'); } });
   }
 
   /* ================== 3. ÉVOLUTION ================== */

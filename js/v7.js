@@ -88,7 +88,7 @@
     if (r && had) { r.entry.stars = 1; r.star = false; r.wish = true; G.addRes({ eclat: 1 }); }
     return r;
   };
-  G.RES.jus.n = 'Jus de Zob (XP)'; G.RES.jus.d = 'Objet d\'expérience : donne-le à un Zob depuis sa fiche pour le faire monter de niveau.';
+  G.RES.jus.n = 'Goutte de sperme'; G.RES.jus.d = 'Objet d\'expérience : donne-le à un Zob depuis sa fiche pour le faire monter de niveau.';
 
   /* ================== 3. EXPÉRIENCE : aucun gain automatique ================== */
   G.gouffreXp = () => 0;
