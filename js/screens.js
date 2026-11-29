@@ -28,7 +28,7 @@
         <div class="logo" id="logo"><span class="l1">CHIBRE</span><span class="l2">QUEST</span><span class="l3">Les Donjons du Zob Éternel</span></div>
         <div class="ts-heroes">${show.map((s, i) => `<div class="tsh" style="--i:${i}">${G.speciesSVG(s, i === 0 ? 1 : 0)}</div>`).join('')}</div>
         <button class="btn big primary pulse" id="tsPlay">► JOUER</button>
-        <div class="ts-foot">Un RPG 100% absurde · v5.0</div>
+        <div class="ts-foot">Un RPG 100% absurde · v6.0</div>
       </div></div>`);
     G.setScreen(scr, 'fade');
     let taps = 0;

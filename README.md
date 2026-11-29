@@ -109,6 +109,16 @@ node tests/economy.js 56 assidu   # simulation de 8 semaines de progression (ou 
 
 Tests : `node tests/v5.js` (les 19 points demandés). Recherche : `docs/RECHERCHE.md`. Rapport : `RAPPORT_V5.md`.
 
+## Version 6 — Équipements visibles, boss quotidien à paliers, refonte graphique
+
+- **Équipement à 6 emplacements** (tête, cou, main gauche, main droite, pied gauche, pied droit), dessiné en calques sur chaque Zob ; les Zobs n'ont aucun objet sur leur apparence de base. 67 objets de commun à mythique, comparaison, plafonds anti-abus.
+- **Boss quotidien à paliers** : le Couillosaure. Paliers sans limite, 5 essais par jour, reset à 20 h, dégâts cumulés, 4 tranches de récompenses, coffre de palier. Il alterne deux attaques et sa rage monte à chaque tour.
+- **Équilibrage** simulé par vrais combats (`tests/balance.js`) ; effets en % des PV plafonnés contre les boss.
+- **Refonte graphique** : thème commun, panneaux en verre, boutons en relief, transitions rapides, option « Animations réduites ».
+- **Menus audités** bouton par bouton (`tests/menus.js`) ; doublons regroupés.
+
+Tests : `node tests/v6.js` · `node tests/menus.js` · `node tests/balance.js`. Rapport : `RAPPORT_V6.md`.
+
 ## Architecture
 
 ```
