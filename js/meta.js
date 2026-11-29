@@ -13,9 +13,9 @@
     jus:    { n: 'Jus de Zob', ico: '<x-i class=ic-flask></x-i>', d: 'Potion d\'XP. Sert à monter le niveau des créatures.' },
     ore:    { n: 'Minerai de Burne', ico: '<x-i class=ic-ore></x-i>', d: 'Sert à monter le niveau des objets, à l\'entraînement et à l\'ascension.' },
     cristal:{ n: 'Cristal d\'Évolution', ico: '<x-i class=ic-crystal></x-i>', d: 'Indispensable pour faire évoluer une créature.' },
-    eclat:  { n: 'Éclat d\'Ascension', ico: '<x-i class=ic-star></x-i>', d: 'Permet de dépasser les limites d\'une créature.' },
+    eclat:  { n: 'Vœu', ico: '<x-i class=ic-wish></x-i>', d: 'Sert à l\'ascension des Zobs (1 vœu pour ★1, 2 pour ★2... jusqu\'à ★5).' },
     gland:  { n: 'Gland Mystique', ico: '<x-i class=ic-acorn></x-i>', d: 'Ultra rare. Débloque les évolutions secrètes.' },
-    frag:   { n: 'Fragment d\'Œuf', ico: '<x-i class=ic-egg></x-i>', d: '5 fragments = 1 Œuf Mystère.' },
+    frag:   { n: 'Fragment de Bite', ico: '<x-i class=ic-egg></x-i>', d: '5 fragments = 1 Bite à branler.' },
     keys:   { n: 'Clé de Donjon', ico: '<x-i class=ic-key></x-i>', d: 'Permet d\'entrer dans les donjons d\'entraînement.' },
   };
   G.res = (k) => (G.S.res && G.S.res[k]) || 0;
@@ -29,7 +29,7 @@
       else G.S.res[k] = (G.S.res[k] || 0) + v;
       if (k === 'jus' || k === 'ore') G.stat(k + 'Got', Math.max(0, v));
     }
-    while ((G.S.res.frag || 0) >= 5) { G.S.res.frag -= 5; G.S.eggs.mystere = (G.S.eggs.mystere || 0) + 1; G.toast('<x-i class=ic-egg></x-i> 5 fragments → 1 Œuf Mystère !'); }
+    while ((G.S.res.frag || 0) >= 5) { G.S.res.frag -= 5; G.S.eggs.mystere = (G.S.eggs.mystere || 0) + 1; G.toast('<x-i class=ic-egg></x-i> 5 fragments → 1 Bite à branler !'); }
     G.save();
   };
   G.canPay = (cost) => Object.entries(cost).every(([k, v]) => (k === 'gems' ? G.S.gems : k === 'poils' ? G.S.poils : G.res(k)) >= v);
@@ -282,7 +282,7 @@
   G.chestLv = () => Math.min(60, 1 + Math.floor(2 * Math.sqrt((G.S.stats.floorsCleared || 0) + 0.5 * (G.S.stats.bosses || 0) + (G.S.stats.dbossWins || 0))));
   G.chestRates = function () {
     const lv = G.chestLv(), k = 1 + 0.05 * (lv - 1);
-    return { ore: 700 * k, jus: 5000 * k, cristal: 1 + 0.03 * (lv - 1), eclat: 0.6 + 0.02 * (lv - 1), frag: 2, gems: 24, gland: 0.08 };
+    return { ore: 700 * k, jus: 5000 * k, cristal: 1 + 0.03 * (lv - 1), eclat: 0.15 + 0.005 * (lv - 1), frag: 2, gems: 24 };
   };
   G.chestElapsed = () => Math.min(G.CHEST_MAX, Math.max(0, Date.now() - G.S.chest.start));
   G.chestLoot = function (ms) {
@@ -409,7 +409,7 @@
     return ev;
   };
   G.evLoot = () => G.EVENT_LOOT[new Date().getMonth() % G.EVENT_LOOT.length];
-  G.evChestContent = (stage) => ({ eclat: stage * 3, cristal: Math.floor(stage * 1.5), ore: stage * 400, gems: stage * 15, egg_astral: stage >= 6 ? 1 : 0 });
+  G.evChestContent = (stage) => ({ eclat: Math.ceil(stage / 2), cristal: Math.floor(stage * 1.5), ore: stage * 400, gems: stage * 15, egg_astral: stage >= 6 ? 1 : 0 });
 
   /* ================== BATTLE PASS ================== */
   G.BP_LEVELS = 50; G.BP_PTS = 250; G.BP_ELITE_COST = 1200;
@@ -419,7 +419,7 @@
   G.bpLevel = () => Math.min(G.BP_LEVELS, Math.floor(G.bpState().pts / G.BP_PTS) + 1);
   G.addBP = function (v) { if (!G.S.bp) return; const b = G.bpState(); const before = G.bpLevel(); b.pts += v; if (G.bpLevel() > before) G.toast(`<x-i class=ic-ticket></x-i> Battle Pass niveau ${G.bpLevel()} !`); };
   G.bpReward = function (lv, elite) {
-    const cyc = [{ jus: 3000 }, { cristal: 1 }, { ore: 400 }, { eclat: 2 }, { gems: 20 }, { frag: 2 }, { jus: 5000 }, { keys: 2 }, { ore: 700 }, { cristal: 2 }];
+    const cyc = [{ jus: 3000 }, { cristal: 1 }, { ore: 400 }, { eclat: 1 }, { gems: 20 }, { frag: 2 }, { jus: 5000 }, { keys: 2 }, { ore: 700 }, { cristal: 2 }];
     let r = Object.assign({}, cyc[(lv - 1) % cyc.length]);
     if (lv === 25 || lv === 50) r = { gland: elite ? 2 : 1 };
     else if (lv % 10 === 0) r = { egg_astral: 1 };
@@ -431,9 +431,9 @@
 
   /* ================== ŒUFS ================== */
   G.EGGS = {
-    mystere:  { n: 'Œuf Mystère', ico: '<x-i class=ic-egg></x-i>', col: ['#9fb6d9', '#3c5a8a'], cost: 200, rates: { C: 60, R: 31.5, E: 8, L: 0.5 }, pity: 120, pityR: 'L' },
-    astral:   { n: 'Œuf Astral', ico: '<x-i class=ic-orb></x-i>', col: ['#c56cff', '#3a1470'], cost: 650, rates: { E: 91, L: 9 }, pity: 30, pityR: 'L' },
-    cosmique: { n: 'Œuf Cosmique', ico: '<x-i class=ic-planet></x-i>', col: ['#5cc8ff', '#1640a8'], cost: 1500, rates: { L: 88, M: 12 }, pity: 15, pityR: 'M' },
+    mystere:  { n: 'Bite à branler', ico: '<x-i class=ic-egg></x-i>', col: ['#9fb6d9', '#3c5a8a'], cost: 200, rates: { C: 60, R: 31.5, E: 8, L: 0.5 }, pity: 120, pityR: 'L' },
+    astral:   { n: 'Bite Astrale', ico: '<x-i class=ic-orb></x-i>', col: ['#c56cff', '#3a1470'], cost: 650, rates: { E: 91, L: 9 }, pity: 30, pityR: 'L' },
+    cosmique: { n: 'Bite Cosmique', ico: '<x-i class=ic-planet></x-i>', col: ['#5cc8ff', '#1640a8'], cost: 1500, rates: { L: 88, M: 12 }, pity: 15, pityR: 'M' },
   };
   G.hatch = function (type, useStock) {
     const E = G.EGGS[type];
@@ -455,7 +455,7 @@
     const d = i + 1;
     if (d === 30) return { egg_astral: 1 };
     if (d % 10 === 0) return { egg_mystere: 1 };
-    return [{ gems: 50 }, { cristal: 2 }, { ore: 600 }, { jus: 5000 }, { gems: 60 }, { eclat: 3 }, { jus: 6000 }, { frag: 2 }, { ore: 800 }][i % 9];
+    return [{ gems: 50 }, { cristal: 2 }, { ore: 600 }, { jus: 5000 }, { gems: 60 }, { eclat: 1 }, { jus: 6000 }, { frag: 2 }, { ore: 800 }][i % 9];
   });
   G.claimDaily = function () {
     if (!G.dailyAvailable()) return null;
@@ -478,14 +478,14 @@
     { n: 'Atteindre l\'étage 2', st: 'maxFloor', v: 2, r: { egg_mystere: 1 }, go: 'battle' },
     { n: 'Faire évoluer une créature au stade III', st: 'maxEvo', v: 3, r: { cristal: 3 }, go: 'pets' },
     { n: 'Récupérer le coffre', st: 'chests', v: 1, r: { gems: 50 }, go: 'home' },
-    { n: 'Affronter le boss du jour', st: 'dbossTries', v: 1, r: { eclat: 5 }, go: 'dboss' },
+    { n: 'Affronter le boss du jour', st: 'dbossTries', v: 1, r: { eclat: 1 }, go: 'dboss' },
     { n: 'Entraîner une créature 5 fois', st: 'trains', v: 5, r: { ore: 800 }, go: 'train' },
-    { n: 'Faire éclore 3 œufs', st: 'hatches', v: 3, r: { frag: 5 }, go: 'hatch' },
+    { n: 'Faire 3 invocations', st: 'hatches', v: 3, r: { frag: 5 }, go: 'hatch' },
     { n: 'Atteindre l\'étage 3', st: 'maxFloor', v: 3, r: { egg_mystere: 1 }, go: 'battle' },
-    { n: 'Ascensionner une créature', st: 'ascends', v: 1, r: { eclat: 10 }, go: 'pets' },
+    { n: 'Ascensionner une créature', st: 'ascends', v: 1, r: { eclat: 2 }, go: 'pets' },
     { n: 'Utiliser 10 clés de donjon', st: 'keysUsed', v: 10, r: { keys: 5 }, go: 'train' },
     { n: 'Vaincre le Seigneur Débandade', st: 'finalWins', v: 1, r: { egg_astral: 1 }, go: 'battle' },
-    { n: 'Atteindre le stade V', st: 'maxEvo', v: 5, r: { gland: 1 }, go: 'pets' },
+    { n: 'Atteindre le stade V', st: 'maxEvo', v: 5, r: { eclat: 2 }, go: 'pets' },
     { n: 'Battre 5 boss du jour à 100%', st: 'dbossWins', v: 5, r: { egg_astral: 1 }, go: 'dboss' },
     { n: 'Atteindre la Raideur 3', st: 'maxAsc', v: 3, r: { egg_cosmique: 1 }, go: 'battle' },
   ];
@@ -497,23 +497,23 @@
   G.TRACKS = {
     pets: { n: 'Créatures', parts: [
       [T('Monter 1 créature au niveau 10', () => countColl(e => e.lvl >= 10), 1, { jus: 3000 }), T('Monter 3 créatures au niveau 10', () => countColl(e => e.lvl >= 10), 3, { jus: 5000 }), T('Posséder 10 espèces', () => Object.keys(G.S.coll).length, 10, { cristal: 2 }), T('Monter 1 Gardien au niveau 20', () => countColl((e, s) => e.lvl >= 20 && G.SPECIES[s].c === 'TANK'), 1, { ore: 1000 })],
-      [T('Monter 1 créature au niveau 30', () => countColl(e => e.lvl >= 30), 1, { eclat: 5 }), T('Monter 4 créatures au niveau 25', () => countColl(e => e.lvl >= 25), 4, { jus: 15000 }), T('Posséder 20 espèces', () => Object.keys(G.S.coll).length, 20, { cristal: 4 }), T('Monter 1 Soigneur au niveau 30', () => countColl((e, s) => e.lvl >= 30 && G.SPECIES[s].c === 'SOIGNEUR'), 1, { ore: 3000 })],
-      [T('Monter 1 créature au niveau 50', () => countColl(e => e.lvl >= 50), 1, { eclat: 15 }), T('Monter 4 créatures au niveau 40', () => countColl(e => e.lvl >= 40), 4, { jus: 50000 }), T('Posséder 30 espèces', () => Object.keys(G.S.coll).length, 30, { gland: 1 }), T('Monter 1 créature au niveau 80', () => countColl(e => e.lvl >= 80), 1, { gland: 2 })],
+      [T('Monter 1 créature au niveau 30', () => countColl(e => e.lvl >= 30), 1, { eclat: 1 }), T('Monter 4 créatures au niveau 25', () => countColl(e => e.lvl >= 25), 4, { jus: 15000 }), T('Posséder 20 espèces', () => Object.keys(G.S.coll).length, 20, { cristal: 4 }), T('Monter 1 Soigneur au niveau 30', () => countColl((e, s) => e.lvl >= 30 && G.SPECIES[s].c === 'SOIGNEUR'), 1, { ore: 3000 })],
+      [T('Monter 1 créature au niveau 50', () => countColl(e => e.lvl >= 50), 1, { eclat: 2 }), T('Monter 4 créatures au niveau 40', () => countColl(e => e.lvl >= 40), 4, { jus: 50000 }), T('Posséder 30 espèces', () => Object.keys(G.S.coll).length, 30, { eclat: 1 }), T('Monter 1 créature au niveau 80', () => countColl(e => e.lvl >= 80), 1, { eclat: 2 })],
     ] },
     items: { n: 'Objets', parts: [
       [T('Équiper 4 objets', () => G.S.inv.filter(i => G.itemOwner(i.iid)).length, 4, { ore: 500 }), T('Monter un objet niveau 5', () => G.S.inv.filter(i => (i.lv || 0) >= 5).length, 1, { ore: 800 }), T('Posséder un objet épique', () => G.S.inv.filter(i => G.RARITY[G.ITEMS[i.id].r].ord >= 2).length, 1, { gems: 40 })],
-      [T('Monter 3 objets niveau 10', () => G.S.inv.filter(i => (i.lv || 0) >= 10).length, 3, { ore: 3000 }), T('Ascensionner un objet', () => G.S.inv.filter(i => (i.asc || 0) >= 1).length, 1, { eclat: 6 }), T('Posséder un objet exclusif de boss', () => G.S.inv.filter(i => G.ITEMS[i.id].ex).length, 1, { gems: 100 })],
+      [T('Monter 3 objets niveau 10', () => G.S.inv.filter(i => (i.lv || 0) >= 10).length, 3, { ore: 3000 }), T('Ascensionner un objet', () => G.S.inv.filter(i => (i.asc || 0) >= 1).length, 1, { eclat: 1 }), T('Posséder un objet exclusif de boss', () => G.S.inv.filter(i => G.ITEMS[i.id].ex).length, 1, { gems: 100 })],
       [T('Équiper 16 objets', () => G.S.inv.filter(i => G.itemOwner(i.iid)).length, 16, { ore: 8000 }), T('Monter un objet niveau 20', () => G.S.inv.filter(i => (i.lv || 0) >= 20).length, 1, { gland: 1 }), T('Posséder 4 objets exclusifs', () => new Set(G.S.inv.filter(i => G.ITEMS[i.id].ex).map(i => i.id)).size, 4, { egg_astral: 1 })],
     ] },
-    hatch: { n: 'Éclosion', parts: [
-      [T('Faire éclore 1 œuf', () => G.S.stats.hatches || 0, 1, { frag: 2 }), T('Faire éclore 5 œufs', () => G.S.stats.hatches || 0, 5, { gems: 60 }), T('Obtenir une créature épique', () => countColl((e, s) => G.RARITY[G.SPECIES[s].r].ord >= 2), 1, { frag: 3 })],
-      [T('Faire éclore 20 œufs', () => G.S.stats.hatches || 0, 20, { gems: 150 }), T('Obtenir 3 légendaires', () => countColl((e, s) => G.RARITY[G.SPECIES[s].r].ord >= 3), 3, { egg_astral: 1 }), T('Obtenir une créature dorée', () => Object.keys(G.S.dex.shiny).length, 1, { gems: 200 })],
-      [T('Faire éclore 60 œufs', () => G.S.stats.hatches || 0, 60, { egg_astral: 1 }), T('Obtenir une mythique', () => countColl((e, s) => G.SPECIES[s].r === 'M'), 1, { egg_cosmique: 1 })],
+    hatch: { n: 'Invocation', parts: [
+      [T('Faire 1 invocation', () => G.S.stats.hatches || 0, 1, { frag: 2 }), T('Faire 5 invocations', () => G.S.stats.hatches || 0, 5, { gems: 60 }), T('Obtenir une créature épique', () => countColl((e, s) => G.RARITY[G.SPECIES[s].r].ord >= 2), 1, { frag: 3 })],
+      [T('Faire 20 invocations', () => G.S.stats.hatches || 0, 20, { gems: 150 }), T('Obtenir 3 légendaires', () => countColl((e, s) => G.RARITY[G.SPECIES[s].r].ord >= 3), 3, { egg_astral: 1 }), T('Obtenir une créature dorée', () => Object.keys(G.S.dex.shiny).length, 1, { gems: 200 })],
+      [T('Faire 60 invocations', () => G.S.stats.hatches || 0, 60, { egg_astral: 1 }), T('Obtenir une mythique', () => countColl((e, s) => G.SPECIES[s].r === 'M'), 1, { egg_cosmique: 1 })],
     ] },
     growth: { n: 'Croissance', parts: [
       [T('Évoluer au stade III', () => G.S.stats.maxEvo || 1, 3, { cristal: 2 }), T('Entraîner 10 fois', () => G.S.stats.trains || 0, 10, { ore: 1000 }), T('Atteindre une maîtrise Bronze', () => countColl(e => Object.values(e.train || {}).some(v => v >= 5)), 1, { ore: 1500 })],
-      [T('Évoluer au stade IV', () => G.S.stats.maxEvo || 1, 4, { cristal: 5 }), T('Ascension ★1', () => G.S.stats.maxAscCre || 0, 1, { eclat: 8 }), T('Entraîner 50 fois', () => G.S.stats.trains || 0, 50, { ore: 5000 })],
-      [T('Évoluer au stade V', () => G.S.stats.maxEvo || 1, 5, { gland: 2 }), T('Ascension ★3', () => G.S.stats.maxAscCre || 0, 3, { eclat: 30 }), T('Débloquer une évolution secrète', () => G.S.stats.secretEvos || 0, 1, { egg_cosmique: 1 })],
+      [T('Évoluer au stade IV', () => G.S.stats.maxEvo || 1, 4, { cristal: 5 }), T('Ascension ★1', () => G.S.stats.maxAscCre || 0, 1, { eclat: 1 }), T('Utiliser 50 clés de donjon', () => G.S.stats.keysUsed || 0, 50, { ore: 5000 })],
+      [T('Évoluer au stade V', () => G.S.stats.maxEvo || 1, 5, { eclat: 2 }), T('Ascension ★3', () => G.S.stats.maxAscCre || 0, 3, { eclat: 3 }), T('Ascension ★5', () => G.S.stats.maxAscCre || 0, 5, { egg_cosmique: 1 })],
     ] },
   };
   G.TRACK_PART_REWARD = { egg_mystere: 1, gems: 50 };
@@ -523,10 +523,10 @@
 
   /* ================== BOUTIQUE ================== */
   G.SHOP = [
-    { id: 'deal', n: 'OFFRE DU JOUR', sub: '1 Œuf Astral + 300 Jus', cost: { gems: 300 }, was: 900, give: { egg_astral: 1, jus: 300 }, lim: 1, eggs: ['astral'], hot: 1 },
-    { id: 'small', n: 'PETIT PACK', sub: '1 Œuf Mystère + 5 Cristaux', cost: { gems: 250 }, was: 400, give: { egg_mystere: 1, cristal: 5 }, lim: 2, eggs: ['mystere'] },
-    { id: 'medium', n: 'PACK MOYEN', sub: '3 Œufs Mystère + 10 Éclats', cost: { gems: 700 }, was: 1100, give: { egg_mystere: 3, eclat: 10 }, lim: 1, eggs: ['mystere', 'mystere'] },
-    { id: 'big', n: 'PACK DU SEIGNEUR', sub: '1 Œuf Cosmique + 2 Glands', cost: { gems: 2000 }, was: 3500, give: { egg_cosmique: 1, gland: 2 }, lim: 1, eggs: ['cosmique'] },
+    { id: 'deal', n: 'OFFRE DU JOUR', sub: '1 Bite Astrale + 300 Jus', cost: { gems: 300 }, was: 900, give: { egg_astral: 1, jus: 300 }, lim: 1, eggs: ['astral'], hot: 1 },
+    { id: 'small', n: 'PETIT PACK', sub: '1 Bite à branler + 5 Pierres d\'évolution', cost: { gems: 250 }, was: 400, give: { egg_mystere: 1, cristal: 5 }, lim: 2, eggs: ['mystere'] },
+    { id: 'medium', n: 'PACK MOYEN', sub: '3 Bites à branler + 2 Vœux', cost: { gems: 700 }, was: 1100, give: { egg_mystere: 3, eclat: 2 }, lim: 1, eggs: ['mystere', 'mystere'] },
+    { id: 'big', n: 'PACK DU SEIGNEUR', sub: '1 Bite Cosmique + 2 Vœux', cost: { gems: 2000 }, was: 3500, give: { egg_cosmique: 1, eclat: 2 }, lim: 1, eggs: ['cosmique'] },
     { id: 'keys', n: 'TROUSSEAU', sub: '5 Clés de Donjon', cost: { gems: 100 }, give: { keys: 5 }, lim: 3 },
     { id: 'ore', n: 'SAC DE MINERAI', sub: '3 000 Minerai de Burne', cost: { poils: 60 }, give: { ore: 3000 }, lim: 5 },
     { id: 'jus', n: 'TONNEAU DE JUS', sub: '20 000 Jus de Zob', cost: { poils: 60 }, give: { jus: 20000 }, lim: 5 },

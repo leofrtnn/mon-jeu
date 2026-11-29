@@ -61,7 +61,7 @@ const check = (n, ok, info = '') => { results.push({ n, ok: !!ok, info }); conso
   check('4. Lancement d\'un combat', post.turns > 0, post.turns + ' tours joués');
   check('6a. Dégâts réels infligés', post.dmg > 0, post.dmg + ' PV retirés aux ennemis');
   check('10a. Victoire', post.win, '');
-  check('11. Récompenses exactes du niveau', post.jus - pre.jus >= pre.rw.jus && post.ore - pre.ore >= pre.rw.ore && post.lvl === pre.lvl + 1, `jus +${post.jus - pre.jus} (attendu ${pre.rw.jus}), minerai +${post.ore - pre.ore}, niveau ${pre.lvl} -> ${post.lvl}`);
+  check('11. Récompenses exactes du niveau (V7 : étage normal = aucune récompense)', post.jus - pre.jus >= (pre.rw.jus || 0) && post.ore - pre.ore >= (pre.rw.ore || 0) && post.lvl === pre.lvl + 1, `jus +${post.jus - pre.jus} (attendu ${pre.rw.jus}), minerai +${post.ore - pre.ore}, niveau ${pre.lvl} -> ${post.lvl}`);
   await p.click('.modal-wrap .modal-f .btn:last-child');
 
   /* ---------- moteur : batailles contrôlées ---------- */
@@ -215,7 +215,7 @@ const check = (n, ok, info = '') => { results.push({ n, ok: !!ok, info }); conso
     const p0 = G.questProg(g); G.stat('gouffre'); const p1 = G.questProg(g);
     return { n: L.length, core: ['gouffre', 'levelups', 'keysUsed', 'bosses'].every(k => L.some(x => x.st === k)), p0, p1 };
   });
-  check('16. Missions quotidiennes (6, dont Gouffre/niveaux/entraînement/boss) et progression', q.n === 6 && q.core && q.p1 === q.p0 + 1, JSON.stringify(q));
+  check('16. Missions quotidiennes (5 comme la référence, dont Gouffre/niveaux/entraînement/boss) et progression', q.n === 5 && q.core && q.p1 === q.p0 + 1, JSON.stringify(q));
 
   /* ---------- 17. Récompenses passives (coffre en temps réel) ---------- */
   const ch = await p.evaluate(() => {

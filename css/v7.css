@@ -1,0 +1,166 @@
+/* =========================================================
+   SLIPLAND V7 — combats lisibles, invocation « Bite à branler »,
+   écrans conformes à la référence (entraînement, équipe, récompenses)
+   ========================================================= */
+
+/* ---------- combat : panneau de compétence façon référence ---------- */
+.b-skills { background: #1d1717; border-top: 0; min-height: 150px; padding-top: 10px; }
+.b-who.v7 { align-items: center; text-align: center; gap: 3px; margin-bottom: 8px; }
+.b-who.v7 .b-actor { font-size: 11px; opacity: .65; letter-spacing: .04em; text-transform: uppercase; }
+.b-who.v7 .b-skn { font-size: 19px; font-family: var(--font-t); letter-spacing: .02em; }
+.b-who.v7 .b-meta { display: flex; gap: 10px; justify-content: center; font-weight: 800; font-size: 14px; }
+.b-who.v7 .b-meta em { font-style: normal; }
+.m-dmg { color: #ef6a5b; } .m-heal { color: #6dff9e; } .m-cd { color: #f2b84b; } .m-fx { color: #a8a2a2; }
+.b-who.v7 .b-desc { font-size: 13px; color: #ddd; max-width: 34em; }
+.sk-row.v7 { display: flex; justify-content: center; gap: 18px; }
+.sk-row.v7 .skill { width: 74px; height: 74px; min-height: 0; border-radius: 50%; padding: 0; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 70%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 45%, #000)); box-shadow: 0 4px 0 rgba(0,0,0,.5); border: 0; outline: 4px solid transparent; outline-offset: 5px; transition: outline-color .2s, transform .15s; }
+.sk-row.v7 .skill.sel { outline-color: #59d6c4; transform: scale(1.08); box-shadow: 0 0 18px rgba(89,214,196,.6); }
+.sk-row.v7 .skill .sk-ico x-i { width: 34px; height: 34px; filter: drop-shadow(0 2px 0 rgba(0,0,0,.4)); }
+.sk-row.v7 .skill .sk-n { position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); font-size: 10px; white-space: nowrap; color: #cfc8c8; max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
+.sk-row.v7 .skill .sk-cd { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.55); border-radius: 50%; font: 900 26px var(--font-t); }
+.b-tip { text-align: center; font-size: 11px; opacity: .55; margin: 22px 0 0; }
+
+/* ---------- combat : qui joue, quelle cible ---------- */
+.gbar { height: 4px; margin-top: 2px; background: rgba(255,255,255,.18); border-radius: 3px; overflow: hidden; }
+.gbar i { display: block; height: 100%; width: 0; background: #ffd23f; transition: width .6s ease; }
+.unit.aimed .u-sprite::before { content: ''; position: absolute; inset: -6%; border-radius: 50%; border: 3px solid #e8892f; box-shadow: 0 0 0 6px rgba(232,137,47,.18), inset 0 0 0 2px rgba(232,137,47,.4); animation: aim7 2.4s linear infinite; pointer-events: none; z-index: 3; }
+@keyframes aim7 { to { transform: rotate(360deg); } }
+.unit.acting .u-info { box-shadow: 0 0 0 2px #ffd23f, 0 0 16px rgba(255,210,63,.6); }
+.hpfill { transition: width .9s cubic-bezier(.3,.8,.4,1); }
+.hpghost { transition: width 1.4s ease .35s; }
+.ftext { animation-duration: 1.9s !important; }
+.timeline .tl-lbl { font-size: 9px; font-weight: 900; opacity: .6; writing-mode: vertical-rl; transform: rotate(180deg); flex: none; }
+.tl-item { position: relative; }
+.tl-item em { position: absolute; top: -2px; left: 50%; transform: translate(-50%, -100%); font: 900 8px var(--font); font-style: normal; background: #ffd23f; color: #2a1600; padding: 1px 4px; border-radius: 6px; white-space: nowrap; }
+.tl-item.next em { background: #fff; color: #222; }
+.tl-item.next { box-shadow: 0 0 0 1px rgba(255,255,255,.6); }
+.b-log { min-height: 34px; font-size: 13.5px; line-height: 1.35; border-radius: 12px; }
+
+/* ---------- journal ---------- */
+.b-journal { position: absolute; left: 8px; right: 8px; top: 64px; bottom: 170px; background: rgba(14,10,24,.94); border: 1px solid rgba(255,255,255,.15); border-radius: 16px; display: flex; flex-direction: column; z-index: 40; transform: translateY(-8px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.b-journal.open { opacity: 1; transform: none; pointer-events: auto; }
+.bj-h { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.bj-h button { font-size: 18px; padding: 0 6px; }
+.bj-list { flex: 1; overflow-y: auto; padding: 8px 12px; font-size: 12.5px; line-height: 1.45; }
+.bj-list p { margin: 0 0 3px; }
+.bj-list p.turn { margin-top: 8px; padding-top: 6px; border-top: 1px dashed rgba(255,255,255,.12); opacity: .8; font-size: 11.5px; }
+.bj-list p.act { font-weight: 700; }
+.bj-list .ja { color: #8ff0a8; } .bj-list .jb { color: #ff9a9a; }
+.bj-list .jd { color: #ff8a6b; } .bj-list .jh { color: #6dff9e; }
+.bj-list p.ko { color: #ffcc66; font-weight: 800; }
+.bj-list p.stb { color: #ffb3c0; } .bj-list p.stg { color: #b8ffd2; }
+
+/* ---------- invocation : Bite à branler ---------- */
+.bab { position: relative; width: 120px; height: 150px; margin: 0 auto; filter: drop-shadow(0 10px 12px rgba(0,0,0,.35)); }
+.bab svg { width: 100%; height: 100%; overflow: visible; }
+.bab.big { width: 170px; height: 215px; }
+.bab.jerk svg { animation: jerk7 .22s ease-in-out infinite; transform-origin: 50% 85%; }
+@keyframes jerk7 { 0%,100% { transform: scaleY(1) rotate(-2deg); } 50% { transform: scaleY(.9) rotate(2deg); } }
+.bab .hand { animation: hand7 .22s ease-in-out infinite; transform-box: fill-box; }
+@keyframes hand7 { 0%,100% { transform: translateY(18px); } 50% { transform: translateY(-14px); } }
+.bab-spurt { position: fixed; inset: 0; pointer-events: none; z-index: 120; }
+.bab-spurt i { position: absolute; width: 22px; height: 30px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(circle at 35% 30%, #fff, #f3f0e4 55%, #d9d3bd); box-shadow: 0 0 10px rgba(255,255,255,.7); animation: spurt7 1.1s cubic-bezier(.2,.7,.4,1) forwards; }
+@keyframes spurt7 { 0% { transform: translate(0,0) scale(.3); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1.1); opacity: .95; } }
+.sperm-reveal { position: relative; display: grid; place-items: center; }
+.sperm-reveal .drop { width: 190px; height: 190px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #f5f2e6 55%, #ddd6bf); display: grid; place-items: center; box-shadow: 0 0 40px rgba(255,255,255,.6); animation: drop7 .7s cubic-bezier(.2,1.6,.4,1) both; }
+.sperm-reveal .drop > div { width: 150px; height: 150px; }
+.sperm-reveal .tail { position: absolute; right: -40px; bottom: 10px; width: 90px; height: 26px; border-bottom: 8px solid #f1ede0; border-radius: 0 0 60% 40%; animation: tail7 .5s ease-in-out infinite alternate; }
+@keyframes drop7 { from { transform: scale(.2); opacity: 0; } }
+@keyframes tail7 { to { transform: rotate(-10deg) translateY(-4px); } }
+.egg3.bab-card { background: none !important; border: 0 !important; box-shadow: none !important; width: auto !important; height: auto !important; }
+.egg3.bab-card::before, .egg3.bab-card::after { display: none !important; }
+
+/* ---------- entraînement façon référence ---------- */
+.train7 { background: linear-gradient(180deg, #5468e6, #4249b8) !important; }
+.train7 .t7-h { text-align: center; font: 900 34px var(--font-t); color: #b9c3ff; margin: 70px 0 18px; letter-spacing: .03em; }
+.train7 .t7-hero { display: grid; place-items: center; min-height: 230px; }
+.train7 .t7-hero p { color: #fff; font-weight: 800; margin: 6px 0 0; }
+.t7-keys { text-align: center; color: #fff; margin-top: 26px; }
+.t7-keys small { display: block; color: #a9b4ff; font: 900 15px var(--font-t); letter-spacing: .06em; }
+.t7-keys .row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0 4px; font-size: 22px; font-weight: 800; }
+.t7-keys .row .plus { width: 26px; height: 26px; border-radius: 50%; background: #2fb88f; color: #fff; font-weight: 900; }
+.t7-keys .ref { color: #ddd; }
+.t7-keys .ref em { color: #ffc35a; font-style: normal; font-weight: 800; }
+.t7-buy small { display: block; color: #fff; font-weight: 800; margin: 20px 0 6px; }
+.t7-buy button { background: #1d1717; color: #fff; border-radius: 16px; padding: 10px 34px; font: 900 22px var(--font-t); border: 3px solid #3a302f; }
+.t7-go { display: block; margin: 18px auto 0; }
+.t7-tabs { position: absolute; left: 0; right: 0; bottom: max(26px, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 22px; }
+.t7-tabs button { min-width: 130px; padding: 18px 10px; border-radius: 16px; background: rgba(255,255,255,.08); color: rgba(255,255,255,.45); font: 900 16px var(--font-t); border: 2px solid rgba(255,255,255,.12); }
+.t7-tabs button.on { background: #5468e6; color: #fff; border-color: #fff; }
+
+/* ---------- récompenses façon référence ---------- */
+.rw7 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 12px; padding: 8px 4px; }
+.rw7 .t { text-align: center; }
+.rw7 .t i { display: grid; place-items: center; aspect-ratio: 1; border-radius: 20px 20px 34px 20px; background: linear-gradient(180deg, #a8e6d4 60%, #4ed182); font-size: 36px; border: 3px solid rgba(0,0,0,.08); }
+.rw7 .t i x-i { width: 54%; height: 54%; }
+.rw7 .t b { display: block; margin-top: 4px; font-size: 17px; }
+.rw7 .t small { display: block; font-size: 10px; opacity: .75; }
+
+/* ---------- ascension par vœux ---------- */
+.asc7 { text-align: center; }
+.asc7 .big { font: 900 30px var(--font-t); margin: 6px 0 14px; }
+.asc7 .big em { color: #e6a23c; font-style: normal; }
+.asc7 .wish { font-weight: 900; font-size: 18px; }
+
+/* ---------- disposition du combat façon référence : alliés à gauche, ennemis à droite ---------- */
+.b-field { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto minmax(0, 1fr); column-gap: 10px; padding: 2px 8px 6px; }
+.b-field > .b-log { grid-column: 1 / 3; grid-row: 1; margin: 0 0 6px; max-width: none; width: 100%; }
+.b-field > .side { grid-row: 2; flex-direction: column; justify-content: space-around; align-items: stretch; gap: 4px; min-height: 0; }
+.b-field > .side-A { grid-column: 1; }
+.b-field > .side-B { grid-column: 2; }
+.b-field > .side .unit, .b-field > .side-B .unit.boss { width: 100%; max-width: none; flex: 1 1 0; min-height: 0; justify-content: flex-start; }
+.b-field .unit .u-info { order: -1; flex: none; }
+.b-field .unit .u-sprite { flex: 1 1 0; min-height: 0; width: auto; max-width: 100%; height: auto; max-height: none; align-self: center; }
+.b-field .unit.boss .u-sprite { max-height: none; }
+.b-field .side-B .unit.boss { flex: 0 1 62%; margin: auto 0; }
+.b-field .unit.boss .u-info { display: block; }
+.b-field .u-name { font-size: 11px; }
+.b-field .hptext { font-size: 10.5px; }
+.b-who.v7.play .b-actor { opacity: .9; }
+.b-who.v7.play.pa .b-actor { color: #8ff0a8; } .b-who.v7.play.pb .b-actor { color: #ff9a9a; }
+.b-skills:not(.off) .b-who.v7.play { min-height: 96px; justify-content: center; }
+/* frise d'ordre : plus compacte pour laisser la place aux boutons */
+.b-top { gap: 4px; padding-top: max(14px, env(safe-area-inset-top)); }
+.timeline { padding: 13px 4px 4px; overflow: hidden; }
+.tl-item { width: 28px; height: 32px; }
+.tl-item.now { width: 36px; height: 40px; }
+.b-ctrl { display: flex; gap: 4px; }
+.b-ctrl .btn-mini { padding: 7px 7px; font-size: 11px; }
+
+/* ---------- correctifs de disposition (colonnes compactes) ---------- */
+.battle-screen > .b-journal { position: absolute; }
+.b-field > .b-log { min-height: 0; padding: 4px 10px; font-size: 12px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
+.b-field .unit .u-info { padding: 2px 5px 3px; border-radius: 9px; }
+.b-field .hpbar { height: 11px; margin-top: 2px; }
+.b-field .unit .u-sprite { width: 100%; aspect-ratio: auto; display: flex; justify-content: center; }
+.b-field .unit .u-sprite .u-flip { height: 100%; width: auto; aspect-ratio: 240 / 260; max-width: 100%; }
+.b-field .unit .u-sprite .u-flip > svg { width: 100%; height: 100%; display: block; }
+.b-field .unit .u-status { top: 34px; }
+.b-skills { min-height: 0; padding: 8px 8px max(8px, env(safe-area-inset-bottom)); }
+.b-who.v7 { margin-bottom: 6px; gap: 1px; }
+.b-who.v7 .b-skn { font-size: 17px; }
+.b-who.v7 .b-meta { font-size: 13px; }
+.b-who.v7 .b-desc { font-size: 12px; line-height: 1.3; }
+.sk-row.v7 .skill { width: 60px; height: 60px; }
+.sk-row.v7 .skill .sk-ico x-i { width: 28px; height: 28px; }
+.sk-row.v7 .skill .sk-n { bottom: -16px; }
+.b-tip { margin-top: 18px; }
+.b-skills:not(.off) .b-who.v7.play { min-height: 80px; }
+/* invocation : taille de la bite dans la carte */
+.bab3 .ht-glow { height: auto; min-height: 160px; display: grid; place-items: center; }
+.bab.big { width: 118px; height: 150px; }
+
+/* infos d'unité plus légères (référence : niveau + PV au-dessus du Zob, sans cadre) */
+.b-field .unit .u-info { background: none; border: 0; padding: 0 2px; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.b-field .unit.active .u-info, .b-field .unit.acting .u-info { box-shadow: none; }
+.b-field .unit.active .u-name { color: #ffd23f; }
+.b-field .unit.targetable .u-info .hpbar { box-shadow: 0 0 0 2px var(--pink); }
+.b-top { padding-top: max(8px, env(safe-area-inset-top)); }
+/* entraînement : tout tient sur un écran de téléphone */
+.train7 .t7-h { margin: 46px 0 6px; font-size: 30px; }
+.train7 .t7-hero { min-height: 0; }
+.train7 .t7-hero .potion3, .train7 .t7-hero .tr-boss { zoom: .55; }
+.t7-keys { margin-top: 10px; }
+.t7-keys .row { font-size: 19px; }
+.t7-buy small { margin: 10px 0 4px; }
+.t7-tabs button { padding: 14px 10px; }

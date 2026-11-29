@@ -28,7 +28,7 @@
         <div class="logo" id="logo"><span class="l1">CHIBRE</span><span class="l2">QUEST</span><span class="l3">Les Donjons du Zob Éternel</span></div>
         <div class="ts-heroes">${show.map((s, i) => `<div class="tsh" style="--i:${i}">${G.speciesSVG(s, i === 0 ? 1 : 0)}</div>`).join('')}</div>
         <button class="btn big primary pulse" id="tsPlay">► JOUER</button>
-        <div class="ts-foot">Un RPG 100% absurde · v6.0</div>
+        <div class="ts-foot">Un RPG 100% absurde · v7.0</div>
       </div></div>`);
     G.setScreen(scr, 'fade');
     let taps = 0;
@@ -52,7 +52,7 @@
     G.S.team = ['zboub', 'popaul', 'kiki', pick];
     G.S.starter = true; G.save(true);
     await G.revealCreature(pick, r, 'Bienvenue dans l\'équipe !');
-    await G.dialog('kiki', 'Kiki', "Le Seigneur Débandade nous attend au bout de 5 donjons. On commence par Les Caleçons Humides. Lance une EXPÉDITION depuis le QG ! Et récupère ta récompense quotidienne, il y a des gemmes pour le Distributeur ! <x-i class=ic-gem></x-i>");
+    await G.dialog('kiki', 'Kiki', "Descends dans le Gouffre étage par étage avec le bouton COMBATTRE. Les étages ne donnent pas d'XP : fais monter tes Zobs en leur donnant du Jus de Zob depuis leur fiche. Le Jus se gagne à l'ENTRAÎNEMENT, sur les boss et dans le coffre. Et avec tes gemmes, va branler la Bite à branler pour invoquer de nouveaux Zobs ! <x-i class=ic-gem></x-i>");
     G.hub();
   };
 
@@ -173,7 +173,6 @@
         <div class="card-p"><h3><x-i class=ic-burst></x-i> Les Combos</h3>${G.COMBOS.map(c => `<p>${c.ico} <b>${c.n}</b> : ${c.d}</p>`).join('')}</div>
         <div class="card-p"><h3><x-i class=ic-fire></x-i> Jauge de Raideur & Ultimes</h3><p>Chaque action, coup reçu, critique, combo et ennemi vaincu remplit la jauge. Pleine, elle permet de lancer l'ULTIME d'un de tes compagnons.</p>${Object.entries(G.ULTS).map(([k, u]) => `<p>${G.CLASSES[k].ico} <b>${u.n}</b> : ${u.d}</p>`).join('')}</div>
         <div class="card-p"><h3><x-i class=ic-crown></x-i> Les Boss</h3><p>Chaque boss a 3 phases (à 66% et 33% de PV) et prépare une attaque dévastatrice annoncée un tour à l'avance. Interromps-la avec une <b>Mollesse</b> ou en lui infligeant <b>20% de ses PV</b> !</p></div>
-        <div class="card-p"><h3><x-i class=ic-cloud></x-i> La Météo des Étages</h3>${Object.values(G.WEATHER).map(w => `<p>${w.ico} <b>${w.n}</b> : ${w.d}</p>`).join('')}</div>
         <div class="card-p"><h3>Les Statuts</h3>${Object.values(G.STATUS).map(s => `<p>${s.ico} <b>${s.n}</b> : ${s.d}</p>`).join('')}</div>
         <div class="card-p"><h3>Les Donjons</h3>${G.BIOMES.map((b, i) => `<p><b>${i + 1}. ${b.n}</b> — ${b.sub}<br><small class="muted">Gardien : ${G.BOSSES[b.boss].n}</small></p>`).join('')}</div>
       </div></div>`);
@@ -222,7 +221,7 @@
         const seen = Object.keys(G.S.dex.seen).some(k => k.startsWith(sid + '_'));
         d.innerHTML = `<button class="btn-icon dt-close">✕</button><div class="dt-spr">${G.speciesSVG(sid, 0, { silhouette: !seen })}</div>
           <h2 style="color:${R.col}">${seen ? G.esc(sp.n) : '???'}</h2><div class="dt-tags"><span class="rtag" style="background:${R.col}">${R.n}</span></div>
-          <p class="center muted">${sp.secret ? '<x-i class=ic-lock></x-i> ' + sp.secret : seen ? 'Rencontré dans les donjons. Recrute-le après un combat ou trouve-le au Distributeur !' : 'Jamais rencontré. Explore les donjons !'}</p>
+          <p class="center muted">${sp.secret ? '<x-i class=ic-lock></x-i> ' + sp.secret : seen ? 'Rencontré dans les donjons. Invoque-le avec la Bite à branler !' : 'Jamais rencontré. Explore les donjons !'}</p>
           ${seen ? `<p class="center">${G.CLASSES[sp.c].ico} ${G.CLASSES[sp.c].n} · ${G.TYPES[sp.t].ico} ${G.TYPES[sp.t].n}</p><p class="dt-desc">${G.esc(sp.d)}</p>` : ''}`;
         G.$('.dt-close', d).onclick = close; return;
       }
@@ -251,11 +250,10 @@
           <div><span><x-i class=ic-heart></x-i> PV</span><b>${s.hp}</b></div><div><span><x-i class=ic-sword></x-i> ATK</span><b>${s.atk}</b></div><div><span><x-i class=ic-shield></x-i> DÉF</span><b>${s.def}</b></div>
           <div><span><x-i class=ic-cloud></x-i> VIT</span><b>${s.spd}</b></div><div><span><x-i class=ic-target></x-i> CRIT</span><b>${Math.round(s.crit * 100)}%</b></div><div><span><x-i class=ic-atkup></x-i> Puissance</span><b>${G.power(s)}</b></div>
         </div>
-        <div class="dt-sec"><div class="dt-h">Personnalité</div><p><b>${G.esc(sp.pers)}</b> · Nature <b>${nat.n}</b> <small class="muted">(${nat.d})</small></p></div>
+        <div class="dt-sec"><div class="dt-h">Personnalité</div><p><b>${G.esc(sp.pers)}</b></p></div>
         <div class="dt-sec"><div class="dt-h">Passif</div><p><b>${P.n}</b> — ${P.d}</p></div>
         <div class="dt-sec"><div class="dt-h">Compétences</div>${sp.sk.map((k, i) => { const S = G.SKILLS[k]; return `<div class="dt-sk"><b>${i === 0 ? '<x-i class=ic-crystal></x-i>' : '<x-i class=ic-crystal></x-i>'} ${S.n}</b>${S.cd ? `<span class="muted"> · recharge ${S.cd}</span>` : '<span class="muted"> · base</span>'}<br><small>${S.d}</small></div>`; }).join('')}</div>
         <div class="dt-sec"><div class="dt-h">Talents ${e.perks.filter(Boolean).length ? `<button class="btn-mini" id="dtReroll"><x-i class=ic-recycle></x-i> Réinitialiser (<x-i class=ic-poil></x-i> 30)</button>` : ''}</div><div class="dt-perks">${G.PERK_LEVELS.map((lv, i) => { const pk = e.perks[i]; return pk ? `<div class="pk on"><small>Niv.${lv}</small><b>${G.PERKS[pk].n}</b><span>${G.PERKS[pk].d}</span></div>` : `<div class="pk ${e.lvl >= lv ? 'ready' : ''}" ${e.lvl >= lv ? 'data-perk="1"' : ''}><small>Niv.${lv}</small><b>${e.lvl >= lv ? '<x-i class=ic-star></x-i> Choisir !' : '<x-i class=ic-lock></x-i>'}</b></div>`; }).join('')}</div></div>
-        <div class="dt-sec"><div class="dt-h">Ultime</div><p><b><x-i class=ic-fire></x-i> ${G.esc(G.ULT_NAMES[sid] || G.ULTS[sp.c].n)}</b><br><small>${G.ULTS[sp.c].d}</small></p></div>
         <div class="dt-sec"><div class="dt-h">Style <button class="btn-mini" id="dtCos"><x-i class=ic-hat></x-i> Garde-robe</button></div><p class="muted small">${e.cos && (e.cos.hat || e.cos.dye !== undefined) ? 'Look personnalisé <x-i class=ic-sparkle></x-i>' : 'Look d\'origine'}</p></div>
         <div class="dt-sec"><div class="dt-h">Équipement</div>${I ? `<div class="dt-item">${G.itemRow(it.id, it.lv)}<button class="btn-mini" id="dtUneq">Retirer</button></div>` : '<p class="muted">Aucun objet équipé.</p>'}<button class="btn" id="dtEq"><x-i class=ic-bag></x-i> ${I ? 'Changer' : 'Équiper'} un objet</button></div>
         <div class="dt-sec"><div class="dt-h">Évolution</div>${evoBlock}</div>
@@ -584,7 +582,6 @@
           <label class="toggle"><input type="checkbox" id="sVibe" ${st.vibe ? 'checked' : ''}><span><x-i class=ic-screen></x-i> Vibrations</span></label>
           <label class="toggle"><input type="checkbox" id="sAuto" ${st.auto ? 'checked' : ''}><span><x-i class=ic-gear></x-i> Combat automatique par défaut</span></label>
           <div class="asc-row">Vitesse : ${[1, 2, 3].map(v => `<button class="chip ${G.speedMul === v ? 'on' : ''}" data-sp="${v}">x${v}</button>`).join('')}</div></div>
-        <div class="card-p"><h3><x-i class=ic-key></x-i> Code secret</h3><div class="code-row"><input id="sCode" placeholder="Entre un code..." autocomplete="off"><button class="btn" id="sCodeOk">OK</button></div><p class="muted">Indice : un groupe de rock barbu des Caleçons... <x-i class=ic-music></x-i></p></div>
         <div class="card-p"><h3>Sauvegarde</h3><p class="muted">La progression est sauvegardée automatiquement sur cet appareil.</p>
           <button class="btn" id="sExport"><x-i class=ic-arrowup></x-i> Exporter</button> <button class="btn" id="sImport"><x-i class=ic-arrowdown></x-i> Importer</button> <button class="btn danger" id="sReset"><x-i class=ic-trash></x-i> Tout effacer</button></div>
         <div class="card-p"><h3>À propos</h3><p>CHIBRE QUEST — un roguelite absurde où tout le monde est une bite. Aucun zob n'a été maltraité pendant le développement.</p></div>
@@ -595,7 +592,7 @@
     G.$('#sVibe').onchange = (e) => { st.vibe = e.target.checked ? 1 : 0; G.save(); };
     G.$('#sAuto').onchange = (e) => { st.auto = e.target.checked ? 1 : 0; G.save(); };
     G.$$('[data-sp]', scr).forEach(b => b.onclick = () => { G.speedMul = +b.dataset.sp; st.speed = G.speedMul; G.save(); G.settingsScreen(); });
-    G.$('#sCodeOk').onclick = async () => {
+    if (G.$('#sCodeOk')) G.$('#sCodeOk').onclick = async () => {
       const c = G.$('#sCode').value.trim().toUpperCase().replace(/\s+/g, '');
       const C = CODES[c];
       if (!C) { G.toast('Code invalide. Essaie encore, petit zob.'); G.sfx('miss'); return; }

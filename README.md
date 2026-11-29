@@ -109,6 +109,17 @@ node tests/economy.js 56 assidu   # simulation de 8 semaines de progression (ou 
 
 Tests : `node tests/v5.js` (les 19 points demandés). Recherche : `docs/RECHERCHE.md`. Rapport : `RAPPORT_V5.md`.
 
+## Version 7 — Respect strict du jeu de référence
+
+- **Mécaniques inventées supprimées** : météo, expéditions et leurs événements aléatoires, arbre de la Virilité, succès, défis d'étages, ultimes, combos, natures, factions, synergies, talents, entraînement de statistiques, formes secrètes, sets et sous-stats d'objets, codes secrets, garde-robe.
+- **XP** : aucun gain en combat. Le Jus de Zob (potion d'XP) se donne à la main depuis la fiche du Zob. Les étages normaux ne donnent ni XP ni objet ; les étages de boss donnent les récompenses de progression.
+- **Équipement** : 4 emplacements (Tête, Cou, Mains, Pieds), visibles sur le Zob ; il s'obtient sur les boss, dans les coffres et en récompense.
+- **Combats lisibles** : séquence claire (qui joue, quelle compétence, quelle cible), journal du combat, barre de tour, vitesses Normale / Accélérée / Rapide ; ton équipe à gauche, les ennemis à droite.
+- **Invocation « Bite à branler »** : on la branle, le sperme révèle le Zob obtenu.
+- **Ascension par Vœux**, entraînement XP TRAIN / BOSS avec 10 clés.
+
+Tests : `node tests/v7.js`. Rapport : `RAPPORT_V7.md`.
+
 ## Version 6 — Équipements visibles, boss quotidien à paliers, refonte graphique
 
 - **Équipement à 6 emplacements** (tête, cou, main gauche, main droite, pied gauche, pied droit), dessiné en calques sur chaque Zob ; les Zobs n'ont aucun objet sur leur apparence de base. 67 objets de commun à mythique, comparaison, plafonds anti-abus.

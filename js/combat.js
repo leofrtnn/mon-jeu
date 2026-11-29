@@ -32,18 +32,19 @@
         <div class="b-title">${opt.title || ''}</div>
         <div class="timeline" id="timeline"></div>
         <div class="b-ctrl">
-          <button class="btn-mini" id="bSpeed">x${G.speedMul}</button>
+          <button class="btn-mini" id="bSpeed">${G.SPEEDS ? G.SPEEDS[G.speedMul] : 'x' + G.speedMul}</button>
+          <button class="btn-mini" id="bJour">JOURNAL</button>
           <button class="btn-mini ${G.S.settings.auto ? 'on' : ''}" id="bAuto">AUTO</button>
         </div>
       </div>
       ${opt.enemies.some(e => e.isBoss) ? '<div class="boss-bar" id="bossBar"></div>' : ''}
-      ${G.RUN && G.RUN.weather && G.WEATHER[G.RUN.weather] && G.RUN.weather !== 'calme' ? `<div class="b-weather">${G.WEATHER[G.RUN.weather].ico} ${G.WEATHER[G.RUN.weather].n}</div>` : ''}
       <div class="b-field">
         <div class="side side-B" id="sideB"></div>
         <div class="b-log" id="blog">${opt.kind === 'boss' ? '<x-i class=ic-warning></x-i> COMBAT DE BOSS' : opt.kind === 'elite' ? '<x-i class=ic-skull></x-i> Combat d\'élite' : 'Le combat commence !'}</div>
         <div class="side side-A" id="sideA"></div>
       </div>
       <div class="b-skills" id="bskills"><div class="b-hint">...</div></div>
+      <div class="b-journal" id="bjwrap"><div class="bj-h"><b>JOURNAL DU COMBAT</b><button id="bjClose">✕</button></div><div class="bj-list" id="bjournal"></div></div>
     </div>`);
     G.setScreen(scr, 'zoom');
     B.units.forEach(u => addCard(u));
@@ -51,8 +52,11 @@
       const sp = [1, 2, 3]; const i = (sp.indexOf(G.speedMul) + 1) % sp.length;
       G.speedMul = sp[i]; G.S.settings.speed = G.speedMul; G.save();
       document.documentElement.style.setProperty('--spd', G.speedMul);
-      G.$('#bSpeed').textContent = 'x' + G.speedMul; G.sfx('click');
+      G.$('#bSpeed').textContent = G.SPEEDS ? G.SPEEDS[G.speedMul] : 'x' + G.speedMul; G.sfx('click');
     };
+    const jw = G.$('#bjwrap');
+    G.$('#bJour').onclick = () => { jw.classList.toggle('open'); G.sfx('click'); const l = G.$('#bjournal'); l.scrollTop = l.scrollHeight; };
+    G.$('#bjClose').onclick = () => jw.classList.remove('open');
     G.$('#bAuto').onclick = () => {
       G.S.settings.auto = G.S.settings.auto ? 0 : 1; G.save();
       G.$('#bAuto').classList.toggle('on', !!G.S.settings.auto); G.sfx('click');
@@ -71,7 +75,7 @@
       <div class="u-sprite"><div class="u-flip">${G.speciesSVG(u.sid, u.stage, { shiny: u.shiny, boss: u.isBoss, cos: u.side === 'A' ? u.cos : false, plain: u.side !== 'A' })}</div></div>
       <div class="u-info">
         <div class="u-name"><span class="u-type" style="background:${T.col}">${T.ico}</span><span class="u-lvl">${u.lvl}</span>${G.esc(u.name)}</div>
-        <div class="hpbar"><div class="hpghost"></div><div class="hpfill"></div><div class="hpshield"></div><div class="hptext"></div></div>
+        <div class="hpbar"><div class="hpghost"></div><div class="hpfill"></div><div class="hpshield"></div><div class="hptext"></div></div><div class="gbar"><i></i></div>
       </div>
     </div>`);
     el.addEventListener('click', () => onUnitTap(u));
@@ -124,7 +128,7 @@
       await bossIntro(boss);
       await G.dialog(boss.sid, G.BOSSES[boss.bossId].n, G.BOSSES[boss.bossId].intro, true);
     }
-    if (!G.S.tuto.ult && B.units.some(u => u.side === 'A')) {
+    if (!G.NO_ULT && !G.S.tuto.ult && B.units.some(u => u.side === 'A')) {
       G.S.tuto.ult = 1; G.save();
       await G.dialog('biroute', 'Biroute (astuce)', "NOUVEAU ! Chaque action remplit la JAUGE DE RAIDEUR <x-i class=ic-atkup></x-i>. Quand elle est pleine, lance l'ULTIME d'une de tes créatures ! Et essaie les COMBOS : frappe une cible Rétrécie avec du Brûlant pour un CHOC THERMIQUE ! <x-i class=ic-fire></x-i>");
     }
@@ -178,7 +182,8 @@
   function renderTimeline(cur) {
     const tl = G.$('#timeline'); if (!tl) return;
     const order = [cur].concat(predictOrder(6));
-    tl.innerHTML = order.map((u, i) => `<div class="tl-item ${u.side === 'A' ? 'a' : 'b'} ${i === 0 ? 'now' : ''}">${G.speciesSVG(u.sid, u.stage, { shiny: u.shiny, boss: u.isBoss, cos: u.side === 'A' ? undefined : false, plain: u.side !== 'A' })}</div>`).join('');
+    B.units.forEach(x => { const g = x.el && x.el.querySelector('.gbar i'); if (g) g.style.width = (x === cur ? 0 : Math.max(0, Math.min(100, x.gauge / 10))) + '%'; });
+    tl.innerHTML = '<span class="tl-lbl">ORDRE</span>' + order.map((u, i) => `<div class="tl-item ${u.side === 'A' ? 'a' : 'b'} ${i === 0 ? 'now' : i === 1 ? 'next' : ''}">${i === 0 ? '<em>JOUE</em>' : i === 1 ? '<em>SUIVANT</em>' : ''}${G.speciesSVG(u.sid, u.stage, { shiny: u.shiny, boss: u.isBoss, cos: u.side === 'A' ? undefined : false, plain: u.side !== 'A' })}</div>`).join('');
   }
 
   async function takeTurn(u) {
@@ -187,6 +192,7 @@
     G.$$('.unit.active').forEach(e => e.classList.remove('active'));
     u.el.classList.add('active');
     renderTimeline(u);
+    if (G.jr) G.jr(`<b class="${u.side === 'A' ? 'ja' : 'jb'}">${G.esc(u.name)}</b> joue (tour ${B.turn}).`, 'turn');
     // recharges
     u.skills.forEach(s => { if (s.cdLeft > 0) s.cdLeft--; });
     // effets de début de tour
@@ -215,7 +221,7 @@
     if (checkEnd()) return;
     if (u.st.mou) {
       delete u.st.mou; refresh(u);
-      log(`<x-i class=ic-stun></x-i> <b>${G.esc(u.name)}</b> est trop mou pour agir...`);
+      log(`<x-i class=ic-stun></x-i> <b>${G.esc(u.name)}</b> est trop mou pour agir...`); if (G.jr) G.jr(`${G.esc(u.name)} est étourdi et passe son tour.`, 'st');
       G.floatText(...G.centerOf(u.el), 'TROP MOU', 'status');
       u.el.querySelector('.u-sprite').classList.add('droop');
       G.sfx('boing'); await G.sleep(800);
@@ -277,20 +283,21 @@
       const box = G.$('#bskills'); box.classList.remove('off');
       const draw = () => {
         const ultSk = u.skills.find(s => s.ult), full = B.energy >= 100;
-        box.innerHTML = `<div class="b-who"><b>${G.esc(u.name)}</b><span class="b-cls">${G.CLASSES[u.cls].ico} ${G.CLASSES[u.cls].n} · ${G.ROLES[G.roleOf(u.cls)].n}${sel.pt ? ' · contourne les tanks' : ''}</span><span class="b-desc">${G.esc(sel.d)}</span></div>
-          ${ultSk ? `<button class="ult-btn ${full ? 'ready' : ''} ${sel === ultSk ? 'sel' : ''}" data-i="${u.skills.indexOf(ultSk)}" ${full ? '' : 'disabled'}><i style="width:${Math.min(100, B.energy)}%"></i><span>${full ? '<x-i class=ic-fire></x-i> ULTIME : ' + G.esc(ultSk.n) : '<x-i class=ic-atkup></x-i> Jauge de Raideur ' + Math.floor(B.energy) + '%'}</span></button>` : ''}
-          <div class="sk-row">${u.skills.filter(s => !s.ult).map((s, i) => {
-          const tgtIco = { e: '<x-i class=ic-target></x-i>', ae: '<x-i class=ic-burst></x-i>', r: '<x-i class=ic-dice></x-i>', s: '<x-i class=ic-person></x-i>', a: '<x-i class=ic-people></x-i>', aa: '<x-i class=ic-people></x-i>', dead: '<x-i class=ic-heal></x-i>' }[s.t];
-          return `<button class="skill ${s === sel ? 'sel' : ''} ${s.cdLeft > 0 ? 'cd' : ''} ${i === 0 ? 'basic' : ''}" data-i="${i}" ${s.cdLeft > 0 ? 'disabled' : ''}>
-            <span class="sk-n">${G.esc(s.n)}</span><span class="sk-t">${tgtIco}${s.cd ? ' · <x-i class=ic-hourglass></x-i>' + s.cd : ''}</span>${s.cdLeft > 0 ? `<span class="sk-cd">${s.cdLeft}</span>` : ''}</button>`;
-        }).join('')}</div>`;
+        const nfx = (k) => (k.st ? k.st.length : 0) + (k.sst ? k.sst.length : 0) + (k.allySt ? k.allySt.length : 0);
+        const ico = (k, i) => k.heal ? 'regen' : k.sh ? 'shield' : k.t === 'ae' ? 'burst' : k.st && !k.p ? 'sparkle' : i === 0 ? 'atkup' : 'bolt';
+        const fxn = nfx(sel);
+        box.innerHTML = `<div class="b-who v7"><span class="b-actor">${G.esc(u.name)} · ${G.CLASSES[u.cls].n}</span><b class="b-skn">${G.esc(sel.n)}</b>
+            <span class="b-meta">${sel.p ? `<em class="m-dmg">Dégâts : ${Math.round(sel.p * (sel.pw || 1) * 100)}</em>` : sel.heal ? `<em class="m-heal">Soin : ${Math.round(sel.heal * (sel.pw || 1) * 100)}</em>` : ''}${sel.cd ? `<em class="m-cd">Recharge : ${sel.cd}</em>` : ''}${fxn ? `<em class="m-fx">Effets : ${fxn}</em>` : ''}</span>
+            <span class="b-desc">${G.esc(sel.d)}${sel.pt ? ' Peut contourner le tank.' : ''}</span></div>
+          <div class="sk-row v7">${u.skills.filter(k => !k.ult).map((k, i) => `<button class="skill ${k === sel ? 'sel' : ''} ${k.cdLeft > 0 ? 'cd' : ''} ${i === 0 ? 'basic' : ''}" data-i="${i}" ${k.cdLeft > 0 ? 'disabled' : ''} style="--c:${G.TYPES[k.el || u.type].col}"><span class="sk-ico"><x-i class=ic-${ico(k, i)}></x-i></span><span class="sk-n">${G.esc(k.n)}</span>${k.cdLeft > 0 ? `<span class="sk-cd">${k.cdLeft}</span>` : ''}</button>`).join('')}</div>
+          <p class="b-tip">${validTargets(u, sel) ? 'Touche une compétence, puis la cible.' : 'Touche à nouveau la compétence pour la lancer.'}</p>`;
         G.$$('.skill, .ult-btn', box).forEach(b => b.onclick = (ev) => {
           ev.stopPropagation();
           const s = u.skills[+b.dataset.i]; if (s.cdLeft > 0) return;
           if (s.ult && B.energy < 100) return;
           G.sfx('click');
           const vt = validTargets(u, s);
-          if (!vt) { done(s, null); return; }
+          if (!vt) { if (s === sel) { done(s, null); return; } sel = s; draw(); return; }
           if (s === sel && vt.length === 1) { done(s, vt[0]); return; }
           sel = s; draw(); highlight();
           if (vt.length === 1 && s.t !== 'dead') done(s, vt[0]);
@@ -379,7 +386,26 @@
     if (sk.ult) { B.energy = 0; G.stat('ults'); await ultCutscene(u, sk); }
     if (sk.cd) { sk.cdLeft = Math.max(1, sk.cd - (u.f.cdr || 0)); if (u.side === 'A') G.stat('skills'); }
     if (u.side === 'A' && !sk.ult) gainEnergy(sk.cd ? 13 : 8);
-    log(`${u.side === 'A' ? '<x-i class=ic-dotg></x-i>' : '<x-i class=ic-dotr></x-i>'} <b>${G.esc(u.name)}</b> utilise <b class="skname">${G.esc(sk.n)}</b> !`);
+    {
+      const tg = sk.t === 'e' ? (target && target.alive ? target : (validTargets(u, sk) || [])[0]) : (sk.t === 'a' || sk.t === 'dead') ? target : null;
+      const who = sk.t === 'ae' ? 'tous les ennemis' : sk.t === 'aa' ? 'toute son équipe' : sk.t === 's' ? 'lui-même' : sk.t === 'r' ? 'des ennemis au hasard' : tg ? G.esc(tg.name) : '';
+      log(`${u.side === 'A' ? '<x-i class=ic-dotg></x-i>' : '<x-i class=ic-dotr></x-i>'} <b>${G.esc(u.name)}</b> utilise <b class="skname">${G.esc(sk.n)}</b>${who ? ' sur <b>' + who + '</b>' : ''}`);
+      if (G.jr) G.jr(`<b class="${u.side === 'A' ? 'ja' : 'jb'}">${G.esc(u.name)}</b> utilise <b class="skname">${G.esc(sk.n)}</b>${who ? ' → ' + who : ''}`, 'act');
+      const aimed = sk.t === 'ae' ? foes(u) : sk.t === 'aa' ? friends(u) : tg ? [tg] : [];
+      aimed.forEach(x => x.el && x.el.classList.add('aimed'));
+      // panneau du bas : la compétence jouée reste affichée (aussi en automatique et pour l'ennemi)
+      const bsk = G.$('#bskills');
+      if (bsk) {
+        const nfx = (sk.st ? sk.st.length : 0) + (sk.sst ? sk.sst.length : 0) + (sk.allySt ? sk.allySt.length : 0);
+        bsk.classList.remove('off');
+        bsk.innerHTML = `<div class="b-who v7 play ${u.side === 'A' ? 'pa' : 'pb'}"><span class="b-actor">${u.side === 'A' ? 'Ton équipe' : 'Adversaire'} · ${G.esc(u.name)}${who ? ' → ' + who : ''}</span><b class="b-skn">${G.esc(sk.n)}</b>
+          <span class="b-meta">${sk.p ? `<em class="m-dmg">Dégâts : ${Math.round(sk.p * (sk.pw || 1) * 100)}</em>` : sk.heal ? `<em class="m-heal">Soin : ${Math.round(sk.heal * (sk.pw || 1) * 100)}</em>` : ''}${sk.cd ? `<em class="m-cd">Recharge : ${sk.cd}</em>` : ''}${nfx ? `<em class="m-fx">Effets : ${nfx}</em>` : ''}</span>
+          <span class="b-desc">${G.esc(sk.d || '')}</span></div>`;
+      }
+      u.el.classList.add('acting');
+      await G.sleep(420);
+      setTimeout(() => { aimed.forEach(x => x.el && x.el.classList.remove('aimed')); if (u.el) u.el.classList.remove('acting'); }, 1400 / G.speedMul);
+    }
     B.skMul = 1; B.skCrit = 0; B.skLs = 0;
     if (u.side === 'A' && sk.p && G.skillCombo) {
       const sc = G.skillCombo(B.lastAllySk, sk, u);
@@ -417,7 +443,7 @@
       else if (sk.fx === 'bolt') await Promise.all(targets.map(t => vfxBolt(t)));
       else if (sk.fx === 'bigbang') { await Promise.all(targets.map(t => projectile(u, t, col))); G.flash(col); G.shake(true); }
       else if (anim === 'magic') await Promise.all(targets.map(t => projectile(u, t, col)));
-      for (let h = 0; h < hits; h++) for (const t of targets) { if (t.alive) strike(u, t, sk, col); }
+      for (let h = 0; h < hits; h++) { for (const t of targets) { if (t.alive) strike(u, t, sk, col); } if (h < hits - 1) await G.sleep(260); }
       if (sk.t === 'ae' && anim === 'slam') G.shake(false);
       await animEnd(u, anim);
     } else {
@@ -429,11 +455,11 @@
         t.alive = true; t.hp = Math.round(t.maxhp * sk.revive); t.st = {}; t.gauge = 0;
         t.el.classList.remove('dead'); expr(t, 'happy', 1200);
         G.floatText(...G.centerOf(t.el), 'RÉSURRECTION !', 'heal big'); G.fx.burst(...G.centerOf(t.el), { color: ['#fff', '#7dffb2', '#ffe066'], n: 30, shape: 'star', up: 3 });
-        G.sfx('heal'); continue;
+        if (G.jr) G.jr(`${G.esc(t.name)} revient au combat.`, 'heal'); G.sfx('heal'); continue;
       }
       if (!t.alive) continue;
       if (sk.heal && t.side === u.side) heal(t, sk.heal * u.atk * 1.3 * u.healM * sk.pw, u);
-      if (sk.sh && t.side === u.side) { const v = sk.sh * u.maxhp * sk.pw; t.shield += v; G.floatText(...G.centerOf(t.el), '<x-i class=ic-bubble></x-i> +' + Math.round(v), 'shield'); G.fx.ring(...G.centerOf(t.el), '#8ee3ff'); G.sfx('shield'); }
+      if (sk.sh && t.side === u.side) { const v = sk.sh * u.maxhp * sk.pw; t.shield += v; if (G.jr) G.jr(`${G.esc(t.name)} reçoit un bouclier de <b class="jh">${Math.round(v)}</b>.`, 'heal'); G.floatText(...G.centerOf(t.el), '<x-i class=ic-bubble></x-i> +' + Math.round(v), 'shield'); G.fx.ring(...G.centerOf(t.el), '#8ee3ff'); G.sfx('shield'); }
       if (sk.cleanse) { for (const k in t.st) if (G.STATUS[k].bad) delete t.st[k]; }
       if (sk.gauge && t !== u) { t.gauge = 1000; G.floatText(...G.centerOf(t.el), '<x-i class=ic-bolt></x-i> REJOUE !', 'status'); }
       if (sk.st && t.side === u.side) sk.st.forEach(([id, tu, ch, stk]) => applyStatus(t, id, tu, ch, stk));
@@ -453,7 +479,7 @@
     if (sk.summon) await summon(u, sk.summon);
     if (!isDmg && sk.t !== 'r') await animEnd(u, anim === 'heal' ? 'heal' : 'buff');
     refreshAll();
-    await G.sleep(260);
+    await G.sleep(520);
   }
 
   async function animStart(u, t, anim) {
@@ -514,7 +540,6 @@
     if (sk.ex && pct(t) < 0.4) dmg *= sk.ex;
     if (sk.lowHp) dmg *= 1 + (1 - pct(u));
     if (u.side === 'A' && (t.isBoss || t.isElite)) dmg *= 1 + G.runBonus(G.RUN, 'bossDmg');
-    if (G.RUN && G.RUN.weather) dmg *= G.weatherMul(G.RUN.weather, el);
     if (u.f.dmgUp) dmg *= 1 + u.f.dmgUp;
     if (u.rage) dmg *= 1 + (sk.rageX ? G.DB6.rageKB : G.DB6.rageK) * u.rage;
     if (u.side === 'A' && B.skMul) dmg *= B.skMul;
@@ -571,6 +596,7 @@
     if (t.hp <= 0 && (t.f.tenace || 0) > t.tenaceUsed) { t.hp = 1; t.tenaceUsed++; G.floatText(...G.centerOf(t.el), 'INCREVABLE !', 'status'); }
     const [x, y] = G.centerOf(t.el);
     const cls = o.dot ? 'dot ' + o.dot : o.reflect ? 'dmg small' : (o.crit ? 'crit' : 'dmg') + (o.tag ? ' ' + o.tag : '');
+    if (G.jr) G.jr(o.dot ? `${G.esc(t.name)} subit <b class="jd">${dmg}</b> dégâts (${(G.STATUS[o.dot] || { n: 'effet' }).n}).` : o.reflect ? `${G.esc(t.name)} subit <b class="jd">${dmg}</b> dégâts renvoyés.` : `${G.esc(t.name)} perd <b class="jd">${dmg}</b> PV${o.crit ? ' (coup critique)' : ''}${o.tag === 'super' ? ' — super efficace' : o.tag === 'weak' ? ' — peu efficace' : ''}. Reste ${Math.max(0, Math.ceil(t.hp))}/${t.maxhp}.`, 'dmg');
     G.floatText(x + (Math.random() - 0.5) * 30, y - 10, (o.crit ? '<x-i class=ic-burst></x-i>' : '') + dmg + (o.tag === 'super' ? '<small>SUPER EFFICACE</small>' : o.tag === 'weak' ? '<small>pas très efficace</small>' : ''), cls);
     if (!o.dot) {
       G.fx.burst(x, y, { color: [o.col || '#fff', '#fff'], n: o.crit ? 26 : 12, speed: o.crit ? 8 : 5, shape: o.crit ? 'star' : 'dot' });
@@ -618,7 +644,7 @@
       return;
     }
     t.hp = 0; t.alive = false; t.st = {}; t.shield = 0;
-    t.el.classList.add('dead'); expr(t, 'hurt');
+    t.el.classList.add('dead'); expr(t, 'hurt'); if (G.jr) G.jr(`<b>${G.esc(t.name)}</b> est K.O. !`, 'ko');
     G.sfx('death');
     G.fx.burst(...G.centerOf(t.el), { color: ['#fff', '#ccc', G.TYPES[t.type].col], n: 24, speed: 4, gravity: 0.25 });
     if (t.side === 'B') { B.kills++; if (G.RUN) G.RUN.stats.kills++; gainEnergy(12); }
@@ -635,7 +661,7 @@
     t.hp = Math.min(t.maxhp, t.hp + v);
     if (t.side === 'A') G.stat('heals', v);
     const [x, y] = G.centerOf(t.el);
-    G.floatText(x, y - 10, '+' + v, 'heal');
+    G.floatText(x, y - 10, '+' + v, 'heal'); if (G.jr) G.jr(`${G.esc(t.name)} récupère <b class="jh">${v}</b> PV.`, 'heal');
     if (!silent) { G.fx.burst(x, y, { color: ['#7dffb2', '#fff'], n: 12, speed: 3, shape: 'plus', gravity: -0.1 }); }
     refresh(t);
     return v;
@@ -656,7 +682,7 @@
     if (cur) { cur.tu = Math.max(cur.tu, tu); if (S.stack) cur.stacks = Math.min(S.max || 6, cur.stacks + stacks); }
     else t.st[id] = { tu, stacks: S.stack ? stacks : 1 };
     const [x, y] = G.centerOf(t.el);
-    G.floatText(x, y + 22, `${S.ico} ${S.n}`, 'status ' + (S.bad ? 'bad' : 'good'));
+    G.floatText(x, y + 22, `${S.ico} ${S.n}`, 'status ' + (S.bad ? 'bad' : 'good')); if (G.jr) G.jr(`${G.esc(t.name)} : ${S.ico} ${S.n}${S.perm || tu > 20 ? '' : ` (${tu} tour${tu > 1 ? 's' : ''})`}.`, S.bad ? 'stb' : 'stg');
     refresh(t);
   }
 
@@ -671,13 +697,14 @@
 
   /* ================== JAUGE, COMBOS, CHARGES ================== */
   function gainEnergy(v) {
-    if (!B || B.over) return;
+    if (!B || B.over || G.NO_ULT) return;
     const before = B.energy;
     B.energy = Math.min(100, B.energy + v);
     if (before < 100 && B.energy >= 100) { G.sfx('level'); log('<x-i class=ic-fire></x-i> <b>JAUGE DE RAIDEUR PLEINE !</b> Un ULTIME est disponible !'); }
     const ub = G.$('.ult-btn i'); if (ub) ub.style.width = B.energy + '%';
   }
   function comboFor(el, t, crit) {
+    if (G.NO_COMBOS) return null;
     if (el === 'CHAUD' && t.st.gele) return Object.assign({ mul: 1.5 }, G.COMBOS[0]);
     if (el === 'FROID' && t.st.brule) return Object.assign({ mul: 1.3 }, G.COMBOS[1]);
     if (el === 'GLUANT' && t.st.irrite) return Object.assign({ mul: 1 }, G.COMBOS[3]);

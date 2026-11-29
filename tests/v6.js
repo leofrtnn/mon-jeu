@@ -20,7 +20,7 @@ const check = (n, ok, info = '') => { results.push({ n, ok: !!ok }); console.log
     const svg = () => G.speciesSVG(sid, e.stage);
     const base = svg(), st0 = G.calcStats(sid, e, {});
     const neutral = !/hand-l|hand-r/.test(base) && G.neutralLook(G.lookFor(sid, 0)).hat === 'none';
-    const slots = { cou: 'cravate', tete: 'casque', mg: 'hache', md: 'bouclierbois', pg: 'bottes', pd: 'tongs' };
+    const slots = { cou: 'cravate', tete: 'casque', mains: 'hache', pieds: 'bottes' }; // V7 : 4 emplacements
     const res = {};
     let prev = base;
     for (const [pos, id] of Object.entries(slots)) {
@@ -28,23 +28,23 @@ const check = (n, ok, info = '') => { results.push({ n, ok: !!ok }); console.log
       const now = svg(); res[pos] = { at, placed: e.items[pos] === iid, looks: now !== prev }; prev = now;
     }
     const st1 = G.calcStats(sid, e, {});
-    const markers = { hands: /class="hand-l"/.test(prev) && /class="hand-r"/.test(prev) };
+    const markers = { hands: /class="hand-r"/.test(prev) };
     // retirer puis remplacer
-    const before = svg(); const iidMg = e.items.mg; G.unequip(sid, 'mg');
-    const removed = !e.items.mg && svg() !== before && !G.itemOwner(iidMg);
-    const iidNew = G.giveItem('epeebois'); G.equip(sid, iidNew, 'md'); const oldMd = Object.values(slots).length;
-    const replaced = e.items.md === iidNew;
-    G.equip(sid, iidMg, 'mg');
+    const before = svg(); const iidMg = e.items.mains; G.unequip(sid, 'mains');
+    const removed = !e.items.mains && svg() !== before && !G.itemOwner(iidMg);
+    const iidNew = G.giveItem('epeebois'); G.equip(sid, iidNew, 'mains'); const oldMd = Object.values(slots).length;
+    const replaced = e.items.mains === iidNew;
+    G.equip(sid, iidMg, 'mains');
     // comparaison avant d'équiper
-    const cmp = G.compareGear(sid, G.giveItem('trident'), 'mg');
+    const cmp = G.compareGear(sid, G.giveItem('trident'), 'mains');
     // un objet de main ne va pas sur la tête
     const wrong = G.equip(sid, G.giveItem('dague'), 'tete');
     G.save(true);
-    return { neutral, res, statsChange: st1.atk !== st0.atk && st1.def !== st0.def && st1.spd !== st0.spd, markers, removed, replaced, cmp: cmp && Number.isFinite(cmp.dBP) && cmp.pos === 'mg', wrongPos: wrong, items: Object.assign({}, e.items) };
+    return { neutral, res, statsChange: st1.atk !== st0.atk && st1.def !== st0.def && st1.spd !== st0.spd, markers, removed, replaced, cmp: cmp && Number.isFinite(cmp.dBP) && cmp.pos === 'mains', wrongPos: wrong, items: Object.assign({}, e.items) };
   });
   check('Skin de base neutre (aucun objet porté)', eq.neutral);
-  for (const pos of ['cou', 'tete', 'mg', 'md', 'pg', 'pd']) check(`Équiper ${({ cou: 'au cou', tete: 'sur la tête', mg: 'main gauche', md: 'main droite', pg: 'pied gauche', pd: 'pied droit' })[pos]} : placé et apparence modifiée`, eq.res[pos].placed && eq.res[pos].looks, JSON.stringify(eq.res[pos]));
-  check('Les deux mains sont indépendantes (calques main gauche et main droite)', eq.markers.hands);
+  for (const pos of ['cou', 'tete', 'mains', 'pieds']) check(`Équiper ${({ cou: 'au cou', tete: 'sur la tête', mains: 'aux mains', pieds: 'aux pieds' })[pos]} : placé et apparence modifiée`, eq.res[pos].placed && eq.res[pos].looks, JSON.stringify(eq.res[pos]));
+  check('L\'objet des mains est tenu en main (calque visible)', eq.markers.hands);
   check('Les statistiques changent avec l\'équipement', eq.statsChange);
   check('Retirer un objet (apparence et emplacement libérés)', eq.removed);
   check('Remplacer un objet', eq.replaced);
@@ -52,7 +52,7 @@ const check = (n, ok, info = '') => { results.push({ n, ok: !!ok }); console.log
   check('Un objet de main ne peut pas aller sur la tête', eq.wrongPos !== 'tete', 'placé en ' + eq.wrongPos);
   // équipement visible partout : collection, fiche, écran d'équipement, sélection d'équipe, combat
   const vis = await p.evaluate(async () => {
-    const has = (sel) => { const s = [...document.querySelectorAll('#screen > .screen')].pop(); return !!(s && [...s.querySelectorAll(sel)].some(x => /hand-l/.test(x.innerHTML))); };
+    const has = (sel) => { const s = [...document.querySelectorAll('#screen > .screen')].pop(); return !!(s && [...s.querySelectorAll(sel)].some(x => /hand-r/.test(x.innerHTML))); };
     const out = {};
     G.petsScreen(); await G.sleep(300); out.collection = has('.pcard');
     G.creatureScreen('popaul'); await G.sleep(300); out.fiche = has('.c3-spr');
@@ -62,8 +62,8 @@ const check = (n, ok, info = '') => { results.push({ n, ok: !!ok }); console.log
     const ally = G.unitFromColl('popaul', null, []); const foe = G.makeEnemy('kekette', 1, {}); foe.maxhp = 30; foe.hp = 30;
     const pr = G.startBattle({ allies: [ally], enemies: [foe], kind: 'combat', biome: 0 });
     for (let i = 0; i < 100 && !ally.el; i++) await new Promise(r => setTimeout(r, 30));
-    out.combat = /hand-l/.test(ally.el.innerHTML);
-    await pr; out.victoire = /hand-l/.test(ally.el.innerHTML);
+    out.combat = /hand-r/.test(ally.el.innerHTML);
+    await pr; out.victoire = /hand-r/.test(ally.el.innerHTML);
     return out;
   });
   for (const k of ['collection', 'fiche', 'equipement', 'selection', 'combat', 'victoire']) check(`Équipement visible : ${k}`, vis[k]);
@@ -78,13 +78,13 @@ const check = (n, ok, info = '') => { results.push({ n, ok: !!ok }); console.log
   // rechargement
   const snapItems = await p.evaluate(() => { G.save(true); return JSON.stringify(G.S.coll.popaul.items); });
   await p.reload(); await p.waitForSelector('.title-screen', { timeout: 30000 });
-  const after = await p.evaluate(() => ({ items: JSON.stringify(G.S.coll.popaul.items), visible: /hand-l/.test(G.speciesSVG('popaul', G.S.coll.popaul.stage)) && /hand-r/.test(G.speciesSVG('popaul', G.S.coll.popaul.stage)) }));
+  const after = await p.evaluate(() => ({ items: JSON.stringify(G.S.coll.popaul.items), visible: /hand-r/.test(G.speciesSVG('popaul', G.S.coll.popaul.stage)) }));
   check('Équipements conservés et visibles après rechargement', after.items === snapItems && after.visible, after.items);
   // anti-abus : 6 objets légendaires au niveau max restent plafonnés
   const cap = await p.evaluate(() => {
     const sid = 'zizi', e = G.S.coll[sid]; e.items = {};
     const bare = G.calcStats(sid, e, {});
-    ['couronne', 'capesuper', 'excalibite', 'eclair', 'septlieues', 'solerets'].forEach((id, i) => { const iid = G.giveItem(id); const it = G.S.inv.find(x => x.iid === iid); it.lv = 20; it.asc = 3; G.equip(sid, iid, G.SLOT_ORDER[i]); });
+    ['couronne', 'capesuper', 'excalibite', 'septlieues'].forEach((id, i) => { const iid = G.giveItem(id); const it = G.S.inv.find(x => x.iid === iid); it.lv = 20; it.asc = 3; G.equip(sid, iid, G.SLOT_ORDER[i]); });
     const full = G.calcStats(sid, e, {}); e.items = {};
     return { atk: +(full.atk / bare.atk).toFixed(2), hp: +(full.hp / bare.hp).toFixed(2), crit: +(full.crit - bare.crit).toFixed(2), first: full.f.first || 0, dmgRed: full.f.dmgRed || 0 };
   });

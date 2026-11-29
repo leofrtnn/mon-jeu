@@ -92,13 +92,13 @@
           <div class="sh-icons">${(o.eggs || []).slice(0, 2).map(egg).join('')}<span class="sh-gem">${G.resIco(Object.keys(o.give)[o.eggs ? 1 : 0] || Object.keys(o.give)[0])}</span></div>
           <div class="sh-in"><div class="sh-ribbon">${left > 0 ? left + ' disponible' + (left > 1 ? 's' : '') : 'ÉPUISÉ'}</div><h3><x-i class=ic-sparkle></x-i> ${o.n} <x-i class=ic-sparkle></x-i></h3><p>${esc(o.sub)}</p></div>
           <button class="sh-price" data-o="${o.id}" ${left <= 0 ? 'disabled' : ''}>${o.was ? `<s>${G.resIco(curK)} ${o.was}</s>` : ''}<b>${G.resIco(curK)} ${G.fmt(o.cost[curK])}</b></button></div>`; }).join('')}
-        <div class="sh-more"><button class="v3btn blue" id="shGacha"><x-i class=ic-egg></x-i> Éclosion d'œufs</button><button class="v3btn dark" id="shWard"><x-i class=ic-hat></x-i> Garde-robe</button></div>
+        <div class="sh-more"><button class="v3btn blue" id="shGacha"><x-i class=ic-egg></x-i> Bite à branler</button></div>
         <div style="height:30px"></div>
       </div>`, 'shop');
     corners(el);
     G.tick(() => { const t = G.$('#shT'); if (t) t.textContent = G.hms(G.nextMidnight() - Date.now()); });
     G.$('#shGacha', el).onclick = () => G.hatchScreen();
-    G.$('#shWard', el).onclick = () => G.wardrobeScreen();
+    const sw = G.$('#shWard', el); if (sw) sw.onclick = () => G.wardrobeScreen();
     G.$$('[data-o]', el).forEach(b => b.onclick = async () => {
       const o = G.SHOP.find(x => x.id === b.dataset.o);
       if ((bought[o.id] || 0) >= o.lim) return;
@@ -390,7 +390,7 @@
       G.teamPick({ mode: 'event', back: G.eventBossScreen, foes: [G.foeInfo(mk())], onBattle: async (sids) => {
         const res = await sideBattle(sids, [mk()], { kind: 'boss', biome: 3, title: 'Boss mensuel' });
         if (res.win) {
-          const rw = { gems: 20 + 5 * ev.stage, ore: 200 * ev.stage, eclat: 2 + Math.floor(ev.stage / 3) };
+          const rw = { gems: 20 + 5 * ev.stage, ore: 200 * ev.stage, eclat: 1 };
           G.addRes(rw); ev.stage++; G.stat('evWins'); G.statMax('evStage', ev.stage); G.stat('bosses');
           let it = null; if (Math.random() < 0.2) { it = G.pick(loot); G.giveItem(it); G.ITEM_SRC[it] = G.ITEM_SRC[it] || 'Boss mensuel'; }
           G.save(); G.sfx('rare');

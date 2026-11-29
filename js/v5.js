@@ -203,7 +203,7 @@
     count: (n) => n < 3 ? 2 : n < 12 ? 3 : 4,
     reward: (n) => ({ jus: Math.round(120 + 30 * Math.pow(n, 1.12)), ore: Math.round(20 + 7 * Math.pow(n, 1.05)) }),
     bossReward: (n) => ({ cristal: 1 + Math.floor(n / 60), gems: 25, ore: Math.round(150 + 12 * n), frag: 1 }),
-    majorReward: (n) => ({ gems: 120, eclat: 3 + Math.floor(n / 100), egg_mystere: 1, gland: n % 200 === 0 ? 1 : 0 }),
+    majorReward: (n) => ({ gems: 120, eclat: 1, egg_mystere: 1 }),
     milestones: [25, 50, 75, 100, 150, 200, 250, 300, 400, 500, 650, 800, 1000, 1250, 1500, 2000, 2500, 3000, 4000, 5000],
     milestoneReward: (m) => ({ gems: 100 + Math.round(m / 2), egg_astral: m >= 100 ? 1 : 0, egg_mystere: 1, cristal: 2 + Math.floor(m / 100) }),
   };
@@ -286,10 +286,10 @@
   G.EVT_TRIES = 3;
   G.EVT_SHOP = [
     { id: 'excl', n: 'Zob exclusif de l\'événement', cost: 400, once: 1 },
-    { id: 'egg', n: 'Œuf Astral', cost: 150, r: { egg_astral: 1 } },
+    { id: 'egg', n: 'Bite Astrale', cost: 150, r: { egg_astral: 1 } },
     { id: 'cristal', n: '5 Cristaux d\'Évolution', cost: 90, r: { cristal: 5 } },
     { id: 'gland', n: 'Gland Mystique', cost: 250, r: { gland: 1 }, max: 2 },
-    { id: 'eclat', n: '8 Éclats d\'Ascension', cost: 80, r: { eclat: 8 } },
+    { id: 'eclat', n: '1 Vœu', cost: 80, r: { eclat: 1 } },
   ];
   G.eventNow = function (t = Date.now()) {
     const week = Math.floor(G.dayIndex() / 7);
@@ -344,7 +344,7 @@
     { st: 'equips', v: 2, n: 'Équiper 2 objets', gems: 30 },
     { st: 'dbossTries', v: 1, n: 'Affronter le boss du jour', gems: 40 },
     { st: 'wins', v: 8, n: 'Gagner 8 combats', gems: 40 },
-    { st: 'pulls', v: 2, n: 'Faire éclore 2 œufs', gems: 35 },
+    { st: 'pulls', v: 2, n: 'Faire 2 invocations', gems: 35 },
   ];
   G.refreshQuests = function () {
     const day = G.today();

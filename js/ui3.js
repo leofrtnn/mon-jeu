@@ -11,7 +11,7 @@
 
   /* ---------- barre de navigation ---------- */
   const NAV = [
-    { id: 'hatch', n: 'ÉCLORE', ico: '<x-i class=ic-egg></x-i>', go: () => G.hatchScreen() },
+    { id: 'hatch', n: 'BITES', ico: '<x-i class=ic-egg></x-i>', go: () => G.hatchScreen() },
     { id: 'pets', n: 'ZOBS', ico: null, go: () => G.petsScreen() },
     { id: 'home', n: 'ACCUEIL', ico: '<x-i class=ic-sword></x-i>', go: () => G.home() },
     { id: 'shop', n: 'BOUTIQUE', ico: '<x-i class=ic-home></x-i>', go: () => G.shopScreen() },
@@ -379,7 +379,7 @@
         <div class="p3-sec"><x-i class=ic-ticket></x-i> COMPÉTENCES</div>
         <div class="p3-card">${skills.map((s, i) => `<div class="p3k ${!s.ult && !G.skillUnlocked(e, i) ? 'locked' : ''}"><div class="p3k-ico" style="--c:${G.TYPES[s.el || sp.t].col}">${s.ult ? '<x-i class=ic-fire></x-i>' : s.heal ? '<x-i class=ic-regen></x-i>' : s.sh ? '<x-i class=ic-shield></x-i>' : s.st && !s.p ? '<x-i class=ic-sparkle></x-i>' : i === 0 ? '<x-i class=ic-atkup></x-i>' : '<x-i class=ic-burst></x-i>'}</div><div class="p3k-t"><b>${esc(s.n)}</b><span>${esc(s.d)}${s.pt ? '' : ''}</span>${!s.ult && !G.skillUnlocked(e, i) ? `<small class="p3k-lock"><x-i class=ic-lock></x-i> ${G.SKILL_UNLOCK[i].n}</small>` : ''}</div>${s.ult ? '<em class="kb ult">ULT</em>' : s.heal ? `<em class="kb heal"><x-i class=ic-regen></x-i> ${Math.round(s.heal * st.atk * 1.3 * st.heal * s.pw)}</em>` : s.cd ? `<em class="kb"><x-i class=ic-hourglass></x-i> ${s.cd}</em>` : `<em class="kb dmg"><x-i class=ic-bolt></x-i> ${Math.round((s.p || 0) * s.pw * 100)}%</em>`}</div>`).join('')}</div>
         <div class="p3-sec"><x-i class=ic-scroll></x-i> HISTOIRE</div>
-        <div class="p3-card"><p><b>${esc(sp.pers)}</b> · Nature ${G.NATURES[e.nature].n} (${G.NATURES[e.nature].d})</p><p class="dt-desc">${esc(sp.d)}</p><p class="dt-quote">« ${esc(sp.q[0])} »</p>
+        <div class="p3-card"><p><b>${esc(sp.pers)}</b></p><p class="dt-desc">${esc(sp.d)}</p><p class="dt-quote">« ${esc(sp.q[0])} »</p>
           <button class="v3btn blue" id="pOld">Talents, équipement & détails complets</button></div>
         <div style="height:120px"></div>
       </div><div class="c3-waves"></div>${G.closeBtn()}`, null);

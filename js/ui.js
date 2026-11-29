@@ -70,7 +70,7 @@
       <div class="rv-spr">${G.speciesSVG(sid, e.stage, { shiny: e.shiny })}</div>
       <div class="rv-name" style="color:${R.col}">${e.shiny ? '<x-i class=ic-sparkle></x-i> ' : ''}${G.esc(G.formName(sid, e.stage))}</div>
       <div class="rv-tags"><span class="rtag" style="background:${R.col}">${R.n}</span> ${G.CLASSES[sp.c].ico} ${G.CLASSES[sp.c].n} · ${G.TYPES[sp.t].ico} ${G.TYPES[sp.t].n}</div>
-      <div class="rv-info">${res.isNew ? '<span class="newtag">NOUVEAU !</span>' : res.star ? `<x-i class=ic-star></x-i> Étoile +1 (${e.stars}/5)` : '<x-i class=ic-poil></x-i> +15 Poils d\'Or (déjà 5 étoiles)'}</div>
+      <div class="rv-info">${res.isNew ? '<span class="newtag">NOUVEAU !</span>' : res.wish ? '<x-i class=ic-wish></x-i> Doublon : +1 Vœu (sert à l\'ascension)' : res.star ? `<x-i class=ic-star></x-i> Étoile +1 (${e.stars}/5)` : '<x-i class=ic-poil></x-i> +15 Poils d\'Or (déjà 5 étoiles)'}</div>
       <div class="rv-desc">${G.esc(sp.d)}</div>
     </div>`, ['Génial !'], null, { cls: 'reveal-wrap' });
   };

@@ -7,7 +7,7 @@
 const { chromium, devices } = require('playwright');
 const SCREENS = ['home', 'gouffreScreen', 'eventScreen', 'dailyBossScreen', 'eventBossScreen', 'petsScreen', 'hatchScreen', 'bagGrid', 'shopScreen',
   'dailyQuests3', 'trainingScreen', 'settings3', 'settingsScreen', 'bpScreen', 'daily30Screen', 'missionsScreen', 'tracksScreen', 'leaderScreen',
-  'floorsScreen', 'dex3', 'treeScreen', 'achScreen', 'wardrobeScreen', 'loreScreen',
+  'dex3', 'loreScreen',
   ['creatureScreen', 'popaul'], ['profile3', 'popaul'], ['gearScreen', 'popaul'], ['creatureDetail', 'popaul']];
 // boutons qui lancent un combat ou une action irréversible : testés ailleurs, ici on vérifie seulement leur présence
 const SKIP = /^(tGo|tAuto|sReset|sImport|bpBuy|tsPlay)$/;

@@ -1,6 +1,6 @@
 /* =========================================================
    SLIPLAND V6 — Équipement à 6 emplacements visibles sur les Zobs
-   Cou, Tête, Main gauche, Main droite, Pied gauche, Pied droit.
+   V7 : 4 emplacements — Tête, Cou, Mains, Pieds.
    Chaque objet a un type (tete, cou, main, pied), une apparence (lk) dessinée
    en calque sur le Zob, des statistiques et parfois un effet spécial.
    ========================================================= */
@@ -12,17 +12,15 @@
   G.SLOTS = {
     tete: { n: 'Tête', ico: I('hat'), type: 'tete' },
     cou:  { n: 'Cou', ico: I('ring'), type: 'cou' },
-    mg:   { n: 'Main gauche', ico: I('sword'), type: 'main' },
-    md:   { n: 'Main droite', ico: I('shield'), type: 'main' },
-    pg:   { n: 'Pied gauche', ico: I('boot'), type: 'pied' },
-    pd:   { n: 'Pied droit', ico: I('boot'), type: 'pied' },
+    mains: { n: 'Mains', ico: I('sword'), type: 'main' },
+    pieds: { n: 'Pieds', ico: I('boot'), type: 'pied' },
   };
-  G.SLOT_ORDER = ['tete', 'cou', 'mg', 'md', 'pg', 'pd'];
+  G.SLOT_ORDER = ['tete', 'cou', 'mains', 'pieds'];
   G.ITYPE = {
     tete: { n: 'Tête', ico: I('hat'), pos: ['tete'] },
     cou:  { n: 'Cou', ico: I('ring'), pos: ['cou'] },
-    main: { n: 'Main', ico: I('sword'), pos: ['mg', 'md'] },
-    pied: { n: 'Pied', ico: I('boot'), pos: ['pg', 'pd'] },
+    main: { n: 'Mains', ico: I('sword'), pos: ['mains'] },
+    pied: { n: 'Pieds', ico: I('boot'), pos: ['pieds'] },
   };
   // compatibilité : les écrans existants lisent G.SLOTS[I.slot] avec le type de l'objet
   Object.keys(G.ITYPE).forEach(k => { if (!G.SLOTS[k]) Object.defineProperty(G.SLOTS, k, { value: G.ITYPE[k], enumerable: false }); });
@@ -126,7 +124,9 @@
     for (const pos of G.SLOT_ORDER) {
       const iid = e.items[pos]; if (!iid) continue;
       const it = G.S.inv.find(i => i.iid === iid); if (!it || !G.ITEMS[it.id]) continue;
-      const [k, v] = G.ITEMS[it.id].lk; out[pos] = { k, v, id: it.id };
+      const [k, v] = G.ITEMS[it.id].lk, g = { k, v, id: it.id };
+      // V7 : l'objet des mains est tenu en main droite ; les chaussures habillent les deux pieds
+      if (pos === 'mains') out.md = g; else if (pos === 'pieds') { out.pg = g; out.pd = g; } else out[pos] = g;
     }
     return out;
   };

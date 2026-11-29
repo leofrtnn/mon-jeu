@@ -6,7 +6,7 @@
   const esc = G.esc;
   const back = (el, fn) => { const b = G.$('[data-close]', el); if (b) b.onclick = () => { G.sfx('click'); (fn || G.home)(); }; };
   const cur = () => [...document.querySelectorAll('#screen > .screen')].pop() || document;
-  const LAYOUT = { tete: 'l1', cou: 'r1', mg: 'l2', md: 'r2', pg: 'l3', pd: 'r3' };
+  const LAYOUT = { tete: 'l1', cou: 'r1', mains: 'l2', pieds: 'r2' };
 
   G.gearScreen = function (sid, back, flash) {
     const e = G.S.coll[sid]; if (!e) return (back || G.home)();

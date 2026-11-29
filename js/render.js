@@ -542,7 +542,7 @@
   G.floatText = function (x, y, text, cls = '') {
     const el = G.h(`<div class="ftext ${cls}" style="left:${x}px;top:${y}px">${text}</div>`);
     G.$('#ftexts').appendChild(el);
-    setTimeout(() => el.remove(), 1300);
+    setTimeout(() => el.remove(), G.BATTLE && !G.BATTLE.over ? 2100 : 1300);
   };
   G.centerOf = function (el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.45]; };
   G.shake = function (strong) { const a = G.$('#app'); a.classList.remove('shake', 'shake2'); void a.offsetWidth; a.classList.add(strong ? 'shake2' : 'shake'); };

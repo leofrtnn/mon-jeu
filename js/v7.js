@@ -23,26 +23,23 @@
   G.perkPrompt = async () => {};
   // Entraînement de statistiques (ATQ/DÉF/VIT/PV) : remplacé par les donjons d'entraînement (XP et boss)
   G.doTrain = () => false;
-  // Ascension avec éclats et objectifs : remplacée par la promotion par doublons (étoiles)
-  G.ascCheck = () => ({ max: true, a: 0, checks: [], objDone: 0 });
-  G.doAscend = () => false;
-  // Évolutions secrètes par condition : non conformes (les formes supérieures viennent des événements)
+  // Évolutions secrètes par condition (Glands Mystiques) : absentes de la référence
+  G.SECRET_FORMS = {};
   G.secretCheck = () => null;
   G.doSecret = () => false;
   // Expéditions (runs à salles, reliques, météo, événements aléatoires, casino...) : retirées
   G.newRun = () => G.gouffreScreen();
   G.resumeRun = () => G.gouffreScreen();
-  // Écrans retirés : redirigés vers l'écran conforme le plus proche
-  G.missionsScreen = () => G.tracksScreen();
+  G.RUN = null;
+  // Écrans retirés (Arbre de la Virilité, Succès, Défis d'étages, Garde-robe) : redirigés
   G.floorsScreen = () => G.gouffreScreen();
   G.treeScreen = () => G.home();
   G.achScreen = () => G.tracksScreen();
-  G.leaderScreen = () => G.home();
   G.wardrobeScreen = () => G.home();
-  G.cosPicker = () => {};
+  G.checkAch = () => {};
 
   // Ressources des systèmes retirés : converties en ressources conservées
-  const CONVERT = { poils: ['ore', 10], eclat: ['ore', 60], gland: ['gems', 80] };
+  const CONVERT = { poils: ['ore', 1], gland: ['eclat', 1] };
   const _add = G.addRes;
   G.addRes = function (obj, mult) {
     if (!obj) return;
@@ -65,6 +62,32 @@
     return { s, R, checks, ok: checks.every(c => c.ok) };
   };
   G.RES.cristal.n = 'Pierre d\'Évolution';
+  G.RES.gland = G.RES.eclat; // ancienne ressource : affichée et comptée comme un Vœu
+  const _ri = G.resIco, _rn = G.resName;
+  G.resIco = (k) => k === 'poils' ? G.RES.ore.ico : _ri(k);
+  G.resName = (k) => k === 'poils' ? G.RES.ore.n : _rn(k);
+
+  /* ---------- ascension : uniquement des Vœux (référence : « 0/3 Wishes ») ---------- */
+  G.ascNeed = (a) => a + 1;
+  G.ascCheck = function (sid) {
+    const e = G.S.coll[sid]; if (!e) return null; const a = e.asc || 0;
+    if (a >= G.ASC_MAX) return { max: true, a, checks: [], objDone: 0 };
+    const need = G.ascNeed(a), have = G.res('eclat');
+    return { a, need, have, R: { eclat: need }, checks: [{ n: `${need} ${G.RES.eclat.ico} Vœu${need > 1 ? 'x' : ''}`, ok: have >= need }], ok: have >= need, objDone: Math.min(have, need) };
+  };
+  G.doAscend = function (sid) {
+    const c = G.ascCheck(sid); if (!c || !c.ok) return false;
+    G.addRes({ eclat: -c.need }); G.S.coll[sid].asc = c.a + 1;
+    G.stat('ascends'); G.statMax('maxAscCre', c.a + 1); G.addBP(15); G.save(); return true;
+  };
+  // doublon obtenu à l'invocation : il donne un Vœu (au lieu d'étoiles ou de Poils d'Or)
+  const _addC = G.addCreature;
+  G.addCreature = function (sid, opts = {}) {
+    const had = !!G.S.coll[sid];
+    const r = _addC.call(this, sid, Object.assign({ shiny: false }, opts));
+    if (r && had) { r.entry.stars = 1; r.star = false; r.wish = true; G.addRes({ eclat: 1 }); }
+    return r;
+  };
   G.RES.jus.n = 'Jus de Zob (XP)'; G.RES.jus.d = 'Objet d\'expérience : donne-le à un Zob depuis sa fiche pour le faire monter de niveau.';
 
   /* ================== 3. EXPÉRIENCE : aucun gain automatique ================== */
@@ -100,24 +123,13 @@
     return { rw, xp: 0, ups: {}, item };
   };
 
-  /* ================== 4. ÉQUIPEMENT : 4 EMPLACEMENTS ================== */
-  G.SLOTS = {
-    tete:  { n: 'Tête', ico: I('hat'), type: 'tete' },
-    cou:   { n: 'Cou', ico: I('ring'), type: 'cou' },
-    mains: { n: 'Mains', ico: I('sword'), type: 'main' },
-    pieds: { n: 'Pieds', ico: I('boot'), type: 'pied' },
-  };
-  G.SLOT_ORDER = ['tete', 'cou', 'mains', 'pieds'];
-  G.ITYPE.main.pos = ['mains']; G.ITYPE.pied.pos = ['pieds']; G.ITYPE.main.n = 'Mains'; G.ITYPE.pied.n = 'Pieds';
-  Object.keys(G.ITYPE).forEach(k => { if (!Object.prototype.hasOwnProperty.call(G.SLOTS, k)) Object.defineProperty(G.SLOTS, k, { value: G.ITYPE[k], enumerable: false }); });
-  // rendu : l'objet de mains est tenu dans une main, les chaussures vont sur les deux pieds
-  G.gearLook = function (e) {
-    const out = {}; if (!e || !e.items) return out;
-    const get = (pos) => { const iid = e.items[pos]; const it = iid && G.S.inv.find(i => i.iid === iid); return it && G.ITEMS[it.id] ? { k: G.ITEMS[it.id].lk[0], v: G.ITEMS[it.id].lk[1], id: it.id } : null; };
-    const t = get('tete'), c = get('cou'), m = get('mains'), p = get('pieds');
-    if (t) out.tete = t; if (c) out.cou = c; if (m) out.md = m; if (p) { out.pg = p; out.pd = p; }
-    return out;
-  };
+  /* ================== 4. OBJETS : stats de l'objet, niveau, ascension, effet légendaire ================== */
+  // retirés : sets d'objets, sous-statistiques aléatoires, reforge et éveil de rareté (absents de la référence)
+  G.setCounts = () => ({});
+  const _roll = G.rollInstance;
+  G.rollInstance = function (it, opts) { _roll.call(this, it, opts); it.set = null; it.subs = []; it.subUp = 0; return it; };
+  G.applySubUps = () => [];
+  G.canAwaken = () => false;
 
   /* ================== 5. QUÊTES DU JOUR : 5 (référence) ================== */
   G.QUEST_EXTRA = G.QUEST_EXTRA.filter(q => !['equips'].includes(q.st));
@@ -151,11 +163,12 @@
     _mig();
     const S = G.S;
     if (!S.v7) {
+      let extraWish = 0;
       for (const sid in S.coll) {
         const e = S.coll[sid];
-        // ascension -> étoiles de promotion ; entraînement, talents et cosmétiques retirés
-        if (e.asc) { e.stars = Math.min(5, Math.max(e.stars || 1, 1 + e.asc)); e.asc = 0; }
-        e.train = {}; e.perks = []; e.cos = null;
+        // entraînement de stats, talents, cosmétiques, formes secrètes retirés ; étoiles -> vœux
+        if ((e.stars || 1) > 1) extraWish += e.stars - 1;
+        e.stars = 1; e.train = {}; e.perks = []; e.cos = null; e.sf = 0;
         // 6 emplacements -> 4
         const it = e.items || {};
         e.items = {};
@@ -163,8 +176,11 @@
         if (it.md || it.mg) e.items.mains = it.md || it.mg;
         if (it.pd || it.pg) e.items.pieds = it.pd || it.pg;
       }
+      (S.inv || []).forEach(it => { it.set = null; it.subs = []; it.subUp = 0; });
       if (S.run) S.run = null;
-      if (S.res) { S.res.ore = (S.res.ore || 0) + (S.res.eclat || 0) * 60; S.res.eclat = 0; S.gems = (S.gems || 0) + (S.res.gland || 0) * 80; S.res.gland = 0; }
+      // anciens éclats (gros nombres) -> vœux ; glands -> vœux ; poils d'or -> minerai
+      S.res.eclat = Math.ceil((S.res.eclat || 0) / 8) + (S.res.gland || 0) + extraWish; S.res.gland = 0;
+      S.res.ore = (S.res.ore || 0) + (S.poils || 0); S.poils = 0;
       if (S.quests) S.quests.date = '';
       S.v7 = 1;
     }

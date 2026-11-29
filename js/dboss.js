@@ -26,8 +26,8 @@
     tranches: [
       { n: 'Tranche 1', range: '0 à 33 %', rw: (k) => ({ jus: 900 * k, ore: 120 * k }), item: { chance: 0.08, rar: { C: 85, R: 15 } } },
       { n: 'Tranche 2', range: '33 à 66 %', rw: (k) => ({ jus: 2200 * k, ore: 320 * k, cristal: 1 }), item: { chance: 0.25, rar: { C: 50, R: 42, E: 8 } } },
-      { n: 'Tranche 3', range: '66 à 100 %', rw: (k) => ({ jus: 4500 * k, ore: 700 * k, cristal: 2, eclat: 3 }), item: { chance: 0.6, rar: { R: 55, E: 38, L: 7 } } },
-      { n: 'Tranche 4', range: '100 % : victoire', rw: (k) => ({ jus: 7000 * k, ore: 1100 * k, cristal: 3, eclat: 6, gems: 40 }), item: { chance: 1, rar: { R: 45, E: 42, L: 13 } } },
+      { n: 'Tranche 3', range: '66 à 100 %', rw: (k) => ({ jus: 4500 * k, ore: 700 * k, cristal: 2, eclat: 1 }), item: { chance: 0.6, rar: { R: 55, E: 38, L: 7 } } },
+      { n: 'Tranche 4', range: '100 % : victoire', rw: (k) => ({ jus: 7000 * k, ore: 1100 * k, cristal: 3, eclat: 1, gems: 40 }), item: { chance: 1, rar: { R: 45, E: 42, L: 13 } } },
     ],
     // coffre de palier : nombre d'objets et qualité qui montent doucement avec le palier
     chest: (T) => ({

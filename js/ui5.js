@@ -66,8 +66,9 @@
       if (res.win) {
         const out = G.gouffreWin(n, sids);
         G.sfx('win'); if (big) G.fx.confetti(80);
-        const ups = sids.filter(s => out.ups[s] > 0).map(s => `<p class="center small">${esc(G.formName(s, G.S.coll[s].stage))} : niveau ${G.S.coll[s].lvl}${out.ups[s] > 1 ? ' (+' + out.ups[s] + ')' : ''}</p>`).join('');
-        const go = await G.choose(G.icon('trophy') + ' Niveau ' + n + ' franchi !', `<div class="rw-mats">${G.rewardChips(out.rw)}</div><p class="center">+${G.fmt(out.xp)} XP pour chaque créature de l'équipe</p>${ups}${out.item ? '<p class="center"><b>Équipement obtenu</b></p>' + G.itemRow(out.item) : ''}`, ['Niveau suivant', 'Retour']);
+        const ups = ''; void sids.filter(s => out.ups[s] > 0).map(s => `<p class="center small">${esc(G.formName(s, G.S.coll[s].stage))} : niveau ${G.S.coll[s].lvl}${out.ups[s] > 1 ? ' (+' + out.ups[s] + ')' : ''}</p>`).join('');
+        const hasRw = Object.keys(out.rw).length || out.item;
+        const go = await G.choose(G.icon('trophy') + ' Niveau ' + n + ' franchi !', hasRw ? G.rewardGrid(out.rw, out.item ? [out.item] : []) : `<p class="center">Progression enregistrée : le coffre produit davantage.</p><p class="center small muted">Les étages normaux ne donnent ni XP ni objet. Les étages de boss (tous les 10) donnent des récompenses.</p>`, ['Niveau suivant', 'Retour']);
         if (go === 0) { G.gouffreScreen(); setTimeout(() => { const b = G.$('#gfGo'); if (b) b.click(); }, 50); } else G.gouffreScreen();
       } else {
         g.tries = (g.tries || 0) + 1; G.save();

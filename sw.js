@@ -1,9 +1,9 @@
 /* Service worker de Slipland : chargement instantané et jeu hors ligne.
    Changer VERSION à chaque mise à jour pour forcer le rafraîchissement du cache. */
-const VERSION = 'slipland-v6';
+const VERSION = 'slipland-v7';
 const APP = [
   './', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
-    "./css/style.css",   "./css/v3.css",   "./css/v4.css",   "./css/v5.css",   "./css/v6.css",   "./css/theme6.css",   "./js/combat.js",   "./js/core.js",   "./js/data.js",   "./js/dungeon.js",   "./js/events.js",   "./js/main.js",   "./js/meta.js",   "./js/render.js",   "./js/screens.js",   "./js/ui.js",   "./js/ui3.js",   "./js/ui3b.js",   "./js/ui4.js",   "./js/units.js",   "./js/v4.js",   "./js/v5.js",   "./js/gear.js",   "./js/dboss.js",   "./js/ui5.js",   "./js/ui6.js",   "./js/icons.js",   "./js/pwa.js", 
+    "./css/style.css",   "./css/v3.css",   "./css/v4.css",   "./css/v5.css",   "./css/v6.css",   "./css/theme6.css",   "./css/v7.css",   "./js/combat.js",   "./js/core.js",   "./js/data.js",   "./js/dungeon.js",   "./js/events.js",   "./js/main.js",   "./js/meta.js",   "./js/render.js",   "./js/screens.js",   "./js/ui.js",   "./js/ui3.js",   "./js/ui3b.js",   "./js/ui4.js",   "./js/units.js",   "./js/v4.js",   "./js/v5.js",   "./js/gear.js",   "./js/dboss.js",   "./js/ui5.js",   "./js/ui6.js",   "./js/v7.js",   "./js/ui7.js",   "./js/icons.js",   "./js/pwa.js", 
 ];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(APP)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
