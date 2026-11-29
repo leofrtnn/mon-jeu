@@ -82,7 +82,7 @@
         G.$$('.pcard', box).forEach(c => c.onclick = () => { G.equip(c.dataset.sid, iid); G.sfx('coin'); close(); again(); });
       });
     };
-    const un = G.$('#iiUn', el); if (un) un.onclick = () => { G.unequip(own, I.slot); G.sfx('click'); again(); };
+    const un = G.$('#iiUn', el); if (un) un.onclick = () => { G.unequipItem(iid); G.sfx('click'); again(); };
     const rc = G.$('#iiRec', el); if (rc) rc.onclick = async () => {
       const v = G.recycleValue(it);
       const i = await G.choose('<x-i class=ic-recycle></x-i> Recycler ?', `<p class="center">Recycler <b>${esc(I.n)}</b> contre :</p><div class="rw-mats">${G.rewardChips(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Math.round(x)])))}</div>`, ['Recycler', 'Annuler']);
@@ -104,7 +104,8 @@
 
   /* ---------- sélecteur d'équipement avec écart de puissance ---------- */
   G.gearPicker = function (sid, slot, done) {
-    const list = G.S.inv.filter(i => G.ITEMS[i.id].slot === slot).map(it => ({ it, d: G.compareGear(sid, it.iid).dBP })).sort((a, b) => b.d - a.d);
+    G.equipTarget = { sid, pos: slot };
+    const list = G.S.inv.filter(i => G.ITEMS[i.id].slot === G.slotType(slot)).map(it => ({ it, d: G.compareGear(sid, it.iid, slot).dBP })).sort((a, b) => b.d - a.d);
     G.choose(`${G.SLOTS[slot].ico} Équiper : ${G.SLOTS[slot].n}`, list.length ? `<p class="muted center small">Triés par gain de puissance. ▲ = meilleur que l'actuel.</p><div class="igrid sm">${list.map(x => G.itemCard(x.it, { delta: x.d })).join('')}</div>` : `<p class="center muted">Aucun objet « ${G.SLOTS[slot].n} ». Fais le Donjon d'Équipement ou ouvre le coffre !</p>`, ['Annuler'], (box, close) => {
       G.$$('.icard', box).forEach(c => c.onclick = () => { close(); G.itemInfo(+c.dataset.iid, done, sid); });
     });

@@ -274,7 +274,7 @@
       };
       G.$('#dtCos', d).onclick = () => G.cosPicker(sid, draw);
       G.$('#dtEq', d).onclick = () => G.itemPicker(sid, draw);
-      const un = G.$('#dtUneq', d); if (un) un.onclick = () => { G.unequip(sid, G.ITEMS[it.id].slot); G.sfx('click'); draw(); };
+      const un = G.$('#dtUneq', d); if (un) un.onclick = () => { G.unequipItem(it.iid); G.sfx('click'); draw(); };
       const ev = G.$('#dtEvo', d); if (ev) ev.onclick = () => G.evolveModal(sid, draw);
     };
     draw();

@@ -211,7 +211,7 @@
   // élément dominant du bloc de 10 niveaux (rotation) : à contrer avec le bon élément
   G.gouffreTheme = (n) => G.TYPE_ORDER[Math.floor((n - 1) / 10) % 5];
   G.gouffreKind = (n) => n % G.GOUFFRE.majorEvery === 0 ? 'major' : n % G.GOUFFRE.bossEvery === 0 ? 'boss' : n % G.GOUFFRE.eliteEvery === 0 ? 'elite' : 'normal';
-  const BOSS_POOL = () => Object.keys(G.BOSSES).filter(k => !k.startsWith('db_') && G.BOSSES[k].sk);
+  const BOSS_POOL = () => Object.keys(G.BOSSES).filter(k => k !== 'db_couillo' && G.BOSSES[k].sk);
   function scaleUnit(u, k) { if (k === 1) return u; u.maxhp = Math.round(u.maxhp * k); u.hp = u.maxhp; u.atk = Math.round(u.atk * Math.pow(k, 0.8)); u.def = Math.round(u.def * Math.pow(k, 0.6)); return u; }
   G.gouffreFoes = function (n) {
     const rng = G.seeded(G.hash('gouffre' + n));
@@ -224,6 +224,7 @@
     if (kind === 'boss' || kind === 'major') {
       const bp = BOSS_POOL(); const bid = bp[Math.floor(n / C.bossEvery) % bp.length];
       const b = G.makeEnemy(bid, lvl + (kind === 'major' ? 3 : 1), { boss: true });
+      if (G.BOSSES[bid].mech) b.mech = G.BOSSES[bid].mech;
       b.type = theme; b.maxhp = Math.round(b.maxhp * 1.3); b.hp = b.maxhp; if (kind === 'major') { b.maxhp = Math.round(b.maxhp * 1.6); b.hp = b.maxhp; b.atk = Math.round(b.atk * 1.15); b.name = 'Gardien ' + b.name; }
       foes.push(scaleUnit(b, k));
       const adds = Math.min(3, Math.floor(n / 30) + (kind === 'major' ? 1 : 0));
@@ -277,9 +278,9 @@
   /* ================== ÉVÉNEMENTS TEMPORAIRES (données) ================== */
   // Un événement dure 7 jours ; ils tournent automatiquement. Pour en ajouter un, il suffit d'ajouter une entrée.
   G.EVENTS_CAL = [
-    { id: 'eclipse', n: 'Éclipse du Gland', t: 'COSMIQUE', boss: 'debandade', excl: 'zoblunaire', d: 'Le ciel s\'assombrit. Les zobs de Métal sont renforcés et un zob lunaire attend son dresseur.' },
+    { id: 'eclipse', n: 'Éclipse du Gland', t: 'COSMIQUE', boss: 'debandade', excl: 'zobeclipse', d: 'Le ciel s\'assombrit. Les zobs de Métal sont renforcés et un zob lunaire attend son dresseur.' },
     { id: 'braise', n: 'Festival de la Braise', t: 'CHAUD', boss: 'priapos', excl: 'braisouille', d: 'Les volcans du Slip entrent en fête. Les zobs de Feu sont à l\'honneur.' },
-    { id: 'maree', n: 'Grande Marée Molle', t: 'FROID', boss: 'reinemorpion', excl: 'zoblunaire', d: 'La marée monte sur les Caleçons Humides. Les zobs d\'Eau se déchaînent.' },
+    { id: 'maree', n: 'Grande Marée Molle', t: 'FROID', boss: 'reinemorpion', excl: 'zobeclipse', d: 'La marée monte sur les Caleçons Humides. Les zobs d\'Eau se déchaînent.' },
     { id: 'mue', n: 'La Grande Mue', t: 'POILU', boss: 'prepuceancestral', excl: 'braisouille', d: 'Saison de la mue : les poils repoussent plus forts que jamais.' },
   ];
   G.EVT_TRIES = 3;
@@ -306,12 +307,12 @@
 
   /* Créatures exclusives d'événement (absentes des œufs) */
   const EV_SPECIES = [
-    { id: 'zoblunaire', n: 'Zob Lunaire', c: 'MAGE', t: 'COSMIQUE', f: 'COSMIC', r: 'L', b: [4], event: 1, secret: 'Exclusif à un événement temporaire',
+    { id: 'zobeclipse', n: 'Zob Éclipsé', c: 'MAGE', t: 'COSMIQUE', f: 'COSMIC', r: 'L', b: [4], event: 1, secret: 'Exclusif à un événement temporaire',
       lk: { h: 230, s: 30, l: 80, len: 1.1, eyes: 'star', mouth: 'smile', hat: 'halo', wpn: 'wand', ex: ['stars', 'aura'] },
       sk: ['etincelle', 'foudre', 'laser'], ps: 'assomme', pers: 'Rêveur cosmique',
       d: 'Il n\'apparaît que pendant les éclipses et les grandes marées. Personne ne sait d\'où il vient. Lui non plus.',
       q: ['La lune me parle.', 'Éclipse totale !', 'Je brille dans le noir.'], v: 'La nuit est à nous.',
-      evo: [{ n: 'Zob Lunaire Plein', lk: { len: 1.25, hat: 'crown' } }, { n: 'Zob Éclipse', lk: { h: 260, l: 55, ex: ['stars', 'aura', 'wings'] } }] },
+      evo: [{ n: 'Zob Éclipsé Total', lk: { len: 1.25, hat: 'crown' } }, { n: 'Zob Éclipse', lk: { h: 260, l: 55, ex: ['stars', 'aura', 'wings'] } }] },
     { id: 'braisouille', n: 'Braisouille', c: 'BERSERKER', t: 'CHAUD', f: 'VELU', r: 'E', b: [3], event: 1, secret: 'Exclusif à un événement temporaire',
       lk: { h: 18, s: 95, l: 55, w: 1.2, eyes: 'angry', mouth: 'fangs', hat: 'horns', wpn: 'none', ex: ['flames'] },
       sk: ['claque', 'rage', 'saignee'], ps: 'brulant', pers: 'Fêtard incandescent',

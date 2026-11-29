@@ -133,6 +133,7 @@ window.G = window.G || {};
     dotr: `<circle cx="12" cy="12" r="6" fill="#ff4d5e" stroke="${O}" stroke-width="1.6"/>`,
     dotb: `<circle cx="12" cy="12" r="6" fill="#4f8bff" stroke="${O}" stroke-width="1.6"/>`,
     nav_hatch: P('M12 2.5c3.8 0 7 6.3 7 11a7 7 0 01-14 0c0-4.7 3.2-11 7-11z', '#fff3d6') + L('M5.6 12.5l2.6 2 2.4-2.4 2.6 2.4 2.4-2.4 2.8 2', O, 1.6),
+    boot: P('M7 3h7v9l6 3.5c1.6.9 2 2.5 2 4V21H4v-3l1.4-1.6c.4-.5.6-1.1.6-1.7V3z', '#a86b33') + L('M7 7h7M4 18h18', O, 1.6),
     vibrate: P('M8 3h8v18H8z', '#dfe8ff') + L('M4.5 8v8M19.5 8v8M2 10v4M22 10v4', O, 1.6),
   };
 

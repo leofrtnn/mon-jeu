@@ -70,7 +70,7 @@
         G.$$('.pcard', box).forEach(c => c.onclick = () => { G.equip(c.dataset.sid, iid); G.sfx('coin'); close(); again(); });
       });
     };
-    const un = G.$('#iiUn', el); if (un) un.onclick = () => { G.unequip(own, I.slot); G.sfx('click'); again(); };
+    const un = G.$('#iiUn', el); if (un) un.onclick = () => { G.unequipItem(iid); G.sfx('click'); again(); };
     const rc = G.$('#iiRec', el); if (rc) rc.onclick = async () => {
       const v = ({ C: 3, R: 8, E: 20, L: 50, M: 120 }[I.r]) * (1 + lv); const ore = 50 * (1 + lv);
       const i = await G.choose('<x-i class=ic-recycle></x-i> Recycler ?', `<p class="center">Recycler <b>${esc(I.n)}</b> contre <x-i class=ic-poil></x-i> ${v} et <x-i class=ic-ore></x-i> ${ore} ?</p>`, ['Recycler', 'Annuler']);
@@ -494,7 +494,7 @@
   const LB = {
     floor: { n: 'Classement des étages', ico: '<x-i class=ic-crown></x-i>', col: 'ÉTAGE', me: () => (G.S.stats.floorsCleared || 0) + 1, base: 40 },
     score: { n: 'Meilleur score', ico: '<x-i class=ic-trophy></x-i>', col: 'SCORE', me: () => G.S.stats.bestScore || 0, base: 30000 },
-    dboss: { n: 'Boss du jour', ico: null, boss: () => 'db_' + G.dailyBoss().id, col: 'DÉGÂTS', me: () => { const d = G.S.dboss; return Math.max(0, ...Object.values(d.best || {}).map(b => b.dmg)); }, base: 20000 },
+    dboss: { n: 'Boss quotidien', ico: null, boss: () => 'db_couillo', col: 'PALIER', me: () => (G.dbState().tier || 1), base: 12 },
     event: { n: 'Boss mensuel', ico: null, boss: () => G.S.ev.boss, col: 'STADE', me: () => (G.S.ev.stage || 1) - 1, base: 18 },
     hard: { n: 'Mode Raideur', ico: '<x-i class=ic-dice></x-i>', col: 'RAIDEUR', me: () => G.S.maxAsc || 0, base: 8 },
     dmg: { n: 'Dégâts totaux', ico: '<x-i class=ic-fire></x-i>', col: 'DÉGÂTS', me: () => G.S.stats.damage || 0, base: 900000 },

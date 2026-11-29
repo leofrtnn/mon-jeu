@@ -98,7 +98,7 @@
   function bossBar(u) {
     const bb = G.$('#bossBar'); if (!bb) return;
     const p = Math.max(0, u.hp / u.maxhp);
-    bb.innerHTML = `<div class="bb-name"><x-i class=ic-crown></x-i> ${G.esc(u.name)} <span>Phase ${u.phase + 1}/3</span></div><div class="bb-bar"><i style="width:${p * 100}%"></i><b style="width:${Math.min(100, u.shield / u.maxhp * 100)}%"></b><s style="left:66%"></s><s style="left:33%"></s><em>${Math.max(0, Math.ceil(u.hp))} / ${u.maxhp}</em></div>${B.timeLimit ? `<div class="bb-score"><x-i class=ic-burst></x-i> Dégâts : <b>${G.fmt(B.bossDmg)}</b> (${Math.min(100, Math.floor(B.bossDmg / u.maxhp * 100))}%) · <x-i class=ic-clock></x-i> ${B.bossTurns || 0}/${B.timeLimit}</div>` : ''}`;
+    bb.innerHTML = `<div class="bb-name"><x-i class=ic-crown></x-i> ${G.esc(u.name)} <span>${u.noPhase ? 'Rage x' + (1 + G.DB6.rageK * (u.rage || 0)).toFixed(2).replace('.', ',') : 'Phase ' + (u.phase + 1) + '/3'}</span></div><div class="bb-bar"><i style="width:${p * 100}%"></i><b style="width:${Math.min(100, u.shield / u.maxhp * 100)}%"></b><s style="left:66%"></s><s style="left:33%"></s><em>${Math.max(0, Math.ceil(u.hp))} / ${u.maxhp}</em></div>${B.timeLimit || u.noPhase ? `<div class="bb-score"><x-i class=ic-burst></x-i> Dégâts : <b>${G.fmt(B.bossDmg)}</b> (${Math.min(100, Math.floor(B.bossDmg / u.maxhp * 100))}%) · ${B.timeLimit ? `<x-i class=ic-clock></x-i> ${B.bossTurns || 0}/${B.timeLimit}` : ''}</div>` : ''}`;
     bb.className = 'boss-bar ph' + u.phase;
   }
   function refreshAll() { B.units.forEach(refresh); }
@@ -197,13 +197,14 @@
     for (const [k, d0] of dots) {
       await G.sleep(160);
       let d = d0;
-      if (u.isBoss) d *= 0.3;
+      // contre un boss, les effets en % des PV sont plafonnés par l'attaque de celui qui les a posés
+      if (u.isBoss) { const S0 = u.st[k] || {}, cf = { brule: 0.6, irrite: 0.25 * (S0.stacks || 1), saigne: 0.2 * (S0.stacks || 1) }[k]; d = S0.src ? Math.min(d * 0.3, S0.src * cf) : d * 0.3; }
       if (u.mech === 'armor' && !u.st.faible) d *= 0.25;
       if (u.mech === 'resist') d *= 0.35;
       hurt(u, Math.max(1, Math.round(d)), null, { dot: k });
       if (!u.alive) { await G.sleep(300); return; }
     }
-    if (B.turn > 70) {
+    if (B.turn > 70 && !u.isBoss) {
       const k = 0.05 * Math.ceil((B.turn - 70) / 12);
       if (B.turn === 71 || (B.turn - 71) % 12 === 0) log('<x-i class=ic-mask></x-i> <b>LES CRAMPES ARRIVENT !</b> Le combat dure trop, tout le monde fatigue...');
       hurt(u, Math.max(1, Math.round(u.maxhp * k)), null, { dot: 'brule' });
@@ -357,6 +358,7 @@
       return null;
     };
     // soins prioritaires
+    if (u.altSkills) { const ask = u.skills[((u.mturn || 1) - 1) % u.skills.length]; return { sk: ask, target: pickTarget(ask) }; }
     const res = avail.find(s => s.revive) ; if (res && dead.length) return { sk: res, target: dead[0] };
     if (hurtFr.length) {
       const hz = avail.find(s => s.heal && s.t === 'aa'); if (hz && hurtFr.length >= 2) return { sk: hz, target: null };
@@ -501,7 +503,7 @@
     if (u.f.rageLow && pct(u) < 0.5) atk *= 1 + u.f.rageLow;
     if (u.f.berserk) atk *= 1 + u.f.berserk * Math.floor((1 - pct(u)) * 10);
     if (sk.defScale) atk = u.atk * 0.45 + u.def * 0.85;
-    const def = t.def * (t.st.faible ? 0.65 : 1) * (t.st.defup ? 1.4 : 1) * (1 - (sk.pierce || 0));
+    const def = t.def * (t.st.faible ? 0.65 : 1) * (t.st.defup ? 1.4 : 1) * (1 - (sk.pierce || 0)) * (1 - Math.min(0.5, u.f.pen || 0));
     let dmg = (sk.p || 1) * (sk.pw || 1) * 1.75 * atk * atk / (atk + def);
     const el = sk.el || u.type; let tag = '';
     const tm = G.typeMult(el, t.type);
@@ -514,6 +516,7 @@
     if (u.side === 'A' && (t.isBoss || t.isElite)) dmg *= 1 + G.runBonus(G.RUN, 'bossDmg');
     if (G.RUN && G.RUN.weather) dmg *= G.weatherMul(G.RUN.weather, el);
     if (u.f.dmgUp) dmg *= 1 + u.f.dmgUp;
+    if (u.rage) dmg *= 1 + (sk.rageX ? G.DB6.rageKB : G.DB6.rageK) * u.rage;
     if (u.side === 'A' && B.skMul) dmg *= B.skMul;
     if (u.f.execBonus && pct(t) < 0.3) dmg *= 1 + u.f.execBonus;
     if (t.mech === 'resist' && tag !== 'super') dmg *= 0.35;
@@ -531,6 +534,7 @@
     vfxHit(u, t, sk, crit, col);
     dmg *= 0.92 + Math.random() * 0.16;
     if (t.st.blinde) dmg *= 0.6;
+    if (t.f.dmgRed) dmg *= 1 - Math.min(0.4, t.f.dmgRed);
     dmg = Math.max(1, Math.round(dmg));
     const dealt = hurt(t, dmg, u, { crit, tag, col });
     if (u.side === 'A') { G.stat('damage', dealt); if (crit) { G.stat('crits'); gainEnergy(5); } if (G.RUN) G.RUN.stats.damage += dealt; }
@@ -548,8 +552,8 @@
     }
     // statuts
     if (t.alive) {
-      if (sk.st && t.side !== u.side) sk.st.forEach(([id, tu, ch, stk]) => applyStatus(t, id, tu, ch, stk));
-      if (u.f.burnOnHit && Math.random() < u.f.burnOnHit) applyStatus(t, 'brule', 2, 1);
+      if (sk.st && t.side !== u.side) sk.st.forEach(([id, tu, ch, stk]) => { applyStatus(t, id, tu, ch, stk); if (t.st[id]) t.st[id].src = Math.max(t.st[id].src || 0, u.atk); });
+      if (u.f.burnOnHit && Math.random() < u.f.burnOnHit) { applyStatus(t, 'brule', 2, 1); if (t.st.brule) t.st.brule.src = Math.max(t.st.brule.src || 0, u.atk); }
       if (u.f.stunOnHit && Math.random() < u.f.stunOnHit) applyStatus(t, 'mou', 1, 1);
     }
     if (u.f.echo && !B.inEcho && t.alive && u.alive && Math.random() < u.f.echo) {
@@ -575,7 +579,7 @@
     const spr = t.el.querySelector('.u-sprite');
     spr.classList.remove('hit'); void spr.offsetWidth; spr.classList.add('hit');
     expr(t, 'hurt', 600);
-    if (t.isBoss && t.hp > 0) { const np = pct(t) < 0.33 ? 2 : pct(t) < 0.66 ? 1 : 0; if (np > t.phase) { t.phase = np; B.phasePending = t; } }
+    if (t.isBoss && t.hp > 0 && !t.noPhase) { const np = pct(t) < 0.33 ? 2 : pct(t) < 0.66 ? 1 : 0; if (np > t.phase) { t.phase = np; B.phasePending = t; } }
     if (t.hp <= 0) die(t, src);
     refresh(t);
     if (B.phasePending && !B.phaseBusy) bossPhase();

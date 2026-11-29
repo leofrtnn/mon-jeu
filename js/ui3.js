@@ -65,7 +65,7 @@
       <div class="h3-stage"><div class="h3-plinth"></div><div class="h3-lead" id="hLead">${lead ? G.speciesSVG(lead, G.S.coll[lead].stage) : ''}</div></div>
       <div class="h3-row">
         <button class="h3-mini" id="hEv"><div class="h3m-spr">${G.speciesSVG(ev.boss, 0, { boss: true })}</div><b>BOSS MENSUEL</b><small>Stade ${ev.stage}</small></button>
-        <button class="h3-mini" id="hDB"><div class="h3m-spr">${G.speciesSVG('db_' + db.id, 0, { boss: true })}</div><b>BOSS DU JOUR</b><small>${G.S.dboss.chances}/${G.DB_CHANCES} chances</small></button>
+        <button class="h3-mini" id="hDB"><div class="h3m-spr">${G.speciesSVG('db_' + db.id, 0, { boss: true })}</div><b>BOSS · PALIER ${G.S.dboss.tier}</b><small>${G.TYPES[db.t].ico} ${G.S.dboss.chances}/${G.DB_CHANCES} essais</small></button>
         <button class="h3-chest" id="hChest"><div class="chest3 ${G.chestElapsed() >= G.CHEST_MAX ? 'full' : ''}"><i></i></div><div class="h3c-txt"><b>NIV ${G.chestLv()}</b><span id="chestT">00:00:00</span></div><small><x-i class=ic-gem></x-i> 100</small></button>
       </div>
       <div class="h3-btns">
@@ -83,18 +83,17 @@
     // popups d'arrivée
     setTimeout(async () => {
       if (!G.$('.home3') || G.$('.modal-wrap')) return;
-      if (G.S.dboss.pending) { const r = G.dbClaimPending(); if (r) await dbResultPopup(r); }
+      if (G.dbState().pending) { const r = G.dbClaimPending(); if (r) await dbResultPopup(r); }
       if (G.S.ev.chestPending) await evChestPopup();
       if (G.dailyAvailable() && !G.dailyShownThisSession) { G.dailyShownThisSession = true; G.daily30Screen(); }
     }, 500);
   };
   G.hub = G.home;
   async function dbResultPopup(r) {
-    const B = G.DAILY_BOSSES.find(x => x.id === r.boss) || G.dailyBoss();
     G.sfx('rare');
-    await G.choose('<x-i class=ic-chart></x-i> Résultats du Boss du jour', `<div class="center"><div class="ev-spr">${G.speciesSVG('db_' + B.id, 0, { boss: true })}</div><b>${esc(B.n)}</b>
-      ${r.lines.map(l => `<p>${G.DB_DIFF[l.diff].n} : <b>${Math.round(l.pct * 100)}%</b> ${'<x-i class=ic-medal></x-i>'.repeat(l.tier) || '—'}</p>`).join('')}
-      <div class="rw-mats">${G.rewardChips(r.total)}</div>${r.items.map(i => G.itemRow(i)).join('')}</div>`, ['Récupérer']);
+    await G.choose('<x-i class=ic-chart></x-i> Boss quotidien : bilan d\'hier', `<div class="center"><div class="ev-spr">${G.speciesSVG('db_couillo', 0, { boss: true })}</div><b>Palier ${r.tier}</b>
+      <p>Dégâts cumulés : <b>${Math.floor(r.pct * 1000) / 10} %</b> · ${r.n}</p>
+      <div class="rw-mats">${G.rewardChips(r.res)}</div>${r.items.map(i => G.itemRow(i)).join('')}</div>`, ['Récupérer']);
     G.updatePills();
   }
   async function evChestPopup() {
@@ -285,9 +284,9 @@
   };
 
   G.gearPicker = function (sid, slot, done) {
-    const list = G.S.inv.filter(i => G.ITEMS[i.id].slot === slot).sort((a, b) => G.RARITY[G.ITEMS[b.id].r].ord - G.RARITY[G.ITEMS[a.id].r].ord || (b.lv || 0) - (a.lv || 0));
+    const list = G.S.inv.filter(i => G.ITEMS[i.id].slot === G.slotType(slot)).sort((a, b) => G.RARITY[G.ITEMS[b.id].r].ord - G.RARITY[G.ITEMS[a.id].r].ord || (b.lv || 0) - (a.lv || 0));
     G.choose(`${G.SLOTS[slot].ico} Équiper : ${G.SLOTS[slot].n}`, list.length ? `<div class="igrid sm">${list.map(it => G.itemCard(it)).join('')}</div><p class="muted center small">Touche un objet pour l'équiper.</p>` : `<p class="center muted">Aucun objet « ${G.SLOTS[slot].n} » dans ton sac. Ouvre le coffre, bats des boss et fais des donjons !</p>`, ['Annuler'], (box, close) => {
-      G.$$('.icard', box).forEach(c => c.onclick = () => { G.equip(sid, +c.dataset.iid); G.sfx('coin'); close(); done(); });
+      G.$$('.icard', box).forEach(c => c.onclick = () => { G.equip(sid, +c.dataset.iid, slot); G.sfx('coin'); close(); done(); });
     });
   };
 

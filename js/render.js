@@ -26,7 +26,12 @@
     const body = hsl(h, s, l), dark = hsl(h, s, l - 20), light = hsl(h, s - 5, l + 16);
     const gl = hsl(h + 8, s + 8, l + 6), glD = hsl(h + 8, s + 5, l - 14), glL = hsl(h + 8, s, l + 22);
     const OL = opt.silhouette ? '#05020a' : hsl(h, 45, 13);
-    const ex = lk.ex || [];
+    const GE = opt.gear || {};
+    // couches d'équipement : chaque emplacement remplace la partie correspondante du rendu
+    if (GE.tete && GE.tete.k === 'hat') lk = Object.assign({}, lk, { hat: GE.tete.v });
+    if (GE.cou && GE.cou.k === 'acc') lk = Object.assign({}, lk, { acc: GE.cou.v });
+    const ex = (lk.ex || []).slice();
+    if (GE.cou && GE.cou.k === 'cape') ex.push('cape');
     const has = (k) => ex.includes(k);
 
     const cx = 120, ballY = 218;
@@ -93,6 +98,10 @@
       <rect x="${cx + lx - 7}" y="${ballY + ballR - 14}" width="14" height="${30 - ballR * 0.1 + 10}" rx="6"/>
       <ellipse cx="${cx - lx - 6}" cy="${Math.min(258, ballY + ballR + 22)}" rx="15" ry="8" fill="${lk.shiny ? '#8a5a00' : '#3a2a4a'}"/>
       <ellipse cx="${cx + lx + 6}" cy="${Math.min(258, ballY + ballR + 22)}" rx="15" ry="8" fill="${lk.shiny ? '#8a5a00' : '#3a2a4a'}"/></g>`;
+    // chaussures (pied gauche à l'écran / pied droit)
+    const footY = Math.min(258, ballY + ballR + 22);
+    if (GE.pg && !opt.silhouette) mid += shoe(GE.pg.v, cx - lx - 6, footY, OL, -1, u);
+    if (GE.pd && !opt.silhouette) mid += shoe(GE.pd.v, cx + lx + 6, footY, OL, 1, u);
     // pattes de crabe
     if (has('crab')) {
       let cl = '';
@@ -139,7 +148,7 @@
     const shL = cx - sw / 2 + 5, shR = cx + sw / 2 - 5;
     const handL = [shL - 26, armY + 22], handR = [shR + 26, armY + 12];
     const arm = (x0, y0, x1, y1, qx, qy) => `<path d="M${x0} ${y0} Q ${qx} ${qy} ${x1} ${y1}" stroke="${OL}" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M${x0} ${y0} Q ${qx} ${qy} ${x1} ${y1}" stroke="${body}" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="${x1}" cy="${y1}" r="8" fill="${light}" stroke="${OL}" stroke-width="3.5"/>`;
-    g += `<g class="arm-back">${arm(shL, armY, handL[0], handL[1], shL - 22, armY - 4)}</g>`;
+    g += `<g class="arm-back">${arm(shL, armY, handL[0], handL[1], shL - 22, armY - 4)}${GE.mg && !opt.silhouette ? `<g class="hand-l">${weapon2(GE.mg.v, handL[0], handL[1], u, OL, -1)}</g>` : ''}</g>`;
     if (lk.wpn === 'daggers') g += weapon('dagger', handL[0], handL[1], u, OL, -1);
     if (lk.wpn === 'claws') g += weapon('claw', handL[0], handL[1], u, OL, -1);
     // tige
@@ -147,6 +156,7 @@
     g += `<rect x="${cx - sw / 2 + sw * 0.2}" y="${shaftTop + gry}" width="${sw * 0.12}" height="${Math.max(10, shaftBottom - shaftTop - gry - 30)}" rx="${sw * 0.06}" fill="#fff" opacity=".22"/>`;
     g += `<path d="M${cx + sw / 2 - 5} ${shaftTop + gry + 6} V ${shaftBottom - 14}" stroke="${light}" stroke-width="3" stroke-linecap="round" opacity=".55"/>`;
     if (lk.pat && !opt.silhouette) g += pattern(lk.pat, { cx, sw, shaftTop, shaftBottom, gry, armY, u, OL, dark, light, h, s, l });
+    if (lk.stageMark && !opt.silhouette) { const n = Math.min(4, lk.stageMark - 1); for (let i = 0; i < n; i++) g += `<path d="M${cx - 9 + i * 0} ${armY + 22 + i * 9} l 9 -6 l 9 6" stroke="${light}" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".9"/>`; }
     if (lk.spots) g += `<g fill="${dark}" opacity=".55"><ellipse cx="${cx + 8}" cy="${armY + 6}" rx="9" ry="6"/><ellipse cx="${cx - 10}" cy="${armY + 34}" rx="6" ry="5"/><ellipse cx="${cx + 12}" cy="${shaftBottom - 24}" rx="7" ry="4"/></g>`;
     if (has('cyber')) g += `<g stroke="#2d3a4a" stroke-width="2.5" fill="none" opacity=".8"><path d="M${cx - sw / 2 + 6} ${armY + 10} h ${sw - 12}"/><path d="M${cx - sw / 2 + 6} ${armY + 40} h ${sw - 12}"/><path d="M${cx} ${armY + 10} v 30"/></g><g fill="#9fb3c8" stroke="#2d3a4a" stroke-width="1.5"><circle cx="${cx - sw / 2 + 11}" cy="${armY + 25}" r="3"/><circle cx="${cx + sw / 2 - 11}" cy="${armY + 25}" r="3"/></g><circle cx="${cx}" cy="${armY + 60}" r="6" fill="#ff2e4d" class="blink"/>`;
     if (has('spikes')) { for (let i = 0; i < 4; i++) { const yy = gcy + gry + 10 + i * 22; g += `<path d="M${cx - sw / 2 + 2} ${yy} l -16 8 l 16 8 Z" fill="${hsl(h + 30, 70, 55)}" stroke="${OL}" stroke-width="3"/>`; } }
@@ -168,13 +178,16 @@
     if (has('clown')) g += `<circle cx="${gcx}" cy="${eyeY + 12}" r="7" fill="#ff2a3d" stroke="${OL}" stroke-width="2.5"/><circle cx="${gcx - 2}" cy="${eyeY + 10}" r="2" fill="#fff"/>`;
     // bouche
     if (!opt.silhouette) g += mouth(lk.mouth || 'smile', gcx, mouthY, OL, grx);
+    if (GE.tete && GE.tete.k === 'glasses' && !opt.silhouette) g += glasses(GE.tete.v, gcx, eyeY, eDX, eR, OL);
+    if (GE.tete && GE.tete.k === 'earring' && !opt.silhouette) g += `<circle cx="${gcx - grx + 2}" cy="${gcy + gry * 0.35}" r="7" fill="none" stroke="#ffd23f" stroke-width="3.5"/><circle cx="${gcx - grx + 2}" cy="${gcy + gry * 0.35 + 7}" r="3" fill="#ff5fd0" stroke="${OL}" stroke-width="1.5"/>`;
     if (lk.acc === 'earring' && !opt.silhouette) g += `<circle cx="${gcx - grx + 2}" cy="${gcy + gry * 0.35}" r="7" fill="none" stroke="#ffd23f" stroke-width="3.5"/><circle cx="${gcx - grx + 2}" cy="${gcy + gry * 0.35 + 7}" r="2.5" fill="#fff6b0"/>`;
     if (lk.hat === 'ninja') g += `<path d="M${gcx - grx + 2} ${eyeY + 11} Q ${gcx} ${eyeY + 6} ${gcx + grx - 2} ${eyeY + 11} Q ${gcx + grx * 0.8} ${gcy + gry} ${gcx} ${gcy + gry + 2} Q ${gcx - grx * 0.8} ${gcy + gry} ${gcx - grx + 2} ${eyeY + 11} Z" fill="#1d1430" stroke="${OL}" stroke-width="3"/>`;
     // chapeau
-    g += hat(lk.hat, gcx, gcy, grx, gry, top, OL, u, body, dark, light);
+    g += hat2(lk.hat, gcx, gcy, grx, gry, top, OL, u, body, dark, light);
     // bras avant + arme
     g += `<g class="arm-front">${arm(shR, armY, handR[0], handR[1], shR + 24, armY - 10)}`;
-    if (lk.wpn && lk.wpn !== 'none' && !opt.silhouette) g += weapon(lk.wpn === 'daggers' ? 'dagger' : lk.wpn === 'claws' ? 'claw' : lk.wpn, handR[0], handR[1], u, OL, 1);
+    if (GE.md && !opt.silhouette) g += `<g class="hand-r">${weapon2(GE.md.v, handR[0], handR[1], u, OL, 1)}</g>`;
+    else if (lk.wpn && lk.wpn !== 'none' && !opt.silhouette) g += weapon(lk.wpn === 'daggers' ? 'dagger' : lk.wpn === 'claws' ? 'claw' : lk.wpn, handR[0], handR[1], u, OL, 1);
     g += `</g>`;
 
     mid += `<g class="lean" transform="rotate(${curve} ${cx} ${ballY - 10})">${g}</g>`;
@@ -289,6 +302,81 @@
     }
   }
 
+
+  /* ---------- Illustration d'un objet seul (même dessin que sur le Zob) ---------- */
+  G.itemSVG = function (id) {
+    const I = G.ITEMS[id]; if (!I || !I.lk) return '';
+    const [k, v] = I.lk, u = 'it' + (++UID), OL = '#23153f';
+    const defs = `<defs><linearGradient id="${u}m" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#eef3f8"/><stop offset="1" stop-color="#8d9aab"/></linearGradient><linearGradient id="${u}o" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#e09a12"/></linearGradient></defs>`;
+    let body = '', vb = '0 0 100 100';
+    if (k === 'hat') { body = hat2(v, 50, 70, 30, 24, 46, OL, u, '#ffb3c8', '#c26a8a', '#ffe0ec'); vb = '0 -10 100 100'; }
+    else if (k === 'weapon') { body = weapon2(v, 50, 86, u, OL, 1); vb = '0 0 100 110'; }
+    else if (k === 'acc') { body = `<path d="M28 20 h44 v40 h-44 Z" fill="rgba(255,255,255,.08)"/>` + accessory(v, { cx: 50, sw: 44, gcy: 20, gry: 6, armY: 38, shaftBottom: 92, OL, h: 300, u }); vb = '10 10 80 80'; }
+    else if (k === 'cape') { body = `<path d="M36 20 Q 10 70 16 92 L 84 92 Q 90 70 64 20 Z" fill="#c0163f" stroke="${OL}" stroke-width="3.5"/><path d="M38 28 Q 50 36 62 28" stroke="#ffd23f" stroke-width="5" fill="none"/>`; }
+    else if (k === 'glasses') { body = glasses(v, 50, 50, 16, 9, OL); vb = '10 20 80 60'; }
+    else if (k === 'earring') { body = `<circle cx="50" cy="44" r="14" fill="none" stroke="#ffd23f" stroke-width="6"/><circle cx="50" cy="60" r="6" fill="#ff5fd0" stroke="${OL}" stroke-width="2.5"/>`; }
+    else if (k === 'shoe') { body = shoe(v, 50, 66, OL, 1, u); vb = '18 26 64 56'; }
+    return `<svg class="iart" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${defs}${body}</svg>`;
+  };
+
+  /* ---------- Équipements supplémentaires (calques) ---------- */
+  function hat2(type, cx, cy, rx, ry, top, OL, u, body, dark, light) {
+    const S = `stroke="${OL}" stroke-width="3.5" stroke-linejoin="round"`;
+    switch (type) {
+      case 'slip': case 'slipneant': {
+        const c = type === 'slip' ? '#f4f6ff' : '#1b1240', b = type === 'slip' ? '#3b6dff' : '#b77bff';
+        return `<path d="M${cx - rx - 6} ${cy - ry * 0.35} Q ${cx - rx - 2} ${top - 18} ${cx} ${top - 20} Q ${cx + rx + 2} ${top - 18} ${cx + rx + 6} ${cy - ry * 0.35} L ${cx + rx * 0.45} ${cy - ry * 0.55} Q ${cx} ${top + 6} ${cx - rx * 0.45} ${cy - ry * 0.55} Z" fill="${c}" ${S}/><rect x="${cx - rx - 8}" y="${cy - ry * 0.45}" width="${rx * 2 + 16}" height="9" rx="4" fill="${b}" ${S}/>` + (type === 'slipneant' ? [[-0.4, -0.95], [0.3, -1.1], [0.05, -0.8]].map(([a, bb]) => `<circle cx="${cx + rx * a}" cy="${cy + ry * bb}" r="2.4" fill="#fff6b0"/>`).join('') : `<circle cx="${cx + rx * 0.3}" cy="${top - 6}" r="4" fill="#ff6b9d"/>`);
+      }
+      case 'unicorn': return `<path d="M${cx - 8} ${top + 4} L ${cx + 6} ${top - 50} L ${cx + 10} ${top + 4} Z" fill="#fff3a0" ${S}/><path d="M${cx - 4} ${top - 8} l 12 -6 M${cx - 1} ${top - 22} l 10 -5 M${cx + 2} ${top - 36} l 7 -4" stroke="#e0a012" stroke-width="2.5"/>`;
+      default: return hat(type, cx, cy, rx, ry, top, OL, u, body, dark, light);
+    }
+  }
+  function weapon2(type, x, y, u, OL, dir) {
+    const S = `stroke="${OL}" stroke-width="3" stroke-linejoin="round"`;
+    switch (type) {
+      case 'bracelet': return `<ellipse cx="${x}" cy="${y - 6}" rx="11" ry="5" fill="none" stroke="${OL}" stroke-width="7"/><ellipse cx="${x}" cy="${y - 6}" rx="11" ry="5" fill="none" stroke="#ffc233" stroke-width="4"/>`;
+      case 'ring': return `<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="#ffc233" stroke-width="4"/><path class="orb" d="M${x} ${y - 16} l 6 7 l -6 7 l -6 -7 Z" fill="#ff4d7a" ${S}/>`;
+      case 'spray': return `<g transform="translate(${x} ${y - 8}) rotate(${dir > 0 ? 12 : -12})"><rect x="-8" y="-26" width="16" height="34" rx="5" fill="#ff5a1f" ${S}/><rect x="-5" y="-34" width="10" height="9" rx="2" fill="#dfe8ff" ${S}/><path d="M-4 -14 h 8" stroke="#ffe066" stroke-width="3"/></g>`;
+      case 'dumbbell': return `<g transform="translate(${x} ${y})"><rect x="-22" y="-4" width="44" height="8" rx="3" fill="#a9b8cc" ${S}/><rect x="-28" y="-12" width="10" height="24" rx="3" fill="#ff6fa8" ${S}/><rect x="18" y="-12" width="10" height="24" rx="3" fill="#ff6fa8" ${S}/></g>`;
+      case 'spikyshield': return `<g transform="translate(${x + 6 * dir} ${y + 2})"><circle r="22" fill="#5a2a6e" ${S}/>${Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5; return `<path d="M${Math.cos(a) * 20} ${Math.sin(a) * 20} L ${Math.cos(a) * 32} ${Math.sin(a) * 32}" stroke="#1d1430" stroke-width="4" stroke-linecap="round"/>`; }).join('')}<circle r="8" fill="#b77bff" ${S}/></g>`;
+      case 'hourglass': return `<g transform="translate(${x} ${y - 14})"><path d="M-12 -18 h 24 M-12 18 h 24" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><path d="M-9 -16 Q 0 0 -9 16 H 9 Q 0 0 9 -16 Z" fill="#dff6ff" ${S}/><path d="M-5 13 Q 0 4 5 13 Z" fill="#ffc233"/></g>`;
+      case 'pill': return `<g transform="translate(${x} ${y - 10}) rotate(${dir > 0 ? -35 : 35})"><rect x="-9" y="-22" width="18" height="44" rx="9" fill="#4f8bff" ${S}/><path d="M-9 0 h 18 v 13 a 9 9 0 0 1 -18 0 Z" fill="#fff"/><rect x="-9" y="-22" width="18" height="44" rx="9" fill="none" ${S}/></g>`;
+      case 'dentures': return `<g transform="translate(${x} ${y - 8})"><path d="M-18 -4 Q 0 -18 18 -4 Q 0 4 -18 -4 Z" fill="#ff7fa3" ${S}/><path d="M-18 2 Q 0 16 18 2 Q 0 -6 -18 2 Z" fill="#ff7fa3" ${S}/>${[-10, -4, 2, 8].map(dx => `<rect x="${dx}" y="-7" width="5" height="6" rx="1" fill="#fff"/>`).join('')}</g>`;
+      case 'woodsword': return weapon('sword', x, y, u, OL, dir).replace(/url\(#\w+m\)/, '#c98b4f');
+      case 'goldsword': return weapon('sword', x, y, u, OL, dir).replace(/url\(#\w+m\)/, `url(#${u}o)`);
+      case 'woodshield': return `<g transform="translate(${x + 6 * dir} ${y + 4})"><circle r="22" fill="#a86b33" ${S}/><circle r="22" fill="none" stroke="#6b4310" stroke-width="3" stroke-dasharray="4 6"/><circle r="6" fill="#a9b8cc" ${S}/></g>`;
+      case 'royalshield': return weapon('shield', x, y, u, OL, dir).replace(/url\(#\w+m\)/, `url(#${u}o)`).replace('#2f6bff', '#c0163f');
+      default: return weapon(type, x, y, u, OL, dir);
+    }
+  }
+  function glasses(type, cx, y, dx, r, OL) {
+    const xL = cx - dx, xR = cx + dx;
+    switch (type) {
+      case 'sun': return `<path d="M${xL - r - 6} ${y - 6} L ${xR + r + 6} ${y - 6} L ${xR + r + 3} ${y + 4} Q ${xR} ${y + 11} ${xR - r + 1} ${y + 4} L ${cx + 3} ${y - 1} L ${cx - 3} ${y - 1} L ${xL + r - 1} ${y + 4} Q ${xL} ${y + 11} ${xL - r - 3} ${y + 4} Z" fill="#14101f" stroke="${OL}" stroke-width="2"/><path d="M${xL - r} ${y - 3} l 7 0 M${xR - r} ${y - 3} l 7 0" stroke="#7ad0ff" stroke-width="2.5" stroke-linecap="round"/>`;
+      case 'round': return `<g fill="rgba(200,240,255,.25)" stroke="#2b2b3b" stroke-width="3.2"><circle cx="${xL}" cy="${y}" r="${r + 4}"/><circle cx="${xR}" cy="${y}" r="${r + 4}"/></g><path d="M${xL + r + 4} ${y} L ${xR - r - 4} ${y}" stroke="#2b2b3b" stroke-width="3"/>`;
+      case 'monocle': return `<circle cx="${xR}" cy="${y}" r="${r + 4}" fill="rgba(255,240,180,.2)" stroke="#e8b800" stroke-width="3"/><path d="M${xR + r + 3} ${y + 3} q 6 18 -4 34" stroke="#e8b800" stroke-width="1.8" fill="none"/>`;
+      case 'visor': return `<rect x="${xL - r - 6}" y="${y - 7}" width="${(dx + r + 6) * 2}" height="14" rx="7" fill="#1a1020" stroke="${OL}" stroke-width="2.5"/><rect class="scan" x="${xL - r - 2}" y="${y - 3}" width="${(dx + r + 2) * 2}" height="6" rx="3" fill="#3dffd0"/>`;
+      default: return '';
+    }
+  }
+  function shoe(type, x, y, OL, dir, u) {
+    const S = `stroke="${OL}" stroke-width="3" stroke-linejoin="round"`;
+    const base = (fill, h = 12) => `<path d="M${x - 15} ${y + 5} Q ${x - 17} ${y - h} ${x - 4} ${y - h} L ${x + 4} ${y - h} Q ${x + 10} ${y - 4} ${x + 17} ${y - 2} Q ${x + 20} ${y + 6} ${x + 12} ${y + 7} L ${x - 13} ${y + 7} Z" fill="${fill}" ${S} transform="${dir < 0 ? `translate(${2 * x} 0) scale(-1 1)` : ''}"/>`;
+    switch (type) {
+      case 'sock': return `<rect x="${x - 9}" y="${y - 26}" width="18" height="24" rx="5" fill="#f4f6ff" ${S}/><path d="M${x - 9} ${y - 20} h 18 M${x - 9} ${y - 14} h 18" stroke="#ff4d7a" stroke-width="3"/>` + base('#f4f6ff', 8);
+      case 'sneaker': return base('#3dffd0') + `<path d="M${x - 14} ${y + 5} h 28" stroke="#fff" stroke-width="3"/><circle cx="${x}" cy="${y - 6}" r="2.5" fill="#ff4d7a"/>`;
+      case 'boot': return `<rect x="${x - 10}" y="${y - 24}" width="20" height="22" rx="4" fill="#7a4a24" ${S}/>` + base('#7a4a24') + `<path d="M${x - 14} ${y + 5} h 28" stroke="#3b2414" stroke-width="3"/>`;
+      case 'sandal': return `<path d="M${x - 16} ${y + 6} h 32" stroke="${OL}" stroke-width="7" stroke-linecap="round"/><path d="M${x - 16} ${y + 6} h 32" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/><path d="M${x - 6} ${y + 4} l 6 -9 l 6 9" stroke="#ff6a3d" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+      case 'skate': return base('#ff6fa8') + `<path d="M${x - 14} ${y + 11} h 28" stroke="${OL}" stroke-width="3"/><circle cx="${x - 9}" cy="${y + 14}" r="3.5" fill="#ffe066" ${S}/><circle cx="${x + 9}" cy="${y + 14}" r="3.5" fill="#ffe066" ${S}/>`;
+      case 'slipper': return base('#ffb3d1', 10) + `<ellipse cx="${x + dir * 4}" cy="${y - 10}" rx="4" ry="9" fill="#ffb3d1" ${S} transform="rotate(${-dir * 20} ${x + dir * 4} ${y - 10})"/><circle cx="${x + dir * 6}" cy="${y - 2}" r="2" fill="${OL}"/>`;
+      case 'cowboyboot': return `<path d="M${x - 10} ${y - 26} h 20 l -2 22 h -16 Z" fill="#a86b33" ${S}/>` + base('#a86b33') + `<path d="M${x - 6} ${y - 18} q 6 6 12 0" stroke="#ffc233" stroke-width="2.5" fill="none"/><circle cx="${x - dir * 15}" cy="${y + 4}" r="3" fill="#dfe8ff" ${S}/>`;
+      case 'winged': case 'wingedgold': { const c = type === 'winged' ? '#fff' : '#ffd36e'; return base(type === 'winged' ? '#4fc3ff' : '#ffc93c') + `<path d="M${x - dir * 8} ${y - 8} q ${-dir * 14} -16 ${-dir * 22} -8 q ${dir * 8} 2 ${dir * 6} 6 q ${-dir * 10} -2 ${-dir * 14} 4 q ${dir * 8} 0 ${dir * 30} -2 Z" fill="${c}" ${S}/>`; }
+      case 'armored': return `<rect x="${x - 11}" y="${y - 24}" width="22" height="22" rx="3" fill="url(#${u}m)" ${S}/>` + base(`url(#${u}m)`) + `<path d="M${x - 11} ${y - 16} h 22 M${x - 11} ${y - 9} h 22" stroke="${OL}" stroke-width="2"/>`;
+      case 'void': return base('#1b1240', 10) + `<circle cx="${x - 4}" cy="${y - 2}" r="1.8" fill="#fff6b0"/><circle cx="${x + 6}" cy="${y + 2}" r="1.4" fill="#b77bff"/>`;
+      default: return base('#3a2a4a');
+    }
+  }
+
   function hat(type, cx, cy, rx, ry, top, OL, u, body, dark, light) {
     const S = `stroke="${OL}" stroke-width="3.5" stroke-linejoin="round"`;
     switch (type) {
@@ -352,8 +440,11 @@
   /* Rendu d'une forme à partir de l'espèce */
   G.speciesSVG = function (sid, stage, opt = {}) {
     const sp = G.SPECIES[sid];
-    const lk = G.lookFor(sid, stage, opt.shiny, opt.boss);
+    let lk = G.lookFor(sid, stage, opt.shiny, opt.boss);
+    // skin de base neutre : aucun objet porté par défaut (les boss gardent leur tenue)
+    if (!opt.boss && G.neutralLook) lk = G.neutralLook(lk);
     const ce = !opt.boss && !opt.silhouette && G.S && G.S.coll && G.S.coll[sid];
+    if (ce && opt.plain !== true && opt.gear === undefined && G.gearLook) opt = Object.assign({}, opt, { gear: G.gearLook(ce) });
     if (ce && opt.plain !== true) {
       if (stage === ce.stage) {
         const ev = opt.evo || ce.evo || 1;
@@ -361,13 +452,13 @@
         lk.ex = (lk.ex || []).slice();
         if (ev >= 4 && !lk.ex.includes('aura')) lk.ex.push('aura');
         if (ev >= 5 && !lk.ex.includes('stars')) lk.ex.push('stars');
-        if (ev >= 2 && !lk.acc) lk.acc = 'medal';
+        if (ev >= 2) lk.stageMark = ev;
         if (ce.sf && G.SECRET_FORMS[sid] && opt.sf !== false) Object.assign(lk, G.SECRET_FORMS[sid].lk);
       }
       if (opt.asc === undefined) opt = Object.assign({}, opt, { asc: ce.asc || 0 });
     }
     if (opt.cos === undefined && !opt.boss && !opt.silhouette && G.S && G.S.coll[sid]) opt = Object.assign({}, opt, { cos: G.S.coll[sid].cos });
-    if (opt.cos) { if (opt.cos.hat) lk.hat = opt.cos.hat; if (opt.cos.dye !== undefined && opt.cos.dye !== null && !lk.shiny) { lk.h = (lk.h + opt.cos.dye) % 360; if (lk.s < 30) lk.s = 60; } }
+    if (opt.cos) { if (opt.cos.hat && !(opt.gear && opt.gear.tete)) lk.hat = opt.cos.hat; if (opt.cos.dye !== undefined && opt.cos.dye !== null && !lk.shiny) { lk.h = (lk.h + opt.cos.dye) % 360; if (lk.s < 30) lk.s = 60; } }
     return G.creatureSVG(lk, Object.assign({ rar: sp && !opt.boss ? sp.r : null }, opt));
   };
 
