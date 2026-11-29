@@ -34,8 +34,10 @@ const SKIP = /^(tGo|tAuto|sReset|sImport|bpBuy|tsPlay)$/;
     G[fn](arg); await G.sleep(350); document.querySelectorAll('.modal-wrap').forEach(m => m.remove());
   }, scr);
   const state = () => p.evaluate(() => { const s = [...document.querySelectorAll('#screen > .screen')].pop(); return { cls: s ? s.className.replace(/ ?enter-\w+/g, '') : '', html: s ? s.innerHTML.length + ':' + s.innerText.slice(0, 400) : '', modal: document.querySelectorAll('.modal-wrap').length, toast: document.getElementById('toasts').children.length, battle: !!document.querySelector('.unit') }; });
+  const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
   for (const scr of SCREENS) {
     const name = Array.isArray(scr) ? scr.join(':') : scr;
+    if (ONLY && !ONLY.includes(name)) continue;
     await fresh(scr);
     const exists = await p.evaluate(() => !!document.querySelector('#screen > .screen'));
     // éléments touchables visibles

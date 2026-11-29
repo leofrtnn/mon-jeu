@@ -171,6 +171,7 @@
       G.$$('.ht-btn', el).forEach(b => b.disabled = true);
       const bab = G.$('#hEgg'); bab.classList.add('jerk'); G.sfx('boing');
       await wait(650); G.sfx('boing'); await wait(650);
+      if (!document.body.contains(el)) return; // écran quitté pendant l'animation : rien n'est consommé
       bab.classList.remove('jerk'); spurt(bab, n > 1 ? 26 : 16); G.sfx('crit'); G.flash('#fffdf2');
       await wait(500);
       const res = []; for (let i = 0; i < n; i++) { const r = G.hatch(babSel, useStock); if (r) res.push(r); }
