@@ -24,7 +24,7 @@ jobs:
       - name: Préparer le site
         run: |
           mkdir -p _site
-          cp -r index.html manifest.json .nojekyll css js _site/
+          cp -r index.html manifest.json sw.js .nojekyll css js icons _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

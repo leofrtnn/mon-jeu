@@ -3,8 +3,11 @@
    ========================================================= */
 (function (G) {
   'use strict';
-  function boot() {
+  async function boot() {
+    if (G.restoreBackupIfNeeded) { try { await G.restoreBackupIfNeeded(); } catch (e) { } }
     G.load();
+    if (G.persistStorage) G.persistStorage();
+    if (G.backupSave) G.backupSave();
     G.fx.init();
     G.refreshQuests();
     G.checkAch();

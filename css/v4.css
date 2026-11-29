@@ -61,3 +61,10 @@ html.lowfx .vfx-slash, html.lowfx .vfx-ring, html.lowfx .vfx-boom { display: non
 .tr-tabs { gap: 6px; padding: 0 8px; }
 .trt { min-width: 0; flex: 1; padding: 20px 4px; font-size: 11px; }
 .trt.on { padding: 24px 4px; }
+/* PWA / mobile */
+html, body { height: 100%; }
+#app { height: calc(var(--vh, 1vh) * 100); height: 100dvh; }
+@supports not (height: 100dvh) { #app { height: calc(var(--vh, 1vh) * 100); } }
+body { -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
+.inst ol { padding-left: 20px; } .inst li { margin: 8px 0; } .ib { display: inline-block; background: rgba(255,255,255,.15); border-radius: 6px; padding: 0 6px; }
+@media (display-mode: standalone) { .h3-top { padding-top: max(18px, env(safe-area-inset-top)); } }

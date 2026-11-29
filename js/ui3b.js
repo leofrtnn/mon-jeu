@@ -575,6 +575,7 @@
       ${row('sGfx', '🖼️', 'Graphismes', `<em class="st-v">${st.fx ? 'Effets élevés' : 'Effets réduits'}</em>`)}
       ${row('sSpeed', '⏩', 'Vitesse de combat', `<em class="st-v">x${G.speedMul}</em>`)}
       ${row('sLang', '🌐', 'Langue', '<em class="st-v">Français</em>')}
+      ${row('sInstall', '📲', 'Installer sur l\'écran d\'accueil', `<em class="st-v">${G.isStandalone && G.isStandalone() ? 'Installé ✓' : ''}</em>`)}
       ${row('sAdv', '🔑', 'Codes secrets & sauvegarde')}
       ${row('sLore', '📚', 'Lore de Slipland')}
       ${row('sBug', '🐞', 'Signaler un bug')}
@@ -589,6 +590,7 @@
     on('sGfx', () => { st.fx = st.fx ? 0 : 1; document.documentElement.classList.toggle('lowfx', !st.fx); G.save(); G.settings3(); });
     on('sSpeed', () => { const sp = [1, 2, 3]; G.speedMul = sp[(sp.indexOf(G.speedMul) + 1) % 3]; st.speed = G.speedMul; G.save(); G.settings3(); });
     on('sLang', () => G.toast('🇫🇷 Seul le français est disponible. Le zob est universel.'));
+    on('sInstall', () => G.installApp());
     on('sAdv', () => G.settingsScreen());
     on('sLore', () => G.loreScreen());
     on('sBug', () => G.alert('🐞 Signaler un bug', '<p>Exporte ta sauvegarde (Codes secrets & sauvegarde → Exporter) et décris ce qui s\'est passé. Merci, tu es un zob formidable !</p>'));
