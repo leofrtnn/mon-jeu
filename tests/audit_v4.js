@@ -22,7 +22,7 @@ const { chromium } = require('playwright');
     G.equip('popaul', ic.iid); ic.subs = [{ k: 'atk', v: 0.1 }];
     const w = G.calcStats('popaul', e, {});
     check('Sous-stat ATK +10% appliquée', w.atk > base.atk * 1.09, base.atk + ' → ' + w.atk);
-    const pieces = ['bonnet', 'gourmette', 'slip', 'chaussette'].map(id => { const i2 = G.giveItem(id, { set: 'furie' }); const o = G.S.inv.find(x => x.iid === i2); o.subs = []; o.leg = null; return o; });
+    const pieces = ['bonnet', 'gourmette', 'haltere', 'chaussette'].map(id => { const i2 = G.giveItem(id, { set: 'furie' }); const o = G.S.inv.find(x => x.iid === i2); o.subs = []; o.leg = null; return o; });
     pieces.forEach(o => G.equip('popaul', o.iid));
     check('4 emplacements remplis', Object.keys(e.items).length === 4, JSON.stringify(e.items));
     check('Set 4 pièces compté', G.setCounts(e).furie === 4, JSON.stringify(G.setCounts(e)));
@@ -61,7 +61,7 @@ const { chromium } = require('playwright');
     const id1 = (a1.match(/id="(k\d+)s"/) || [])[1], id2 = (a2.match(/id="(k\d+)s"/) || [])[1];
     check('Cache SVG : identifiants uniques par instance', id1 && id2 && id1 !== id2, id1 + ' ' + id2);
     check('Cache SVG : aucune référence orpheline', !/__U__/.test(a1) && (a1.match(/url\(#(k\d+)/g) || []).every(u => u.includes(id1)), '');
-    check('Cache SVG : couleurs hexadécimales intactes', G.speciesSVG('jeanmichel', 0).includes('#c0163f'), '');
+    check('Cache SVG : couleurs hexadécimales intactes', G.creatureSVG(Object.assign({}, G.SPECIES.jeanmichel.lk, { ex: ['cape'] })).includes('#c0163f'), '');
     // nouveaux boss du jour : combats réels
     G.speedMul = 500; G.S.settings.auto = 1;
     ['zboub', 'popaul', 'kiki', 'zizi'].forEach(s => G.addCreature(s, { lvl: 20 }));

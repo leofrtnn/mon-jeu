@@ -138,14 +138,15 @@ const check = (n, ok, info = '') => { results.push({ n, ok: !!ok, info }); conso
     }
     // 5. Ordre des tours : une unité 3 fois plus rapide agit environ 3 fois plus souvent
     {
+      G.speedMul = 8;
       const fast = ally('popaul', { spd: 300, atk: 1 }), slow = ally('zboub', { spd: 100, atk: 1 });
       [fast, slow].forEach(u => { u.skills = [Object.assign({ id: 'coupgland', cdLeft: 0, pw: 1 }, G.SKILLS.coupgland)]; });
-      const e = mk('kekette', 1, { maxhp: 1e9, hp: 1e9, atk: 0, spd: 50, f: {} });
+      const e = mk('kekette', 1, { maxhp: 1e9, hp: 1e9, atk: 0, spd: 50, f: {} }); e.skills = [Object.assign({ id: 'coupgland', cdLeft: 0, pw: 1 }, G.SKILLS.coupgland)];
       const cnt = {}; let last = null;
       const pr = fight([fast, slow], [e]);
       const iv = setInterval(() => { const c = G.BATTLE.current; const key = c && c.uid + ':' + G.BATTLE.turn; if (c && key !== last) { last = key; cnt[c === fast ? 'fast' : c === slow ? 'slow' : 'foe'] = (cnt[c === fast ? 'fast' : c === slow ? 'slow' : 'foe'] || 0) + 1; } }, 1);
       for (let i = 0; i < 4000 && G.BATTLE.turn < 26; i++) await G.sleep(3);
-      clearInterval(iv); G.BATTLE.api.hurt(e, 1e10); await pr;
+      clearInterval(iv); G.BATTLE.api.hurt(e, 1e10); await pr; G.speedMul = 40;
       out.order = cnt;
     }
     // 6b. Soins : un soigneur soigne un allié blessé

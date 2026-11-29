@@ -574,7 +574,7 @@
       ${row('sName', '@', 'Changer de pseudo')}${row('sAva', '<x-i class=ic-screen></x-i>', 'Changer d\'avatar')}
       <small class="set-sec">GÉNÉRAL</small>
       ${row('sSound', '<x-i class=ic-music></x-i>', 'Sons & vibrations', `<em class="st-v">${st.sound ? 'ON' : 'OFF'} / ${st.vibe ? 'ON' : 'OFF'}</em>`)}
-      ${row('sGfx', '<x-i class=ic-screen></x-i>', 'Graphismes', `<em class="st-v">${st.fx ? 'Effets élevés' : 'Effets réduits'}</em>`)}
+      ${row('sGfx', '<x-i class=ic-screen></x-i>', 'Graphismes', `<em class="st-v">${st.fx ? 'Effets élevés' : 'Effets réduits'}</em>`)}${row('sMotion', '<x-i class=ic-fast></x-i>', 'Animations', `<em class="st-v">${st.reduce ? 'Réduites' : 'Normales'}</em>`)}
       ${row('sSpeed', '<x-i class=ic-fast></x-i>', 'Vitesse de combat', `<em class="st-v">x${G.speedMul}</em>`)}
       ${row('sLang', '<x-i class=ic-planet></x-i>', 'Langue', '<em class="st-v">Français</em>')}
       ${row('sInstall', '<x-i class=ic-screen></x-i>', 'Installer sur l\'écran d\'accueil', `<em class="st-v">${G.isStandalone && G.isStandalone() ? 'Installé ✓' : ''}</em>`)}
@@ -590,6 +590,7 @@
     on('sAva', () => G.choose('<x-i class=ic-screen></x-i> Choisis ton avatar', `<div class="pgrid sm">${G.sortedOwned().map(s => G.petCard(s)).join('')}</div>`, ['Annuler'], (box, close) => { G.$$('.pcard', box).forEach(c => c.onclick = () => { G.S.avatar = c.dataset.sid; G.S.avatarHome = c.dataset.sid; G.save(); close(); G.settings3(); }); }));
     on('sSound', async () => { const i = await G.choose('<x-i class=ic-music></x-i> Sons & vibrations', '', [`Sons : ${st.sound ? 'ON' : 'OFF'}`, `Vibrations : ${st.vibe ? 'ON' : 'OFF'}`, 'Fermer']); if (i === 0) st.sound = st.sound ? 0 : 1; if (i === 1) st.vibe = st.vibe ? 0 : 1; G.save(); G.settings3(); });
     on('sGfx', () => { st.fx = st.fx ? 0 : 1; document.documentElement.classList.toggle('lowfx', !st.fx); G.save(); G.settings3(); });
+    on('sMotion', () => { st.reduce = st.reduce ? 0 : 1; document.documentElement.classList.toggle('reduce-motion', !!st.reduce); G.save(); G.settings3(); G.toast(st.reduce ? 'Animations réduites' : 'Animations normales'); });
     on('sSpeed', () => { const sp = [1, 2, 3]; G.speedMul = sp[(sp.indexOf(G.speedMul) + 1) % 3]; st.speed = G.speedMul; G.save(); G.settings3(); });
     on('sLang', () => G.toast('<x-i class=ic-flag></x-i><x-i class=ic-flag></x-i> Seul le français est disponible. Le zob est universel.'));
     on('sInstall', () => G.installApp());

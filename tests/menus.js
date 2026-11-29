@@ -58,7 +58,7 @@ const SKIP = /^(tGo|tAuto|sReset|sImport|bpBuy|tsPlay)$/;
       const e0 = errs.length;
       // vrai toucher : défilement jusqu'au bouton, puis clic refusé s'il est recouvert par un autre élément
       await el.evaluate(e => e.scrollIntoView({ block: 'center' })).catch(() => {}); await p.waitForTimeout(80);
-      let covered = false, why = ''; await el.click({ timeout: 3500 }).catch((e) => { covered = true; why = (String(e.message).match(/intercepts pointer events|not stable|outside of the viewport|not visible/) || ['?'])[0]; });
+      let covered = false, why = ''; await el.click({ timeout: 3500 }).catch((e) => { covered = true; why = (String(e.message).match(/intercepts pointer events|not stable|outside of the viewport|not visible/) || ['?'])[0] + ((String(e.message).match(/<[^>]{0,80}> intercepts/) || [''])[0]); });
       if (covered && why === 'not stable') { covered = false; await el.click({ force: true }).catch(() => {}); }
       if (covered) { r.stuck.push(`${t.id || t.txt} : impossible à toucher (${why})`); continue; }
       await p.waitForTimeout(450);

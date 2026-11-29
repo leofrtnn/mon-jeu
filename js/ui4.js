@@ -78,6 +78,8 @@
       });
     };
     G.$('#iiEq', el).onclick = () => {
+      // depuis l'écran d'équipement d'un Zob : on équipe directement sur l'emplacement choisi
+      if (sidCtx && G.equipTarget && G.equipTarget.sid === sidCtx) { G.equip(sidCtx, iid); G.sfx('coin'); (backFn || again)(); return; }
       G.choose('Équiper sur qui ?', `<div class="pgrid sm">${G.sortedOwned().map(s => { const c = G.compareGear(s, iid); return G.petCard(s).replace('<div class="pc-bot">', `<div class="pc-delta ${c.dBP >= 0 ? 'up' : 'down'}">${c.dBP >= 0 ? '▲' : '▼'}${G.fmtK(Math.abs(c.dBP))}</div><div class="pc-bot">`); }).join('')}</div>`, ['Annuler'], (box, close) => {
         G.$$('.pcard', box).forEach(c => c.onclick = () => { G.equip(c.dataset.sid, iid); G.sfx('coin'); close(); again(); });
       });

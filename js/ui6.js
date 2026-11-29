@@ -163,4 +163,17 @@
   G.rankScreen = () => G.leaderScreen();
   G.prepScreen = () => G.teamPick({ mode: 'run' });
   G.itemPicker = (sid, done) => G.gearScreen(sid, done);
+
+  /* ================== AMBIANCE : particules lumineuses lentes derrière chaque écran ================== */
+  const _page = G.page;
+  G.page = function (cls, inner, nav) {
+    const el = _page(cls, inner, nav);
+    const H = document.documentElement;
+    if (!H.classList.contains('reduce-motion') && !H.classList.contains('lowfx') && !/\b(team3|cre3|dq3|dex3|set3)\b/.test(cls)) {
+      const d = document.createElement('div'); d.className = 'fx6-dust';
+      d.innerHTML = Array.from({ length: 10 }, (_, i) => `<i style="left:${(i * 37 + 11) % 100}%;bottom:-10px;animation-delay:${-(i * 1.7).toFixed(1)}s;animation-duration:${12 + (i % 4) * 3}s;transform:scale(${0.6 + (i % 3) * 0.3})"></i>`).join('');
+      el.prepend(d);
+    }
+    return el;
+  };
 })(window.G);

@@ -1,0 +1,112 @@
+/* =========================================================
+   SLIPLAND V6 — Thème graphique commun
+   Fonds en profondeur (dégradés, texture, particules lentes), panneaux en verre,
+   boutons en relief avec reflet, fenêtres et transitions rapides.
+   Option « Animations réduites » : classe html.reduce-motion (et préférence système).
+   ========================================================= */
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --glass: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.03));
+  --glass-b: rgba(255,255,255,.16);
+  --deep-shadow: 0 10px 24px rgba(5,2,20,.35), 0 2px 0 rgba(255,255,255,.06) inset;
+}
+
+/* ---------- fonds : profondeur, éclairage, texture ---------- */
+.screen.v3 { isolation: isolate; }
+.screen.v3::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60% 40% at 15% 8%, rgba(255,255,255,.16), transparent 70%),
+    radial-gradient(50% 35% at 90% 85%, rgba(255,255,255,.08), transparent 70%),
+    radial-gradient(130% 90% at 50% 120%, rgba(0,0,0,.45), transparent 60%),
+    var(--grain);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 160px 160px;
+}
+/* particules lumineuses qui dérivent lentement (sous le contenu) */
+.screen.v3 > .fx6-dust { position: absolute !important; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.fx6-dust i { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.9), rgba(255,255,255,0) 70%); opacity: .0; animation: dust 14s linear infinite; }
+@keyframes dust { 0% { transform: translateY(20px) scale(.6); opacity: 0; } 15% { opacity: .55; } 85% { opacity: .4; } 100% { transform: translateY(-120vh) scale(1.1); opacity: 0; } }
+
+.pets3, .team3, .train3, .bp3 { background: radial-gradient(120% 75% at 50% -5%, #8a98ff 0%, #5466e4 42%, #2d3aa6 78%, #1c2470 100%); }
+.lb3, .fl3, .ev3 { background: radial-gradient(120% 75% at 50% -5%, #7d8cff 0%, #3c4bc4 45%, #1b2575 100%); }
+.bag3 { background: radial-gradient(120% 75% at 50% -5%, #ef86ff 0%, #b745d0 45%, #6d1f8c 85%, #4a1262 100%); }
+.shop3 { background: radial-gradient(120% 75% at 50% -5%, #8ff0dc 0%, #3cb9a2 45%, #1d7d6d 85%, #11524a 100%); }
+.cre3, .prof3 { background: radial-gradient(120% 75% at 50% 10%, #6d7a88 0%, #424d58 50%, #232a32 100%); }
+.hatch3 { background: radial-gradient(120% 75% at 50% 30%, #4a3550 0%, #241d2a 55%, #0e0a10 100%); }
+.mis3 { background: radial-gradient(120% 75% at 50% -5%, #ffa08c 0%, #e0604c 45%, #8e2a1f 100%); }
+.home3 { background: radial-gradient(120% 80% at 50% 0%, #4a3a8c 0%, #2a2350 60%, #140f2c 100%); }
+.dq3, .dex3, .set3 { background: linear-gradient(180deg, #ffffff 0%, #f1eff8 60%, #e6e2f2 100%); }
+.dq3::before, .dex3::before, .set3::before { opacity: .5; }
+
+/* ---------- titres : relief et lumière ---------- */
+.v3head h1, .tm-title h1, .tr-h, .db-title h1, .lb-title h1, .fl-h, .d30-h, .bp3 h1 { text-shadow: 0 4px 0 rgba(0,0,0,.22), 0 0 26px rgba(255,255,255,.28); letter-spacing: .02em; }
+.tr-h { padding: 0 70px; font-size: clamp(28px, 9vw, 40px); }
+
+/* ---------- boutons : relief, reflet, éclat ---------- */
+.v3btn { overflow: hidden; text-shadow: 0 2px 0 rgba(0,0,0,.22); transition: transform .08s, filter .15s; }
+.v3btn::after { content: ''; position: absolute; left: 8%; right: 8%; top: 3px; height: 42%; border-radius: 99px; background: linear-gradient(180deg, rgba(255,255,255,.38), rgba(255,255,255,0)); pointer-events: none; }
+.v3btn.red.big::before, .v3btn.gold::before { content: ''; position: absolute; top: -20%; bottom: -20%; width: 34%; left: -50%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); transform: skewX(-18deg); animation: shine 3.6s ease-in-out infinite; pointer-events: none; }
+@keyframes shine { 0%, 62% { left: -50%; } 100% { left: 140%; } }
+.v3btn:active:not(:disabled) { transform: scale(.95) translateY(1px); filter: brightness(.95); }
+.v3btn:focus-visible, button:focus-visible { outline: 3px solid #ffd36e; outline-offset: 2px; }
+.v3btn.grey { box-shadow: inset 0 -6px 0 rgba(0,0,0,.18), 0 0 0 4px #8a84a8; }
+
+/* ---------- panneaux en verre ---------- */
+.gf-card, .gfm, .ev5-box, .ev5-boss, .ev5-excl, .ev5-it, .d6-info > div, .d6-tr, .d6-mech, .gf-top > div, .gd-stats > div, .p3-card, .card-p {
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: var(--deep-shadow);
+}
+.gf-card, .ev5-boss, .ev5-excl, .d6-mech { background-image: var(--glass); border-color: var(--glass-b); }
+.rchip { box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 6px rgba(0,0,0,.25); }
+
+/* ---------- fenêtres : apparition rapide, fond flouté ---------- */
+.modal-wrap { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: mIn .18s ease; }
+.modal { animation: pop6 .26s cubic-bezier(.2,1.35,.4,1); box-shadow: 0 20px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08) inset, 0 0 40px rgba(120,90,255,.25); background-image: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 40%); }
+@keyframes pop6 { from { transform: translateY(14px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+.modal-wrap.out, .modal-wrap.closing { animation: mOut .16s ease forwards; }
+@keyframes mOut { to { opacity: 0; } }
+.toast { animation: toast6 .22s cubic-bezier(.2,1.4,.4,1); box-shadow: 0 10px 24px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.2); }
+@keyframes toast6 { from { transform: translateY(-14px) scale(.92); opacity: 0; } }
+
+/* ---------- transitions d'écran : courtes et fluides ---------- */
+.enter-fade { animation: sFade6 .22s cubic-bezier(.2,.9,.3,1); }
+@keyframes sFade6 { from { opacity: 0; transform: translateY(10px) scale(.992); } to { opacity: 1; transform: none; } }
+/* apparition en cascade des cartes et listes */
+.pgrid > *, .igrid > *, .tm-grid > *, .d6-trs > *, .gf-ms > *, .ev5-shop > *, .quest { animation: rise6 .28s cubic-bezier(.2,.9,.3,1) both; }
+.pgrid > :nth-child(2), .igrid > :nth-child(2), .tm-grid > :nth-child(2) { animation-delay: .02s; } .pgrid > :nth-child(3), .igrid > :nth-child(3), .tm-grid > :nth-child(3) { animation-delay: .04s; }
+.pgrid > :nth-child(4), .igrid > :nth-child(4), .tm-grid > :nth-child(4) { animation-delay: .06s; } .pgrid > :nth-child(n+5), .igrid > :nth-child(n+5), .tm-grid > :nth-child(n+5) { animation-delay: .08s; }
+@keyframes rise6 { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+/* sélection d'un Zob dans l'équipe */
+.tmc.sel { animation: pick6 .24s cubic-bezier(.2,1.5,.4,1); }
+@keyframes pick6 { 0% { transform: scale(.9); } 100% { transform: scale(1); } }
+/* montée de niveau : éclat sur le portrait */
+.c3-spr.lvlup svg { animation: lvl6 .6s cubic-bezier(.2,1.5,.4,1); }
+@keyframes lvl6 { 0% { filter: brightness(2.2) drop-shadow(0 0 20px #ffd36e); transform: scale(1.08); } 100% { filter: none; transform: none; } }
+
+/* ---------- anciens écrans (v1) : même identité ---------- */
+.screen.page .topbar { background: linear-gradient(180deg, rgba(20,12,50,.85), rgba(20,12,50,.55)); backdrop-filter: blur(6px); box-shadow: 0 6px 16px rgba(0,0,0,.3); }
+.screen.page .card-p, .screen.page .ach, .screen.page .tnode { background-image: var(--glass); box-shadow: var(--deep-shadow); }
+
+/* ---------- animations réduites ---------- */
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .05s !important; }
+html.reduce-motion .fx6-dust { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .fx6-dust { display: none; }
+  .v3btn.red.big::before, .v3btn.gold::before { animation: none; }
+  .enter-fade, .modal, .pgrid > *, .igrid > *, .tm-grid > * { animation-duration: .12s; }
+}
+/* Entraînement : titre et onglets lisibles sur téléphone */
+.train3 .tr-h { color: #fff; font-size: clamp(22px, 7vw, 32px); padding: 0 64px; white-space: nowrap; }
+.tr-tabs > * { min-width: 0; flex: 1 1 0; font-size: clamp(9px, 2.8vw, 12px) !important; padding-left: 4px !important; padding-right: 4px !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.train3 .v3scroll { padding-bottom: 110px; }
+
+/* petits écrans (iPhone SE, 375 px) : rien ne sort de l'écran */
+.d30-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(4px, 1.6vw, 8px); }
+.d30 { min-width: 0; }
+.d30 b { font-size: clamp(22px, 7.6vw, 34px); }
+.d30 em { font-size: clamp(8px, 2.4vw, 10px); }
+.h3-chest { min-width: 0; }
+.h3c-txt { min-width: 0; overflow: hidden; }
+.h3c-txt b { font-size: clamp(12px, 3.9vw, 16px); white-space: nowrap; }
+.h3c-txt span { font-size: clamp(11px, 3.5vw, 15px); white-space: nowrap; }
+.h3-chest { width: 44%; }
+.h3c-txt span { font-size: clamp(10px, 3.05vw, 15px); letter-spacing: -.02em; }
