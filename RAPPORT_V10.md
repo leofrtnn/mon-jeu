@@ -186,6 +186,9 @@ Le jeu existant est modifié, pas refait de zéro. Les sauvegardes existantes so
 | `tests/v7.js` | 22/22 |
 | `tests/v6.js` (dont 16 écrans sur 3 téléphones) | 41/41 |
 | `tests/v5.js` | 29/29 |
+| `tests/kits.js` — 48 kits, 96 vrais combats | aucune erreur JS |
+| `tests/menus.js` — chaque bouton de 25 écrans touché pour de vrai | tous OK, aucune erreur JS |
+| Site publié (github.io) : `online10.js` et `v10.js` relancés sur la version en ligne | 23/23 et 32/32 |
 
 - **Nettoyage** : les comptes de test sont supprimés après chaque passage (`tools/cleanup_test_accounts.sql`).
 - **Captures de contrôle** : `node tests/shots10.js <dossier> [largeur hauteur]`.

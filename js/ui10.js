@@ -49,7 +49,7 @@
     if (!items || !res || el.querySelector('.bagtab10')) return;
     const n = G.S.inv.length;
     items.insertAdjacentHTML('beforebegin', `<div class="bagtab10"><button data-bt="items" class="${bagTab === 'items' ? 'on' : ''}">OBJETS<em>${n}</em></button><button data-bt="res" class="${bagTab === 'res' ? 'on' : ''}">RESSOURCES</button></div>`);
-    const apply = () => { items.style.display = bagTab === 'items' ? '' : 'none'; res.style.display = bagTab === 'res' ? '' : 'none'; G.$$('.bagtab10 button', el).forEach(b => b.classList.toggle('on', b.dataset.bt === bagTab)); };
+    const apply = () => { items.style.display = bagTab === 'items' ? '' : 'none'; res.style.display = bagTab === 'res' ? '' : 'none'; G.$$('.bagtab10 button', el).forEach(b => { b.classList.toggle('on', b.dataset.bt === bagTab); b.disabled = b.dataset.bt === bagTab; }); };
     G.$$('.bagtab10 button', el).forEach(b => b.onclick = () => { bagTab = b.dataset.bt; G.sfx('click'); apply(); });
     apply();
   };
