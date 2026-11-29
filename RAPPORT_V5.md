@@ -28,7 +28,8 @@ Les systèmes V4 sont conservés : équipement (sets, sous-stats, effets légend
 
 | Suite | Résultat |
 |---|---|
-| `tests/v5.js` : les 19 points demandés, dans Chromium (iPhone 13 et Pixel 7 simulés) | **29 / 29** |
+| `tests/v5.js` : les 19 points demandés, dans Chromium (iPhone 13 et Pixel 7 simulés) | **29 / 29** en local, **29 / 29 sur le lien public** https://leofrtnn.github.io/Chibre-Quest/ |
+| Migration d'une sauvegarde de la V4.1 en ligne vers la V5 | gemmes, créatures, objets équipés conservés ; stade VI → V |
 | `tests/audit.js` : invariants v1 à v3, mis à jour pour les règles V5 | **36 / 36** |
 | `tests/audit_v4.js` : systèmes v4, dont 12 boss du jour en combat réel | **30 / 30** |
 

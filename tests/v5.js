@@ -1,17 +1,18 @@
 /* Tests V5 : les 19 vérifications demandées, exécutées dans un vrai navigateur (Chromium).
    Usage : node tests/v5.js   (serveur local sur :8765, ex. python3 -m http.server 8765) */
 const { chromium, devices } = require('playwright');
-const URL = 'http://localhost:8765/index.html';
+const URL = process.env.URL || 'http://localhost:8765/index.html'; // ex. URL=https://.../ pour tester la version en ligne
 const results = [];
 const check = (n, ok, info = '') => { results.push({ n, ok: !!ok, info }); console.log((ok ? 'OK   ' : 'ÉCHEC ') + n + (info ? '  — ' + info : '')); };
 
 (async () => {
-  const b = await chromium.launch();
+  const proxy = /^https:/.test(URL) && (process.env.HTTPS_PROXY || process.env.https_proxy);
+  const b = await chromium.launch(proxy ? { proxy: { server: proxy } } : {});
   const errs = [];
   const watch = (p) => { p.on('pageerror', e => errs.push(e.message + ' ' + ((e.stack || '').split('\n')[1] || ''))); };
 
   /* ---------- 1. Nouvelle partie (navigateur vierge, vraie interface) ---------- */
-  const ctx = await b.newContext({ ...devices['iPhone 13'] });
+  const ctx = await b.newContext({ ...devices['iPhone 13'], ignoreHTTPSErrors: true });
   const p = await ctx.newPage(); watch(p);
   await p.goto(URL); await p.waitForSelector('.title-screen', { timeout: 20000 });
   await p.click('#tsPlay', { force: true });
@@ -233,7 +234,7 @@ const check = (n, ok, info = '') => { results.push({ n, ok: !!ok, info }); conso
   /* ---------- 19. Affichage sur téléphone + aucun emoji ---------- */
   const screens = ['home', 'gouffreScreen', 'eventScreen', 'petsScreen', 'hatchScreen', 'bagScreen', 'shopScreen', 'dailyQuests3', 'trainingScreen', 'dailyBossScreen', 'settings3'];
   for (const dev of ['iPhone 13', 'Pixel 7']) {
-    const c2 = await b.newContext({ ...devices[dev] }); const p2 = await c2.newPage(); watch(p2);
+    const c2 = await b.newContext({ ...devices[dev], ignoreHTTPSErrors: true }); const p2 = await c2.newPage(); watch(p2);
     await p2.goto(URL); await p2.waitForSelector('.title-screen', { timeout: 20000 });
     await p2.evaluate(() => { G.dialog = async () => {}; ['zboub', 'popaul', 'kiki', 'zizi'].forEach(s => { if (!G.S.coll[s]) G.addCreature(s, { lvl: 10 }); }); G.S.team = ['zboub', 'popaul', 'kiki', 'zizi']; });
     const bad = [];
