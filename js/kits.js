@@ -70,7 +70,7 @@
     popaul: { ref: 'Anger', src: 'nom', why: 'Berserker de Feu énervé : Anger (Unbridled Rage). Le guide de Bummer cite Crossfire pour achever une cible.',
       ps: { n: 'Colère', d: '+40 % d\'attaque sous 50 % PV.', f: { rageLow: 0.4 } },
       sk: [
-        { n: 'Frappe Brûlante', o: 'Scorching Strike', d: 'Attaque un ennemi et le brûle (25 % des dégâts sur 2 tours).', t: 'e', p: 1.0, dot: ['brule', 0.25, 2], a: 'melee' },
+        { n: 'Frappe Brûlante', o: 'Scorching Strike', d: 'Attaque un ennemi et le brûle (25 % des dégâts sur 2 tours).', t: 'e', p: 1.1, dot: ['brule', 0.25, 2], a: 'melee' },
         { n: 'Feu Croisé', o: 'Crossfire', d: 'Frappe 2 fois un ennemi. Dégâts x1,5 sous 40 % PV : parfait pour achever.', t: 'e', p: 0.9, hits: 2, ex: 1.5, cd: 3, a: 'melee' },
         { n: 'Rage Débridée', o: 'Unbridled Rage', d: 'Augmente son attaque 2 tours puis attaque un ennemi.', t: 'e', p: 1.6, sst: [['raide', 2]], cd: 3, a: 'melee' },
       ] },
@@ -187,7 +187,7 @@
       ps: { n: 'Indifférence', d: 'Retire un affaiblissement au début de chacun de ses tours.', f: { cleanseTurn: 1 } },
       sk: [
         { n: 'Coup de Sabot', o: 'Hoof Strike', d: 'Attaque un ennemi et réduit sa défense 1 tour.', t: 'e', p: 1.0, st: [['faible', 1, 1]], a: 'slam' },
-        { n: 'Empalement', o: 'Impale', d: 'Attaque un ennemi en ignorant 20 % de sa défense.', t: 'e', p: 1.65, pierce: 0.2, cd: 3, a: 'melee' },
+        { n: 'Empalement', o: 'Impale', d: 'Attaque un ennemi en ignorant 20 % de sa défense.', t: 'e', p: 1.85, pierce: 0.2, cd: 3, a: 'melee' },
         { n: 'Bélier', o: 'Ram', d: 'Attaque un ennemi et l\'étourdit 1 tour. Dégâts x1,5 sur les cibles qui ne peuvent pas être étourdies.', t: 'e', p: 2.15, st: [['mou', 1, 1]], unstun: 1.5, cd: 3, a: 'dash' },
       ] },
     chibrosaure: { ref: 'Malice', src: 'guide', why: 'Berserker de Bois épique : Malice, attaquant de Bois officiel à combos.',
@@ -201,7 +201,7 @@
     popol: { ref: 'Wonder', src: 'nom', why: 'Soigneur légendaire de Bois : Wonder (Big Dream, Germinate, Sylvan Pulse).',
       ps: { n: 'Émerveillement', d: 'Soins +30 % et régénère 3 % PV par tour.', f: { healBoost: 0.3, regen: 0.03 } },
       sk: [
-        { n: 'Pulsation Sylvestre', o: 'Sylvan Pulse', d: 'Attaque un ennemi et soigne l\'allié le plus blessé.', t: 'e', p: 0.85, healLow: 0.7, a: 'magic' },
+        { n: 'Pulsation Sylvestre', o: 'Sylvan Pulse', d: 'Attaque un ennemi et soigne l\'allié le plus blessé.', t: 'e', p: 1.0, healLow: 0.85, a: 'magic' },
         { n: 'Germination', o: 'Germinate', d: 'Donne Régénération 3 tours et un bouclier à toute l\'équipe.', t: 'aa', sh: 0.12, st: [['regen', 3, 1]], cd: 3, a: 'heal' },
         { n: 'Grand Rêve', o: 'Big Dream', d: 'Soigne toute l\'équipe et retire ses affaiblissements.', t: 'aa', heal: 1.0, cleanse: 1, cd: 4, a: 'heal' },
       ] },
@@ -232,7 +232,7 @@
       base: [36, 25, 28, 21],
       ps: { n: 'Assaut Implacable', o: 'Relentless Assault', d: 'Attaque augmentée au 1er tour. Si une compétence inflige plus de 50 % des PV max (10 % sur un boss), elle ne se recharge pas et l\'attaque augmente 1 tour.', f: { relentless: 1 } },
       sk: [
-        { n: 'Coup de Pince', o: 'Pincer Strike', d: 'Frappe 2 fois un ennemi.', t: 'e', p: 0.55, hits: 2, a: 'melee' },
+        { n: 'Coup de Pince', o: 'Pincer Strike', d: 'Frappe 2 fois un ennemi.', t: 'e', p: 0.6, hits: 2, a: 'melee' },
         { n: 'Perforation', o: 'Impaling Stab', d: 'Attaque un ennemi en ignorant 30 % de sa défense, +10 % par affaiblissement.', t: 'e', p: 1.6, pierce: 0.3, debPierce: 0.1, cd: 3, a: 'dash' },
         { n: 'Tourbillon Barbelé', o: 'Barbed Whirl', d: 'Attaque tous les ennemis ; frappe une fois de plus ceux qui ont un affaiblissement.', t: 'ae', p: 0.7, debExtra: 1, cd: 3, a: 'slam' },
       ] },
@@ -307,7 +307,7 @@
       base: [35, 22, 29, 24],
       ps: { n: 'Mauvaises Ondes', o: 'Bad Vibes', d: 'Au début de chacun de ses tours, blesse tous les ennemis. Ces dégâts augmentent à chaque tour.', f: { badVibes: 0.2 } },
       sk: [
-        { n: 'Coup de Crâne', o: 'Numbskull', d: 'Attaque un ennemi.', t: 'e', p: 1.0, a: 'magic' },
+        { n: 'Coup de Crâne', o: 'Numbskull', d: 'Attaque un ennemi.', t: 'e', p: 1.1, a: 'magic' },
         { n: 'Dégonflage', o: 'Deflate', d: 'Attaque un ennemi, réduit sa défense et ajoute un tick de chacun de ses dégâts sur la durée.', t: 'e', p: 1.6, st: [['faible', 2, 1]], tickAll: 1, cd: 3, a: 'magic' },
         { n: 'Malaise Persistant', o: 'Lingering Malaise', d: 'Dégâts sur 5 tours. Si la cible meurt avant, le reste touche tous les ennemis.', t: 'e', p: 0.5, dot: ['malaise', 3.0, 5], cd: 3, a: 'magic' },
       ] },

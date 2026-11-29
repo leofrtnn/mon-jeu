@@ -445,12 +445,12 @@
     let targets = [];
     if (sk.t === 'e') targets = [target && target.alive ? target : (validTargets(u, sk)[0])].filter(Boolean);
     else if (sk.t === 'ae') targets = foes(u);
-    // Éclair (Higher Form Down Bad) : la première attaque du combat touche tous les ennemis
-    if (u.f.zooming && !u.zoomed && sk.p && sk.t === 'e') { u.zoomed = 1; targets = foes(u); }
     else if (sk.t === 's') targets = [u];
     else if (sk.t === 'a') targets = [target && target.alive ? target : u];
     else if (sk.t === 'aa') targets = friends(u);
     else if (sk.t === 'dead') targets = [target || u];
+    // Éclair (Higher Form Down Bad) : la première attaque du combat touche tous les ennemis
+    if (u.f.zooming && !u.zoomed && sk.p && sk.t === 'e') { u.zoomed = 1; targets = foes(u); B.zoomK = 0.5; } else B.zoomK = 1;
     const el = sk.el || u.type, col = G.TYPES[el].col;
 
     if (sk.t === 'r') {
@@ -591,6 +591,7 @@
     if (sk.ambush && !t.acted) dmg *= sk.ambush;
     if (sk.maxHpDmg) dmg += t.maxhp * sk.maxHpDmg * (t.isBoss ? 0.15 : 1);
     if (B.ddMul && B.ddMul > 1 && u === B.current) dmg *= B.ddMul;
+    if (B.zoomK && B.zoomK < 1 && u === B.current) dmg *= B.zoomK;
     if (t.st.brule) { const bb = friends(u).reduce((a, x) => Math.max(a, x.f.burnBonus || 0), 0) + (u.f.burnBonusSelf || 0); if (bb) dmg *= 1 + bb; }
     if (t.st.irrite && u.f.poisonBonus) dmg *= 1 + u.f.poisonBonus;
     if (sk.lowHp) dmg *= 1 + (1 - pct(u));
