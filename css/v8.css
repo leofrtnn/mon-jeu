@@ -13,7 +13,7 @@
 }
 
 /* ---------- traitement des raretés (cartes d'objets, emplacements, tuiles de récompense) ---------- */
-.icard, .gslot, .gd-slot, .rw8 .t i, .br.art8 i { position: relative; isolation: isolate; }
+.icard, .gslot, .rw8 .t i, .br.art8 i { position: relative; isolation: isolate; }
 .icard.r-C, .gslot.r-C, .rw8 .t.r-C i { background: radial-gradient(120% 90% at 30% 20%, var(--r-C1), var(--r-C2) 60%, var(--r-C3)); border-color: #fff; }
 .icard.r-R, .gslot.r-R, .rw8 .t.r-R i { background: radial-gradient(120% 90% at 30% 20%, var(--r-R1), var(--r-R2) 58%, var(--r-R3)); border-color: #d9f1ff; box-shadow: 0 0 0 2px rgba(79,176,255,.35), 0 6px 14px rgba(31,95,184,.35); }
 .icard.r-E, .gslot.r-E, .rw8 .t.r-E i { background: radial-gradient(120% 90% at 30% 20%, var(--r-E1), var(--r-E2) 55%, var(--r-E3)); border-color: #f1d6ff; box-shadow: 0 0 0 2px rgba(192,101,255,.45), 0 0 18px rgba(192,101,255,.45); }
@@ -75,10 +75,9 @@
 
 /* ---------- arrière-plans : profondeur et lumière discrète sur tous les écrans de menu ---------- */
 .screen.v3::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
-  background: radial-gradient(60% 40% at 15% 10%, rgba(255,255,255,.14), transparent 70%), radial-gradient(50% 35% at 90% 85%, rgba(255,120,220,.12), transparent 70%), radial-gradient(90% 60% at 50% 120%, rgba(0,0,0,.35), transparent 70%); }
-.screen.v3 > * { position: relative; z-index: 1; }
-.screen.v3 > .v3nav, .screen.v3 > .modal-wrap { z-index: 5; }
-.screen.v3::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: .5;
+  z-index: -1 !important; background: radial-gradient(60% 40% at 15% 10%, rgba(255,255,255,.14), transparent 70%), radial-gradient(50% 35% at 90% 85%, rgba(255,120,220,.12), transparent 70%), radial-gradient(90% 60% at 50% 120%, rgba(0,0,0,.35), transparent 70%); }
+.screen.v3 { isolation: isolate; }
+.screen.v3::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: -1; opacity: .5;
   background-image: radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,.6), transparent), radial-gradient(1.5px 1.5px at 70% 20%, rgba(255,255,255,.5), transparent), radial-gradient(2px 2px at 40% 75%, rgba(255,255,255,.45), transparent), radial-gradient(1.5px 1.5px at 85% 60%, rgba(255,255,255,.5), transparent);
   animation: drift8 18s linear infinite alternate; }
 @keyframes drift8 { to { transform: translate3d(0, -18px, 0); } }

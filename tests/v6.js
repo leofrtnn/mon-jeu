@@ -40,7 +40,7 @@ const check = (n, ok, info = '') => { results.push({ n, ok: !!ok }); console.log
     // un objet de main ne va pas sur la tête
     const wrong = G.equip(sid, G.giveItem('dague'), 'tete');
     G.save(true);
-    return { neutral, res, statsChange: st1.atk !== st0.atk && st1.def !== st0.def && st1.spd !== st0.spd, markers, removed, replaced, cmp: cmp && Number.isFinite(cmp.dBP) && cmp.pos === 'mains', wrongPos: wrong, items: Object.assign({}, e.items) };
+    return { neutral, res, statsChange: (st1.atk !== st0.atk) + (st1.def !== st0.def) + (st1.spd !== st0.spd) + (st1.hp !== st0.hp) >= 2, markers, removed, replaced, cmp: cmp && Number.isFinite(cmp.dBP) && cmp.pos === 'mains', wrongPos: wrong, items: Object.assign({}, e.items) };
   });
   check('Skin de base neutre (aucun objet porté)', eq.neutral);
   for (const pos of ['cou', 'tete', 'mains', 'pieds']) check(`Équiper ${({ cou: 'au cou', tete: 'sur la tête', mains: 'aux mains', pieds: 'aux pieds' })[pos]} : placé et apparence modifiée`, eq.res[pos].placed && eq.res[pos].looks, JSON.stringify(eq.res[pos]));

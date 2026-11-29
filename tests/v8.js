@@ -25,7 +25,7 @@ const SHOTS = process.env.SHOTS || '';
   ok('Équipe : tous les Zobs visibles avec un accès à leur fiche', scr.grid >= 6 && scr.info === scr.grid);
   // fiche depuis l'équipe, puis retour à l'équipe
   await p.click('.tmc-info'); await p.waitForTimeout(450); await shot('03-fiche-depuis-equipe');
-  const fiche = await p.evaluate(() => ({ cre: !!document.querySelector('.cre3'), lvl: !!document.getElementById('cLvl'), evo: !!document.getElementById('cEvo'), asc: !!document.getElementById('cAsc'), gear: document.querySelectorAll('.c3-gear .gslot').length, stats: !!document.getElementById('cStats') }));
+  const fiche = await p.evaluate(() => ({ cre: !!document.querySelector('.cre3'), lvl: !!document.getElementById('cLvl'), evo: !!document.getElementById('cEvo'), asc: !!document.getElementById('cAsc'), gear: document.querySelectorAll('.c3-gear .gslot[data-slot]').length, stats: !!document.getElementById('cStats') }));
   ok('Fiche : niveau, évolution, ascension, 4 équipements, stats et compétences', fiche.cre && fiche.lvl && fiche.evo && fiche.asc && fiche.gear === 4 && fiche.stats, JSON.stringify(fiche));
   await p.click('.cre3 [data-close]'); await p.waitForTimeout(400);
   ok('Retour de la fiche vers l\'équipe', await p.evaluate(() => !!document.querySelector('.team3')));
@@ -73,7 +73,7 @@ const SHOTS = process.env.SHOTS || '';
   ok('En combat : « Non Merci » bloque la première attaque ennemie', block >= 1, block + ' blocage(s)');
 
   // 3. illustrations et récompenses
-  await p.evaluate(() => G.rewardsPopup({ jus: 5000, ore: 800, cristal: 2, eclat: 1, gems: 50 }, [Object.keys(G.ITEMS).find(k => G.ITEMS[k].r === 'L')])); await p.waitForTimeout(900); await shot('04-recompenses');
+  await p.evaluate(() => { void G.rewardsPopup({ jus: 5000, ore: 800, cristal: 2, eclat: 1, gems: 50 }, [Object.keys(G.ITEMS).find(k => G.ITEMS[k].r === 'L')]); }); await p.waitForTimeout(900); await shot('04-recompenses');
   const rw = await p.evaluate(() => ({ tiles: document.querySelectorAll('.rw8 .t').length, art: document.querySelectorAll('.rw8 .t svg').length, rays: document.querySelectorAll('.rw8 .rays').length, rar: [...document.querySelectorAll('.rw8 .t')].map(t => t.className.match(/r-(\w)/)[1]).join('') }));
   ok('Récompenses : tuiles illustrées, rareté visible, rayons pour légendaire', rw.tiles === 6 && rw.art >= 6 && rw.rays >= 1, JSON.stringify(rw));
   await p.evaluate(() => document.querySelectorAll('.modal-wrap').forEach(m => m.remove()));

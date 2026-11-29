@@ -354,6 +354,22 @@
         { n: 'Manipulation', o: 'Gaslight', d: 'Réduit l\'attaque de tous les ennemis 2 tours.', t: 'ae', p: 0.5, st: [['atkbas', 2, 1]], cd: 3, a: 'magic' },
         { n: 'Explosion Sombre', o: 'Dark Blast', d: 'Attaque un ennemi très fort.', t: 'e', p: 2.0, cd: 3, a: 'magic', fx: 'beam' },
       ] },
+
+    /* ===================== EXCLUSIFS D'ÉVÉNEMENT ===================== */
+    zobeclipse: { ref: 'Estrangement', src: 'nom', why: 'Mage légendaire d\'événement : Estrangement, mage draconique (Icebolt, Ice Breath, Draconic Roar). Aucun mage de Métal documenté libre.',
+      ps: { n: 'Éclipse', d: '+15 % de dégâts et commence avec 20 % de jauge.', f: { dmgUp: 0.15, first: 0.2 } },
+      sk: [
+        { n: 'Trait Glacé', o: 'Icebolt', d: 'Attaque un ennemi. 30 % de chances de le ralentir.', t: 'e', p: 1.0, st: [['lent', 1, 0.3]], a: 'magic' },
+        { n: 'Souffle Gelé', o: 'Ice Breath', d: 'Attaque tous les ennemis et les ralentit 2 tours.', t: 'ae', p: 0.9, st: [['lent', 2, 1]], cd: 3, a: 'magic', fx: 'beam' },
+        { n: 'Rugissement Draconique', o: 'Draconic Roar', d: 'Réduit l\'attaque de tous les ennemis 2 tours et augmente celle de l\'équipe.', t: 'ae', p: 0.5, st: [['atkbas', 2, 1]], allySt: [['raide', 2]], cd: 4, a: 'magic' },
+      ] },
+    braisouille: { ref: 'Gluttony', src: 'nom', why: 'Berserker d\'événement qui dévore : Gluttony (Slash, Lacerate, Ravage). Aucun berserker de Feu documenté libre.',
+      ps: { n: 'Gloutonnerie', d: '15 % de vol de vie.', f: { lifesteal: 0.15 } },
+      sk: [
+        { n: 'Entaille', o: 'Slash', d: 'Attaque un ennemi.', t: 'e', p: 1.05, a: 'melee' },
+        { n: 'Lacération', o: 'Lacerate', d: 'Attaque un ennemi et le fait saigner (60 % des dégâts).', t: 'e', p: 1.4, dot: ['saigne', 0.6, 3], cd: 3, a: 'melee' },
+        { n: 'Ravage', o: 'Ravage', d: 'Frappe 3 fois un ennemi. Dégâts x1,5 sous 40 % PV.', t: 'e', p: 0.7, hits: 3, ex: 1.5, cd: 3, a: 'melee' },
+      ] },
   };
   // coups débloqués par les combos de Malice (Préméditation)
   G.SKILLS.riptoshreds = { n: 'Lacérer', o: 'Rip to Shreds', d: 'Frappe 3 fois. Dégâts accrus selon les PV max de la cible, saignement de 50 % des dégâts.', t: 'e', p: 0.6, hits: 3, maxHpDmg: 0.03, dot: ['saigne', 0.5, 2], a: 'melee' };
