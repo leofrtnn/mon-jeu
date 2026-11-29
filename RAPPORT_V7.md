@@ -81,10 +81,10 @@ Accueil (missions, récompense du jour, classement, battle pass, quêtes du jour
 
 | Suite | Résultat |
 |---|---|
-| `tests/v7.js` (nouveau : suppressions, XP, butin, 4 cases, invocation, ascension, entraînement, combat lisible, migration) | voir sortie |
+| `tests/v7.js` (nouveau : suppressions, XP, butin, 4 cases, invocation, ascension, entraînement, combat lisible, migration) | 22/22 en local et 22/22 sur le site en ligne |
 | `tests/v6.js` (adapté aux 4 cases) | 41/41 |
 | `tests/v5.js` (adapté : 5 quêtes, étages sans butin) | 29/29 |
-| `tests/menus.js` (chaque bouton de chaque écran) | voir sortie |
+| `tests/menus.js` (chaque bouton de chaque écran) | aucune erreur JavaScript, aucun bouton mort |
 | `tests/audit.js`, `tests/audit_v4.js` | les seuls échecs restants portent sur les systèmes **volontairement supprimés** (ultime, entraînement de stats, 6 quêtes, sets, synergies, factions, combos) |
 
 Sauvegardes : une sauvegarde V6 est convertie automatiquement. Les 6 cases passent à 4, les étoiles, éclats et glands deviennent des Vœux, les Poils d'Or du minerai, et les expéditions en cours sont effacées.
