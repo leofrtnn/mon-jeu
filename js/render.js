@@ -56,6 +56,7 @@
       <radialGradient id="${u}a" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${lk.shiny ? '#fff3a0' : hsl(h, 90, 70)}" stop-opacity=".75"/><stop offset="1" stop-color="${hsl(h, 90, 60)}" stop-opacity="0"/></radialGradient>
       <linearGradient id="${u}m" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#eef3f8"/><stop offset="1" stop-color="#8d9aab"/></linearGradient>
       <linearGradient id="${u}o" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#e09a12"/></linearGradient>
+      <linearGradient id="${u}rim" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".12" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
       <clipPath id="${u}c"><rect x="${cx - sw / 2}" y="${shaftTop}" width="${sw}" height="${shaftBottom - shaftTop + 4}" rx="${sw / 2}"/></clipPath>
     </defs>`;
 
@@ -155,6 +156,12 @@
     g += `<rect x="${cx - sw / 2}" y="${shaftTop}" width="${sw}" height="${shaftBottom - shaftTop + 4}" rx="${sw / 2}" fill="url(#${u}s)" stroke="${OL}" stroke-width="4"/>`;
     g += `<rect x="${cx - sw / 2 + sw * 0.2}" y="${shaftTop + gry}" width="${sw * 0.12}" height="${Math.max(10, shaftBottom - shaftTop - gry - 30)}" rx="${sw * 0.06}" fill="#fff" opacity=".22"/>`;
     g += `<path d="M${cx + sw / 2 - 5} ${shaftTop + gry + 6} V ${shaftBottom - 14}" stroke="${light}" stroke-width="3" stroke-linecap="round" opacity=".55"/>`;
+    if (!opt.silhouette) {
+      // V8 : volume — ombre portée sous le gland, ombre de contact en bas, liseré de lumière, grain de peau
+      g += `<g clip-path="url(#${u}c)"><ellipse cx="${cx}" cy="${shaftTop + gry + 4}" rx="${sw * 0.62}" ry="9" fill="${dark}" opacity=".38"/><ellipse cx="${cx}" cy="${shaftBottom + 2}" rx="${sw * 0.7}" ry="14" fill="${dark}" opacity=".45"/>`
+        + `<rect x="${cx - sw / 2}" y="${shaftTop}" width="${sw}" height="${shaftBottom - shaftTop + 4}" fill="url(#${u}rim)"/>`
+        + [0.18, 0.42, 0.66, 0.31, 0.77, 0.55].map((k, i) => `<circle cx="${cx - sw * 0.3 + (i % 3) * sw * 0.28}" cy="${shaftTop + gry + 10 + k * (shaftBottom - shaftTop - gry - 20)}" r="${1.2 + (i % 2)}" fill="${dark}" opacity=".22"/>`).join('') + '</g>';
+    }
     if (lk.pat && !opt.silhouette) g += pattern(lk.pat, { cx, sw, shaftTop, shaftBottom, gry, armY, u, OL, dark, light, h, s, l });
     if (lk.stageMark && !opt.silhouette) { const n = Math.min(4, lk.stageMark - 1); for (let i = 0; i < n; i++) g += `<path d="M${cx - 9 + i * 0} ${armY + 22 + i * 9} l 9 -6 l 9 6" stroke="${light}" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".9"/>`; }
     if (lk.spots) g += `<g fill="${dark}" opacity=".55"><ellipse cx="${cx + 8}" cy="${armY + 6}" rx="9" ry="6"/><ellipse cx="${cx - 10}" cy="${armY + 34}" rx="6" ry="5"/><ellipse cx="${cx + 12}" cy="${shaftBottom - 24}" rx="7" ry="4"/></g>`;
@@ -209,7 +216,8 @@
   function eyes(type, cx, y, dx, r, OL, u, gl, brow, hue) {
     const xL = cx - dx, xR = cx + dx;
     const white = (x) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${OL}" stroke-width="2.6"/>`;
-    const pupil = (x, rr = r * 0.55, ox = 1.5) => `<circle cx="${x + ox}" cy="${y + 1}" r="${rr}" fill="#1a0f22"/><circle cx="${x + ox - rr * 0.35}" cy="${y - rr * 0.35}" r="${rr * 0.35}" fill="#fff"/>`;
+    const irisC = `hsl(${((hue || 0) + 180) % 360},55%,42%)`;
+    const pupil = (x, rr = r * 0.55, ox = 1.5) => `<circle cx="${x + ox}" cy="${y + 1}" r="${rr * 1.12}" fill="${irisC}"/><circle cx="${x + ox}" cy="${y + 1.6}" r="${rr * 1.12}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.4"/><circle cx="${x + ox}" cy="${y + 1}" r="${rr * 0.6}" fill="#140a1c"/><circle cx="${x + ox - rr * 0.38}" cy="${y - rr * 0.38}" r="${rr * 0.36}" fill="#fff"/><circle cx="${x + ox + rr * 0.42}" cy="${y + rr * 0.45}" r="${rr * 0.16}" fill="#fff" opacity=".85"/>`;
     let n = '';
     switch (type) {
       case 'angry': n = white(xL) + white(xR) + pupil(xL) + pupil(xR) + `<path d="M${xL - r - 2} ${y - r - 6} L ${xL + r} ${y - r + 1}" stroke="${OL}" stroke-width="4.5" stroke-linecap="round"/><path d="M${xR + r + 2} ${y - r - 6} L ${xR - r} ${y - r + 1}" stroke="${OL}" stroke-width="4.5" stroke-linecap="round"/>`; break;

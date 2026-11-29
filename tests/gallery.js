@@ -2,7 +2,7 @@
    Usage : node tests/gallery.js <dossier>   (serveur local sur :8765) */
 const { chromium, devices } = require('playwright');
 const out = process.argv[2] || '.';
-const SCREENS = ['home', 'gouffreScreen', 'dailyBossScreen', 'petsScreen', ['creatureScreen', 'popaul'], ['gearScreen', 'popaul'], 'hatchScreen', 'bagGrid', 'shopScreen', 'trainingScreen', 'dailyQuests3', 'treeScreen', 'achScreen', ['creatureDetail', 'popaul'], 'settings3', 'settingsScreen'];
+const SCREENS = ['home', 'gouffreScreen', 'dailyBossScreen', 'petsScreen', ['creatureScreen', 'popaul'], ['gearScreen', 'popaul'], 'hatchScreen', 'bagGrid', 'shopScreen', 'trainingScreen', 'dailyQuests3', 'gouffreFight', ['profile3', 'popaul'], 'tracksScreen', 'eventScreen', 'settings3', 'settingsScreen'];
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1 }); const p = await ctx.newPage();
   await p.goto('http://localhost:8765/index.html'); await p.waitForSelector('.title-screen', { timeout: 20000 });

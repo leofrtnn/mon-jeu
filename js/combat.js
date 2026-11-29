@@ -142,6 +142,7 @@
       if (u.f.startShield) u.shield += u.f.startShield * u.maxhp;
       if (u.side === 'A' && u.f.startEnergy) B.energy = Math.min(100, B.energy + u.f.startEnergy);
       if (u.mech === 'thorns') u.f.reflect = (u.f.reflect || 0) + 0.3;
+      if (u.f.relentless) applyStatus(u, 'raide', 1, 1);
     }
     const run = G.RUN;
     if (run) {
@@ -158,7 +159,15 @@
     }
   }
 
-  function effSpd(u) { return u.spd * (u.st.gele ? 0.7 : 1) * (u.st.lent ? 0.7 : 1); }
+  function effSpd(u) { return u.spd * (u.st.gele ? 0.7 : 1) * (u.st.lent ? 0.7 : 1) * (u.st.rapide ? 1.3 : 1); }
+  const debuffs = (t) => Object.keys(t.st).filter(k => G.STATUS[k] && G.STATUS[k].bad).length;
+  // dégâts sur la durée calculés sur les dégâts infligés (référence : « burn / bleed for X % of the damage dealt »)
+  function applyDot(t, id, total, turns, src) {
+    if (!t.alive || total <= 0) return;
+    applyStatus(t, id, turns, 1);
+    const S = t.st[id]; if (!S) return;
+    S.v = (S.v || 0) + total / turns; S.vsrc = 1; if (src) S.src = Math.max(S.src || 0, src.atk);
+  }
   function nextActor() {
     const al = B.units.filter(u => u.alive);
     if (!al.length) return null;
@@ -188,7 +197,7 @@
 
   async function takeTurn(u) {
     if (!u.el || !document.body.contains(u.el)) { B.over = true; return; }
-    B.current = u; B.turn++;
+    B.current = u; B.turn++; u.acted = 1;
     G.$$('.unit.active').forEach(e => e.classList.remove('active'));
     u.el.classList.add('active');
     renderTimeline(u);
@@ -197,14 +206,22 @@
     u.skills.forEach(s => { if (s.cdLeft > 0) s.cdLeft--; });
     // effets de début de tour
     const dots = [];
-    if (u.st.brule) dots.push(['brule', u.maxhp * 0.07]);
+    if (u.f.cleanseTurn) { const k = Object.keys(u.st).find(x => G.STATUS[x] && G.STATUS[x].bad && !G.STATUS[x].perm); if (k) { delete u.st[k]; refresh(u); G.floatText(...G.centerOf(u.el), 'Affaiblissement retiré', 'status good'); if (G.jr) G.jr(`${G.esc(u.name)} retire ${G.STATUS[k].n} (passif).`, 'stg'); } }
+    if (u.f.badVibes && foes(u).length) {
+      u.vibes = (u.vibes || 0) + 1; const v = Math.max(1, Math.round(u.atk * u.f.badVibes * (1 + 0.25 * (u.vibes - 1))));
+      if (G.jr) G.jr(`${G.esc(u.name)} : Mauvaises Ondes sur tous les ennemis.`, 'act');
+      for (const t of foes(u)) hurt(t, t.isBoss ? Math.round(v * 0.6) : v, u, { dot: 'malaise' });
+      await G.sleep(300); if (checkEnd()) return;
+    }
+    if (u.st.brule) dots.push(['brule', u.st.brule.v || u.maxhp * 0.07]);
+    if (u.st.malaise) dots.push(['malaise', u.st.malaise.v || 0]);
     if (u.st.irrite) dots.push(['irrite', u.maxhp * 0.04 * u.st.irrite.stacks]);
-    if (u.st.saigne) dots.push(['saigne', u.maxhp * 0.03 * u.st.saigne.stacks]);
+    if (u.st.saigne) dots.push(['saigne', u.st.saigne.v || u.maxhp * 0.03 * u.st.saigne.stacks]);
     for (const [k, d0] of dots) {
       await G.sleep(160);
       let d = d0;
       // contre un boss, les effets en % des PV sont plafonnés par l'attaque de celui qui les a posés
-      if (u.isBoss) { const S0 = u.st[k] || {}, cf = { brule: 0.6, irrite: 0.25 * (S0.stacks || 1), saigne: 0.2 * (S0.stacks || 1) }[k]; d = S0.src ? Math.min(d * 0.3, S0.src * cf) : d * 0.3; }
+      if (u.isBoss && !(u.st[k] && u.st[k].vsrc)) { const S0 = u.st[k] || {}, cf = { brule: 0.6, irrite: 0.25 * (S0.stacks || 1), saigne: 0.2 * (S0.stacks || 1) }[k]; d = S0.src ? Math.min(d * 0.3, S0.src * cf) : d * 0.3; }
       if (u.mech === 'armor' && !u.st.faible) d *= 0.25;
       if (u.mech === 'resist') d *= 0.35;
       hurt(u, Math.max(1, Math.round(d)), null, { dot: k });
@@ -256,16 +273,19 @@
       }
     }
     let choice;
-    if (u.side === 'A' && !G.S.settings.auto) choice = await playerChoose(u);
+    if (u.forceNext) { const fsk = u.forceNext; u.forceNext = null; await G.sleep(300); choice = { sk: fsk, target: (validTargets(u, fsk) || [])[0] ? G.targetPool(foes(u), fsk).slice().sort((a, b) => pct(a) - pct(b))[0] : null }; }
+    else if (u.side === 'A' && !G.S.settings.auto) choice = await playerChoose(u);
     else { await G.sleep(u.side === 'B' ? 380 : 260); choice = aiChoose(u); }
     if (B.over) return;
     const bsk = G.$('#bskills'); if (bsk) bsk.classList.add('off');
     await exec(u, choice.sk, choice.target);
+    while (B.ripples && B.ripples.length && !checkEnd()) { const r = B.ripples.shift(); if (r.alive) { if (G.jr) G.jr(`${G.esc(r.name)} : Coût Irrécupérable déclenche une Ondulation.`, 'act'); for (const t of foes(r)) strike(r, t, { p: 0.6 * r.f.sunkCost, t: 'ae', a: 'slam', n: 'Ondulation' }, G.TYPES[r.type].col); await G.sleep(350); } }
     endTurn(u);
     await G.sleep(220);
   }
   function endTurn(u) {
-    for (const k in u.st) { if (G.STATUS[k] && G.STATUS[k].perm) continue; u.st[k].tu--; if (u.st[k].tu <= 0) delete u.st[k]; }
+    for (const k in u.st) { if (G.STATUS[k] && G.STATUS[k].perm) continue; u.st[k].tu--; if (u.st[k].tu <= 0) { const S = u.st[k]; delete u.st[k];
+      if (k === 'dime' && u.alive && S.v) { if (G.jr) G.jr(`La Dîme Écarlate frappe ${G.esc(u.name)}.`, 'act'); hurt(u, Math.round(S.v), null, { col: '#ff4f6a' }); B.units.filter(x => x.side === S.side && x.alive).forEach(x => heal(x, S.v * 0.35, null)); } } }
     refresh(u);
   }
 
@@ -279,7 +299,7 @@
   function playerChoose(u) {
     return new Promise(res => {
       B.waiting = res;
-      let sel = u.skills[0];
+      let sel = u.skills.find(k => !k.ddUsed && !(k.cdLeft > 0)) || u.skills[0];
       const box = G.$('#bskills'); box.classList.remove('off');
       const draw = () => {
         const ultSk = u.skills.find(s => s.ult), full = B.energy >= 100;
@@ -289,11 +309,11 @@
         box.innerHTML = `<div class="b-who v7"><span class="b-actor">${G.esc(u.name)} · ${G.CLASSES[u.cls].n}</span><b class="b-skn">${G.esc(sel.n)}</b>
             <span class="b-meta">${sel.p ? `<em class="m-dmg">Dégâts : ${Math.round(sel.p * (sel.pw || 1) * 100)}</em>` : sel.heal ? `<em class="m-heal">Soin : ${Math.round(sel.heal * (sel.pw || 1) * 100)}</em>` : ''}${sel.cd ? `<em class="m-cd">Recharge : ${sel.cd}</em>` : ''}${fxn ? `<em class="m-fx">Effets : ${fxn}</em>` : ''}</span>
             <span class="b-desc">${G.esc(sel.d)}${sel.pt ? ' Peut contourner le tank.' : ''}</span></div>
-          <div class="sk-row v7">${u.skills.filter(k => !k.ult).map((k, i) => `<button class="skill ${k === sel ? 'sel' : ''} ${k.cdLeft > 0 ? 'cd' : ''} ${i === 0 ? 'basic' : ''}" data-i="${i}" ${k.cdLeft > 0 ? 'disabled' : ''} style="--c:${G.TYPES[k.el || u.type].col}"><span class="sk-ico"><x-i class=ic-${ico(k, i)}></x-i></span><span class="sk-n">${G.esc(k.n)}</span>${k.cdLeft > 0 ? `<span class="sk-cd">${k.cdLeft}</span>` : ''}</button>`).join('')}</div>
+          <div class="sk-row v7">${u.skills.filter(k => !k.ult).map((k, i) => `<button class="skill ${k === sel ? 'sel' : ''} ${k.cdLeft > 0 || k.ddUsed ? 'cd' : ''} ${i === 0 ? 'basic' : ''}" data-i="${i}" ${k.cdLeft > 0 || k.ddUsed ? 'disabled' : ''} style="--c:${G.TYPES[k.el || u.type].col}"><span class="sk-ico"><x-i class=ic-${ico(k, i)}></x-i></span><span class="sk-n">${G.esc(k.n)}</span>${k.cdLeft > 0 ? `<span class="sk-cd">${k.cdLeft}</span>` : ''}</button>`).join('')}</div>
           <p class="b-tip">${validTargets(u, sel) ? 'Touche une compétence, puis la cible.' : 'Touche à nouveau la compétence pour la lancer.'}</p>`;
         G.$$('.skill, .ult-btn', box).forEach(b => b.onclick = (ev) => {
           ev.stopPropagation();
-          const s = u.skills[+b.dataset.i]; if (s.cdLeft > 0) return;
+          const s = u.skills[+b.dataset.i]; if (s.cdLeft > 0 || s.ddUsed) return;
           if (s.ult && B.energy < 100) return;
           G.sfx('click');
           const vt = validTargets(u, s);
@@ -336,6 +356,7 @@
 
   /* ================== IA ================== */
   function aiChoose(u) {
+    if (u.f.doubleDown) { const free = u.skills.filter(s => !s.ddUsed); const sk = G.pick(free.length ? free : u.skills); const pool = G.targetPool(foes(u), sk); return { sk, target: pool.slice().sort((a, b) => pct(a) - pct(b))[0] }; }
     const ultSk = u.skills.find(s => s.ult);
     if (ultSk && u.side === 'A' && B.energy >= 100) {
       let tgt = null;
@@ -385,6 +406,10 @@
   async function exec(u, sk, target) {
     if (sk.ult) { B.energy = 0; G.stat('ults'); await ultCutscene(u, sk); }
     if (sk.cd) { sk.cdLeft = Math.max(1, sk.cd - (u.f.cdr || 0)); if (u.side === 'A') G.stat('skills'); }
+    // Quitte ou Double (Rapture) : x1, x2, x4 puis le cycle repart ; chaque compétence une fois par cycle
+    if (u.f.doubleDown && !sk.ult) { u.ddN = u.ddN || 0; B.ddMul = Math.pow(2, u.ddN); sk.ddUsed = 1; u.ddN++; if (u.ddN >= 3) { u.ddN = 0; u.skills.forEach(x => { x.ddUsed = 0; }); } G.floatText(...G.centerOf(u.el), 'x' + B.ddMul, 'combo'); } else B.ddMul = 1;
+    // Non Merci (Denial) : la première attaque ennemie ne fait aucun dégât
+    B.blockSide = null; if (sk.p) { const ot = u.side === 'A' ? 'B' : 'A'; B.firstBlock = B.firstBlock || {}; if (!B.firstBlock[ot] && B.units.some(x => x.side === ot && x.alive && x.f.firstBlock)) { B.firstBlock[ot] = 1; B.blockSide = ot; } }
     if (u.side === 'A' && !sk.ult) gainEnergy(sk.cd ? 13 : 8);
     {
       const tg = sk.t === 'e' ? (target && target.alive ? target : (validTargets(u, sk) || [])[0]) : (sk.t === 'a' || sk.t === 'dead') ? target : null;
@@ -420,6 +445,8 @@
     let targets = [];
     if (sk.t === 'e') targets = [target && target.alive ? target : (validTargets(u, sk)[0])].filter(Boolean);
     else if (sk.t === 'ae') targets = foes(u);
+    // Éclair (Higher Form Down Bad) : la première attaque du combat touche tous les ennemis
+    if (u.f.zooming && !u.zoomed && sk.p && sk.t === 'e') { u.zoomed = 1; targets = foes(u); }
     else if (sk.t === 's') targets = [u];
     else if (sk.t === 'a') targets = [target && target.alive ? target : u];
     else if (sk.t === 'aa') targets = friends(u);
@@ -443,7 +470,15 @@
       else if (sk.fx === 'bolt') await Promise.all(targets.map(t => vfxBolt(t)));
       else if (sk.fx === 'bigbang') { await Promise.all(targets.map(t => projectile(u, t, col))); G.flash(col); G.shake(true); }
       else if (anim === 'magic') await Promise.all(targets.map(t => projectile(u, t, col)));
+      const deb0 = new Map(targets.map(t => [t, debuffs(t)]));
       for (let h = 0; h < hits; h++) { for (const t of targets) { if (t.alive) strike(u, t, sk, col); } if (h < hits - 1) await G.sleep(260); }
+      // coups supplémentaires : un par affaiblissement (Canon à Boue) ou un de plus sur les cibles affaiblies (Tourbillon Barbelé)
+      if (sk.debHits) for (const t of targets) { const n = Math.min(4, debuffs(t)); for (let i = 0; i < n && t.alive; i++) { await G.sleep(220); strike(u, t, sk, col); } }
+      if (sk.debExtra) { await G.sleep(240); for (const t of targets) if (t.alive && (deb0.get(t) || debuffs(t))) strike(u, t, sk, col); }
+      // Tir Groupé (Dauntless) : chaque allié frappe la cible avec son attaque de base
+      if (sk.team && targets[0]) for (const a of friends(u)) { if (a === u || !targets[0].alive) continue; await G.sleep(320); a.el.classList.add('acting'); const bsk = a.skills[0]; strike(a, targets[0], bsk, G.TYPES[a.type].col); setTimeout(() => a.el && a.el.classList.remove('acting'), 500); if (G.jr) G.jr(`${G.esc(a.name)} se joint à l'attaque.`, 'act'); }
+      if (sk.healHit && u.alive) heal(u, u.maxhp * sk.healHit * targets.length, u);
+      if (sk.tickAll) for (const t of targets) { if (!t.alive) continue; for (const k of ['brule', 'saigne', 'malaise']) if (t.st[k] && t.st[k].v) hurt(t, Math.round(t.st[k].v), u, { dot: k }); if (t.st.irrite) hurt(t, Math.round(Math.min(t.maxhp * 0.04 * t.st.irrite.stacks, u.atk * 1.5)), u, { dot: 'irrite' }); }
       if (sk.t === 'ae' && anim === 'slam') G.shake(false);
       await animEnd(u, anim);
     } else {
@@ -462,7 +497,7 @@
       if (sk.sh && t.side === u.side) { const v = sk.sh * u.maxhp * sk.pw; t.shield += v; if (G.jr) G.jr(`${G.esc(t.name)} reçoit un bouclier de <b class="jh">${Math.round(v)}</b>.`, 'heal'); G.floatText(...G.centerOf(t.el), '<x-i class=ic-bubble></x-i> +' + Math.round(v), 'shield'); G.fx.ring(...G.centerOf(t.el), '#8ee3ff'); G.sfx('shield'); }
       if (sk.cleanse) { for (const k in t.st) if (G.STATUS[k].bad) delete t.st[k]; }
       if (sk.gauge && t !== u) { t.gauge = 1000; G.floatText(...G.centerOf(t.el), '<x-i class=ic-bolt></x-i> REJOUE !', 'status'); }
-      if (sk.st && t.side === u.side) sk.st.forEach(([id, tu, ch, stk]) => applyStatus(t, id, tu, ch, stk));
+      if (sk.st && (t.side === u.side || !isDmg)) sk.st.forEach(([id, tu, ch, stk]) => applyStatus(t, id, tu, ch, stk));
       refresh(t);
     }
     if (sk.reviveAll) B.units.filter(x => x.side === u.side && !x.alive && !x.summoned).forEach(t => {
@@ -470,13 +505,21 @@
       G.floatText(...G.centerOf(t.el), 'RÉSURRECTION !', 'heal big'); G.fx.burst(...G.centerOf(t.el), { color: ['#fff', '#7dffb2', '#ffe066'], n: 30, shape: 'star', up: 3 });
       refresh(t);
     });
-    if (sk.allySt) friends(u).forEach(t => sk.allySt.forEach(([id, tu]) => applyStatus(t, id, tu, 1)));
+    if (sk.allySt && sk.t !== 'ae') friends(u).forEach(t => sk.allySt.forEach(([id, tu]) => applyStatus(t, id, tu, 1)));
     if (sk.allyGauge) friends(u).forEach(t => { if (t !== u) t.gauge = Math.min(999, t.gauge + sk.allyGauge); });
     if (sk.fx === 'fortress' || sk.fx === 'miracle') friends(u).forEach(t => vfxBoom(t, sk.fx === 'miracle' ? '#7dffb2' : '#8ee3ff', 1.2));
     if (sk.sst) sk.sst.forEach(([id, tu]) => applyStatus(u, id, tu, 1));
     if (sk.healLow) { const low = friends(u).sort((a, b) => pct(a) - pct(b))[0]; if (low) heal(low, sk.healLow * u.atk * 1.3 * u.healM * sk.pw, u); }
     if (sk.selfDmg && u.alive) { u.hp = Math.max(1, u.hp - u.maxhp * sk.selfDmg); G.floatText(...G.centerOf(u.el), '-' + Math.round(u.maxhp * sk.selfDmg), 'dmg small'); }
     if (sk.summon) await summon(u, sk.summon);
+    // marques, retraits et prolongations d'effets
+    if (sk.dime) { const tg = foes(u); const k = tg.length === 1 ? 2 : 1; tg.forEach(t => { applyStatus(t, 'dime', 2, 1); if (t.st.dime) Object.assign(t.st.dime, { v: (t.st.dime.v || 0) + u.atk * sk.dime * k * (sk.pw || 1), side: u.side }); }); }
+    if (sk.strip) for (const t of targets) { if (!t.alive || t.side === u.side) continue; let n = sk.strip; for (const k of Object.keys(t.st)) if (n > 0 && G.STATUS[k] && !G.STATUS[k].bad) { delete t.st[k]; n--; } if (n > 0 && t.shield > 0) t.shield = 0; refresh(t); }
+    if (sk.extend) for (const t of targets) { if (!t.alive) continue; for (const k in t.st) if (G.STATUS[k] && G.STATUS[k].bad && k !== 'mou') t.st[k].tu++; refresh(t); }
+    if (sk.allySt && sk.t === 'ae') friends(u).forEach(t => sk.allySt.forEach(([id, tu]) => applyStatus(t, id, tu, 1)));
+    // combos (Malice) et action supplémentaire
+    if (sk.chain && G.SKILLS[sk.chain] && u.alive) u.forceNext = Object.assign({ id: sk.chain, cdLeft: 0, pw: sk.pw || 1 }, G.SKILLS[sk.chain]);
+    if (sk.extra && u.alive) { u.gauge = 999; if (G.jr) G.jr(`${G.esc(u.name)} rejoue aussitôt.`, 'act'); }
     if (!isDmg && sk.t !== 'r') await animEnd(u, anim === 'heal' ? 'heal' : 'buff');
     refreshAll();
     await G.sleep(520);
@@ -525,11 +568,15 @@
       return;
     }
     const aura = friends(u).reduce((a, x) => a + (x.f.auraAtk || 0), 0);
-    let atk = u.atk * (u.st.raide ? 1.35 : 1) * (u.st.gele ? 0.7 : 1) * (1 + aura);
+    if (B.blockSide && t.side === B.blockSide) { G.floatText(...G.centerOf(t.el), 'BLOQUÉ', 'status good'); if (G.jr) G.jr(`Non Merci : ${G.esc(t.name)} ne subit aucun dégât.`, 'stg'); return; }
+    let atk = u.atk * (u.st.raide ? 1.35 : 1) * (u.st.gele ? 0.7 : 1) * (u.st.atkbas ? 0.7 : 1) * (1 + aura);
+    if (sk.hpScale) atk = u.maxhp * sk.hpScale * (atk / Math.max(1, u.atk));
+    if (sk.spdScale) atk *= 1 + effSpd(u) / 650;
+    if (sk.stack !== undefined) atk *= 1 + 0.08 * (u.pounce || 0);
     if (u.f.rageLow && pct(u) < 0.5) atk *= 1 + u.f.rageLow;
     if (u.f.berserk) atk *= 1 + u.f.berserk * Math.floor((1 - pct(u)) * 10);
     if (sk.defScale) atk = u.atk * 0.45 + u.def * 0.85;
-    const def = t.def * (t.st.faible ? 0.65 : 1) * (t.st.defup ? 1.4 : 1) * (1 - (sk.pierce || 0)) * (1 - Math.min(0.5, u.f.pen || 0));
+    const def = t.def * (t.st.faible ? 0.65 : 1) * (t.st.defup ? 1.4 : 1) * (1 - Math.min(0.8, (sk.pierce || 0) + (sk.debPierce || 0) * debuffs(t))) * (1 - Math.min(0.5, u.f.pen || 0));
     let dmg = (sk.p || 1) * (sk.pw || 1) * 1.75 * atk * atk / (atk + def);
     const el = sk.el || u.type; let tag = '';
     const tm = G.typeMult(el, t.type);
@@ -537,7 +584,15 @@
     else if (tm < 1) { dmg *= tm; tag = 'weak'; }
     let crit = Math.random() < (u.crit + (sk.critB || 0) + (u.side === 'A' ? B.skCrit || 0 : 0));
     if (crit) dmg *= 1.6 + (u.f.critDmg || 0);
-    if (sk.ex && pct(t) < 0.4) dmg *= sk.ex;
+    if (sk.ex && pct(t) < (sk.exAt || 0.4)) dmg *= sk.ex;
+    if (sk.vsBig && (t.isBoss || G.roleOf(t.cls) === 'tank')) dmg *= sk.vsBig;
+    if (sk.unstun && t.isBoss) dmg *= sk.unstun;
+    if (sk.boomBust && (pct(t) > 0.8 || pct(t) < 0.2)) dmg *= sk.boomBust;
+    if (sk.ambush && !t.acted) dmg *= sk.ambush;
+    if (sk.maxHpDmg) dmg += t.maxhp * sk.maxHpDmg * (t.isBoss ? 0.15 : 1);
+    if (B.ddMul && B.ddMul > 1 && u === B.current) dmg *= B.ddMul;
+    if (t.st.brule) { const bb = friends(u).reduce((a, x) => Math.max(a, x.f.burnBonus || 0), 0) + (u.f.burnBonusSelf || 0); if (bb) dmg *= 1 + bb; }
+    if (t.st.irrite && u.f.poisonBonus) dmg *= 1 + u.f.poisonBonus;
     if (sk.lowHp) dmg *= 1 + (1 - pct(u));
     if (u.side === 'A' && (t.isBoss || t.isElite)) dmg *= 1 + G.runBonus(G.RUN, 'bossDmg');
     if (u.f.dmgUp) dmg *= 1 + u.f.dmgUp;
@@ -561,7 +616,16 @@
     if (t.st.blinde) dmg *= 0.6;
     if (t.f.dmgRed) dmg *= 1 - Math.min(0.4, t.f.dmgRed);
     dmg = Math.max(1, Math.round(dmg));
+    const hp0 = t.hp + t.shield;
     const dealt = hurt(t, dmg, u, { crit, tag, col });
+    if (sk.stack) u.pounce = (u.pounce || 0) + 1;
+    if (sk.dot && dealt > 0) applyDot(t, sk.dot[0], dealt * sk.dot[1], sk.dot[2], u);
+    // Roulé-Boulé : les dégâts en trop touchent les autres ennemis
+    if (sk.overkill && !t.alive && dmg > hp0) { const rest = foes(u); if (rest.length) { const share = Math.round((dmg - hp0) / rest.length); rest.forEach(x => hurt(x, Math.max(1, share), u, { col })); if (G.jr) G.jr(`Les dégâts en trop rebondissent sur les autres ennemis.`, 'act'); } }
+    // Assaut Implacable (Rancor) : un gros coup ne se recharge pas
+    if (u.f.relentless && sk.cd && dealt >= t.maxhp * (t.isBoss ? 0.1 : 0.5)) { sk.cdLeft = 0; applyStatus(u, 'raide', 1, 1); G.floatText(...G.centerOf(u.el), 'Implacable !', 'combo'); }
+    // passifs « à chaque attaque »
+    for (const k in u.f) if (k.startsWith('onHit_') && t.alive && Math.random() < u.f[k]) applyStatus(t, k.slice(6), 2, 1, k === 'onHit_irrite' ? 1 : 1);
     if (u.side === 'A') { G.stat('damage', dealt); if (crit) { G.stat('crits'); gainEnergy(5); } if (G.RUN) G.RUN.stats.damage += dealt; }
     // vol de vie
     const ls = (sk.ls || 0) + (u.f.lifesteal || 0) + (u.st.vampire ? 0.3 : 0) + (u.side === 'A' ? B.skLs || 0 : 0);
@@ -588,6 +652,7 @@
 
   function hurt(t, dmg, src, o = {}) {
     let rest = dmg;
+    if (t.f.tempered && !o.dot && t.alive) { const cap = (t.hp0max || (t.hp0max = t.maxhp)) * 2; if (t.maxhp < cap) { const inc = Math.round(t.maxhp * t.f.tempered); t.maxhp += inc; t.hp += inc; } }
     if (t.shield > 0) { const a = Math.min(t.shield, rest); t.shield -= a; rest -= a; }
     t.hp -= rest;
     if (t.isBoss && t.side === 'B') B.bossDmg += Math.min(rest, rest + Math.min(0, t.hp));
@@ -643,7 +708,10 @@
       G.floatText(...G.centerOf(t.el), '<x-i class=ic-fire></x-i> PHÉNIX !', 'heal big'); G.fx.burst(...G.centerOf(t.el), { color: ['#ff8a3d', '#ffe066', '#fff'], n: 40, shape: 'star', up: 4 }); G.sfx('rare');
       return;
     }
+    const mal = t.st.malaise;
     t.hp = 0; t.alive = false; t.st = {}; t.shield = 0;
+    if (mal && mal.v && mal.tu > 0) { const left = Math.round(mal.v * mal.tu); setTimeout(() => { if (B.over) return; B.units.filter(x => x.side === t.side && x.alive).forEach(x => hurt(x, x.isBoss ? Math.round(left * 0.4) : left, null, { dot: 'malaise' })); if (G.jr) G.jr('Le Malaise se propage à toute l\'équipe.', 'act'); checkEnd(); }, 200); }
+    B.ripples = B.ripples || []; B.units.filter(x => x.alive && x.f.sunkCost && x !== t).forEach(x => B.ripples.push(x));
     t.el.classList.add('dead'); expr(t, 'hurt'); if (G.jr) G.jr(`<b>${G.esc(t.name)}</b> est K.O. !`, 'ko');
     G.sfx('death');
     G.fx.burst(...G.centerOf(t.el), { color: ['#fff', '#ccc', G.TYPES[t.type].col], n: 24, speed: 4, gravity: 0.25 });
@@ -656,6 +724,7 @@
   function heal(t, amt, src, silent) {
     if (!t.alive) return 0;
     if (B.units.some(x => x.alive && x.mech === 'antiheal' && x.side !== t.side)) amt *= 0.3;
+    if (t.st.antisoin) amt *= 0.5;
     const v = Math.max(1, Math.round(Math.min(amt, t.maxhp - t.hp)));
     if (t.hp >= t.maxhp) return 0;
     t.hp = Math.min(t.maxhp, t.hp + v);

@@ -59,7 +59,15 @@
       <div class="gf-btns"><button class="v3btn blue big" id="gfTeam">ÉQUIPE</button><button class="v3btn red big" id="gfGo">COMBATTRE</button></div>${G.closeBtn()}`, null);
     back(el);
     G.$$('[data-ms]', el).forEach(b => b.onclick = () => { const r = G.claimMilestone(+b.dataset.ms); if (r) { G.sfx('rare'); G.fx.confetti(60); G.toast(G.icon('gift') + ' Palier récupéré !', 'gold'); } G.gouffreScreen(); });
-    const fight = () => G.teamPick({ mode: 'gouffre', back: G.gouffreScreen, foes, onBattle: async (sids) => {
+    const fight = () => G.gouffreFight(G.gouffreScreen);
+    G.$('#gfGo', el).onclick = () => { G.sfx('click'); fight(); };
+    G.$('#gfTeam', el).onclick = () => { G.sfx('click'); fight(); };
+  };
+  // V8 : le bouton rouge de l'accueil ouvre directement l'équipe de l'étage en cours
+  G.gouffreFight = function (backFn) {
+    const g = G.gouffreState(), n = g.lvl, kind = G.gouffreKind(n), theme = G.gouffreTheme(n);
+    const foes = G.gouffreFoes(n).map(G.foeInfo), counter = G.weakTo(theme);
+    G.teamPick({ mode: 'gouffre', floor: n, kind, back: backFn || G.home, foes, onBattle: async (sids) => {
       const enemies = G.gouffreFoes(n);
       const big = kind === 'boss' || kind === 'major';
       const res = await G.sideBattle(sids, enemies, { kind: big ? 'boss' : 'combat', biome: Math.floor((n - 1) / 10) % 5, title: 'Gouffre — niveau ' + n });
@@ -69,15 +77,13 @@
         const ups = ''; void sids.filter(s => out.ups[s] > 0).map(s => `<p class="center small">${esc(G.formName(s, G.S.coll[s].stage))} : niveau ${G.S.coll[s].lvl}${out.ups[s] > 1 ? ' (+' + out.ups[s] + ')' : ''}</p>`).join('');
         const hasRw = Object.keys(out.rw).length || out.item;
         const go = await G.choose(G.icon('trophy') + ' Niveau ' + n + ' franchi !', hasRw ? G.rewardGrid(out.rw, out.item ? [out.item] : []) : `<p class="center">Progression enregistrée : le coffre produit davantage.</p><p class="center small muted">Les étages normaux ne donnent ni XP ni objet. Les étages de boss (tous les 10) donnent des récompenses.</p>`, ['Niveau suivant', 'Retour']);
-        if (go === 0) { G.gouffreScreen(); setTimeout(() => { const b = G.$('#gfGo'); if (b) b.click(); }, 50); } else G.gouffreScreen();
+        if (go === 0) G.gouffreFight(backFn); else (backFn || G.home)();
       } else {
         g.tries = (g.tries || 0) + 1; G.save();
         await G.alert(G.icon('skull') + ' Défaite', `<p class="center">Le niveau ${n} résiste. Pistes :</p><p class="center small">• monte le niveau de tes créatures avec le Jus de Zob<br>• fais-les évoluer pour débloquer le niveau max suivant<br>• équipe et améliore des objets<br>• utilise des zobs de <b>${G.TYPES[counter].n}</b> contre ce niveau<br>• l'entraînement et le coffre donnent des ressources</p>`);
-        G.gouffreScreen();
+        G.gouffreFight(backFn);
       }
     } });
-    G.$('#gfGo', el).onclick = () => { G.sfx('click'); fight(); };
-    G.$('#gfTeam', el).onclick = () => { G.sfx('click'); fight(); };
   };
 
   /* ================== ÉVÉNEMENT TEMPORAIRE ================== */

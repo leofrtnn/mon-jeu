@@ -154,15 +154,17 @@
       const el = G.page('team3', `<div class="tm-top"><button class="tm-back" id="tBack">‹</button><div class="tm-title"><h1>ÉQUIPE</h1><small>PUISSANCE : ${G.fmt(bp)}</small></div><button class="tm-load" id="tLoad" title="Équipes">◔</button><button class="tm-clear" id="tClear">✕ Vider</button></div>
         <div class="tm-slots">${[0, 1, 2, 3].map(i => { const s = sel[i]; if (!s) return '<div class="tms empty"><span>+</span></div>'; const e = G.S.coll[s], sp = G.SPECIES[s]; return `<div class="tms" data-i="${i}"><div class="tms-lv"><i>${G.TYPES[sp.t].ico}</i>Niv${e.lvl}</div><div class="tms-spr">${G.speciesSVG(s, e.stage, { shiny: e.shiny })}</div><div class="tms-n"><i>${G.CLASSES[sp.c].ico}</i>${esc(G.formName(s, e.stage).toUpperCase())}</div></div>`; }).join('')}</div>
         <button class="tm-foes" id="tFoes"><div><b>ADVERSAIRES</b><small>PUISSANCE : ${G.fmt(fbp)}</small></div><div class="tmf-row">${foes.slice(0, 5).map(f => `<div class="tmf-spr"><span class="tmf-lv"><i>${G.TYPES[f.t].ico}</i>Niv${f.lvl}</span>${G.speciesSVG(f.sid, f.stage || 0, { boss: f.boss, plain: true })}${f.role === 'tank' ? `<em class="tmf-tank">${G.ROLES.tank.ico}</em>` : ''}</div>`).join('')}</div></button>
+        ${cfg.mode === 'gouffre' ? `<button class="tm-floor" id="tFloor"><span>${G.icon('flag')}</span><b>ÉTAGE ${cfg.floor}</b><small>${cfg.kind === 'boss' || cfg.kind === 'major' ? 'Boss · ' : ''}infos et paliers</small>${G.gouffreMilestones && G.gouffreMilestones().some(x => x.ok && !x.claimed) ? '<i class="bang">!</i>' : ''}</button>` : ''}
         ${G.matchupStrip ? G.matchupStrip(sel, foes) : ''}
         <div class="tm-sheet"><div class="tm-sh-h"><button class="tm-ic" id="tSort">☰</button><h2>CHOISIR LES ZOBS</h2><button class="tm-ic" id="tSyn">⁂</button></div>
           ${cfg.mode === 'run' ? `<div class="tm-run"><button class="chip" id="tCh"><x-i class=ic-skull></x-i> Défis${ch.length ? ' (' + ch.length + ')' : ''}</button>${(G.S.maxAsc || 0) > 0 ? `<button class="chip" id="tAsc"><x-i class=ic-fire></x-i> Raideur ${asc}</button>` : ''}<span class="muted small">${G.synergies(sel).map(s => s.ico).join(' ')}</span></div>` : ''}
-          <div class="tm-grid">${owned.map(s => { const e = G.S.coll[s], sp = G.SPECIES[s]; return `<div class="tmc ${sel.includes(s) ? 'sel' : ''}" data-sid="${s}" style="${G.elBG(sp.t)}"><div class="pc-top"><i>${G.TYPES[sp.t].ico}</i>Niv${e.lvl}</div><div class="tmc-spr">${G.speciesSVG(s, e.stage, { shiny: e.shiny })}</div>${sel.includes(s) ? '<div class="pc-check">✓</div>' : ''}${G.ascStars(e.asc, 'sm')}<div class="pc-bot"><i>${G.CLASSES[sp.c].ico}</i><b>${esc(G.formName(s, e.stage).toUpperCase())}</b></div></div>`; }).join('')}</div>
+          <div class="tm-grid">${owned.map(s => { const e = G.S.coll[s], sp = G.SPECIES[s]; return `<div class="tmc ${sel.includes(s) ? 'sel' : ''}" data-sid="${s}" style="${G.elBG(sp.t)}"><div class="pc-top"><i>${G.TYPES[sp.t].ico}</i>Niv${e.lvl}</div><div class="tmc-spr">${G.speciesSVG(s, e.stage, { shiny: e.shiny })}</div>${sel.includes(s) ? '<div class="pc-check">✓</div>' : ''}${G.ascStars(e.asc, 'sm')}<button class="tmc-info" data-info="${s}" aria-label="Fiche">i</button>${G.canUpgrade && G.canUpgrade(s) ? '<i class="bang">!</i>' : ''}<div class="pc-bot"><i>${G.CLASSES[sp.c].ico}</i><b>${esc(G.formName(s, e.stage).toUpperCase())}</b></div></div>`; }).join('')}</div>
         </div>
         ${fbp > bp * 1.05 ? '<div class="tm-warn"><x-i class=ic-warning></x-i> Puissance faible pour ce combat</div>' : ''}
         <div class="tm-btns"><button class="v3btn blue big" id="tAuto">COMBAT AUTO</button><button class="v3btn red big" id="tGo">COMBAT</button></div>`, null);
       G.$('#tBack', el).onclick = () => (cfg.back || G.home)();
       G.$('#tClear', el).onclick = () => { sel = []; draw(); };
+      const tfl = G.$('#tFloor', el); if (tfl) tfl.onclick = () => { G.sfx('click'); G.S.team = sel.slice(); G.save(); G.gouffreScreen(); };
       G.$('#tSort', el).onclick = () => G.sortSheet(draw);
       G.$('#tSyn', el).onclick = () => G.synergyModal(sel);
       G.$('#tFoes', el).onclick = () => G.matchupModal(sel, foes);
@@ -173,6 +175,7 @@
         }); draw();
       };
       const tas = G.$('#tAsc', el); if (tas) tas.onclick = () => { asc = (asc + 1) % ((G.S.maxAsc || 0) + 1); draw(); };
+      G.$$('.tmc-info', el).forEach(b => b.onclick = (ev) => { ev.stopPropagation(); G.sfx('click'); G.creatureScreen(b.dataset.info, draw); });
       G.$$('.tmc', el).forEach(c => c.onclick = () => {
         const s = c.dataset.sid; G.sfx('click');
         if (sel.includes(s)) sel = sel.filter(x => x !== s); else if (sel.length < G.TEAM_SIZE) sel.push(s); else { G.toast('4 créatures maximum. Retires-en une.'); return; }
@@ -199,14 +202,15 @@
     const e = G.S.coll[sid], st = G.calcStats(sid, e, { global: G.globalMods(null) }), sp = G.SPECIES[sid];
     const m = G.h(`<div class="modal-wrap slotm-wrap"><div class="slotm-stats"><p><x-i class=ic-heart></x-i> END : <b>${G.fmt(st.hp)}</b></p><p><x-i class=ic-bolt></x-i> ATK : <b>${G.fmt(st.atk)}</b></p><p><x-i class=ic-shield></x-i> DÉF : <b>${G.fmt(st.def)}</b></p><p><x-i class=ic-cloud></x-i> VIT : <b>${G.fmt(st.spd)}</b></p><p><x-i class=ic-target></x-i> CRT : <b>${Math.round(st.crit * 100)}%</b></p></div><div class="slotm-spr">${G.speciesSVG(sid, e.stage)}</div>
       <div class="slotm"><div class="slotm-h"><i>${G.CLASSES[sp.c].ico}</i>${esc(G.formName(sid, e.stage).toUpperCase())}</div>
-        <div class="slotm-tabs"><button id="smProf"><x-i class=ic-clipboard></x-i> VOIR LE PROFIL</button><button id="smSwap" class="pink">⇄ ÉCHANGER L'ÉQUIPEMENT</button></div>
+        <div class="slotm-tabs"><button id="smUp" class="gold"><x-i class=ic-arrowup></x-i> FICHE & AMÉLIORER</button><button id="smProf"><x-i class=ic-clipboard></x-i> STATS & COMPÉTENCES</button><button id="smSwap" class="pink">⇄ ÉCHANGER L'ÉQUIPEMENT</button></div>
         <div class="slotm-gear">${Object.entries(G.SLOTS).map(([k, S]) => { const it = e.items[k] && G.S.inv.find(i => i.iid === e.items[k]); return it ? `<div class="gslot r-${G.itR(it)}"><span class="gs-lv">Niv${(it.lv || 0) + 1}</span><span class="gs-ico">${G.ITEMS[it.id].ico}</span><i>${S.ico}</i></div>` : `<div class="gslot empty"><span class="gs-ico">—</span><i>${S.ico}</i></div>`; }).join('')}</div>
         <button class="slotm-rm" id="smRm">⊖ RETIRER DE L'ÉQUIPE</button></div></div>`);
     G.$('#modals').appendChild(m);
     const close = () => { m.classList.add('out'); setTimeout(() => m.remove(), 200); };
     m.onclick = (ev) => { if (ev.target === m) close(); };
     G.$('#smRm', m).onclick = () => { close(); remove(); };
-    G.$('#smProf', m).onclick = () => { close(); G.creatureDetail(sid, redraw); };
+    G.$('#smProf', m).onclick = () => { close(); G.profile3 ? G.profile3(sid, redraw) : G.creatureDetail(sid, redraw); };
+    G.$('#smUp', m).onclick = () => { close(); G.creatureScreen(sid, redraw); };
     G.$('#smSwap', m).onclick = () => {
       close();
       G.choose('⇄ Échanger tout l\'équipement avec...', `<div class="pgrid sm">${G.sortedOwned().filter(s => s !== sid).map(s => G.petCard(s)).join('')}</div>`, ['Annuler'], (box, cl) => {

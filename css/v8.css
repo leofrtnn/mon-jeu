@@ -1,0 +1,124 @@
+/* =========================================================
+   SLIPLAND V8 — direction artistique
+   Une seule identité : bonbon néon sur nuit violette, contours prune, reflets nacrés.
+   Raretés : Commun (pierre) · Rare (azur) · Épique (améthyste animée) · Légendaire (or rayonnant) · Mythique (prisme)
+   ========================================================= */
+:root {
+  --r-C1: #e9edf4; --r-C2: #b8c4d6; --r-C3: #7d8aa1;
+  --r-R1: #c9ecff; --r-R2: #4fb0ff; --r-R3: #1f5fb8;
+  --r-E1: #f1d6ff; --r-E2: #c065ff; --r-E3: #6c23b5;
+  --r-L1: #fff1b8; --r-L2: #ffb627; --r-L3: #b8650a;
+  --r-M1: #ffd0de; --r-M2: #ff4d7a; --r-M3: #a3123f;
+  --ink: #23153f;
+}
+
+/* ---------- traitement des raretés (cartes d'objets, emplacements, tuiles de récompense) ---------- */
+.icard, .gslot, .gd-slot, .rw8 .t i, .br.art8 i { position: relative; isolation: isolate; }
+.icard.r-C, .gslot.r-C, .rw8 .t.r-C i { background: radial-gradient(120% 90% at 30% 20%, var(--r-C1), var(--r-C2) 60%, var(--r-C3)); border-color: #fff; }
+.icard.r-R, .gslot.r-R, .rw8 .t.r-R i { background: radial-gradient(120% 90% at 30% 20%, var(--r-R1), var(--r-R2) 58%, var(--r-R3)); border-color: #d9f1ff; box-shadow: 0 0 0 2px rgba(79,176,255,.35), 0 6px 14px rgba(31,95,184,.35); }
+.icard.r-E, .gslot.r-E, .rw8 .t.r-E i { background: radial-gradient(120% 90% at 30% 20%, var(--r-E1), var(--r-E2) 55%, var(--r-E3)); border-color: #f1d6ff; box-shadow: 0 0 0 2px rgba(192,101,255,.45), 0 0 18px rgba(192,101,255,.45); }
+.icard.r-L, .gslot.r-L, .rw8 .t.r-L i { background: radial-gradient(120% 90% at 30% 20%, var(--r-L1), var(--r-L2) 55%, var(--r-L3)); border-color: #fff1b8; box-shadow: 0 0 0 2px rgba(255,182,39,.6), 0 0 22px rgba(255,182,39,.6); }
+.icard.r-M, .gslot.r-M, .rw8 .t.r-M i { background: conic-gradient(from 0deg, #ff4d7a, #ffb627, #4fffb0, #4fb0ff, #c065ff, #ff4d7a); border-color: #fff; box-shadow: 0 0 0 2px #fff, 0 0 26px rgba(255,77,122,.7); }
+/* reflet qui balaie les objets épiques et plus */
+.icard.r-E::after, .icard.r-L::after, .icard.r-M::after, .gslot.r-L::after, .gslot.r-M::after, .rw8 .t.r-E i::after, .rw8 .t.r-L i::after, .rw8 .t.r-M i::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+  background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.55) 48%, transparent 60%); background-size: 260% 100%; animation: sheen8 3.2s ease-in-out infinite;
+}
+.icard.r-L::after, .rw8 .t.r-L i::after { animation-duration: 2.4s; }
+.icard.r-M::after, .rw8 .t.r-M i::after { animation-duration: 1.8s; }
+@keyframes sheen8 { 0% { background-position: 130% 0; } 60%, 100% { background-position: -40% 0; } }
+/* le mythique respire en couleurs */
+.icard.r-M, .rw8 .t.r-M i { animation: prism8 4s linear infinite; }
+@keyframes prism8 { to { filter: hue-rotate(360deg); } }
+.icard .ic-ico svg, .gslot .gs-ico svg { filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); }
+
+/* ---------- récompenses : tuiles illustrées qui apparaissent une par une ---------- */
+.rw8 { gap: 14px 10px; }
+.rw8 .t { animation: tile8 .42s cubic-bezier(.2,1.6,.4,1) both; animation-delay: calc(var(--i) * 90ms + 80ms); position: relative; }
+.rw8 .t i { border-radius: 22px 22px 34px 22px; border: 3px solid #fff; overflow: hidden; }
+.rw8 .t i svg, .rw8 .t i .bab { width: 76%; height: 76%; position: relative; z-index: 1; }
+.rw8 .t b { font-size: 18px; text-shadow: 0 2px 0 rgba(0,0,0,.35); }
+.rw8 .t.r-L b { color: #ffd76a; } .rw8 .t.r-M b { color: #ff9ab4; } .rw8 .t.r-E b { color: #e2b8ff; }
+.rw8 .t .rays { position: absolute; left: 50%; top: 38%; width: 170%; aspect-ratio: 1; transform: translate(-50%, -50%); z-index: -1; pointer-events: none;
+  background: repeating-conic-gradient(rgba(255,214,90,.55) 0 8deg, transparent 8deg 22deg); border-radius: 50%; -webkit-mask: radial-gradient(circle, #000 25%, transparent 68%); mask: radial-gradient(circle, #000 25%, transparent 68%); animation: spin 7s linear infinite; }
+.rw8 .t.r-M .rays { background: repeating-conic-gradient(rgba(255,110,160,.6) 0 8deg, transparent 8deg 22deg); }
+@keyframes tile8 { from { transform: scale(.2) translateY(30px); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } to { transform: none; } }
+
+/* ---------- sac : ressources illustrées ---------- */
+.br.art8 i { display: grid; place-items: center; width: 54px; height: 54px; margin: 0 auto 4px; border-radius: 16px 16px 24px 16px; border: 2px solid rgba(255,255,255,.8); }
+.br.art8 i svg { width: 82%; height: 82%; }
+.br.art8.r-C i { background: radial-gradient(120% 90% at 30% 20%, #ffffff, #d8def0 60%, #a8b3c9); }
+.br.art8.r-R i { background: radial-gradient(120% 90% at 30% 20%, var(--r-R1), #8fd0ff 60%, var(--r-R2)); }
+.br.art8.r-E i { background: radial-gradient(120% 90% at 30% 20%, var(--r-E1), #d79bff 60%, var(--r-E2)); }
+.br.art8.r-L i { background: radial-gradient(120% 90% at 30% 20%, var(--r-L1), #ffd36e 60%, var(--r-L2)); }
+
+/* ---------- accueil ---------- */
+.h3-zone.tap { cursor: pointer; position: relative; }
+.h3-zone.tap .bang { position: absolute; right: 18%; top: 0; }
+.h3-zone.tap small::after { content: ' · INFOS'; opacity: .7; }
+#hBattle em { white-space: nowrap; }
+.h3-lead svg { filter: drop-shadow(0 14px 18px rgba(0,0,0,.35)) drop-shadow(0 0 22px rgba(255,255,255,.12)); }
+
+/* ---------- équipe : la grille des Zobs prend la place ---------- */
+.team3 { display: flex; flex-direction: column; }
+.team3 .tm-slots { min-height: 0; }
+.team3 .tms-spr { height: 92px !important; }
+.team3 .tm-sheet { flex: 1 1 auto; min-height: 46vh; display: flex; flex-direction: column; overflow: hidden; }
+.team3 .tm-grid { flex: 1 1 auto; overflow-y: auto; padding-bottom: 110px; }
+.tm-floor { display: flex; align-items: center; gap: 6px; margin: 6px auto 2px; padding: 6px 14px; border-radius: 99px; background: rgba(0,0,0,.28); color: #fff; font-size: 12px; position: relative; border: 1px solid rgba(255,255,255,.2); }
+.tm-floor b { font-family: var(--font-t); letter-spacing: .04em; } .tm-floor small { opacity: .8; }
+.tm-floor .bang { position: absolute; right: -6px; top: -6px; }
+.tmc { position: relative; }
+.tmc-info { position: absolute; left: 4px; top: 22px; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: var(--ink); font: 900 14px/24px var(--font-t); box-shadow: 0 2px 0 rgba(0,0,0,.3); z-index: 3; }
+.tmc .bang { right: 2px; top: 20px; }
+.slotm-tabs button.gold { background: linear-gradient(180deg, #ffd76a, #f0a020); color: #3a2200; }
+
+/* ---------- arrière-plans : profondeur et lumière discrète sur tous les écrans de menu ---------- */
+.screen.v3::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(60% 40% at 15% 10%, rgba(255,255,255,.14), transparent 70%), radial-gradient(50% 35% at 90% 85%, rgba(255,120,220,.12), transparent 70%), radial-gradient(90% 60% at 50% 120%, rgba(0,0,0,.35), transparent 70%); }
+.screen.v3 > * { position: relative; z-index: 1; }
+.screen.v3 > .v3nav, .screen.v3 > .modal-wrap { z-index: 5; }
+.screen.v3::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: .5;
+  background-image: radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,.6), transparent), radial-gradient(1.5px 1.5px at 70% 20%, rgba(255,255,255,.5), transparent), radial-gradient(2px 2px at 40% 75%, rgba(255,255,255,.45), transparent), radial-gradient(1.5px 1.5px at 85% 60%, rgba(255,255,255,.5), transparent);
+  animation: drift8 18s linear infinite alternate; }
+@keyframes drift8 { to { transform: translate3d(0, -18px, 0); } }
+
+/* ---------- boutons : relief, reflet et pression nets ---------- */
+.v3btn { position: relative; overflow: hidden; }
+.v3btn::before { content: ''; position: absolute; left: 8%; right: 8%; top: 4px; height: 38%; border-radius: 99px; background: linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,0)); pointer-events: none; }
+.v3btn:active:not(:disabled) { transform: translateY(3px) scale(.98); filter: brightness(1.05); }
+
+/* ---------- combats : impacts, recul, nombres lisibles ---------- */
+.unit .u-sprite.hit { animation: recoil8 .42s cubic-bezier(.3,1.6,.5,1) !important; }
+.unit.foe .u-sprite.hit { animation-name: recoil8b !important; }
+@keyframes recoil8 { 0% { transform: none; filter: none; } 18% { transform: translateX(-14px) rotate(-6deg) scale(.96); filter: brightness(2.2) saturate(.2); } 45% { transform: translateX(5px) rotate(2deg); filter: none; } 100% { transform: none; } }
+@keyframes recoil8b { 0% { transform: none; filter: none; } 18% { transform: translateX(14px) rotate(6deg) scale(.96); filter: brightness(2.2) saturate(.2); } 45% { transform: translateX(-5px) rotate(-2deg); filter: none; } 100% { transform: none; } }
+.ftext.dmg, .ftext.crit { font-size: 30px; letter-spacing: .01em; }
+.ftext.crit { font-size: 42px; color: #ffe14d; -webkit-text-stroke: 3px #5a1300; }
+.ftext.heal { font-size: 28px; color: #5dff98; -webkit-text-stroke: 2px #0a3a1e; }
+.ftext.heal::before { content: '+ '; font-size: 70%; }
+.ftext.shield { color: #a6ecff; -webkit-text-stroke: 2px #0b3550; }
+.ftext.status.good { background: rgba(20,90,50,.85); color: #c9ffdf; border: 1px solid #5dff98; }
+.ftext.status.bad { background: rgba(110,15,40,.85); color: #ffd0da; border: 1px solid #ff6b88; }
+.ftext.combo { color: #ffd76a; font-size: 22px; -webkit-text-stroke: 2px #3a1d00; }
+.u-status .st.good { box-shadow: 0 0 0 1.5px #5dff98; } .u-status .st.bad { box-shadow: 0 0 0 1.5px #ff6b88; }
+.unit.dead .u-sprite { opacity: .35; filter: grayscale(1) !important; transition: opacity .6s, filter .6s, transform .5s; }
+.unit.acting .u-sprite { filter: drop-shadow(0 0 10px rgba(255,210,63,.8)); }
+.b-field .unit .u-info .hpbar { height: 12px; border-radius: 7px; box-shadow: inset 0 2px 0 rgba(0,0,0,.35); }
+.hpfill { background: linear-gradient(180deg, #8cff7a, #36c94a 60%, #1f9c38); }
+.hpfill.mid { background: linear-gradient(180deg, #ffe27a, #f0b22b 60%, #c98612); }
+.hpfill.low { background: linear-gradient(180deg, #ff9a8a, #ef4a3c 60%, #b8251c); }
+.hptext { text-shadow: 0 1px 0 #000, 0 0 3px #000; font-weight: 900; }
+
+/* ---------- options d'accessibilité : animations réduites ---------- */
+.reduce-motion .rw8 .t, .reduce-motion .screen.v3::after, .reduce-motion .icard::after, .reduce-motion .rw8 .t i::after, .reduce-motion .rw8 .t .rays { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .rw8 .t, .screen.v3::after, .icard::after, .rw8 .t .rays { animation: none !important; } }
+/* équipe : en-tête compact pour laisser voir la collection */
+.team3 .tm-title h1 { font-size: 34px; line-height: 1; }
+.team3 .tm-top { padding-top: max(8px, env(safe-area-inset-top)); }
+.team3 .tms-spr { height: 74px !important; }
+.team3 .tm-foes { padding-top: 6px; padding-bottom: 6px; margin-top: 4px; }
+.team3 .mu-strip { margin: 2px auto; }
+.team3 .tm-floor { margin: 4px auto 0; }
+.team3 .tmc-spr { opacity: 1; }
+.team3 .tmc.sel .pc-check { opacity: .85; transform: scale(.7); }

@@ -72,7 +72,7 @@
       </div>
       <div class="h3-btns">
         <button class="v3btn blue big" id="hTrain">ENTRAÎNEMENT</button>
-        <button class="v3btn red big" id="hBattle"><em>NIVEAU ${gf.lvl}</em>LE GOUFFRE</button>
+        <button class="v3btn red big" id="hBattle"><em>ÉTAGE ${gf.lvl}</em>COMBATTRE</button>
       </div>`, 'home');
     const on = (id, fn) => { const b = G.$('#' + id, el); if (b) b.onclick = () => { G.sfx('click'); fn(); }; };
     bindCorners(el);
@@ -151,7 +151,7 @@
     G.flash(col); G.sfx(best >= 2 ? 'rare' : 'coin'); if (best >= 3) G.fx.confetti(120);
     const loot = m.querySelector('.co-loot');
     const entries = Object.entries(r.res).filter(([, v]) => v > 0).map(([k, v]) => `<div class="co-it"><i>${G.resIco(k)}</i><b>${G.fmtK(v)}</b></div>`).concat(r.items.map(i => `<div class="co-it r-${G.ITEMS[i].r}"><i>${G.ITEMS[i].ico}</i><b>${esc(G.ITEMS[i].n)}</b></div>`));
-    loot.innerHTML = entries.map((x, i) => x.replace('class="co-it', `style="--i:${i}" class="co-it`)).join('');
+    loot.innerHTML = G.rewardGrid ? G.rewardGrid(r.res, r.items) : entries.map((x, i) => x.replace('class="co-it', `style="--i:${i}" class="co-it`)).join('');
     m.querySelector('#coOk').style.display = '';
     m.querySelector('#coOk').onclick = () => { m.classList.add('out'); setTimeout(() => m.remove(), 220); if (G.$('.home3')) G.home(); };
   }

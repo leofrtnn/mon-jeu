@@ -39,7 +39,7 @@
   G.checkAch = () => {};
 
   // Ressources des systèmes retirés : converties en ressources conservées
-  const CONVERT = { poils: ['ore', 1], gland: ['eclat', 1] };
+  const CONVERT = { poils: ['ore', 1], gland: ['eclat', 1], dust: ['ore', 5] };
   const _add = G.addRes;
   G.addRes = function (obj, mult) {
     if (!obj) return;
