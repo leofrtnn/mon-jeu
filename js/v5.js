@@ -148,7 +148,7 @@
     const R = G.ASC_REQ[a];
     const checks = [
       { n: `${R.eclat} ${G.RES.eclat.ico} Éclats`, ok: G.res('eclat') >= R.eclat },
-      { n: `${G.fmtK(R.ore)} ${G.RES.ore.ico} Minerai`, ok: G.res('ore') >= R.ore },
+      { n: `${G.fmtK(R.ore)} ${G.RES.ore.ico} Poils de couilles`, ok: G.res('ore') >= R.ore },
       { n: R.obj.n, ok: R.obj.ok(e), obj: 1 },
     ];
     return { a, R, checks, ok: checks.every(c => c.ok), objDone: checks.filter(c => c.ok).length };

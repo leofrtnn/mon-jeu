@@ -72,13 +72,8 @@
   G.reforgeCost = (it) => ({ dust: 15 * (RORD.indexOf(G.itR(it)) + 1) });
   G.reforgeSub = function (it, idx) { if (!G.pay(G.reforgeCost(it))) return false; const r = G.itR(it); const old = it.subs[idx]; const ns = rollSub(r, it.subs.filter((_, i) => i !== idx).map(s => s.k)); ns.v = +(ns.v + (old.v / (G.SUBS[old.k].base * RAR_K[r]) > 1 ? 0 : 0)).toFixed(4); it.subs[idx] = ns; for (let i = 0; i < (it.subUp || 0); i++) if (Math.random() < 1 / it.subs.length) ns.v = +(ns.v + G.SUBS[ns.k].base * RAR_K[r] * 0.6).toFixed(4); G.save(); return true; };
   G.changeSet = function (it, set) { if (!G.pay({ dust: 60 })) return false; it.set = set; G.save(); return true; };
-  G.RES.dust = { n: 'Poussière de Slip', ico: '<x-i class=ic-sparkle></x-i>', d: 'Obtenue en recyclant. Sert à reforger les stats secondaires, changer de set et éveiller.' };
-  G.recycleValue = (it) => { const o = RORD.indexOf(G.itR(it)); return { ore: 60 * (o + 1) * (1 + (it.lv || 0) * 0.3), dust: 4 * Math.pow(2, o) + (it.lv || 0), poils: [2, 5, 12, 30, 70][o] }; };
-  G.recycle = function (iids) {
-    const tot = {};
-    iids.forEach(iid => { const it = G.S.inv.find(i => i.iid === iid); if (!it || it.lock || G.itemOwner(iid)) return; const v = G.recycleValue(it); for (const k in v) tot[k] = (tot[k] || 0) + Math.round(v[k]); G.S.inv = G.S.inv.filter(i => i.iid !== iid); });
-    G.addRes(tot); G.stat('recycled', iids.length); return tot;
-  };
+  G.RES.dust = { n: 'Poussière de Slip', ico: '<x-i class=ic-sparkle></x-i>', d: 'Ancienne ressource. Sert à reforger les stats secondaires, changer de set et éveiller.' };
+  // (V12 : recyclage retiré du jeu)
 
   /* ================== STATS : intégration (rareté, sous-stats, sets, légendaires) ================== */
   G.itemK = (it) => { const lv = it.lv || 0; return (1 + 0.2 * Math.min(lv, 5) + 0.06 * Math.max(0, lv - 5)) * (1 + 0.25 * (it.asc || 0)) * (RAR_K[G.itR(it)] / RAR_K[G.ITEMS[it.id].r]); };

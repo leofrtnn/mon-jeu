@@ -45,7 +45,7 @@
         </div>
         <div class="ii-btns">
           <button class="v3btn blue" id="iiEq">${own ? '<x-i class=ic-counter></x-i> Changer de porteur' : '<x-i class=ic-puzzle></x-i> Équiper'}</button>
-          ${own ? '<button class="v3btn dark" id="iiUn">Retirer</button>' : `<button class="v3btn dark" id="iiRec"><x-i class=ic-recycle></x-i> Recycler</button>`}
+          ${own ? '<button class="v3btn dark" id="iiUn">Retirer</button>' : ''}
         </div>
       </div>
       <p class="ii-src">${G.ITEM_SRC[it.id] ? '<x-i class=ic-target></x-i> OBTENU SUR : ' + esc(G.ITEM_SRC[it.id].toUpperCase()) : I.ex ? '<x-i class=ic-target></x-i> OBJET EXCLUSIF DE BOSS' : '<x-i class=ic-target></x-i> COFFRES, DONJONS, BOSS ET BOUTIQUES'}</p>
@@ -55,7 +55,7 @@
     back(el, backFn || G.bagGrid);
     G.$('#iiLvl', el).onclick = () => {
       if (lv >= maxLv) return;
-      if (!G.pay({ ore: cost })) { G.toast('Pas assez de <x-i class=ic-ore></x-i> Minerai !'); G.sfx('miss'); return; }
+      if (!G.pay({ ore: cost })) { G.toast('Pas assez de <x-i class=ic-ore></x-i> poils de couilles !'); G.sfx('miss'); return; }
       it.lv = lv + 1; G.stat('forges'); G.statMax('maxItemLv', it.lv + 1); G.save(); G.sfx('level');
       G.fx.burst(innerWidth / 2, innerHeight * 0.35, { color: ['#7dffe0', '#fff'], n: 26, shape: 'star' }); again();
     };
@@ -71,12 +71,6 @@
       });
     };
     const un = G.$('#iiUn', el); if (un) un.onclick = () => { G.unequipItem(iid); G.sfx('click'); again(); };
-    const rc = G.$('#iiRec', el); if (rc) rc.onclick = async () => {
-      const v = ({ C: 3, R: 8, E: 20, L: 50, M: 120 }[I.r]) * (1 + lv); const ore = 50 * (1 + lv);
-      const i = await G.choose('<x-i class=ic-recycle></x-i> Recycler ?', `<p class="center">Recycler <b>${esc(I.n)}</b> contre <x-i class=ic-poil></x-i> ${v} et <x-i class=ic-ore></x-i> ${ore} ?</p>`, ['Recycler', 'Annuler']);
-      if (i !== 0) return;
-      G.S.inv = G.S.inv.filter(x => x.iid !== iid); G.S.poils += v; G.addRes({ ore }); G.sfx('coin'); (backFn || G.bagGrid)();
-    };
   };
 
   /* ================== BOUTIQUE ================== */
@@ -280,7 +274,7 @@
       body = `<h1 class="tr-h">ÉQUIPEMENT</h1><div class="tr-hero"><div class="chest3 big"><i></i></div><p>2 objets du set choisi par victoire</p><small>${DD.n} : objets ${DD.rar >= 1.5 ? 'Épiques à Mythiques' : DD.rar >= 0.8 ? 'Rares à Légendaires' : 'Communs à Épiques'}${DD.excl ? ' · 1 objet LÉGENDAIRE garanti' : ''}</small></div>
         <div class="set-pick">${Object.entries(G.SETS).filter(([, S]) => !S.boss).map(([k, S]) => `<button class="setc ${k === dungSet ? 'on' : ''}" data-set="${k}" style="--c:${S.col}"><i>${S.ico}</i><b>${S.n}</b><small>2 : ${S.d2}<br>4 : ${S.d4}</small></button>`).join('')}</div>${keysBox}`;
     } else {
-      body = `<h1 class="tr-h">BOSS</h1><div class="tr-hero"><div class="tr-boss">${G.speciesSVG(dungBoss, 0, { boss: true })}</div><p>${esc(G.BOSSES[dungBoss].n)} · Niv. ${lvl + 2}</p><small>Butin : <x-i class=ic-ore></x-i> Minerai, <x-i class=ic-crystal></x-i> Cristaux, objets</small></div>${keysBox}`;
+      body = `<h1 class="tr-h">BOSS</h1><div class="tr-hero"><div class="tr-boss">${G.speciesSVG(dungBoss, 0, { boss: true })}</div><p>${esc(G.BOSSES[dungBoss].n)} · Niv. ${lvl + 2}</p><small>Butin : <x-i class=ic-ore></x-i> Poils de couilles, <x-i class=ic-crystal></x-i> Cristaux, objets</small></div>${keysBox}`;
     }
     const el = G.page('train3', `<button class="tm-back abs" data-close>‹</button>${dexBtn().replace('v3corner l', 'v3corner r')}<div class="v3scroll">${body}<div style="height:130px"></div></div>${tabs}`, null);
     back(el); corners(el);
@@ -338,7 +332,7 @@
     back(el);
     G.tick(() => { const t = G.$('#dbT'); if (t) t.textContent = G.hms(G.nextMidnight() - Date.now()); });
     G.$$('[data-d]', el).forEach(b => b.onclick = () => { dbDiff = +b.dataset.d; G.dailyBossScreen(); });
-    G.$('#dbInfo', el).onclick = () => G.alert('ⓘ Récompenses (' + G.DB_DIFF[dbDiff].n + ')', `<p>Tu as ${G.DB_TURNS} actions du boss pour infliger un maximum de dégâts. Ton <b>meilleur essai</b> du jour compte. Les récompenses arrivent au changement de jour.</p>${[1, 2, 3].map(t => `<p><b>Palier ${t} (${[33, 66, 100][t - 1]}%)</b><br>${G.rewardChips(G.dbRewards(t, dbDiff))}${t === 3 ? `<br>+ chance d'objet exclusif : ${G.ITEMS[B.loot].ico} <b>${esc(G.ITEMS[B.loot].n)}</b>` : ''}</p>`).join('')}<p class="muted small">Chaque essai donne aussi du Minerai immédiatement.</p>`);
+    G.$('#dbInfo', el).onclick = () => G.alert('ⓘ Récompenses (' + G.DB_DIFF[dbDiff].n + ')', `<p>Tu as ${G.DB_TURNS} actions du boss pour infliger un maximum de dégâts. Ton <b>meilleur essai</b> du jour compte. Les récompenses arrivent au changement de jour.</p>${[1, 2, 3].map(t => `<p><b>Palier ${t} (${[33, 66, 100][t - 1]}%)</b><br>${G.rewardChips(G.dbRewards(t, dbDiff))}${t === 3 ? `<br>+ chance d'objet exclusif : ${G.ITEMS[B.loot].ico} <b>${esc(G.ITEMS[B.loot].n)}</b>` : ''}</p>`).join('')}<p class="muted small">Chaque essai donne aussi du Poils de couilles immédiatement.</p>`);
     G.$('#dbGo', el).onclick = () => {
       if (d.chances <= 0) return;
       const mkBoss = (sids) => {

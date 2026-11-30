@@ -52,13 +52,12 @@
       <text x="32" y="51" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="13" fill="#fff" stroke="#a3157a" stroke-width=".8">XP</text>
       <path d="M17 26c2-3 5-5 8-6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".9"/>
       <circle cx="47" cy="12" r="3" fill="#ff7fd8"/><circle cx="52" cy="20" r="2" fill="#ffb3ee"/><circle cx="14" cy="16" r="2.2" fill="#ff7fd8"/>`); },
-    ore: () => { const u = 'ao' + (++AID); return S(`<defs><linearGradient id="${u}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ff3ff"/><stop offset=".5" stop-color="#2f7bff"/><stop offset="1" stop-color="#2a1a8c"/></linearGradient><linearGradient id="${u}b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ef6ff"/><stop offset="1" stop-color="#3b2fb5"/></linearGradient></defs>
-      <ellipse cx="32" cy="57" rx="20" ry="4" fill="rgba(0,0,0,.25)"/>
-      <path d="M9 44l7-20 12-6 9 9-4 23-15 4z" fill="url(#${u}a)" stroke="#1c1250" stroke-width="2"/>
-      <path d="M28 18l13-8 13 12-4 22-17 10 4-27z" fill="url(#${u}b)" stroke="#1c1250" stroke-width="2"/>
-      <path d="M37 27l17-5M33 50l1-23M16 24l12 3" stroke="#1c1250" stroke-width="1.4" opacity=".6"/>
-      <path d="M31 16l8-4M13 32l3-8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
-      <path d="M50 8l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5z" fill="#fff"/>`); },
+    ore: () => { const u = 'ao' + (++AID); return S(`<defs><radialGradient id="${u}a" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ffd98a"/><stop offset=".6" stop-color="#d68a3a"/><stop offset="1" stop-color="#8a4a18"/></radialGradient></defs>
+      <ellipse cx="32" cy="58" rx="20" ry="4" fill="rgba(0,0,0,.22)"/>
+      <path d="M10 50c-3-8 2-12 7-15-4-6 0-13 7-13 0-7 7-11 13-8 4-6 13-4 14 2 7 1 10 8 6 13 6 3 7 10 2 13 3 5 1 11-4 12-3 5-9 6-13 3-5 4-11 3-14-1-6 2-12-1-14-6z" fill="url(#${u}a)" stroke="#6a3010" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M18 42c4-3 3-7 7-8s7 3 10 0 2-7 7-8M21 50c3-2 7-1 10-4s7-2 10-4 4-5 7-4M24 27c2-3 5-4 8-3" fill="none" stroke="#6a3010" stroke-width="2" stroke-linecap="round"/>
+      <path d="M26 22c2-3 5-4 8-3M44 16c2-3 6-3 8 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
+      <path d="M46 10c3-4 8-3 9 1M14 30c-4-1-6 2-5 5" fill="none" stroke="#8a4a18" stroke-width="2" stroke-linecap="round"/>`); },
     cristal: () => { const u = 'ac' + (++AID); return S(`<defs><linearGradient id="${u}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3c8ff"/><stop offset=".45" stop-color="#9c6bff"/><stop offset="1" stop-color="#4b2aa8"/></linearGradient></defs>
       <ellipse cx="32" cy="58" rx="15" ry="3.5" fill="rgba(0,0,0,.25)"/>
       <path d="M32 4l16 16-6 32-10 4-10-4-6-32z" fill="url(#${u}a)" stroke="#2c1868" stroke-width="2.2"/>
@@ -118,12 +117,10 @@
   };
 
   /* ================== ÉCONOMIE ================== */
-  // Recyclage : rend du Minerai (la monnaie d'amélioration des objets), plus de poussière ni de poils inutiles
   // XP TRAIN : une clé vaut environ un niveau au niveau moyen de l'équipe (référence : 70,8K par clé à haut niveau)
   G.ECO.xpTrain = (L, k = 1) => Math.round((G.xpNeed(Math.max(1, L)) * 0.9 + 600) * k);
   // Donjon BOSS : pierres d'évolution, XP et un vrai paquet de Minerai pour améliorer les objets
   G.ECO.bossDung = (L, k = 1) => ({ ore: Math.round((300 + L * 30) * k), cristal: k >= 4 ? 2 : 1 });
-  G.recycleValue = (it) => { const o = ['C', 'R', 'E', 'L', 'M'].indexOf(G.itR(it)); return { ore: Math.round(80 * Math.pow(2, o) * (1 + (it.lv || 0) * 0.35)) }; };
 
   /* ================== MIGRATION V8 ================== */
   const _mig = G.migrate;

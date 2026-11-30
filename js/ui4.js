@@ -1,5 +1,5 @@
 /* =========================================================
-   SLIPLAND v4 — Interface : équipement profond, comparaison, recyclage, synergies, transitions
+   SLIPLAND v4 — Interface : équipement profond, comparaison, synergies, transitions
    ========================================================= */
 (function (G) {
   'use strict';
@@ -38,7 +38,7 @@
         </div>
         <div class="ii-btns">
           <button class="v3btn blue" id="iiEq">${own ? '<x-i class=ic-counter></x-i> Changer de porteur' : '<x-i class=ic-puzzle></x-i> Équiper'}</button>
-          ${own ? '<button class="v3btn dark" id="iiUn">Retirer</button>' : `<button class="v3btn dark" id="iiRec" ${it.lock ? 'disabled' : ''}><x-i class=ic-recycle></x-i> Recycler</button>`}
+          ${own ? '<button class="v3btn dark" id="iiUn">Retirer</button>' : ''}
         </div>
         <div class="ii-btns one"><button class="v3btn dark" id="iiCmp"><x-i class=ic-scales></x-i> Comparer avec un autre objet</button></div>
       </div>
@@ -50,7 +50,7 @@
     G.$('#iiLock', el).onclick = () => { it.lock = !it.lock; G.save(); G.sfx('click'); again(); };
     G.$('#iiLvl', el).onclick = () => {
       if (lv >= maxLv) return;
-      if (!G.pay({ ore: cost })) { G.toast('Pas assez de <x-i class=ic-ore></x-i> Minerai !'); G.sfx('miss'); return; }
+      if (!G.pay({ ore: cost })) { G.toast('Pas assez de <x-i class=ic-ore></x-i> poils de couilles !'); G.sfx('miss'); return; }
       it.lv = lv + 1; const ups = G.applySubUps(it); G.stat('forges'); G.save(); G.sfx('level');
       G.fx.burst(innerWidth / 2, innerHeight * 0.35, { color: ['#7dffe0', '#fff'], n: 26, shape: 'star' });
       if (ups.length) G.toast(`◆ Sous-stat améliorée : ${ups.map(k => G.SUBS[k].n).join(', ')} !`, 'gold');
@@ -73,7 +73,7 @@
     G.$('#iiForge', el).onclick = () => {
       G.choose('<x-i class=ic-hammer></x-i> Reforger', `<p class="center muted">Relance UNE sous-stat (<x-i class=ic-sparkle></x-i> ${G.reforgeCost(it).dust}) ou change le set de l'objet (<x-i class=ic-sparkle></x-i> 60). Tu as <x-i class=ic-sparkle></x-i> ${G.res('dust')}.</p><div class="forge-subs">${it.subs.map((s, i) => `<button class="fsub" data-i="${i}">◆ ${G.SUBS[s.k].n} +${(s.v * 100).toFixed(1)}% <em><x-i class=ic-dice></x-i></em></button>`).join('')}</div>
         <div class="set-pick sm">${Object.entries(G.SETS).filter(([k, S]) => !S.boss && k !== it.set).map(([k, S]) => `<button class="setc" data-set="${k}" style="--c:${S.col}"><i>${S.ico}</i><b>${S.n}</b></button>`).join('')}</div>`, ['Fermer'], (box, close) => {
-        G.$$('.fsub', box).forEach(b => b.onclick = () => { if (!G.reforgeSub(it, +b.dataset.i)) { G.toast('Pas assez de <x-i class=ic-sparkle></x-i> Poussière de Slip (recycle des objets !)'); return; } G.sfx('magic'); close(); again(); });
+        G.$$('.fsub', box).forEach(b => b.onclick = () => { if (!G.reforgeSub(it, +b.dataset.i)) { G.toast('Pas assez de <x-i class=ic-sparkle></x-i> Poussière de Slip'); return; } G.sfx('magic'); close(); again(); });
         G.$$('[data-set]', box).forEach(b => b.onclick = () => { if (G.ITEMS[it.id].ex) { G.toast('Les objets de boss restent dans le set Trophée.'); return; } if (!G.changeSet(it, b.dataset.set)) { G.toast('Il faut <x-i class=ic-sparkle></x-i> 60 Poussières de Slip.'); return; } G.sfx('magic'); close(); again(); });
       });
     };
@@ -85,12 +85,6 @@
       });
     };
     const un = G.$('#iiUn', el); if (un) un.onclick = () => { G.unequipItem(iid); G.sfx('click'); again(); };
-    const rc = G.$('#iiRec', el); if (rc) rc.onclick = async () => {
-      const v = G.recycleValue(it);
-      const i = await G.choose('<x-i class=ic-recycle></x-i> Recycler ?', `<p class="center">Recycler <b>${esc(I.n)}</b> contre :</p><div class="rw-mats">${G.rewardChips(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Math.round(x)])))}</div>`, ['Recycler', 'Annuler']);
-      if (i !== 0) return;
-      G.recycle([iid]); G.sfx('coin'); (backFn || G.bagGrid)();
-    };
     G.$('#iiCmp', el).onclick = () => {
       const others = G.S.inv.filter(x => x.iid !== iid && G.ITEMS[x.id].slot === I.slot);
       if (!others.length) { G.toast('Aucun autre objet de cet emplacement.'); return; }
@@ -113,32 +107,16 @@
     });
   };
 
-  /* ---------- sac : recyclage en masse ---------- */
+  /* ---------- sac : outils (sets) ---------- */
   const _bag = G.bagGrid;
   G.bagGrid = function () {
     _bag();
     const head = G.$('.bag3 .v3pills');
     if (!head) return;
-    head.insertAdjacentHTML('afterend', `<div class="bag-tools"><button class="v3btn dark" id="bRec"><x-i class=ic-recycle></x-i> Recycler en masse</button><button class="v3btn dark" id="bSets"><x-i class=ic-puzzle></x-i> Sets</button></div>`);
-    G.$('#bRec').onclick = bulkRecycle;
+    head.insertAdjacentHTML('afterend', `<div class="bag-tools"><button class="v3btn dark" id="bSets"><x-i class=ic-puzzle></x-i> Sets</button></div>`);
     G.$('#bSets').onclick = () => G.alert('<x-i class=ic-puzzle></x-i> Sets d\'équipement', Object.values(G.SETS).map(S => `<div class="setrow" style="--c:${S.col}"><b>${S.ico} ${S.n}</b><span>2 pièces : ${S.d2}</span><span>4 pièces : ${S.d4}</span></div>`).join('') + '<p class="muted small center">Le Donjon d\'Équipement (Entraînement → ÉQUIP.) permet de cibler un set.</p>');
   };
-  function bulkRecycle() {
-    let rar = { C: true, R: false, E: false };
-    const draw = (box) => {
-      const pick = G.S.inv.filter(it => rar[G.itR(it)] && !it.lock && !G.itemOwner(it.iid));
-      const tot = {}; pick.forEach(it => { const v = G.recycleValue(it); for (const k in v) tot[k] = (tot[k] || 0) + Math.round(v[k]); });
-      box.innerHTML = `<p class="center muted">Recycle tous les objets <b>non équipés</b> et <b>non verrouillés</b> des raretés choisies.</p>
-        <div class="db-diff">${['C', 'R', 'E'].map(r => `<button class="chip ${rar[r] ? 'on' : ''}" data-r="${r}">${G.RARITY[r].n}</button>`).join('')}</div>
-        <p class="center"><b>${pick.length}</b> objet(s) → ${G.rewardChips(tot) || '—'}</p>`;
-      G.$$('[data-r]', box).forEach(b => b.onclick = () => { rar[b.dataset.r] = !rar[b.dataset.r]; draw(box); });
-      box._pick = pick;
-    };
-    G.choose('<x-i class=ic-recycle></x-i> Recyclage en masse', '', ['Recycler', 'Annuler'], (box) => { draw(box); G._recBox = box; }).then(i => {
-      if (i !== 0) return; const box = G._recBox; if (!box._pick.length) return;
-      const tot = G.recycle(box._pick.map(it => it.iid)); G.sfx('coin'); G.toast('<x-i class=ic-recycle></x-i> ' + G.rewardChips(tot)); G.bagGrid();
-    });
-  }
+
 
   /* ---------- synergies ---------- */
   G.synergyModal = function (sel) {

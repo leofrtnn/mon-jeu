@@ -204,7 +204,7 @@
       <div class="ev11-bg"></div><div class="ev11-rays"></div><div class="ev11-pillar"></div>
       <div class="ev11-banner"><span>${title}</span></div>
       <div class="ev11-stage"><div class="ev11-ped"></div>${spr(from, 'o11')}${spr(to, 'n11')}<div class="ev11-ring"></div><div class="ev11-ring r2"></div><div class="ev11-ring r3"></div></div>
-      <div class="ev11-name"><small>FORME ${to + 1}/${G.EVO_MAX}</small><b>${esc(names[to])}</b><em>${esc(names[from])} <i>›</i> ${esc(names[to])}</em></div>
+      <div class="ev11-name"><small>FORME ${to + 1}/${G.EVO_MAX}</small><b>${esc(names[to])}</b>${big && G.LINEAGE ? `<span class="ev12-line">${G.LINEAGE[G.formLook(sid, to).mut] || ''}</span>` : ''}<em>${esc(names[from])} <i>›</i> ${esc(names[to])}</em></div>
       <div class="ev11-stats">${[['hp', 'heart', 'PV'], ['atk', 'bolt', 'ATQ'], ['def', 'shield', 'DÉF'], ['spd', 'fast', 'VIT']].map(([k, ic, n], i) => `<div style="--i:${i}"><span>${G.icon(ic)}</span><small>${n}</small><b>${G.fmt(before[k])} <i>›</i> <em>${G.fmt(after[k])}</em></b></div>`).join('')}</div>
       <button class="v3btn teal big ev11-ok">SUPER !</button><p class="ev11-skip">Touche pour accélérer</p></div>`);
     G.$('#modals').appendChild(m);

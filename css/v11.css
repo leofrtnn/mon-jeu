@@ -179,3 +179,4 @@
 @keyframes pp11 { 0%, 40%, 100% { transform: translate(0, 0); } 50%, 70% { transform: translate(-4px, -1px); } 80%, 90% { transform: translate(3px, 1px); } }
 .reduce-motion .fly11i, .reduce-motion .eyes11i .pp11 { animation: none !important; }
 @media (max-width: 380px) { .v3head h1 { font-size: clamp(17px, 6vw, 30px) !important; padding: 0 58px !important; } }
+.ev12-line { display: inline-block; margin: 4px 0 2px; padding: 3px 14px; border-radius: 99px; background: linear-gradient(90deg, #ffd23f, #ff8fc8); color: #3b2466; font: 900 13px var(--font-b); letter-spacing: .1em; box-shadow: 0 3px 0 rgba(0,0,0,.2); }

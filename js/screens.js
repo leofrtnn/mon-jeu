@@ -254,7 +254,7 @@
         <div class="dt-sec"><div class="dt-h">Personnalité</div><p><b>${G.esc(sp.pers)}</b></p></div>
         <div class="dt-sec"><div class="dt-h">Passif</div><p><b>${P.n}</b> — ${P.d}</p></div>
         <div class="dt-sec"><div class="dt-h">Compétences</div>${sp.sk.map((k, i) => { const S = G.SKILLS[k]; return `<div class="dt-sk"><b>${i === 0 ? '<x-i class=ic-crystal></x-i>' : '<x-i class=ic-crystal></x-i>'} ${S.n}</b>${S.cd ? `<span class="muted"> · recharge ${S.cd}</span>` : '<span class="muted"> · base</span>'}<br><small>${S.d}</small></div>`; }).join('')}</div>
-        <div class="dt-sec"><div class="dt-h">Talents ${e.perks.filter(Boolean).length ? `<button class="btn-mini" id="dtReroll"><x-i class=ic-recycle></x-i> Réinitialiser (<x-i class=ic-poil></x-i> 30)</button>` : ''}</div><div class="dt-perks">${G.PERK_LEVELS.map((lv, i) => { const pk = e.perks[i]; return pk ? `<div class="pk on"><small>Niv.${lv}</small><b>${G.PERKS[pk].n}</b><span>${G.PERKS[pk].d}</span></div>` : `<div class="pk ${e.lvl >= lv ? 'ready' : ''}" ${e.lvl >= lv ? 'data-perk="1"' : ''}><small>Niv.${lv}</small><b>${e.lvl >= lv ? '<x-i class=ic-star></x-i> Choisir !' : '<x-i class=ic-lock></x-i>'}</b></div>`; }).join('')}</div></div>
+        <div class="dt-sec"><div class="dt-h">Talents ${e.perks.filter(Boolean).length ? `<button class="btn-mini" id="dtReroll"><x-i class=ic-repeat></x-i> Réinitialiser (<x-i class=ic-poil></x-i> 30)</button>` : ''}</div><div class="dt-perks">${G.PERK_LEVELS.map((lv, i) => { const pk = e.perks[i]; return pk ? `<div class="pk on"><small>Niv.${lv}</small><b>${G.PERKS[pk].n}</b><span>${G.PERKS[pk].d}</span></div>` : `<div class="pk ${e.lvl >= lv ? 'ready' : ''}" ${e.lvl >= lv ? 'data-perk="1"' : ''}><small>Niv.${lv}</small><b>${e.lvl >= lv ? '<x-i class=ic-star></x-i> Choisir !' : '<x-i class=ic-lock></x-i>'}</b></div>`; }).join('')}</div></div>
         <div class="dt-sec"><div class="dt-h">Style <button class="btn-mini" id="dtCos"><x-i class=ic-hat></x-i> Garde-robe</button></div><p class="muted small">${e.cos && (e.cos.hat || e.cos.dye !== undefined) ? 'Look personnalisé <x-i class=ic-sparkle></x-i>' : 'Look d\'origine'}</p></div>
         <div class="dt-sec"><div class="dt-h">Équipement</div>${I ? `<div class="dt-item">${G.itemRow(it.id, it.lv)}<button class="btn-mini" id="dtUneq">Retirer</button></div>` : '<p class="muted">Aucun objet équipé.</p>'}<button class="btn" id="dtEq"><x-i class=ic-bag></x-i> ${I ? 'Changer' : 'Équiper'} un objet</button></div>
         <div class="dt-sec"><div class="dt-h">Évolution</div>${evoBlock}</div>
@@ -266,7 +266,7 @@
       const pp = G.$('[data-perk]', d); if (pp) pp.onclick = async () => { await G.perkPrompt(sid); draw(); };
       const rr = G.$('#dtReroll', d); if (rr) rr.onclick = async () => {
         if (G.S.poils < 30) { G.toast('Pas assez de Poils d\'Or <x-i class=ic-poil></x-i>'); return; }
-        const c = await G.choose('<x-i class=ic-recycle></x-i> Réinitialiser les talents ?', '<p class="center">Tous les talents seront oubliés et tu pourras en choisir de nouveaux (nouvelles propositions !).</p>', ['Oui (<x-i class=ic-poil></x-i> 30)', 'Non']);
+        const c = await G.choose('<x-i class=ic-repeat></x-i> Réinitialiser les talents ?', '<p class="center">Tous les talents seront oubliés et tu pourras en choisir de nouveaux (nouvelles propositions !).</p>', ['Oui (<x-i class=ic-poil></x-i> 30)', 'Non']);
         if (c !== 0) return;
         G.S.poils -= 30; e.perks = []; e.reroll = (e.reroll || 0) + 1; G.save(); G.updateCur();
         await G.perkPrompt(sid); draw();
@@ -403,34 +403,9 @@
   };
 
   /* ================== SAC ================== */
-  G.bagScreen = function () {
-    const val = { C: 3, R: 8, E: 20, L: 50, M: 120 };
-    const inv = G.S.inv.slice().sort((a, b) => G.RARITY[G.ITEMS[b.id].r].ord - G.RARITY[G.ITEMS[a.id].r].ord);
-    const scr = G.h(`<div class="screen page">${G.biomeBG(3)}${G.topbar('<x-i class=ic-bag></x-i> Sac')}
-      <div class="page-b">${inv.length ? `<p class="muted center">Touche un objet pour l'équiper ou le recycler en Poils d'Or.</p><div class="ilist">${inv.map(it => { const own = G.itemOwner(it.iid); return `<button class="ipick" data-iid="${it.iid}">${G.itemRow(it.id, it.lv)}${own ? `<span class="iown"><x-i class=ic-bolt></x-i> ${G.esc(G.formName(own, G.S.coll[own].stage))}</span>` : ''}</button>`; }).join('')}</div>` : '<div class="empty-big"><x-i class=ic-bag></x-i><p>Ton sac est vide.<br>Les objets se trouvent dans les donjons (élites, boss, trésors, boutiques) !</p></div>'}
-      <div class="card-p"><h3><x-i class=ic-chest></x-i> Catalogue des objets</h3><div class="ilist">${Object.keys(G.ITEMS).map(k => `<div class="${G.S.inv.some(i => i.id === k) ? '' : 'dim'}">${G.itemRow(k)}</div>`).join('')}</div></div></div></div>`);
-    G.setScreen(scr, 'fade'); G.bindBack(scr);
-    G.$$('.ipick', scr).forEach(b => b.onclick = async () => {
-      const iid = +b.dataset.iid, it = G.S.inv.find(i => i.iid === iid), I = G.ITEMS[it.id];
-      const lv = it.lv || 0, upC = 25 * (lv + 1) + { C: 0, R: 10, E: 25, L: 50, M: 80 }[I.r];
-      const i = await G.choose(I.ico + ' ' + I.n + (lv ? ' +' + lv : ''), G.itemRow(it.id, it.lv) + `<p class="muted center small">Amélioration : +20% d'effets par niveau (max +5).</p>`, ['<x-i class=ic-puzzle></x-i> Équiper sur...', lv >= 5 ? '<x-i class=ic-hammer></x-i> Niveau MAX' : `<x-i class=ic-hammer></x-i> Améliorer +${lv + 1} (<x-i class=ic-poil></x-i> ${upC})`, `<x-i class=ic-recycle></x-i> Recycler (+${val[I.r] * (1 + lv)} <x-i class=ic-poil></x-i>)`, 'Annuler']);
-      if (i === 1) {
-        if (lv >= 5) return;
-        if (G.S.poils < upC) { G.toast('Pas assez de Poils d\'Or <x-i class=ic-poil></x-i>'); return; }
-        G.S.poils -= upC; it.lv = lv + 1; G.stat('forges'); G.save(); G.sfx('level'); G.fx.burst(innerWidth / 2, innerHeight / 2, { color: ['#ffb627', '#fff'], n: 30, shape: 'star' });
-        G.toast(`<x-i class=ic-hammer></x-i> ${I.n} passe à +${it.lv} !`); G.bagScreen(); return;
-      }
-      if (i === 0) {
-        const owned = Object.keys(G.S.coll);
-        G.choose('Équiper sur qui ?', `<div class="cgrid sm">${owned.map(s => G.cardHTML(s)).join('')}</div>`, ['Annuler'], (box, close) => {
-          G.$$('.ccard', box).forEach(c => c.onclick = () => { G.equip(c.dataset.sid, iid); G.sfx('coin'); close(); G.toast(`${I.ico} équipé sur ${G.formName(c.dataset.sid, G.S.coll[c.dataset.sid].stage)}`); G.bagScreen(); });
-        });
-      } else if (i === 2) {
-        const own = G.itemOwner(iid); if (own) { const oe = G.S.coll[own]; for (const sl in oe.items) if (oe.items[sl] === iid) delete oe.items[sl]; }
-        G.S.inv = G.S.inv.filter(x => x.iid !== iid); G.S.poils += val[I.r] * (1 + (it.lv || 0)); G.save(); G.sfx('coin'); G.bagScreen();
-      }
-    });
-  };
+  // (V12 : l'ancien sac avec recyclage est retiré ; le sac est l'inventaire G.bagGrid)
+  G.bagScreen = () => G.bagGrid();
+
 
   /* ================== ARBRE DE LA VIRILITÉ ================== */
   G.treeScreen = function () {

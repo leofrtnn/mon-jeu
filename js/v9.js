@@ -70,8 +70,8 @@
   G.BULBIZ_LOOT = {
     types: [
       { k: 'cristal', minFloor: 1, chance: 0.8, perFloor: 0.002, max: 0.95, qty: [1, 2] },
-      { k: 'bulbiz2', minFloor: 30, chance: 0.18, perFloor: 0.004, max: 0.5, qty: [1, 1] },
-      { k: 'bulbiz3', minFloor: 55, chance: 0.05, perFloor: 0.0025, max: 0.25, qty: [1, 1] },
+      { k: 'bulbiz2', minFloor: 160, chance: 0.18, perFloor: 0.004, max: 0.5, qty: [1, 1] },
+      { k: 'bulbiz3', minFloor: 380, chance: 0.05, perFloor: 0.0025, max: 0.25, qty: [1, 1] },
     ],
     chests: {
       idle: { rollsPerHours: 3, minRolls: 1, maxRolls: 8, cap: 8 },

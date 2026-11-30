@@ -628,6 +628,165 @@
     }
   }
 
+
+  /* ---------- V12 : ANATOMIES DES FORMES 6 ET 7 ----------
+     À la forme 6 (niveau 100) le Zob quitte la silhouette de base : sa lignée lui donne un tout nouveau corps.
+     La forme 7 (niveau 200) pousse cette anatomie à son aboutissement. Toujours une bite : gland pour tête, tige, bourses. */
+  G.archSVG = function (lk, opt = {}) {
+    const u = 'a' + (++UID), ult = lk.tier >= 7, A = lk.mut || 'dragon';
+    let h = lk.h, s = lk.s, l = lk.l; if (lk.shiny) { h = 46; s = 95; l = 58; }
+    const body = hsl(h, s, l), dark = hsl(h, s, l - 20), deep = hsl(h, s, Math.max(10, l - 32)), light = hsl(h, s - 5, l + 16);
+    const gl = hsl(h + 8, s + 8, l + 6), glD = hsl(h + 8, s + 5, l - 14), glL = hsl(h + 8, s, l + 22);
+    const OL = hsl(h, 48, 22), E = ELC[lk.el] || ELC.COSMIQUE, acc = hsl(h + 140, 90, 66), acc2 = hsl(h + 170, 95, 78);
+    const hk = lk.sid12 ? (G.hash(lk.sid12 + 'v12') >>> 0) : (G.hash ? (G.hash(String(lk.h) + A) >>> 0) : 7), V = hk % 3;   // variante propre au Zob
+    const P = (d, f, w = 3, extra = '') => `<path d="${d}" fill="${f}" stroke="${OL}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`;
+    const E2 = (cx, cy, rx, ry, f, w = 3, extra = '') => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" stroke="${OL}" stroke-width="${w}" ${extra}/>`;
+    const defs = `<defs><radialGradient id="${u}b" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="${light}"/><stop offset=".55" stop-color="${body}"/><stop offset="1" stop-color="${dark}"/></radialGradient>
+      <radialGradient id="${u}g" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="${glL}"/><stop offset=".55" stop-color="${gl}"/><stop offset="1" stop-color="${glD}"/></radialGradient>
+      <linearGradient id="${u}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${E[2]}"/><stop offset=".6" stop-color="${E[0]}"/><stop offset="1" stop-color="${E[1]}"/></linearGradient>
+      <radialGradient id="${u}a" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${E[0]}" stop-opacity=".7"/><stop offset="1" stop-color="${E[1]}" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${u}c" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="${E[0]}"/><stop offset="1" stop-color="${E[1]}"/></radialGradient></defs>`;
+    const B = `url(#${u}b)`, GL = `url(#${u}g)`, WG = `url(#${u}w)`, CORE = `url(#${u}c)`;
+    // gland-tête : forme de gland, sillon, reflet, yeux et bouche du Zob
+    const head = (cx, cy, rx, ry, rot = 0, opts = {}) => {
+      const eY = cy + 1, eR = Math.max(6, rx * 0.22);
+      let o = `<g transform="rotate(${rot} ${cx} ${cy})">`;
+      o += P(`M${cx - rx} ${cy + ry * 0.55} Q ${cx - rx * 1.08} ${cy - ry * 1.1} ${cx} ${cy - ry * 1.12} Q ${cx + rx * 1.08} ${cy - ry * 1.1} ${cx + rx} ${cy + ry * 0.55} Q ${cx} ${cy + ry * 0.95} ${cx - rx} ${cy + ry * 0.55} Z`, GL, 3.2);
+      o += `<path d="M${cx - rx * 0.92} ${cy + ry * 0.5} Q ${cx} ${cy + ry * 0.92} ${cx + rx * 0.92} ${cy + ry * 0.5}" stroke="${glD}" stroke-width="4" fill="none" opacity=".7"/>`;
+      o += `<path d="M${cx} ${cy - ry * 1.08} v 7" stroke="${OL}" stroke-width="2.4" stroke-linecap="round" opacity=".5"/>`;
+      o += `<ellipse cx="${cx - rx * 0.45}" cy="${cy - ry * 0.55}" rx="${rx * 0.22}" ry="${ry * 0.15}" fill="#fff" opacity=".6" transform="rotate(-25 ${cx - rx * 0.45} ${cy - ry * 0.55})"/>`;
+      if (!opt.silhouette) {
+        o += `<ellipse cx="${cx - rx * 0.62}" cy="${eY + 11}" rx="6" ry="4" fill="#ff5f8f" opacity=".4"/><ellipse cx="${cx + rx * 0.62}" cy="${eY + 11}" rx="6" ry="4" fill="#ff5f8f" opacity=".4"/>`;
+        o += eyes(lk.eyes || 'round', cx, eY, rx * 0.4, eR, OL, u, gl, lk.brow, h);
+        o += mouth(opts.mouth || lk.mouth || 'smile', cx, cy + ry * 0.55, OL, rx);
+        if (ult) o += `<g class="glow10">${[-1, 1].map(sd => `<circle cx="${cx + sd * rx * 0.4}" cy="${eY}" r="${eR + 5}" fill="${acc2}" opacity=".3"/>`).join('')}</g>`;
+      }
+      return o + '</g>';
+    };
+    const marks = (pts) => pts.map(([x, y, r = 0]) => `<path d="M${x - 7} ${y} q 7 -9 14 -3 q -5 2 -7 9 q -3 -4 -7 -6 z" fill="${acc}" opacity=".9" transform="rotate(${r} ${x} ${y})"/>`).join('');
+    const balls = (x1, x2, y, r) => E2(x1, y, r, r * 0.92, B) + E2(x2, y + 2, r * 0.95, r * 0.88, B) + `<path d="M${(x1 + x2) / 2} ${y - r * 0.6} q 3 ${r * 0.7} 0 ${r * 1.3}" stroke="${dark}" stroke-width="2.4" fill="none" opacity=".5"/>`;
+    const claw = (x, y, sd = 1) => [-1, 0, 1].map(i => P(`M${x + i * 6 - 3} ${y} l ${sd * 2 + i} 9 l 3 -9 z`, '#fff8e6', 2)).join('');
+    let back = '', mid = '', front = '';
+    back += `<ellipse cx="120" cy="264" rx="${ult ? 92 : 78}" ry="10" fill="rgba(0,0,0,.3)"/>`;
+    back += `<circle class="aura" cx="120" cy="140" r="${ult ? 132 : 112}" fill="url(#${u}a)"/>`;
+    if (ult) back += `<g class="rays10">${Array.from({ length: 14 }, (_, i) => { const a = i * 360 / 14, r1 = a * Math.PI / 180, r2 = (a + 7) * Math.PI / 180; return `<path d="M120 140 L ${120 + 170 * Math.cos(r1)} ${140 + 170 * Math.sin(r1)} L ${120 + 170 * Math.cos(r2)} ${140 + 170 * Math.sin(r2)} Z" fill="${E[0]}" opacity=".16"/>`; }).join('')}</g>`;
+
+    if (A === 'dragon') {
+      // ---- DRAGON : cou-tige serpentin, gland-tête à cornes, grandes ailes, queue en fer de lance
+      const wing = (sd, k, y0, col) => { const x0 = 120 + sd * 8; return P(`M${x0} ${y0} C ${x0 + sd * 40 * k} ${y0 - 70 * k} ${x0 + sd * 95 * k} ${y0 - 95 * k} ${x0 + sd * 112 * k} ${y0 - 60 * k} L ${x0 + sd * 88 * k} ${y0 - 38 * k} L ${x0 + sd * 100 * k} ${y0 - 12 * k} L ${x0 + sd * 74 * k} ${y0 - 6 * k} L ${x0 + sd * 80 * k} ${y0 + 20 * k} L ${x0 + sd * 52 * k} ${y0 + 14 * k} L ${x0 + sd * 46 * k} ${y0 + 36 * k} Z`, col, 3) + `<path d="M${x0} ${y0} L ${x0 + sd * 112 * k} ${y0 - 60 * k} M${x0} ${y0} L ${x0 + sd * 100 * k} ${y0 - 12 * k} M${x0} ${y0} L ${x0 + sd * 80 * k} ${y0 + 20 * k}" stroke="${deep}" stroke-width="2.2" fill="none" opacity=".6"/>`; };
+      if (V !== 2 || ult) { if (ult) back += wing(-1, 1.05, 120, WG) + wing(1, 1.05, 120, WG); back += wing(-1, ult ? 0.85 : 0.95, 138, B) + wing(1, ult ? 0.85 : 0.95, 138, B); }
+      if (V === 2) back += P('M40 250 C 10 230 20 170 70 168 C 40 190 40 226 76 238 Z', dark, 3) + P('M200 250 C 236 226 222 176 186 172 C 210 196 206 228 170 240 Z', dark, 3);   // anneaux du serpent
+      // queue
+      back += P(`M100 226 C 50 240 30 210 40 180 C 46 160 30 150 22 156 L 30 170 C 24 200 50 236 100 238 Z`, B, 3) + P(`M22 156 l -14 -16 l 22 -4 l 4 22 z`, acc, 3);
+      // corps : bourses = cuisses, tige = cou
+      mid += balls(96, 146, 226, 30);
+      mid += P(`M100 212 C 90 160 104 120 128 96 C 140 84 150 80 160 82 L 172 104 C 158 108 146 120 140 140 C 134 168 142 196 148 214 Z`, B, 3.2);
+      mid += `<path d="M118 200 C 112 168 118 140 136 116" stroke="${light}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".45"/>`;
+      mid += Array.from({ length: 5 }, (_, i) => `<path d="M${126 + i * 5} ${196 - i * 22} q 8 -2 14 4" stroke="${deep}" stroke-width="2.4" fill="none" opacity=".55"/>`).join('');   // écailles du ventre
+      mid += [0, 1, 2, 3].map(i => P(`M${104 - i * 2} ${190 - i * 26} l -16 -6 l 14 -10 z`, i % 2 ? acc : dark, 2.4)).join('');   // crête dorsale
+      // pattes avant à griffes
+      mid += P('M108 236 q -8 18 -18 26 h 22 z', B, 3) + claw(98, 258) + P('M150 238 q 6 16 16 24 h -22 z', B, 3) + claw(152, 258);
+      // cornes
+      mid += [-1, 1].map(sd => P(`M${168 + sd * 18} 66 C ${168 + sd * 34} 50 ${168 + sd * 40} 30 ${168 + sd * 30} ${ult ? 8 : 18} C ${168 + sd * 28} 34 ${168 + sd * 20} 50 ${168 + sd * 8} 60 Z`, '#fff3d6', 2.6)).join('');
+      if (V === 1) mid += [[-1, 96, 92], [1, 206, 128]].map(([sd, x, y]) => P(`M${sd < 0 ? 118 : 150} ${sd < 0 ? 140 : 150} C ${sd < 0 ? 100 : 176} ${sd < 0 ? 120 : 146} ${x - sd * 6} ${y + 26} ${x} ${y + 10} L ${x + sd * 14} ${y + 18} C ${x} ${y + 40} ${sd < 0 ? 124 : 160} ${sd < 0 ? 140 : 168} ${sd < 0 ? 130 : 152} ${sd < 0 ? 158 : 176} Z`, B, 3) + head(x, y, 22, 17, sd * 10, { mouth: 'fangs' })).join('');   // hydre : deux têtes de plus
+      if (V === 2) mid += [-1, 1].map(sd => `<path d="M${168 + sd * 14} 92 q ${sd * 26} 4 ${sd * 40} 22" stroke="${acc2}" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('');   // moustaches du serpent céleste
+      mid += head(168, 78, 34, 26, 12, { mouth: 'fangs' });
+      if (ult) mid += `<g class="flame">${[0, 1, 2].map(i => `<path d="M${200 + i * 8} ${98 + i * 4} q 18 -6 26 4 q -12 2 -26 -4 z" fill="${E[0]}" opacity=".8"/>`).join('')}</g>`;
+      front += marks([[124, 176, -20], [136, 140, -30], [150, 210, 10]]);
+    } else if (A === 'titan') {
+      // ---- TITAN : torse-tige massif, épaulières géantes, poings au sol, petit gland casqué
+      if (ult && V !== 2) back += P(`M60 110 L 180 110 L 200 250 L 40 250 Z`, V === 1 ? '#2b2b3a' : '#b8223a', 3) + `<path d="M70 120 L 170 120" stroke="#ffd23f" stroke-width="5"/>`;   // cape
+      if (ult && V === 2) back += [-1, 1].map(sd => P(`M${120 + sd * 40} 150 l ${sd * 50} 40 l ${sd * -6} 20 l ${sd * -50} -30 z`, '#8a98ab', 3) + `<path class="flame" d="M${120 + sd * 92} 206 q ${sd * 14} 10 ${sd * 6} 30 q ${sd * -8} -12 ${sd * -6} -30 z" fill="#4ff3ff"/>`).join('');   // mécha : réacteurs
+      mid += balls(92, 148, 232, 26);
+      mid += P('M80 238 v 24 h 30 v -26 z', dark, 3) + P('M130 236 v 26 h 30 v -24 z', dark, 3);   // jambes
+      mid += P('M70 120 Q 66 220 92 236 L 148 236 Q 174 220 170 120 Q 120 104 70 120 Z', B, 3.4);   // torse
+      mid += P('M86 150 h 68 l -6 52 q -28 12 -56 0 z', '#e6ecf4', 3) + `<circle cx="120" cy="176" r="${ult ? 13 : 10}" fill="${CORE}" stroke="${OL}" stroke-width="2.6" class="glow10"/>`;   // plastron + cœur
+      // bras et poings
+      mid += [-1, 1].map(sd => P(`M${120 + sd * 50} 128 C ${120 + sd * 86} 150 ${120 + sd * 92} 196 ${120 + sd * 84} 228 L ${120 + sd * 62} 226 C ${120 + sd * 66} 196 ${120 + sd * 60} 160 ${120 + sd * 44} 146 Z`, B, 3) + E2(120 + sd * 74, 236, 20, 17, B, 3.2) + `<path d="M${120 + sd * 64} 230 h ${sd * 20} M${120 + sd * 64} 238 h ${sd * 20}" stroke="${dark}" stroke-width="2.4"/>`).join('');
+      // épaulières à pointes
+      mid += [-1, 1].map(sd => P(`M${120 + sd * 30} 126 Q ${120 + sd * 64} ${ult ? 76 : 86} ${120 + sd * 92} 128 Z`, '#e6ecf4', 3.2) + [0, 1, 2].slice(0, ult ? 3 : 2).map(i => P(`M${120 + sd * (52 + i * 14)} ${112 - i * 2} l ${sd * 4} ${-16 - (ult ? 8 : 0)} l ${sd * 8} ${16}`, '#cfd8e4', 2.4)).join('')).join('');
+      mid += head(120, 92, 26, 22, 0, { mouth: 'flat' });
+      if (V === 0) mid += P('M90 86 Q 120 52 150 86 L 146 76 Q 120 60 94 76 Z', '#cfd8e4', 3) + `<path d="M120 58 v -${ult ? 22 : 12}" stroke="#ff4d5e" stroke-width="7" stroke-linecap="round"/>`;   // chevalier : casque + plumet
+      else if (V === 1) mid += P('M88 84 Q 120 56 152 84 L 150 72 Q 120 52 90 72 Z', '#2b2b3a', 3) + P(`M104 64 C 84 40 76 ${ult ? 10 : 24} 96 ${ult ? 0 : 14} C 96 34 106 50 116 60 Z M136 64 C 156 40 164 ${ult ? 10 : 24} 144 ${ult ? 0 : 14} C 144 34 134 50 124 60 Z`, '#ffd23f', 2.6);   // samouraï : kabuto à cornes d'or
+      else mid += `<rect x="96" y="84" width="48" height="10" rx="5" fill="#4ff3ff" stroke="${OL}" stroke-width="2.4" class="glow10"/>` + P('M120 66 V 40', 'none', 3) + `<circle cx="120" cy="${ult ? 32 : 38}" r="5" fill="#ff4d5e" stroke="${OL}" stroke-width="2"/>` + [92, 148].map(x => `<circle cx="${x}" cy="130" r="3" fill="#e6ecf4" stroke="${OL}" stroke-width="1.6"/>`).join('');   // mécha : visière et antenne
+      if (ult) mid += `<g class="orb10">${[[34, 70], [206, 70], [28, 160], [212, 160]].map(([x, y]) => P(`M${x} ${y - 9} l 9 6 l -3 11 l -12 0 l -3 -11 z`, '#a7b4c6', 2)).join('')}</g>`;
+      front += marks([[96, 140, 0], [146, 140, 0], [104, 214, -10]]);
+    } else if (A === 'seraph') {
+      // ---- SÉRAPHIN : corps-tige élancé en robe, flotte, 2 (puis 3) paires d'ailes, auréoles, bourses en orbes lumineux
+      const feather = (sd, k, y0, rot, col) => `<g transform="rotate(${sd * rot} 120 ${y0})">${P(`M${120 + sd * 14} ${y0} C ${120 + sd * 60 * k} ${y0 - 50 * k} ${120 + sd * 110 * k} ${y0 - 40 * k} ${120 + sd * 118 * k} ${y0 - 10 * k} C ${120 + sd * 96 * k} ${y0 - 4 * k} ${120 + sd * 104 * k} ${y0 + 12 * k} ${120 + sd * 84 * k} ${y0 + 14 * k} C ${120 + sd * 70 * k} ${y0 + 30 * k} ${120 + sd * 40 * k} ${y0 + 26 * k} ${120 + sd * 14} ${y0 + 12} Z`, col, 2.6)}${[0.4, 0.6, 0.8].map(t => `<path d="M${120 + sd * 20} ${y0 + 4} L ${120 + sd * 118 * k * t + sd * 10} ${y0 - 30 * k * t}" stroke="${E[1]}" stroke-width="1.6" opacity=".35"/>`).join('')}</g>`;
+      const pairs = ult ? [[1.05, 112, 18, '#ffffff'], [0.95, 140, -4, WG], [0.8, 166, -22, '#ffffff']] : [[1, 118, 12, '#ffffff'], [0.82, 150, -14, WG]];
+      const bfly = (sd, k, y0, col) => P(`M${120 + sd * 12} ${y0} C ${120 + sd * 70 * k} ${y0 - 90 * k} ${120 + sd * 120 * k} ${y0 - 40 * k} ${120 + sd * 100 * k} ${y0 + 6} C ${120 + sd * 120 * k} ${y0 + 40 * k} ${120 + sd * 70 * k} ${y0 + 70 * k} ${120 + sd * 12} ${y0 + 14} Z`, col, 2.8) + [[60, -30, 9], [84, 6, 7], [58, 34, 6]].map(([dx, dy, r]) => `<circle cx="${120 + sd * dx * k}" cy="${y0 + dy * k}" r="${r * k}" fill="${acc2}" stroke="${OL}" stroke-width="2"/>`).join('');
+      if (V === 0) pairs.forEach(([k, y, r, c]) => { back += feather(-1, k, y, r, c) + feather(1, k, y, r, c); });
+      else if (V === 1) { back += bfly(-1, ult ? 1.05 : 0.9, 140, WG) + bfly(1, ult ? 1.05 : 0.9, 140, WG); if (ult) back += bfly(-1, 0.6, 186, B) + bfly(1, 0.6, 186, B); }
+      else { back += `<circle cx="120" cy="96" r="${ult ? 92 : 76}" fill="${E[2]}" stroke="#ffd23f" stroke-width="5"/>` + Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8; return `<path d="M${120 + Math.cos(a) * (ult ? 96 : 80)} ${96 + Math.sin(a) * (ult ? 96 : 80)} L ${120 + Math.cos(a) * (ult ? 122 : 100)} ${96 + Math.sin(a) * (ult ? 122 : 100)}" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/>`; }).join('') + [-1, 1].map(sd => `<path d="M${120 + sd * 20} 130 q ${sd * 60} 40 ${sd * 30} 110" stroke="${acc}" stroke-width="8" fill="none" stroke-linecap="round" opacity=".85"/>`).join(''); }
+      if (ult) back += `<circle cx="120" cy="70" r="70" fill="none" stroke="#ffe066" stroke-width="4" stroke-dasharray="4 8" class="spin10"/>`;
+      mid += P('M98 96 Q 92 180 72 242 Q 120 256 168 242 Q 148 180 142 96 Z', B, 3.2);   // robe-tige
+      mid += `<path d="M84 230 q 12 -10 24 0 q 12 10 24 0 q 12 -10 24 0" stroke="${light}" stroke-width="3" fill="none" opacity=".7"/><path d="M120 104 V 236" stroke="#ffe066" stroke-width="4" opacity=".8"/>`;
+      mid += [-1, 1].map(sd => `<circle class="orb10" cx="${120 + sd * 26}" cy="256" r="${ult ? 13 : 11}" fill="${CORE}" stroke="${OL}" stroke-width="2.4"/>`).join('');   // bourses-orbes
+      mid += [-1, 1].map(sd => P(`M${120 + sd * 20} 112 C ${120 + sd * 44} 130 ${120 + sd * 50} 150 ${120 + sd * 40} 170 L ${120 + sd * 32} 166 C ${120 + sd * 36} 150 ${120 + sd * 30} 134 ${120 + sd * 14} 124 Z`, B, 2.6)).join('');   // bras
+      mid += head(120, 78, 30, 24, 0, { mouth: 'smile' });
+      [0, 1].slice(0, ult ? 2 : 1).forEach(i => { mid += `<ellipse cx="120" cy="${38 - i * 14}" rx="${32 - i * 8}" ry="${8 - i * 2}" fill="none" stroke="#ffe066" stroke-width="${5 - i}"/>`; });
+      front += marks([[120, 150, 0], [108, 196, 15], [132, 210, -15]]);
+    } else if (A === 'bete') {
+      // ---- BÊTE : fauve à quatre pattes, corps-tige horizontal, gland-tête à crinière, queue touffue
+      back += P('M52 168 C 24 150 18 110 34 92 C 40 112 52 126 66 132 Z', B, 3) + P('M34 92 q -14 -18 2 -30 q 2 14 14 14 q -4 10 -16 16 z', acc, 2.6);   // queue
+      mid += [70, 96, 150, 172].map((x, i) => P(`M${x - 11} 186 v 56 q 0 18 ${i < 2 ? -6 : 6} 18 h 22 q -6 -6 -6 -18 v -56 z`, i % 2 ? B : dark, 3) + claw(x, 258)).join('');   // pattes
+      mid += P('M52 150 C 52 116 100 112 140 118 C 176 122 196 132 196 160 C 196 192 160 200 120 198 C 80 196 52 186 52 150 Z', B, 3.4);   // corps-tige
+      mid += `<path d="M70 140 C 100 128 150 128 184 146" stroke="${light}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".45"/>`;
+      mid += [0, 1, 2, 3, 4].map(i => P(`M${78 + i * 22} 124 l 8 ${-12 - (ult ? 8 : 0)} l 8 12 z`, i % 2 ? acc : dark, 2.4)).join('');   // dos hérissé
+      mid += balls(66, 92, 196, 15);
+      // crinière
+      const n = ult ? 16 : 12, R = ult ? 62 : 52;
+      if (V === 0) mid += P(Array.from({ length: n }, (_, i) => { const a = Math.PI * 2 * i / n, rr = R + (i % 2 ? 14 : 0); return `${i ? 'L' : 'M'}${(184 + Math.cos(a) * rr).toFixed(1)} ${(104 + Math.sin(a) * rr * 0.9).toFixed(1)}`; }).join(' ') + ' Z', ult ? WG : dark, 3);   // lion : crinière
+      else if (V === 1) mid += [-1, 1].map(sd => P(`M${184 + sd * 24} 90 C ${184 + sd * 64} 84 ${184 + sd * 70} ${ult ? 40 : 52} ${184 + sd * 52} ${ult ? 24 : 40} C ${184 + sd * 54} 60 ${184 + sd * 40} 76 ${184 + sd * 18} 80 Z`, '#fff3d6', 2.8)).join('');   // taureau : grandes cornes
+      else mid += [-1, 1].map(sd => P(`M${184 + sd * 14} 82 l ${sd * 14} ${ult ? -44 : -34} l ${sd * 10} 40 z`, dark, 2.8)).join('') + [0, 1, 2, 3, 4, 5].map(i => P(`M${60 + i * 22} 128 l 10 ${-16 - i % 2 * 6} l 8 14 z`, dark, 2.4)).join('');   // loup : oreilles pointues, échine hérissée
+      mid += head(184, 104, 32, 26, 0, { mouth: 'fangs' });
+      if (V === 1) mid += `<circle cx="184" cy="128" r="8" fill="none" stroke="#ffd23f" stroke-width="3.5"/>`;   // anneau de nez du taureau
+      if (ult) mid += [-1, 1].map(sd => P(`M${184 + sd * 20} 76 l ${sd * 10} -24 l ${sd * -2} 26 z`, '#fff3d6', 2.4)).join('');
+      front += marks([[100, 160, 0], [140, 150, 0], [168, 176, 20]]);
+    } else if (A === 'kraken') {
+      // ---- KRAKEN : énorme gland-dôme, tentacules en couronne, bourses-perles, flaque d'encre
+      back += `<ellipse cx="120" cy="256" rx="${ult ? 110 : 96}" ry="14" fill="${deep}" opacity=".55"/>`;
+      const nT = V === 1 ? 0 : ult ? 10 : 8;
+      if (V === 1) for (let i = 0; i < (ult ? 9 : 7); i++) { const x = 78 + i * (84 / (ult ? 8 : 6)); back += `<path d="M${x} 170 q ${i % 2 ? 12 : -12} 30 0 50 q ${i % 2 ? -12 : 12} 22 ${i % 2 ? 6 : -6} 40" stroke="${i % 2 ? acc : light}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/>`; }   // méduse : filaments
+      for (let i = 0; i < nT; i++) { const t = i / (nT - 1), sd = t < 0.5 ? -1 : 1, x0 = 80 + t * 80, L = 60 + Math.abs(t - 0.5) * 80, ex = x0 + sd * L, curl = (i % 2 ? 1 : -1) * 16; back += P(`M${x0 - 8} 190 C ${x0} 230 ${ex - sd * 20} ${250 + curl * 0.3} ${ex} ${236 + curl} q ${sd * 10} -8 ${sd * 4} -20 q ${-sd * 2} 18 ${-sd * 14} 24 C ${ex - sd * 30} ${252} ${x0 + 16} 236 ${x0 + 8} 190 Z`, i % 2 ? B : dark, 2.8) + [0.3, 0.55, 0.8].map(k => `<circle cx="${x0 + (ex - x0) * k}" cy="${206 + 36 * k}" r="3" fill="${light}" opacity=".8"/>`).join(''); }
+      mid += [-1, 1].map(sd => `<circle class="orb10" cx="${120 + sd * 22}" cy="214" r="13" fill="#f6f1ff" stroke="${OL}" stroke-width="2.6"/><circle cx="${120 + sd * 22 - 4}" cy="210" r="4" fill="#fff"/>`).join('');   // perles
+      mid += P('M88 200 Q 84 160 96 140 L 144 140 Q 156 160 152 200 Q 120 214 88 200 Z', B, 3.2);   // tige-cou
+      mid += [-1, 1].map(sd => P(`M${120 + sd * 46} 98 q ${sd * 34} -10 ${sd * 40} -38 q ${-sd * 18} 10 ${-sd * 30} 30 z`, acc, 2.6)).join('');   // nageoires
+      if (V === 1) mid += `<ellipse cx="120" cy="104" rx="${ult ? 70 : 62}" ry="${ult ? 62 : 54}" fill="${E[2]}" opacity=".35" stroke="${OL}" stroke-width="2.4"/>`;   // cloche translucide
+      if (V === 2) mid += P(`M84 74 L 120 ${ult ? 0 : 14} L 156 74 Z`, B, 3) + [-1, 1].map(sd => P(`M${120 + sd * 20} 34 l ${sd * 30} 4 l ${sd * -20} 20 z`, acc, 2.4)).join('');   // calmar : manteau en pointe
+      mid += head(120, 104, ult ? 52 : 46, ult ? 42 : 38, 0, { mouth: 'o' });
+      if (ult) mid += `<g class="orb10">${[[44, 60], [196, 54], [30, 120], [212, 118]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/>`).join('')}</g>` + P('M96 60 l 8 -18 l 8 14 l 8 -20 l 8 20 l 8 -14 l 8 18 z', '#ffd23f', 2.4);
+      front += marks([[104, 176, 0], [138, 182, 0]]);
+    } else {
+      // ---- GOLEM : construction de cristal à facettes, cœur lumineux, rochers-bourses, éclats flottants
+      const C2 = acc2, C1 = E[0];
+      back += [[-1, 0], [1, 0], [-1, 1], [1, 1]].slice(0, ult ? 4 : 2).map(([sd, i]) => P(`M${120 + sd * (36 + i * 16)} ${150 - i * 30} l ${sd * 34} ${-50 - i * 10} l ${sd * 4} 58 z`, i ? C1 : C2, 2.6)).join('');   // éclats du dos
+      mid += P('M76 236 l 10 -28 l 28 -6 l 8 30 l -14 14 h -24 z', dark, 3) + P('M126 238 l 6 -30 l 30 2 l 10 26 l -18 18 h -22 z', dark, 3);   // rochers-bourses
+      mid += P('M84 214 L 76 150 L 96 104 L 144 104 L 164 150 L 156 214 Z', B, 3.4);   // tige à facettes
+      mid += `<path d="M96 104 L 112 150 L 84 214 M144 104 L 128 150 L 156 214 M112 150 H 128" stroke="${deep}" stroke-width="2.4" fill="none" opacity=".55"/>`;
+      mid += P(`M110 150 l 10 -16 l 10 16 l -10 16 z`, CORE, 2.6, 'class="glow10"');   // cœur
+      mid += [-1, 1].map(sd => P(`M${120 + sd * 40} 118 l ${sd * 30} 10 l ${sd * 6} 40 l ${sd * -8} 30 l ${sd * -20} 0 l ${sd * -4} -30 z`, B, 3) + P(`M${120 + sd * 54} 198 l ${sd * 16} 0 l ${sd * 6} 16 l ${sd * -12} 12 l ${sd * -14} -8 z`, C2, 2.6)).join('');   // bras-rochers + poings de cristal
+      mid += [-1, 1].map(sd => P(`M${120 + sd * 26} 106 l ${sd * 8} ${-20 - (ult ? 10 : 0)} l ${sd * 10} 18 z`, C2, 2.4)).join('');
+      if (V === 1) mid += `<path d="M90 120 l 14 30 l -10 30 M150 116 l -16 34 l 12 34 M120 186 l -6 20" stroke="#ff9a3c" stroke-width="4" fill="none" stroke-linecap="round" class="glow10"/>`;   // lave : fissures incandescentes
+      if (V === 2) mid += head(120, 196, 20, 16, 0, { mouth: 'flat' }) + head(120, 150, 22, 17, 0, { mouth: 'o' });   // totem : visages empilés
+      mid += head(120, 82, 30, 24, 0, { mouth: 'flat' });
+      mid += P('M96 66 l 24 -16 l 24 16', 'none', 2.6) + `<path d="M98 74 l 22 -12 l 22 12" stroke="${C2}" stroke-width="3" fill="none"/>`;
+      if (ult) back += `<g class="orb10">${[[30, 90], [210, 80], [40, 200], [204, 196], [120, 16]].map(([x, y]) => P(`M${x} ${y - 10} l 7 10 l -7 10 l -7 -10 z`, C2, 2)).join('')}</g>`;
+      front += marks([[100, 184, 0], [140, 180, 0]]);
+    }
+    const EL = { CHAUD: (x, y) => `<path class="flame" d="M${x} ${y + 10} q -12 -8 -4 -24 q 2 10 8 8 q -2 -12 8 -20 q 2 18 4 24 q 4 8 -16 12 z" fill="${E[0]}" stroke="${E[1]}" stroke-width="1.6"/>`,
+      FROID: (x, y) => `<path d="M${x} ${y - 12} l 4 10 l -4 14 l -4 -14 z M${x - 10} ${y} l 20 0" fill="#e6fbff" stroke="#6fc8ff" stroke-width="2"/>`,
+      POILU: (x, y) => `<path d="M${x - 10} ${y + 8} q 4 -20 20 -18 q -4 18 -20 18 z" fill="#8fe06a" stroke="#2f8a3a" stroke-width="1.8"/>`,
+      GLUANT: (x, y) => `<path d="M${x - 9} ${y + 6} l 4 -12 l 10 -2 l 6 10 l -6 8 z" fill="#c98a5a" stroke="#6a3a1a" stroke-width="1.8"/>`,
+      COSMIQUE: (x, y) => `<circle cx="${x}" cy="${y}" r="6" fill="#fff6c2" stroke="#b08aff" stroke-width="2"/><ellipse cx="${x}" cy="${y}" rx="12" ry="3.5" fill="none" stroke="#b08aff" stroke-width="1.6"/>` };
+    const elf = EL[lk.el] || EL.COSMIQUE;
+    front += `<g class="orb10">${[[18, 110], [222, 96], [30, 214], [212, 208]].slice(0, ult ? 4 : 2).map(([x, y]) => elf(x, y)).join('')}</g>`;
+    if (ult) front += [[34, 54], [206, 46], [20, 150], [222, 140], [120, 6]].map(([x, y], i) => `<path class="twinkle" style="animation-delay:${i * 0.35}s" d="M${x} ${y - 9} L ${x + 3} ${y - 3} L ${x + 9} ${y} L ${x + 3} ${y + 3} L ${x} ${y + 9} L ${x - 3} ${y + 3} L ${x - 9} ${y} L ${x - 3} ${y - 3} Z" fill="#fff"/>`).join('');
+    const sc = ult ? 1.3 : 1.18, tf = `translate(120 262) scale(${sc}) translate(-120 -262)`;
+    return `<svg class="bit arch12 a-${A}${ult ? ' ult' : ''}" viewBox="-10 -20 260 290" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${defs}<g class="bod" transform="${tf}"><g class="squash" style="animation-duration:2.4s">${back}${mid}${front}</g></g></svg>`;
+  };
+
   /* Rendu d'une forme à partir de l'espèce */
   G.speciesSVG = function (sid, stage, opt = {}) {
     const sp = G.SPECIES[sid];
@@ -650,6 +809,8 @@
     }
     if (opt.cos === undefined && !opt.boss && !opt.silhouette && G.S && G.S.coll[sid]) opt = Object.assign({}, opt, { cos: G.S.coll[sid].cos });
     if (opt.cos) { if (opt.cos.hat && !(opt.gear && opt.gear.tete)) lk.hat = opt.cos.hat; if (opt.cos.dye !== undefined && opt.cos.dye !== null && !lk.shiny) { lk.h = (lk.h + opt.cos.dye) % 360; if (lk.s < 30) lk.s = 60; } }
+    // V12 : formes 6 et 7 → anatomie propre à la lignée
+    if (lk.tier >= 6 && lk.mut && !opt.silhouette && !opt.boss) return G.archSVG(lk, opt);
     return G.creatureSVG(lk, Object.assign({ rar: sp && !opt.boss ? sp.r : null }, opt));
   };
 

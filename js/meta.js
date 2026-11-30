@@ -11,7 +11,7 @@
   /* ================== RESSOURCES ================== */
   G.RES = {
     jus:    { n: 'Goutte de sperme', ico: '<x-i class=ic-flask></x-i>', d: 'Potion d\'XP. Sert à monter le niveau des créatures.' },
-    ore:    { n: 'Minerai de Burne', ico: '<x-i class=ic-ore></x-i>', d: 'Sert à monter le niveau des objets, à l\'entraînement et à l\'ascension.' },
+    ore:    { n: 'Poils de couilles', ico: '<x-i class=ic-ore></x-i>', d: 'Sert à monter le niveau des objets, à l\'entraînement et à l\'ascension.' },
     cristal:{ n: 'Cristal d\'Évolution', ico: '<x-i class=ic-crystal></x-i>', d: 'Indispensable pour faire évoluer une créature.' },
     eclat:  { n: 'Vœu', ico: '<x-i class=ic-wish></x-i>', d: 'Sert à l\'ascension des Zobs (1 vœu pour ★1, 2 pour ★2... jusqu\'à ★5).' },
     gland:  { n: 'Gland Mystique', ico: '<x-i class=ic-acorn></x-i>', d: 'Ultra rare. Débloque les évolutions secrètes.' },
@@ -174,7 +174,7 @@
     const checks = [
       { n: `Niveau ${G.lvlCap(e)} (max actuel)`, ok: e.lvl >= G.lvlCap(e) },
       { n: `${R.eclat} <x-i class=ic-star></x-i> Éclats`, ok: G.res('eclat') >= R.eclat },
-      { n: `${G.fmtK(R.ore)} <x-i class=ic-ore></x-i> Minerai`, ok: G.res('ore') >= R.ore },
+      { n: `${G.fmtK(R.ore)} <x-i class=ic-ore></x-i> Poils de couilles`, ok: G.res('ore') >= R.ore },
       { n: R.obj.n, ok: R.obj.ok(e), obj: 1 },
     ];
     return { a, R, checks, ok: checks.every(c => c.ok), objDone: checks.filter(c => c.ok).length };
@@ -528,7 +528,7 @@
     { id: 'medium', n: 'PACK MOYEN', sub: '3 Bites à branler + 2 Vœux', cost: { gems: 700 }, was: 1100, give: { egg_mystere: 3, eclat: 2 }, lim: 1, eggs: ['mystere', 'mystere'] },
     { id: 'big', n: 'PACK DU SEIGNEUR', sub: '1 Bite Cosmique + 2 Vœux', cost: { gems: 2000 }, was: 3500, give: { egg_cosmique: 1, eclat: 2 }, lim: 1, eggs: ['cosmique'] },
     { id: 'keys', n: 'TROUSSEAU', sub: '5 Clés de Donjon', cost: { gems: 100 }, give: { keys: 5 }, lim: 3 },
-    { id: 'ore', n: 'SAC DE MINERAI', sub: '3 000 Minerai de Burne', cost: { poils: 60 }, give: { ore: 3000 }, lim: 5 },
+    { id: 'ore', n: 'TOUFFE GÉANTE', sub: '3 000 Poils de couilles', cost: { poils: 60 }, give: { ore: 3000 }, lim: 5 },
     { id: 'jus', n: 'TONNEAU DE GOUTTES', sub: '20 000 Gouttes de sperme', cost: { poils: 60 }, give: { jus: 20000 }, lim: 5 },
     { id: 'cris', n: 'GÉODE', sub: '4 Cristaux d\'Évolution', cost: { poils: 90 }, give: { cristal: 4 }, lim: 3 },
   ];

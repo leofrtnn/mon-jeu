@@ -48,7 +48,7 @@
     if (f >= 5) { lk.heads = gn.heads >= 2 ? 2 : 1; lk.headSide = gn.headSide; lk.tier = 6; lk.el = sp.t; lk.wings10 = gn.wings; lk.wingType = gn.wingType; lk.halo10 = gn.halo; lk.hue10 = lk.h; lk.scale = 1.16; }
     if (f >= 6) { lk.heads = gn.heads; lk.tier = 7; lk.wings10 = true; lk.scale = 1.2; lk.ex = (lk.ex || []).concat('stars'); }
     // V11 : lignée de mutation propre à chaque Zob, qui transforme la silhouette dès la forme 3
-    lk.mut = gn.mut; lk.mutLv = Math.max(0, f - 1);
+    lk.mut = gn.mut; lk.mutLv = Math.max(0, f - 1); lk.sid12 = sid;
     lk.scale = [0.74, 0.84, 0.94, 1.03, 1.1, 1.17, 1.24][f];
     return lk;
   };
@@ -64,15 +64,15 @@
   /* ================== 2. BULBIZ : 4 RARETÉS, 2 ÉVOLUTIONS CHACUNE ================== */
   // forme 2 et 3 : Bulbiz · formes 4 et 5 : Bulbiz Rare · formes 6 et 7 : Bulbiz Royal · forme 7 : + 1 Bulbiz Ultime
   Object.assign(G.RES.cristal, { n: 'Bulbiz', d: 'Formes 2 et 3. Uniquement dans les coffres.' });
-  Object.assign(G.RES.bulbiz2, { d: 'Formes 4 et 5. Coffres dès l\'étage 30.' });
-  Object.assign(G.RES.bulbiz3, { d: 'Formes 6 et 7. Coffres dès l\'étage 120.' });
-  G.RES.bulbiz4 = { n: 'Bulbiz Ultime', ico: '<x-i class=ic-bulbiz4></x-i>', d: 'Forme 7 (ultime). Coffres dès l\'étage 240.' };
+  Object.assign(G.RES.bulbiz2, { d: 'Formes 4 et 5. Coffres dès l\'étage 160.' });
+  Object.assign(G.RES.bulbiz3, { d: 'Formes 6 et 7. Coffres dès l\'étage 380.' });
+  G.RES.bulbiz4 = { n: 'Bulbiz Ultime', ico: '<x-i class=ic-bulbiz4></x-i>', d: 'Forme 7 (ultime). Coffres dès l\'étage 620.' };
   G.BULBIZ_KEYS = ['cristal', 'bulbiz2', 'bulbiz3', 'bulbiz4'];
   G.BULBIZ_LOOT.types = [
     { k: 'cristal', minFloor: 1, chance: 0.8, perFloor: 0.0008, max: 0.95, qty: [1, 3] },
-    { k: 'bulbiz2', minFloor: 30, chance: 0.15, perFloor: 0.0006, max: 0.6, qty: [1, 2] },
-    { k: 'bulbiz3', minFloor: 120, chance: 0.06, perFloor: 0.00012, max: 0.4, qty: [1, 1] },
-    { k: 'bulbiz4', minFloor: 240, chance: 0.015, perFloor: 0.00003, max: 0.25, qty: [1, 1] },
+    { k: 'bulbiz2', minFloor: 160, chance: 0.15, perFloor: 0.0006, max: 0.6, qty: [1, 2] },
+    { k: 'bulbiz3', minFloor: 380, chance: 0.06, perFloor: 0.00012, max: 0.4, qty: [1, 1] },
+    { k: 'bulbiz4', minFloor: 620, chance: 0.015, perFloor: 0.00003, max: 0.25, qty: [1, 1] },
   ];
   G.EVO10 = [null,
     { lvl: 20, cost: { cristal: 3 } },
