@@ -219,7 +219,7 @@
       sk: [
         { n: 'Géo-Écrasement', o: 'Geosquash', d: 'Attaque un ennemi et le ralentit 1 tour.', t: 'e', p: 1.15, st: [['lent', 1, 1]], a: 'slam' },
         { n: 'Ancrage', o: 'Grounding', d: 'Provoque 2 tours, devient Capoté (-40 % de dégâts) 2 tours.', t: 's', sst: [['provoc', 2], ['blinde', 2]], cd: 3, a: 'buff' },
-        { n: 'Recyclage', o: 'Repurpose', d: 'Transforme ses affaiblissements en bouclier : se purifie et gagne un bouclier de 30 % PV.', t: 's', sh: 0.4, cleanse: 1, cd: 3, a: 'buff' },
+        { n: 'Seconde Peau', o: 'Repurpose', d: 'Transforme ses affaiblissements en bouclier : se purifie et gagne un bouclier de 30 % PV.', t: 's', sh: 0.4, cleanse: 1, cd: 3, a: 'buff' },
       ] },
     speleo: { ref: 'Salty', src: 'nom', why: 'Gardien de Terre à croûte : Salty (Hard Crust).',
       ps: { n: 'Salé', d: 'Renvoie 20 % des dégâts subis.', f: { reflect: 0.2 } },

@@ -109,6 +109,14 @@ node tests/economy.js 56 assidu   # simulation de 8 semaines de progression (ou 
 
 Tests : `node tests/v5.js` (les 19 points demandés). Recherche : `docs/RECHERCHE.md`. Rapport : `RAPPORT_V5.md`.
 
+## Version 12 — Progression, Bulbiz, tutoriel, formes évoluées
+- Choix du starter (3 communs) et tutoriel interactif des niveaux 1 à 10 avec déblocage progressif.
+- Formes 6 et 7 : anatomies propres à 6 lignées × 3 variantes (dragon, titan, séraphin, bête, kraken, golem).
+- Bulbiz dans les coffres dès les étages 1 / 160 / 380 / 620, progression rééquilibrée et simulée (3 profils).
+- Tracks fiables, 7 noms par Zob, recyclage supprimé, « Poils de couilles », cache de rendu.
+
+Tests : `node tests/v12.js`, `node tests/tuto12.js`. Simulation : `node tools/sim12.js`. Rapport : `RAPPORT_V12.md`.
+
 ## Version 11 — Interface lumineuse, combats enchaînés, évolutions, son
 - Combat auto qui enchaîne les étages (entracte, arrêt, équipe), étage suivant direct, bouton Quitter avec confirmation et pause.
 - Barres modernes (fin des barres en forme de bite), décors par zone (lobby, menus, combats), icônes à contour blanc redessinées.

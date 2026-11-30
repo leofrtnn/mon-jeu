@@ -219,6 +219,25 @@ Les 7 formes représentent 6 évolutions. Les 4 types de Bulbiz se répartissent
 
 | Suite | Résultat |
 |---|---|
-| `tests/v12.js` — Tracks (pastilles, récompense de partie, pas de double, redémarrage), noms, Bulbiz (seuils exacts, rareté, coffres seulement), coûts, courbe, recyclage retiré, renommage, anatomies 6-7, starters, cache | voir ci-dessous |
-| `tests/tuto12.js` — un nouveau joueur suit les indications à l'écran, du choix du starter au niveau 10, en vrais combats | voir ci-dessous |
-| `tests/v11.js`, `v10.js`, `v9.js` (mis à jour aux nouvelles règles), `v8`, `v7`, `v6`, `v5`, `menus`, `kits`, `online10` | voir ci-dessous |
+| `tests/v12.js` — Tracks (pastilles, récompense de partie, pas de double récupération, redémarrage), noms, Bulbiz (seuils exacts 159/160, 379/380, 619/620, rareté, coffres seulement), coûts, courbe, recyclage retiré, renommage, anatomies 6-7, starters, cache | 20/20 |
+| `tests/tuto12.js` — un nouveau joueur suit les indications à l'écran, du choix du starter au niveau 10, en vrais combats ; 22 indications vues, sauvegarde et reprise vérifiées | 24/24 |
+| `tests/v11.js` (mis à jour aux nouvelles anatomies et noms) | 34/34 |
+| `tests/v10.js` (mis à jour : seuils et coûts V12) | 32/32 |
+| `tests/v9.js` (mis à jour : coûts V12) | 29/29 |
+| `tests/v8.js` (contrôle du recyclage inversé : il doit avoir disparu) | 17/17 |
+| `tests/v7.js` | 22/22 |
+| `tests/v6.js` (16 écrans sur 3 téléphones) | 41/41 |
+| `tests/v5.js` (nouvelle partie via le choix du starter) | 29/29 |
+| `tests/menus.js` (chaque bouton de 25 écrans) | tous OK, aucune erreur JS |
+| `tests/kits.js` (48 kits, 96 combats) | aucune erreur JS |
+| `tests/online10.js` (comptes et classement, vrai serveur ; comptes de test supprimés) | 23/23 |
+| Simulations : `tools/calib12.js` (étalonnage sur de vrais combats), `tools/sim12.js` (3 profils, 450 jours) | voir section 5 |
+
+**Points corrigés grâce au test du tutoriel (de vrais défauts, pas seulement du test)**
+- La Bite à branler offerte pouvait redonner le starter : la première invocation du tutoriel donne désormais un Zob nouveau.
+- Après une défaite, un débutant restait sur l'écran d'équipe sans voir l'aide : pendant le tutoriel, une défaite ramène à l'accueil, où l'indication « monte tes Zobs de niveau » s'affiche.
+- Le combat auto enchaînait jusqu'au boss du niveau 10 sans prévenir : il s'arrête avant le boss pendant le tutoriel.
+- La sécurité anti-double-combat pouvait rester verrouillée si l'écran changeait pendant la fin d'un combat : elle est maintenant limitée dans le temps.
+- La compétence « Recyclage » de La Teub est renommée « Seconde Peau », pour qu'il ne reste aucune référence au recyclage.
+
+Captures de contrôle : `node tests/shots11.js <dossier> [largeur hauteur]` (vérifiées en 390×844, 320×568 et 1280×800). Planches des 7 formes : `node tests/forms9.js <dossier>`.
