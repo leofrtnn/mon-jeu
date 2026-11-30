@@ -453,6 +453,7 @@
     // Éclair (Higher Form Down Bad) : la première attaque du combat touche tous les ennemis
     if (u.f.zooming && !u.zoomed && sk.p && sk.t === 'e') { u.zoomed = 1; targets = foes(u); B.zoomK = 0.5; } else B.zoomK = 1;
     const el = sk.el || u.type, col = G.TYPES[el].col;
+    if (G.fx13 && G.fx13.cast) await G.fx13.cast(u, sk, targets, col);   // V13 : mise en scène des compétences puissantes
 
     if (sk.t === 'r') {
       const hits = sk.hits || 3;
@@ -671,6 +672,7 @@
     }
     const spr = t.el.querySelector('.u-sprite');
     spr.classList.remove('hit'); void spr.offsetWidth; spr.classList.add('hit');
+    if (G.fx13 && !o.dot) G.fx13.impact(t, src, o, dmg);
     expr(t, 'hurt', 600);
     if (t.isBoss && t.hp > 0 && !t.noPhase) { const np = pct(t) < 0.33 ? 2 : pct(t) < 0.66 ? 1 : 0; if (np > t.phase) { t.phase = np; B.phasePending = t; } }
     if (t.hp <= 0) die(t, src);
@@ -714,7 +716,7 @@
     t.hp = 0; t.alive = false; t.st = {}; t.shield = 0;
     if (mal && mal.v && mal.tu > 0) { const left = Math.round(mal.v * mal.tu); setTimeout(() => { if (B.over) return; B.units.filter(x => x.side === t.side && x.alive).forEach(x => hurt(x, x.isBoss ? Math.round(left * 0.4) : left, null, { dot: 'malaise' })); if (G.jr) G.jr('Le Malaise se propage à toute l\'équipe.', 'act'); checkEnd(); }, 200); }
     B.ripples = B.ripples || []; B.units.filter(x => x.alive && x.f.sunkCost && x !== t).forEach(x => B.ripples.push(x));
-    t.el.classList.add('dead'); expr(t, 'hurt'); if (G.jr) G.jr(`<b>${G.esc(t.name)}</b> est K.O. !`, 'ko');
+    t.el.classList.add('dead'); if (G.fx13) G.fx13.ko(t); expr(t, 'hurt'); if (G.jr) G.jr(`<b>${G.esc(t.name)}</b> est K.O. !`, 'ko');
     G.sfx('death');
     G.fx.burst(...G.centerOf(t.el), { color: ['#fff', '#ccc', G.TYPES[t.type].col], n: 24, speed: 4, gravity: 0.25 });
     if (t.side === 'B') { B.kills++; if (G.RUN) G.RUN.stats.kills++; gainEnergy(12); }
@@ -732,7 +734,7 @@
     t.hp = Math.min(t.maxhp, t.hp + v);
     if (t.side === 'A') G.stat('heals', v);
     const [x, y] = G.centerOf(t.el);
-    G.floatText(x, y - 10, '+' + v, 'heal'); if (G.jr) G.jr(`${G.esc(t.name)} récupère <b class="jh">${v}</b> PV.`, 'heal');
+    G.floatText(x, y - 10, '+' + v, 'heal'); if (G.fx13 && !silent) G.fx13.healed(t, v); if (G.jr) G.jr(`${G.esc(t.name)} récupère <b class="jh">${v}</b> PV.`, 'heal');
     if (!silent) { G.fx.burst(x, y, { color: ['#7dffb2', '#fff'], n: 12, speed: 3, shape: 'plus', gravity: -0.1 }); }
     refresh(t);
     return v;
@@ -886,6 +888,7 @@
     // retour de l'état vers la run
     allies.forEach(u => { if (u.ref) u.ref.hpPct = u.alive ? Math.max(0.01, u.hp / u.maxhp) : 0; });
     await G.sleep(500);
+    if (G.fx13) G.fx13.result(win, timeUp);
     if (win) {
       G.sfx('win');
       log('<x-i class=ic-trophy></x-i> <b>VICTOIRE !</b>');

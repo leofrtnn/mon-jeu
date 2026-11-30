@@ -176,8 +176,13 @@
     boss: (a, t, d) => { osc(a, 70, t, 1.1, 'sawtooth', 0.09, d, 600); osc(a, 104, t + 0.15, 1.0, 'square', 0.04, d, 500); nz(a, t, 0.7, 0.06, d, 'lowpass', 400); kick(a, t, d, 0.3); },
     swoosh: (a, t, d) => { nz(a, t, 0.18, 0.06, d, 'bandpass', 2200); },
     chest: (a, t, d) => { kick(a, t, d, 0.18); nz(a, t + 0.05, 0.3, 0.07, d, 'lowpass', 1600); [79, 83, 86, 91].forEach((m, i) => bell(a, N(m), t + 0.28 + i * 0.07, 0.045, d)); G.music.duck(1200); },
+    // V13 : direction sonore des combats
+    power: (a, t, d) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(620, t + 0.5); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6); const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200; o.connect(lp); lp.connect(g); g.connect(d); o.start(t); o.stop(t + 0.65); nz(a, t + 0.05, 0.5, 0.05, d, 'bandpass', 2600); bell(a, N(88), t + 0.5, 0.04, d); G.music.duck(700); },
+    special: (a, t, d) => { [79, 83, 86].forEach((m, i) => osc(a, N(m), t + i * 0.04, 0.18, 'triangle', 0.035, d)); nz(a, t, 0.25, 0.02, d, 'highpass', 6000); },
+    ko: (a, t, d) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(90, t + 0.45); g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5); const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1500; o.connect(lp); lp.connect(g); g.connect(d); o.start(t); o.stop(t + 0.52); kick(a, t + 0.42, d, 0.16); nz(a, t + 0.42, 0.25, 0.05, d, 'lowpass', 900); },
     evolve: (a, t, d) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(880, t + 2.2); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.04, t + 1.8); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4); const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800; o.connect(lp); lp.connect(g); g.connect(d); o.start(t); o.stop(t + 2.5); nz(a, t + 2.1, 0.8, 0.06, d, 'highpass', 3000); [84, 88, 91, 96].forEach((m, i) => bell(a, N(m), t + 2.2 + i * 0.08, 0.05, d)); },
   };
+  SFX.death = SFX.ko;   // V13 : K.O. plus marqué
   G.sfx = function (name) {
     const st = G.S && G.S.settings; if (!st || st.sound === 0) return;
     const f = SFX[name]; if (!f) return;
