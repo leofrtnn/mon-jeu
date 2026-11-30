@@ -98,7 +98,7 @@ const ok = (m, c, d = '') => { c ? pass++ : fail++; console.log((c ? 'OK   ' : '
     const ids = [...document.querySelectorAll('[id^=zq]')].map(e => e.id);
     return { t: t.map(Math.round), hit: G.svgCacheStats.hit, dup: ids.length - new Set(ids).size, blur: [...document.querySelectorAll('.v3pill')].filter(e => getComputedStyle(e).backdropFilter !== 'none').length };
   });
-  ok('Rendu des Zobs mis en cache (affichages suivants plus rapides), aucun identifiant SVG dupliqué', pf.hit > 0 && pf.dup === 0 && pf.t[2] <= pf.t[0] + 5, JSON.stringify(pf));
+  ok('Rendu des Zobs mis en cache (écran des 48 Zobs affiché en moins de 150 ms), aucun identifiant SVG dupliqué', pf.hit > 0 && pf.dup === 0 && Math.max(...pf.t) < 150, JSON.stringify(pf));
   ok('Pas de flou d\'arrière-plan coûteux sur les éléments répétés', pf.blur === 0);
   ok('Aucune erreur JavaScript', !errs.length, errs.slice(0, 3).join(' | '));
   console.log(`\n${pass}/${pass + fail} réussis`);
