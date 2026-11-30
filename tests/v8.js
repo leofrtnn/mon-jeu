@@ -82,9 +82,9 @@ const SHOTS = process.env.SHOTS || '';
   ok('Sac : ressources utiles seulement, illustrées, sans doublon ni bouton « Sets »', !bag.dup && !bag.sets && !bag.dust && bag.art >= 6, JSON.stringify(bag));
 
   // 4. économie
-  const eco = await p.evaluate(() => ({ key40: G.ECO.xpTrain(40), need40: G.xpNeed(40), key70: G.ECO.xpTrain(70), need70: G.xpNeed(70), rec: G.recycleValue({ id: 'casque', lv: 0 }), boss: G.ECO.bossDung(40) }));
+  const eco = await p.evaluate(() => ({ key40: G.ECO.xpTrain(40), need40: G.xpNeed(40), key70: G.ECO.xpTrain(70), need70: G.xpNeed(70), boss: G.ECO.bossDung(40) }));
   ok('XP Train : une clé ≈ un niveau du niveau moyen de l\'équipe', eco.key40 >= eco.need40 * 0.85 && eco.key70 >= eco.need70 * 0.85 && eco.key70 < eco.need70 * 1.3, JSON.stringify(eco));
-  ok('Recyclage : rend du Minerai seulement (plus de monnaies inutiles)', Object.keys(eco.rec).join() === 'ore');
+  ok('V12 : recyclage retiré du jeu', await p.evaluate(() => typeof G.recycleValue === 'undefined' && typeof G.recycle === 'undefined'));
   const mig = await p.evaluate(() => { const S = JSON.parse(localStorage.getItem('chibrequest_save_v1')); S.res.dust = 40; delete S.v8; localStorage.setItem('chibrequest_save_v1', JSON.stringify(S)); const ore0 = S.res.ore; G.load(); return { dust: G.res('dust'), ore: G.res('ore') - ore0, v8: G.S.v8 }; });
   ok('Sauvegarde : la poussière devient du Minerai', mig.dust === 0 && mig.ore >= 200 && mig.v8 === 1, JSON.stringify(mig));
 

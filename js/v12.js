@@ -113,3 +113,25 @@
 
 /* lignées des formes 6 et 7 (affichées pendant l'évolution) */
 window.G.LINEAGE = { dragon: 'LIGNÉE DU DRAGON', titan: 'LIGNÉE DU TITAN', seraph: 'LIGNÉE DU SÉRAPHIN', bete: 'LIGNÉE DE LA BÊTE', kraken: 'LIGNÉE DU KRAKEN', golem: 'LIGNÉE DU GOLEM' };
+
+/* début de partie : le starter est seul → peu d'ennemis aux premiers niveaux */
+(function (G) { if (G.GOUFFRE) G.GOUFFRE.count = (n) => n <= 2 ? 1 : n <= 6 ? 2 : n < 12 ? 3 : 4; })(window.G);
+/* niveaux 1 à 9 : adversaires affaiblis pour qu'un starter seul (quel qu'il soit) apprenne sans être bloqué */
+(function (G) {
+  const _f = G.gouffreFoes, K = [0, 0.45, 0.55, 0.62, 0.68, 0.74, 0.8, 0.85, 0.9, 0.95];
+  G.gouffreFoes = function (n) { const foes = _f.apply(this, arguments); const k = K[n]; if (k) foes.forEach(u => { u.maxhp = Math.max(8, Math.round(u.maxhp * k)); u.hp = u.maxhp; u.atk = Math.max(2, Math.round(u.atk * k)); }); return foes; };
+})(window.G);
+/* niveaux 1 à 9 : élément ennemi neutre face au chef d'équipe (aucun starter n'est désavantagé par le tirage d'élément) */
+(function (G) {
+  const _f = G.gouffreFoes;
+  G.gouffreFoes = function (n) {
+    const foes = _f.apply(this, arguments);
+    if (n <= 9) { const lead = G.S && G.S.team && G.S.team[0] && G.SPECIES[G.S.team[0]]; if (lead) { const t = lead.t, neutral = Object.keys(G.TYPES).filter(k => k !== t && G.TYPES[k].beats !== t && G.TYPES[t].beats !== k); if (neutral.length) foes.forEach((u, i) => { u.type = neutral[(n + i) % neutral.length]; }); } }
+    return foes;
+  };
+})(window.G);
+/* équilibre des trois starters : le tank et la soigneuse frappent un peu plus fort (la brute restait loin devant) */
+(function (G) {
+  const add = (sid, m) => { const sp = G.SPECIES[sid]; if (sp) sp.mod = Object.assign({}, sp.mod || {}, m); };
+  add('zboub', { atk: 1.25 }); add('bistouquette', { atk: 1.3, hp: 1.05 });
+})(window.G);

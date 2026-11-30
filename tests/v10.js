@@ -32,14 +32,14 @@ async function open(b, dev) {
     const f7 = ids.every(s => { const l = G.formLook(s, 6); return l.tier === 7 && l.ex.includes('stars'); });
     const finals = new Set(ids.map(s => JSON.stringify([G.formLook(s, 6).head, G.formLook(s, 6).shaft, G.formLook(s, 6).legs, G.formLook(s, 6).wingType, G.formLook(s, 6).heads, G.formLook(s, 6).h]))).size;
     const shapes = { heads: new Set(ids.map(s => G.formLook(s, 6).head)).size, shafts: new Set(ids.map(s => G.formLook(s, 6).shaft)).size, legs: new Set(ids.map(s => G.formLook(s, 6).legs)).size, wings: new Set(ids.map(s => G.formLook(s, 6).wingType)).size };
-    const notRecolor = ids.every(s => G.speciesSVG(s, 6).length > G.speciesSVG(s, 4).length * 1.15);
+    const notRecolor = ids.every(s => /arch12/.test(G.speciesSVG(s, 5)) && /arch12/.test(G.speciesSVG(s, 6)) && !/arch12/.test(G.speciesSVG(s, 4)));
     return { n: ids.length, per, names, morph, f6, f7, finals, shapes, notRecolor, max: G.maxStage('zboub'), evoMax: G.EVO_MAX };
   });
   ok('7 formes visuellement différentes pour chaque Zob, 7 noms', f.per && f.names && f.max === 6 && f.evoMax === 7, JSON.stringify({ n: f.n, per: f.per, names: f.names }));
   ok('Vraie transformation de silhouette (tête, corps, pattes) entre forme 1 et forme 7', f.morph === f.n, f.morph + '/' + f.n);
   ok('Forme 6 : palier 6 (ailes ou auréole) ; forme 7 : palier 7 ultime', f.f6 && f.f7);
   ok('Formes finales toutes différentes (variété de têtes, corps, pattes, ailes)', f.finals === f.n && f.shapes.heads >= 4 && f.shapes.shafts >= 4 && f.shapes.legs >= 3 && f.shapes.wings >= 4, JSON.stringify(f.shapes));
-  ok('Formes 6-7 : éléments ajoutés (pas une simple recoloration)', f.notRecolor);
+  ok('V12 : formes 6-7 = anatomie propre à la lignée (pas une simple recoloration)', f.notRecolor);
 
   /* ---------- 2. paliers de niveau ---------- */
   const caps = await p.evaluate(() => [1, 2, 3, 4, 5, 6, 7].map(evo => G.lvlCap({ evo })));
@@ -49,20 +49,20 @@ async function open(b, dev) {
     e.lvl = 199; const at199 = G.evoCheck(s).ok; e.lvl = 200; const c7 = G.evoCheck(s); const b4 = G.res('bulbiz4'); G.doEvolve(s);
     return { at99, ok100, after, at199, items7: c7.items.map(i => i.k + ':' + i.need), spent4: b4 - G.res('bulbiz4'), final: [e.evo, e.stage] }; });
   ok('Forme 6 seulement au niveau 100, forme 7 seulement au niveau 200', !gate.at99 && gate.ok100 && gate.after.join() === '6,5,200' && !gate.at199 && gate.final.join() === '7,6', JSON.stringify(gate));
-  ok('Forme 7 demande des Bulbiz Royaux ET un Bulbiz Ultime', gate.items7.join() === 'bulbiz3:6,bulbiz4:1' && gate.spent4 === 1, gate.items7.join());
+  ok('Forme 7 demande des Bulbiz Royaux ET un Bulbiz Ultime', gate.items7.join() === 'bulbiz3:5,bulbiz4:1' && gate.spent4 === 1, gate.items7.join());
 
   /* ---------- 3. Bulbiz ---------- */
   const bz = await p.evaluate(() => {
     const T = G.BULBIZ_LOOT.types.map(t => ({ k: t.k, n: G.RES[t.k].n, min: t.minFloor }));
     const roll = (fl) => { const t = {}; for (let i = 0; i < 3000; i++) { const r = G.rollBulbiz(5, fl, 8); for (const k in r) t[k] = (t[k] || 0) + r[k]; } return t; };
-    const r = { f1: roll(1), f50: roll(50), f150: roll(150), f300: roll(300), f5000: roll(5000) };
+    const r = { f1: roll(1), f50: roll(200), f150: roll(450), f300: roll(700), f5000: roll(5000) };
     const before = G.BULBIZ_KEYS.map(k => G.res(k)); G.addRes({ cristal: 3, bulbiz2: 3, bulbiz3: 3, bulbiz4: 3 }); const direct = G.BULBIZ_KEYS.map((k, i) => G.res(k) - before[i]).reduce((a, v) => a + v, 0);
     const icons = new Set(G.BULBIZ_KEYS.map(k => G.ART[k] ? G.ART[k]().replace(/id="[^"]+"|url\(#[^)]+\)/g, '') : '')).size;
     return { T, r, direct, icons };
   });
   ok('4 types de Bulbiz, de plus en plus rares (Bulbiz, Rare, Royal, Ultime)', bz.T.length === 4 && bz.T.map(t => t.n).join() === 'Bulbiz,Bulbiz Rare,Bulbiz Royal,Bulbiz Ultime' && bz.T.every((t, i) => !i || t.min > bz.T[i - 1].min), JSON.stringify(bz.T));
   ok('4 illustrations distinctes', bz.icons === 4);
-  ok('Étage minimum par type respecté', !bz.r.f1.bulbiz2 && !bz.r.f1.bulbiz3 && !bz.r.f1.bulbiz4 && bz.r.f50.bulbiz2 > 0 && !bz.r.f50.bulbiz3 && bz.r.f150.bulbiz3 > 0 && !bz.r.f150.bulbiz4 && bz.r.f300.bulbiz4 > 0, JSON.stringify(bz.r));
+  ok('V12 : étage minimum par type (Bulbiz 1, Rare 160, Royal 380, Ultime 620 ; tirages aux étages 1, 200, 450, 700)', !bz.r.f1.bulbiz2 && !bz.r.f1.bulbiz3 && !bz.r.f1.bulbiz4 && bz.r.f50.bulbiz2 > 0 && !bz.r.f50.bulbiz3 && bz.r.f150.bulbiz3 > 0 && !bz.r.f150.bulbiz4 && bz.r.f300.bulbiz4 > 0, JSON.stringify(bz.r));
   ok('Meilleures chances aux étages élevés', (bz.r.f5000.bulbiz4 || 0) > (bz.r.f300.bulbiz4 || 0) && (bz.r.f5000.bulbiz3 || 0) > (bz.r.f150.bulbiz3 || 0), JSON.stringify({ f300: bz.r.f300, f5000: bz.r.f5000 }));
   ok('Aucun Bulbiz hors coffres', bz.direct === 0, 'reçus hors coffre : ' + bz.direct);
 

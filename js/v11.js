@@ -49,7 +49,7 @@
 
   /* ================== GOUFFRE : étages enchaînés ================== */
   G._chainOn = false;
-  let running = false;
+  let running = 0;
   const validTeam = (sids) => sids.filter(s => G.S.coll[s]).slice(0, G.TEAM_SIZE || 4);
 
   // entracte entre deux combats automatiques : résultat + récompenses, puis combat suivant
@@ -72,27 +72,31 @@
   };
 
   G.gouffreRun = async function (sids, backFn) {
-    if (running || (G.BATTLE && !G.BATTLE.over)) return;   // jamais deux combats en même temps
+    if ((running && Date.now() - running < 3000) || (G.BATTLE && !G.BATTLE.over)) return;   // jamais deux combats en même temps
     sids = validTeam(sids); if (!sids.length) return G.gouffreFight(backFn);
-    running = true;
+    running = Date.now();
     const g = G.gouffreState(), n = g.lvl, kind = G.gouffreKind(n), big = kind === 'boss' || kind === 'major';
     if (n > G.FLOOR_MAX || g.best >= G.FLOOR_MAX) { running = false; G._chainOn = false; await G.alert('Sommet atteint', '<p class="center">Tu as franchi les 10 000 étages du Gouffre.</p>'); return (backFn || G.home)(); }
     let res;
     try {
       res = await G.sideBattle(sids, G.gouffreFoes(n), { kind: big ? 'boss' : 'combat', biome: G.zoneOf ? G.zoneOf(n) : Math.floor((n - 1) / 10) % 5, title: 'Gouffre — étage ' + (G.floorFmt ? G.floorFmt(n) : n), gouffre: 1, floor: n });
-    } finally { running = false; }
+    } finally { running = 0; }
     if (res.quit) { G._chainOn = false; G.toast('Combat quitté'); return (backFn || G.gouffreScreen)(); }
     if (!res.win) {
       G._chainOn = false;
       g.tries = (g.tries || 0) + 1; G.save();
       const counter = G.weakTo(G.gouffreTheme(n));
       await G.alert(G.icon('skull') + ' Défaite', `<p class="center">L'étage ${n} résiste.</p><p class="center small">Monte le niveau de tes Zobs, fais-les évoluer, équipe-les, ou aligne des Zobs <b>${G.TYPES[counter].n}</b>.</p>`);
+      // tutoriel : retour à l'accueil, où l'indication utile (monter de niveau, invoquer...) s'affiche
+      if (G.tutOn && G.tutOn()) return G.home();
       return G.gouffreFight(backFn);
     }
     // victoire : récompenses distribuées une seule fois, ici
     const out = G.gouffreWin(n, sids);
     G.sfx('win'); if (big) G.fx.confetti(80);
     if (out.maxed) { G._chainOn = false; await G.alert('Sommet atteint', '<p class="center">Étage 10 000 franchi !</p>'); return (backFn || G.home)(); }
+    // tutoriel : avant un niveau de boss, on s'arrête à l'accueil pour préparer l'équipe (indication dédiée)
+    if (G.tutOn && G.tutOn() && G.gouffreKind(n + 1) !== 'normal' && G.gouffreKind(n + 1) !== 'elite') { G._chainOn = false; G.toast('Prochain niveau : un BOSS !', 'gold'); return G.home(); }
     if (G._chainOn && G.S.settings.auto) {
       const a = await G.chainInterlude(n, out, big ? 3200 : 2000);
       if (a === 'go') return G.gouffreRun(sids, backFn);

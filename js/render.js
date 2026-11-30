@@ -189,7 +189,7 @@
   }
   /* ---------- Créature SVG ---------- */
   G.creatureSVG = function (lk, opt = {}) {
-    const u = 'c' + (++UID);
+    const u = 'zq' + (++UID) + '_';
     const W = lk.w || 1, L = lk.len || 1, BSF = lk.bs || 1;
     let h = lk.h, s = lk.s, l = lk.l;
     if (lk.shiny) { h = 46; s = 95; l = 58; }
@@ -633,7 +633,7 @@
      À la forme 6 (niveau 100) le Zob quitte la silhouette de base : sa lignée lui donne un tout nouveau corps.
      La forme 7 (niveau 200) pousse cette anatomie à son aboutissement. Toujours une bite : gland pour tête, tige, bourses. */
   G.archSVG = function (lk, opt = {}) {
-    const u = 'a' + (++UID), ult = lk.tier >= 7, A = lk.mut || 'dragon';
+    const u = 'zq' + (++UID) + '_', ult = lk.tier >= 7, A = lk.mut || 'dragon';
     let h = lk.h, s = lk.s, l = lk.l; if (lk.shiny) { h = 46; s = 95; l = 58; }
     const body = hsl(h, s, l), dark = hsl(h, s, l - 20), deep = hsl(h, s, Math.max(10, l - 32)), light = hsl(h, s - 5, l + 16);
     const gl = hsl(h + 8, s + 8, l + 6), glD = hsl(h + 8, s + 5, l - 14), glL = hsl(h + 8, s, l + 22);
@@ -787,8 +787,22 @@
     return `<svg class="bit arch12 a-${A}${ult ? ' ult' : ''}" viewBox="-10 -20 260 290" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${defs}<g class="bod" transform="${tf}"><g class="squash" style="animation-duration:2.4s">${back}${mid}${front}</g></g></svg>`;
   };
 
-  /* Rendu d'une forme à partir de l'espèce */
+  /* V12 : cache de rendu — le dessin d'un Zob est long à générer ; on le garde et on renouvelle seulement ses
+     identifiants internes (dégradés, découpes) à chaque affichage pour éviter les collisions dans la page. */
+  const SVG_CACHE = new Map();
+  G.svgCacheStats = { hit: 0, miss: 0 };
+  const freshIds = (svg) => { const map = {}; return svg.replace(/zq\d+_/g, (m) => map[m] || (map[m] = 'zq' + (++UID) + '_')); };
   G.speciesSVG = function (sid, stage, opt = {}) {
+    const ce = G.S && G.S.coll && G.S.coll[sid];
+    let key = null;
+    try { key = JSON.stringify([sid, stage, opt, ce ? [ce.stage, ce.evo, ce.items, ce.cos, ce.asc, ce.sf, ce.shiny] : 0, G.S && G.S.inv && ce && ce.items ? Object.values(ce.items).map(iid => { const it = G.S.inv.find(i => i.iid === iid); return it ? it.id + (it.lv || 0) : ''; }) : 0]); } catch (e) { key = null; }
+    if (key && SVG_CACHE.has(key)) { G.svgCacheStats.hit++; return freshIds(SVG_CACHE.get(key)); }
+    const out = speciesSVG0(sid, stage, opt);
+    if (key) { if (SVG_CACHE.size > 400) SVG_CACHE.clear(); SVG_CACHE.set(key, out); G.svgCacheStats.miss++; }
+    return out;
+  };
+  G.svgCacheClear = () => SVG_CACHE.clear();
+  function speciesSVG0(sid, stage, opt = {}) {
     const sp = G.SPECIES[sid];
     let lk = G.lookFor(sid, stage, opt.shiny, opt.boss);
     // skin de base neutre : aucun objet porté par défaut (les boss gardent leur tenue)
@@ -812,7 +826,7 @@
     // V12 : formes 6 et 7 → anatomie propre à la lignée
     if (lk.tier >= 6 && lk.mut && !opt.silhouette && !opt.boss) return G.archSVG(lk, opt);
     return G.creatureSVG(lk, Object.assign({ rar: sp && !opt.boss ? sp.r : null }, opt));
-  };
+  }
 
   /* ---------- Décors de biome ---------- */
   G.biomeBG = function (bi) {

@@ -1,0 +1,52 @@
+/* =========================================================
+   SLIPLAND V12 — starter, tutoriel, finitions visuelles
+   ========================================================= */
+/* ---------- choix du starter ---------- */
+.start12 { display: flex; flex-direction: column; align-items: center; padding: max(18px, env(safe-area-inset-top)) 14px 18px; gap: 10px; overflow-y: auto; }
+.s12-head { text-align: center; color: #fff; }
+.s12-head small { font: 900 12px var(--font-b); letter-spacing: .14em; opacity: .9; text-shadow: var(--ol11s); }
+.s12-head h1 { margin: 4px 0; font: 900 clamp(22px, 7vw, 32px) var(--font-t); text-shadow: var(--ol11); }
+.s12-head p { margin: 0; font-weight: 700; text-shadow: var(--ol11s); }
+.s12-list { display: flex; flex-direction: column; gap: 10px; width: min(460px, 100%); }
+.s12-card { display: grid; grid-template-columns: 112px 1fr; gap: 10px; align-items: center; text-align: left; padding: 8px 12px 8px 6px; border-radius: 22px; border: 0; background: rgba(255,255,255,.88); color: #3b2466; box-shadow: 0 6px 16px rgba(40,20,80,.2), inset 0 0 0 3px transparent; transition: transform .2s, box-shadow .2s; cursor: pointer; }
+.s12-card.on { transform: scale(1.02); box-shadow: 0 8px 22px rgba(40,20,80,.3), inset 0 0 0 4px var(--tc); }
+.s12-spr { height: 120px; border-radius: 18px; background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--tc) 45%, #fff), transparent 70%); display: grid; place-items: center; }
+.s12-spr svg { height: 100%; width: auto; }
+.s12-info b { display: block; font: 900 20px var(--font-t); }
+.s12-info em { display: block; font-style: normal; font-weight: 900; font-size: 12px; color: var(--tc); filter: brightness(.75); text-transform: uppercase; letter-spacing: .08em; }
+.s12-chips { display: flex; gap: 6px; margin: 4px 0; flex-wrap: wrap; } .s12-chips span { font: 800 11px var(--font-b); background: #efe6ff; padding: 2px 8px; border-radius: 99px; }
+.s12-info p { margin: 2px 0 6px; font-size: 12.5px; line-height: 1.3; }
+.s12-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; }
+.st12 { display: grid; grid-template-columns: 30px 1fr; align-items: center; gap: 4px; } .st12 small { font: 900 10px var(--font-b); opacity: .7; }
+.st12 .bar11 { height: 8px; box-shadow: none; background: #e5dcf5 !important; } .st12 .bar11 > i { background: linear-gradient(90deg, #ff8fc8, #ff5f9e) !important; }
+.s12-go { width: min(460px, 100%); position: sticky; bottom: 8px; }
+.s12-go:disabled { opacity: .6; }
+.s12-conf { height: 150px; display: grid; place-items: center; } .s12-conf svg { height: 100%; }
+/* ---------- verrous du tutoriel ---------- */
+.lock12 { visibility: hidden !important; pointer-events: none !important; }
+/* ---------- indications ---------- */
+.coach12-ring { position: fixed; z-index: 9000; pointer-events: none; border-radius: 18px; box-shadow: 0 0 0 3px #fff, 0 0 0 7px rgba(255,95,158,.85), 0 0 22px 8px rgba(255,210,63,.7); animation: coach12 1.2s ease-in-out infinite; display: none; }
+@keyframes coach12 { 50% { box-shadow: 0 0 0 3px #fff, 0 0 0 10px rgba(255,95,158,.55), 0 0 30px 12px rgba(255,210,63,.5); } }
+.coach12-arrow { position: absolute; left: 50%; top: 100%; width: 0; height: 0; margin-left: -10px; margin-top: 4px; border: 10px solid transparent; border-bottom-color: #fff; animation: coach12a .8s ease-in-out infinite; }
+.coach12-ring.up .coach12-arrow { top: auto; bottom: 100%; margin: 0 0 4px -10px; border-bottom-color: transparent; border-top-color: #fff; }
+@keyframes coach12a { 50% { transform: translateY(5px); } }
+.coach12-ring.up .coach12-arrow { animation-name: coach12b; } @keyframes coach12b { 50% { transform: translateY(-5px); } }
+.coach12-bub { position: fixed; z-index: 9001; display: none; padding: 10px 12px; border-radius: 16px; background: #fff; color: #3b2466; font: 800 14px/1.3 var(--font-b); box-shadow: 0 8px 22px rgba(40,20,80,.3); }
+.coach12-bub p { margin: 0; }
+.coach12-b { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; }
+.coach12-b button { border: 0; border-radius: 99px; padding: 5px 12px; font: 900 12px var(--font-b); background: #efe6ff; color: #3b2466; cursor: pointer; }
+.coach12-b button[data-c="ok"] { background: #ff5f9e; color: #fff; }
+.reduce-motion .coach12-ring, .reduce-motion .coach12-arrow { animation: none !important; }
+/* ---------- performance : pas de flou d'arrière-plan sur les éléments répétés (coûteux sur mobile) ---------- */
+.b-field .unit .u-info { backdrop-filter: none !important; background: rgba(255,255,255,.34) !important; }
+.home3 .h3-pills .v3pill, .lit11 .v3pill { backdrop-filter: none !important; background: rgba(255,255,255,.78) !important; }
+.itl11 { backdrop-filter: none !important; }
+/* ---------- panneaux : verre violet clair au lieu des aplats noirs ---------- */
+.lit11 .gf-card, .lit11 .gfm, .lit11 .gf-stats > div, .lit11 .gf-top > div, .lit11 .d6-el, .lit11 .d6-tier, .lit11 .d6-box, .lit11 .mu-t, .lit11 .c3-chips, .lit11 .c3-eff, .lit11 .gslot.empty, .lit11 .vol9, .lit11 .acc10, .lit11 .db-mech, .lit11 .trk-sum, .lit11 .trk-m {
+  background: rgba(86, 56, 160, .4) !important; border: 2px solid rgba(255, 255, 255, .28) !important; box-shadow: 0 4px 14px rgba(40, 20, 80, .18) !important;
+}
+.lit11 .trk-m.ok { background: rgba(255, 210, 63, .32) !important; } .lit11 .trk-m.got { opacity: .7; }
+.lit11 .sh-band { background: linear-gradient(90deg, #ff5f9e, #ff9a3c) !important; color: #fff; }
+.lit11 .sh-price { background: #3b2466 !important; }
+.lit11 .d6-hpbar { background: rgba(40, 20, 80, .35) !important; }
+.lit11 .gf-card { backdrop-filter: none !important; }

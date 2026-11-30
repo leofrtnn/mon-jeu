@@ -23,6 +23,8 @@ const check = (n, ok, info = '') => { results.push({ n, ok: !!ok, info }); conso
     const d = await p.$('.dlg-wrap'); if (d) { await d.click({ force: true }).catch(() => {}); await p.waitForTimeout(60); await d.click({ force: true }).catch(() => {}); continue; }
     const bt = await p.$('.modal-wrap:last-child .modal-f .btn'); if (bt) { await bt.click({ force: true }).catch(() => {}); continue; }
     const sk = await p.$('#bskills:not(.off) .skill.basic'); if (sk) { await sk.click({ force: true }).catch(() => {}); await p.waitForTimeout(60); const t = await p.$('.unit.targetable'); if (t) await t.click({ force: true }).catch(() => {}); continue; }
+    // V12 : choix du starter (choix définitif, avec confirmation)
+    if (await p.$('.start12') && !(await p.$('.modal-wrap'))) { await p.click('.s12-card >> nth=0'); await p.click('#s12Go'); continue; }
     if (await p.$('.home3') && !(await p.$('.modal-wrap'))) break;
   }
   const ng = await p.evaluate(() => ({ n: Object.keys(G.S.coll).length, saved: !!localStorage.getItem('chibrequest_save_v1'), v5: G.S.v5 }));

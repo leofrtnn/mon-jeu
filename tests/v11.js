@@ -143,7 +143,7 @@ const touchSwipe = async (p, dx, y = 420) => {
     const ids = Object.keys(G.KITS).filter(s => G.SPECIES[s]);
     const lines = {}; ids.forEach(s => { const m = G.formLook(s, 6).mut; lines[m] = (lines[m] || 0) + 1; });
     const lv = [0, 1, 2, 3, 4, 5, 6].map(f => G.formLook('zgeg', f).mutLv);
-    const grow = ids.every(s => { const L = [2, 4, 6].map(f => G.speciesSVG(s, f).length); return L[0] < L[1] && L[1] < L[2]; });
+    const grow = ids.every(s => { const L = [2, 3, 4].map(f => G.speciesSVG(s, f).replace(/zq\d+_/g, '')); return new Set(L).size === 3 && L[2].length > L[0].length && /arch12/.test(G.speciesSVG(s, 6)); });
     return { lines, lv, grow };
   });
   ok('Lignées de mutation propres à chaque Zob (dragon, titan, séraphin, bête, kraken, golem)', Object.keys(mt.lines).length === 6, JSON.stringify(mt.lines));
@@ -152,8 +152,8 @@ const touchSwipe = async (p, dx, y = 420) => {
   await p.waitForSelector('.ev11.s2', { timeout: 4000 });
   const ev2 = await p.evaluate(() => ({ ult: document.querySelector('.ev11').classList.contains('ult'), banner: document.querySelector('.ev11-banner').textContent, music: G.music.wanted() }));
   await p.waitForSelector('.ev11.s5', { timeout: 15000 });
-  const ev5 = await p.evaluate(() => ({ name: document.querySelector('.ev11-name b').textContent, stats: document.querySelectorAll('.ev11-stats > div').length }));
-  ok('Évolution : préparation, métamorphose, explosion, révélation, statistiques', ev5.stats === 4 && /Absolu/.test(ev5.name), JSON.stringify(ev5));
+  const ev5 = await p.evaluate(() => ({ name: document.querySelector('.ev11-name b').textContent, expect: G.formNames('zgeg')[6], stats: document.querySelectorAll('.ev11-stats > div').length }));
+  ok('Évolution : préparation, métamorphose, explosion, révélation, statistiques', ev5.stats === 4 && ev5.name === ev5.expect, JSON.stringify(ev5));
   ok('Forme 7 : mise en scène spéciale « FORME ABSOLUE » et musique d\'évolution', ev2.ult && /ABSOLUE/.test(ev2.banner) && ev2.music === 'evolve', JSON.stringify(ev2));
   await p.click('.ev11-ok'); await p.waitForTimeout(400);
 
