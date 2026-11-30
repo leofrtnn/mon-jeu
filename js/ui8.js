@@ -17,7 +17,7 @@
   const _home = G.home;
   G.home = function () {
     _home();
-    const el = document.querySelector('.home3'); if (!el) return;
+    const el = G.$cur('.home3'); if (!el) return;
     const red = G.$('#hBattle', el);
     if (red) red.onclick = () => { G.sfx('click'); G.gouffreFight(G.home); };
     // le titre de la zone ouvre les infos de l'étage et les paliers
@@ -105,7 +105,7 @@
   const _bag = G.bagGrid;
   G.bagGrid = function () {
     _bag();
-    const el = document.querySelector('.bag3'); if (!el) return;
+    const el = G.$cur('.bag3'); if (!el) return;
     const sets = G.$('#bSets', el); if (sets) sets.remove();
     G.$$('.bag-res .br', el).forEach(c => {
       const name = (c.querySelector('small') || {}).textContent || '';

@@ -44,7 +44,7 @@
   const _bag = G.bagGrid;
   G.bagGrid = function () {
     _bag();
-    const el = document.querySelector('.bag3'); if (!el) return;
+    const el = G.$cur('.bag3'); if (!el) return;
     const items = el.querySelector('.igrid'), res = el.querySelector('.bag-res');
     if (!items || !res || el.querySelector('.bagtab10')) return;
     const n = G.S.inv.length;
@@ -58,7 +58,7 @@
   const _cre = G.creatureScreen;
   G.creatureScreen = function (sid, back) {
     _cre(sid, back);
-    const el = document.querySelector('.cre3'); if (!el) return;
+    const el = G.$cur('.cre3'); if (!el) return;
     const e = G.S.coll[sid], cap = G.lvlCap(e), need = G.xpNeed(e.lvl), p = e.lvl >= cap ? 1 : Math.min(1, (e.xp || 0) / need);
     const lc = G.$('.c3-left .lcap', el);
     if (lc && !G.$('.xp10', el)) lc.insertAdjacentHTML('afterend', `<div class="xp10"><div class="bar11 xp"><i style="width:${p * 100}%"></i></div><small>${e.lvl >= cap ? 'MAX' : Math.floor(p * 100) + ' %'}</small></div>`);
@@ -66,7 +66,7 @@
 
   /* ================== ENTRAÎNEMENT : la Goutte remplace la fiole ================== */
   const _tr = G.trainingScreen;
-  G.trainingScreen = function (tab) { _tr(tab); const p = document.querySelector('.train7 .potion3'); if (p) p.outerHTML = `<div class="t10-drop">${G.ART.jus()}</div>`; };
+  G.trainingScreen = function (tab) { _tr(tab); const p = (G.$cur('.train7') || document).querySelector('.potion3'); if (p) p.outerHTML = `<div class="t10-drop">${G.ART.jus()}</div>`; };
 
   /* ================== RÉVÉLATION D'UN ZOB (invocation, intro) ================== */
   const STARS = { C: 1, R: 2, E: 3, L: 4, M: 5, S: 5 };
@@ -88,7 +88,7 @@
   const _h = G.hatchScreen;
   G.hatchScreen = function () {
     _h();
-    const el = document.querySelector('.bab3'); if (!el) return;
+    const el = G.$cur('.bab3'); if (!el) return;
     const sel = (G.$('.ht-tab.on', el) || {}).dataset; const k = (sel && sel.e) || 'mystere', E = G.EGGS[k];
     const col = { mystere: 'rgba(255,140,200,.4)', astral: 'rgba(110,170,255,.45)', cosmique: 'rgba(190,120,255,.5)' }[k];
     el.style.setProperty('--bab-c', col);

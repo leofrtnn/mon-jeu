@@ -172,3 +172,10 @@
 .ev11.s5 .ev11-stats > div { animation: tile8 .4s cubic-bezier(.2,1.6,.4,1) both; animation-delay: calc(var(--i) * 90ms); }
 .ev11-skip { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; color: rgba(255,255,255,.6); font-size: 12px; z-index: 2; }
 .ev11.s5 .ev11-skip { display: none; }
+/* objets vivants */
+.fly11i { animation: fly11i 1.6s ease-in-out infinite; transform-box: view-box; }
+@keyframes fly11i { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-6px, 4px); } 50% { transform: translate(-2px, -3px); } 75% { transform: translate(4px, 2px); } }
+.eyes11i .pp11 { animation: pp11 3s ease-in-out infinite; transform-box: fill-box; }
+@keyframes pp11 { 0%, 40%, 100% { transform: translate(0, 0); } 50%, 70% { transform: translate(-4px, -1px); } 80%, 90% { transform: translate(3px, 1px); } }
+.reduce-motion .fly11i, .reduce-motion .eyes11i .pp11 { animation: none !important; }
+@media (max-width: 380px) { .v3head h1 { font-size: clamp(17px, 6vw, 30px) !important; padding: 0 58px !important; } }

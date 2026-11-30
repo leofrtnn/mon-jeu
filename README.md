@@ -109,6 +109,15 @@ node tests/economy.js 56 assidu   # simulation de 8 semaines de progression (ou 
 
 Tests : `node tests/v5.js` (les 19 points demandés). Recherche : `docs/RECHERCHE.md`. Rapport : `RAPPORT_V5.md`.
 
+## Version 11 — Interface lumineuse, combats enchaînés, évolutions, son
+- Combat auto qui enchaîne les étages (entracte, arrêt, équipe), étage suivant direct, bouton Quitter avec confirmation et pause.
+- Barres modernes (fin des barres en forme de bite), décors par zone (lobby, menus, combats), icônes à contour blanc redessinées.
+- Navigation par glissement (onglets et pages), souris et clavier sur ordinateur.
+- Mutations par lignée pour les 7 formes, nouvelle mise en scène d'évolution, objets plus drôles selon la rareté.
+- Musique et effets sonores refaits (6 ambiances, fondus, réglages).
+
+Tests : `node tests/v11.js`. Rapport : `RAPPORT_V11.md`.
+
 ## Version 10 — 7 formes, Bulbiz, 10 000 étages, comptes et classement en ligne
 - 7 formes par Zob (formes 6 et 7 aux niveaux 100 et 200), morphologie propre à chaque Zob.
 - 4 types de Bulbiz (un par paire d'évolutions), uniquement dans les coffres, selon l'étage.

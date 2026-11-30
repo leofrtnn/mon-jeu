@@ -174,7 +174,7 @@
   const _home = G.home;
   G.home = function () {
     _home.apply(this, arguments);
-    const el = document.querySelector('.home3'); if (!el) return;
+    const el = G.$cur('.home3'); if (!el) return;
     const bg = el.querySelector('.biome-bg'); if (bg) bg.outerHTML = G.zoneBG(G.curZone(), 'lobby');
   };
   G.hub = G.home;
@@ -229,4 +229,34 @@
     if (G.music && G.music.play) G.music.play('lobby');
     m.classList.add('out'); await W(200); m.remove();
   };
+})(window.G);
+
+/* ================== V11 : OBJETS — plus de personnalité selon la rareté ================== */
+(function (G) {
+  'use strict';
+  let AID = 0;
+  const RC = { C: ['#eef2f8', '#a9b4c8'], R: ['#cdeeff', '#3b9cf0'], E: ['#f3dcff', '#a24ff0'], L: ['#fff3c0', '#ffa41f'], M: ['#ffd6e4', '#ff4f86'] };
+  const wing = (sd) => `<g transform="translate(${50 + sd * 16} 46) scale(${sd * 0.66} 0.72)"><path d="M0 0 C 14 -22 34 -26 44 -18 C 38 -14 40 -8 34 -6 C 38 -2 36 4 28 4 C 30 8 24 12 16 10 C 10 12 4 8 0 4 Z" fill="#fff" stroke="#d9c8a0" stroke-width="2" stroke-linejoin="round"/><path d="M8 -2 C 18 -10 28 -12 36 -12 M10 3 C 18 -2 24 -2 30 -2" stroke="#e8dcc0" stroke-width="1.6" fill="none"/></g>`;
+  const fly = `<g class="fly11i"><path d="M78 18 q 6 -6 10 0 q -6 3 -10 0" fill="#d8f0ff" stroke="#5a6a8a" stroke-width="1"/><path d="M78 18 q -4 -7 -9 -2 q 4 4 9 2" fill="#d8f0ff" stroke="#5a6a8a" stroke-width="1"/><ellipse cx="79" cy="21" rx="4" ry="3" fill="#3a3a4a"/><circle cx="82" cy="20" r="1.2" fill="#ff5050"/><path d="M66 30 q 4 -4 8 -2 q -3 4 -1 6" stroke="#8a94a8" stroke-width="1.2" fill="none" stroke-dasharray="2 2"/></g>`;
+  const sticker = `<g transform="translate(20 76) rotate(-14)"><circle r="11" fill="#ff5f9e" stroke="#fff" stroke-width="2.4"/><text y="3.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="8.5" fill="#fff">TOP</text></g><path d="M30 26 l 40 40" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".35"/>`;
+  const gems = `<g class="spin10" style="transform-origin:50px 50px">${[0, 120, 240].map((a, i) => { const r = a * Math.PI / 180, x = 50 + Math.cos(r) * 40, y = 50 + Math.sin(r) * 40; return `<path d="M${x} ${y - 6} l 5 6 -5 6 -5 -6z" fill="${['#ff8fe0', '#8fdcff', '#c48bff'][i]}" stroke="#fff" stroke-width="1.6"/>`; }).join('')}</g>`;
+  const eyes = `<g class="eyes11i"><circle cx="40" cy="48" r="8.5" fill="#fff" stroke="#3b2466" stroke-width="2.4"/><circle cx="60" cy="48" r="8.5" fill="#fff" stroke="#3b2466" stroke-width="2.4"/><circle class="pp11" cx="42" cy="50" r="3.8" fill="#1a1030"/><circle class="pp11" cx="62" cy="50" r="3.8" fill="#1a1030"/><path d="M42 62 q 8 6 16 0" stroke="#3b2466" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>`;
+  const crown = `<path d="M38 12 l 4 -8 l 4 6 l 4 -9 l 4 9 l 4 -6 l 4 8 z" fill="#ffd23f" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`;
+  G.itemArt = function (id) {
+    const I = G.ITEMS[id]; if (!I) return '';
+    const raw = G.itemSVG(id); if (!raw) return I.ico || '';
+    const r = I.r || 'C', [c1, c2] = RC[r] || RC.C, u = 'ia11' + (++AID);
+    const vb = (raw.match(/viewBox="([^"]+)"/) || [0, '0 0 100 100'])[1];
+    const inner = raw.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '').replace(/#23153f/g, '#3b2466');
+    let back = `<circle cx="50" cy="50" r="42" fill="url(#${u}g)"/>`, front = '';
+    if (r === 'C') front += fly;
+    if (r === 'R') front += sticker;
+    if (r === 'E') { back += `<path d="M50 8 L 87 29 V 71 L 50 92 L 13 71 V 29 Z" fill="none" stroke="${c2}" stroke-width="3" opacity=".65"/>`; front += gems; }
+    if (r === 'L' || r === 'M') back = `<g class="spin10" style="transform-origin:50px 50px">${Array.from({ length: 12 }, (_, i) => { const a = (i * 30) * Math.PI / 180, b = (i * 30 + 10) * Math.PI / 180; return `<path d="M50 50 L ${50 + 52 * Math.cos(a)} ${50 + 52 * Math.sin(a)} L ${50 + 52 * Math.cos(b)} ${50 + 52 * Math.sin(b)} Z" fill="${r === 'M' ? `hsl(${i * 30},95%,72%)` : '#ffe27a'}" opacity=".45"/>`; }).join('')}</g>` + back;
+    if (r === 'L') back += wing(-1) + wing(1);
+    if (r === 'M') { back += wing(-1) + wing(1); front += eyes + crown; }
+    if (r !== 'C') front += [[16, 22], [86, 30], [82, 84], [18, 80]].slice(0, r === 'R' ? 2 : 4).map(([x, y], i) => `<path class="tw10" style="animation-delay:${i * .4}s" d="M${x} ${y - 5}l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#fff"/>`).join('');
+    return `<svg class="iart10 iart11 r-${r}" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="${u}g"><stop offset="0" stop-color="${c1}"/><stop offset=".7" stop-color="${c1}" stop-opacity=".6"/><stop offset="1" stop-color="${c2}" stop-opacity="0"/></radialGradient></defs>${back}<svg x="12" y="10" width="76" height="76" viewBox="${vb}">${inner}</svg>${front}</svg>`;
+  };
+  for (const k in G.ITEMS) { const a = G.itemArt(k); if (a) G.ITEMS[k].ico = a; }
 })(window.G);

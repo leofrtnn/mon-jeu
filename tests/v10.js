@@ -100,14 +100,14 @@ async function open(b, dev) {
   ok('Inventaire : onglets Objets / Ressources, illustrations bien visibles', it.tabs.length === 2 && it.artW >= 40 && it.resVis, JSON.stringify(it));
   const bars = await p.evaluate(async () => {
     G.creatureScreen('popaul'); await new Promise(r => setTimeout(r, 300));
-    const el = document.querySelector('.xp10 .bite10'); const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
-    return { ratio: +(r.width / r.height).toFixed(2), mask: /svg/.test(cs.webkitMaskImage || cs.maskImage), pct: document.querySelector('.xp10 small').textContent };
+    const el = document.querySelector('.xp10 .bar11'); const cs = getComputedStyle(el);
+    return { radius: parseFloat(cs.borderRadius), mask: (cs.webkitMaskImage || cs.maskImage || 'none') !== 'none', pct: document.querySelector('.xp10 small').textContent };
   });
-  ok('Barre en forme de bite (gland, tige, deux boules) sans déformation', bars.mask && Math.abs(bars.ratio - 6) < 0.3, JSON.stringify(bars));
+  ok('V11 : barre d\'expérience moderne et arrondie (barres en forme de bite retirées)', !bars.mask && bars.radius >= 6 && /MAX|%/.test(bars.pct), JSON.stringify(bars));
 
   /* ---------- 7. Bites à branler ---------- */
   const hs = await p.evaluate(async () => { G.S.eggs.mystere = 1; G.hatchScreen(); await new Promise(r => setTimeout(r, 300));
-    return { odds: document.querySelectorAll('.odds10 span').length, pity: !!document.querySelector('.pity10 .bite10'), btn: !!document.getElementById('h1') }; });
+    return { odds: document.querySelectorAll('.odds10 span').length, pity: !!document.querySelector('.pity10 .bar11'), btn: !!document.getElementById('h1') }; });
   ok('Invocation : taux visibles et garantie en jauge', hs.odds >= 3 && hs.pity && hs.btn, JSON.stringify(hs));
   await p.evaluate(() => { void G.revealCreature('comete', { isNew: true, entry: { stage: 0 } }, 'Le sperme a donné...'); });
   await p.waitForSelector('.rv10 .rv-card', { timeout: 5000 });

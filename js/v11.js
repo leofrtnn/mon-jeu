@@ -4,6 +4,8 @@
 (function (G) {
   'use strict';
   const esc = (s) => G.esc(s);
+  // écran courant (le dernier affiché, pas celui qui est en train de partir)
+  G.$cur = (sel) => [...document.querySelectorAll(sel)].filter(e => !e.classList.contains('leaving')).pop() || null;
 
   /* ================== PAUSE : G.sleep attend tant que le combat est en pause ================== */
   const _sleep = G.sleep;

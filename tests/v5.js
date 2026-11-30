@@ -57,6 +57,8 @@ const check = (n, ok, info = '') => { results.push({ n, ok: !!ok, info }); conso
   const pre = await p.evaluate(() => ({ jus: G.res('jus'), ore: G.res('ore'), heals: G.S.stats.heals || 0, lvl: G.gouffreState().lvl, rw: G.gouffreRewards(G.gouffreState().lvl) }));
   await p.evaluate(() => { window.__acts = []; window.__iv = setInterval(() => { const B = G.BATTLE; if (B && B.current && window.__acts[window.__acts.length - 1] !== B.current.uid + ':' + B.turn) window.__acts.push(B.current.uid + ':' + B.turn); }, 5); });
   await p.click('#tAuto');
+  // V11 : le combat auto enchaîne les étages ; ici on vérifie un seul combat, puis l'écran de résultat
+  await p.evaluate(() => { G._chainOn = false; });
   await p.waitForSelector('.modal-wrap .modal', { timeout: 120000 });
   const post = await p.evaluate(() => { clearInterval(window.__iv); const B = G.BATTLE; return { turns: B.turn, acts: window.__acts.length, win: B.units.filter(u => u.side === 'B').every(u => !u.alive), dmg: B.units.filter(u => u.side === 'B').reduce((a, u) => a + (u.maxhp - Math.max(0, u.hp)), 0), jus: G.res('jus'), ore: G.res('ore'), heals: G.S.stats.heals || 0, lvl: G.gouffreState().lvl }; });
   check('4. Lancement d\'un combat', post.turns > 0, post.turns + ' tours joués');

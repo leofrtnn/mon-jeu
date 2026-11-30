@@ -54,7 +54,7 @@
     .replace(/stroke="[^"]*"/g, 'stroke="#fff"').replace(/stroke-width="[^"]*"/g, 'stroke-width="3.4"')
     .replace(/fill="(?!none)[^"]*"/g, 'fill="#fff"').replace(/\s(stroke-|fill-|stop-)?opacity="[^"]*"/g, '')}</g>`;
   // anciennes icônes : contour presque noir → violet profond, plus fin
-  const soften = (svg) => svg.replace(/stroke="#23153f"/g, 'stroke="#4a2f7a"').replace(/stroke-width="1\.6"/g, 'stroke-width="1.25"');
+  const soften = (svg) => svg.replace(/#23153f/g, '#4a2f7a').replace(/stroke-width="1\.6"/g, 'stroke-width="1.25"');
   const enc = (svg) => 'data:image/svg+xml,' + encodeURIComponent(svg).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29');
   let css = 'x-i{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;background:center/contain no-repeat;flex:none;font-style:normal}x-i.big{width:1.6em;height:1.6em}';
   let vars = ':root{';

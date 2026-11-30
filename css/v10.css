@@ -140,7 +140,7 @@
 .lb10-r.me { background: rgba(255,210,63,.18); border: 2px solid #ffd23f; }
 .lb10-r.top1 em { color: #ffd23f; } .lb10-r.top2 em { color: #e6ecff; } .lb10-r.top3 em { color: #ffb37a; }
 .lb10-load, .lb10-err { text-align: center; color: #fff; padding: 40px 10px; } .lb10-err p { opacity: .8; }
-.lb10-load i { display: block; width: 180px; height: 30px; margin: 0 auto 10px; -webkit-mask: var(--bite10) center / 100% 100% no-repeat; mask: var(--bite10) center / 100% 100% no-repeat; background: linear-gradient(90deg, #ff4fa8 0 40%, rgba(255,255,255,.2) 40%); background-size: 250% 100%; animation: load10 1.2s linear infinite; }
+.lb10-load i { display: block; margin: 0 auto 10px; }
 @keyframes load10 { from { background-position: 100% 0; } to { background-position: 0 0; } }
 .acc10 p { margin: 4px 0; } .acc10 .small { font-size: 12px; opacity: .8; }
 

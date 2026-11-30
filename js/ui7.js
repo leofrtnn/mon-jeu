@@ -23,7 +23,7 @@
   const _cre = G.creatureScreen;
   G.creatureScreen = function (sid, back) {
     _cre(sid, back);
-    const el = document.querySelector('.cre3'); if (!el) return;
+    const el = G.$cur('.cre3'); if (!el) return;
     const e = G.S.coll[sid], again = () => G.creatureScreen(sid, back);
     // retirés : entraînement de statistiques, garde-robe ; la faction n'existe pas dans la référence
     const vv = G.$('#cVivid', el); if (vv) vv.remove();

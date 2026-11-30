@@ -88,7 +88,7 @@
   const _cre = G.creatureScreen;
   G.creatureScreen = function (sid, back) {
     _cre(sid, back);
-    const el = document.querySelector('.cre3'); if (!el) return;
+    const el = G.$cur('.cre3'); if (!el) return;
     const e = G.S.coll[sid], c = G.evoCheck(sid);
     const st = G.$('.c3-left b.roman', el); if (st) st.textContent = G.formOf(e) + '/' + G.EVO_MAX;
     const sl = G.$('.c3-left small:nth-of-type(3)', el); if (sl && /STADE/.test(sl.textContent)) sl.textContent = 'FORME';
@@ -174,7 +174,7 @@
   const _set = G.settings3;
   if (_set) G.settings3 = function () {
     _set();
-    const el = document.querySelector('.set3') || [...document.querySelectorAll('#screen > .screen')].pop(); if (!el) return;
+    const el = G.$cur('.set3') || [...document.querySelectorAll('#screen > .screen')].pop(); if (!el) return;
     const st = G.S.settings, v = (k, d) => Math.round(((st[k] === undefined ? d : st[k])) * 100);
     const host = el.querySelector('.v3scroll') || el;
     host.insertAdjacentHTML('afterbegin', `<div class="vol9"><h3>${G.icon('music')} SON</h3>
