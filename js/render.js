@@ -118,6 +118,75 @@
     }
     return o;
   }
+
+  /* ---------- V11 : mutations par lignée (silhouette qui change vraiment de forme en forme) ---------- */
+  // lignées : dragon, titan, seraph, bete, kraken, golem ; niveau 1 (forme 3) à 5 (forme 7)
+  function mutCols(g) { const { h, s, l } = g; return { dk: hsl(h, s, Math.max(14, l - 20)), md: hsl(h, s, l - 8), lt: hsl(h, s - 5, l + 14), acc: hsl(h + 140, 90, 68), acc2: hsl(h + 170, 95, 78) }; }
+  function mutBack(lk, g) {
+    const { cx, top, ballY, ballDX, ballR, sw, shaftTop, shaftBottom, gcx, gcy, grx, gry, armY, OL } = g, v = lk.mutLv, C = mutCols(g); let o = '';
+    const SO = `stroke="${OL}" stroke-width="3" stroke-linejoin="round"`;
+    if (lk.mut === 'dragon' || lk.mut === 'bete') {
+      // queue qui s'allonge, pointe en fer de lance (dragon) ou touffe (bête)
+      const L = 30 + v * 24, x0 = cx + ballDX * 0.4, y0 = ballY + ballR * 0.5, x1 = x0 + L, y1 = y0 + 18 - v * 9;
+      o += `<path d="M${x0} ${y0 - 6} Q ${x0 + L * 0.55} ${y0 + 26} ${x1} ${y1} L ${x1 + 2} ${y1 + 7} Q ${x0 + L * 0.5} ${y0 + 36} ${x0} ${y0 + 8} Z" fill="${C.md}" ${SO}/>`;
+      o += lk.mut === 'dragon' ? `<path d="M${x1 - 4} ${y1 - 2} l ${12 + v * 2} ${-10 - v * 2} l ${-2} ${16 + v * 3} l ${-12 - v * 2} ${2} z" fill="${C.acc}" ${SO}/>` : `<path d="M${x1 - 2} ${y1 + 3} q 10 -16 18 -6 q 4 6 -4 12 q 6 6 -2 10 q -8 2 -12 -6 z" fill="${C.lt}" ${SO}/>`;
+    }
+    if (lk.mut === 'dragon' || lk.mut === 'golem') {
+      // crête dorsale : épines de plus en plus nombreuses et grandes
+      const n = 2 + v, x = cx - sw / 2 + 2, both = v >= 4;
+      for (let i = 0; i < n; i++) { const y = shaftBottom - 14 - i * ((shaftBottom - shaftTop - 10) / n), sz = 10 + v * 4 + (i % 2) * 4; [-1].concat(both ? [1] : []).forEach(sd => { const xx = sd < 0 ? x : cx + sw / 2 - 2, k = -sd; o += lk.mut === 'golem' ? `<path d="M${xx - k * 4} ${y + 7} L ${xx + k * sz} ${y - sz * 0.4} L ${xx + k * sz * 0.2} ${y - sz * 1.1} L ${xx - k * 4} ${y - 6} Z" fill="${C.acc}" ${SO}/>` : `<path d="M${xx - k * 3} ${y + 8} L ${xx + k * sz} ${y - sz * 0.5} L ${xx - k * 3} ${y - 6} Z" fill="${i % 2 ? C.acc : C.dk}" ${SO}/>`; }); }
+    }
+    if (lk.mut === 'dragon' || lk.mut === 'titan' || (lk.mut === 'bete' && v >= 3)) {
+      // cornes : naissent en forme 4, s'allongent et s'enroulent
+      if (v >= 2) { const hl = 12 + v * 10; [-1, 1].forEach(sd => { const bx = gcx + sd * grx * 0.55, by = gcy - gry * 0.7; o += `<path d="M${bx - sd * 6} ${by + 4} Q ${bx + sd * (hl * 0.9)} ${by - hl * 0.4} ${bx + sd * (hl * 0.55)} ${by - hl * 1.1} Q ${bx + sd * (hl * 0.25)} ${by - hl * 0.55} ${bx + sd * 6} ${by + 2} Z" fill="${lk.mut === 'titan' ? '#e8eef6' : C.lt}" ${SO}/>`; }); }
+    }
+    if (lk.mut === 'bete') {
+      // crinière en pointes autour de la tête
+      const n = 8 + v * 2, R = grx + 8 + v * 6;
+      o += `<path d="${Array.from({ length: n }, (_, i) => { const a = Math.PI * (0.95 + 1.1 * i / (n - 1)), r1 = R + (i % 2 ? 8 + v * 2 : 0); return `${i ? 'L' : 'M'}${(gcx + Math.cos(a) * r1).toFixed(1)} ${(gcy + 6 + Math.sin(a) * r1 * 0.95).toFixed(1)}`; }).join(' ')} Z" fill="${C.dk}" ${SO}/>`;
+    }
+    if (lk.mut === 'kraken') {
+      // tentacules qui s'étalent depuis la base
+      const n = Math.min(6, 1 + v);
+      for (let i = 0; i < n; i++) { const sd = i % 2 ? 1 : -1, k = Math.floor(i / 2), L = 44 + v * 16 + k * 10, x0 = cx + sd * (ballDX + 4), y0 = ballY + 6 - k * 22; o += `<path d="M${x0} ${y0} q ${sd * L * 0.6} ${-12} ${sd * L} ${10} q ${sd * 10} ${10} ${-sd * 2} ${18} q ${-sd * 6} ${-12} ${-sd * L * 0.9} ${-14} z" fill="${i % 2 ? C.md : C.dk}" ${SO}/>`; }
+      if (v >= 2) [-1, 1].forEach(sd => { o += `<path d="M${gcx + sd * grx * 0.8} ${gcy} q ${sd * (16 + v * 5)} ${-8} ${sd * (12 + v * 6)} ${-24 - v * 4} q ${-sd * 8} ${10} ${-sd * 12} ${18} z" fill="${C.acc}" ${SO}/>`; });
+    }
+    if (lk.mut === 'seraph') {
+      // petites ailes de plumes dès la forme 3, puis voiles lumineux
+      const k = 0.35 + v * 0.1; [-1, 1].forEach(sd => { for (let f = 0; f < 3; f++) o += `<path d="M${cx + sd * sw * 0.3} ${armY + 4} q ${sd * (40 + f * 10) * k * 2} ${-30 + f * 16} ${sd * (66 + f * 6) * k * 2} ${-6 + f * 22} q ${-sd * 18} ${6} ${-sd * (60 + f * 6) * k * 2} ${12 + f * 2} z" fill="${f === 1 ? C.acc2 : '#ffffff'}" ${SO}/>`; });
+      if (v >= 1) o += `<ellipse cx="${gcx}" cy="${top - 10 - v * 2}" rx="${grx * 0.8 + v * 3}" ry="${6 + v}" fill="none" stroke="#ffe066" stroke-width="${3 + v * 0.6}"/>`;
+    }
+    if (lk.mut === 'titan' && v >= 1) {
+      // manteau de pierre dans le dos
+      o += `<path d="M${cx - sw / 2 - 10 - v * 4} ${armY - 6} L ${cx + sw / 2 + 10 + v * 4} ${armY - 6} L ${cx + sw / 2 + 16 + v * 6} ${shaftBottom + 6} L ${cx - sw / 2 - 16 - v * 6} ${shaftBottom + 6} Z" fill="${C.dk}" ${SO}/>`;
+    }
+    return o;
+  }
+  function mutFront(lk, g) {
+    const { cx, ballY, ballDX, ballR, sw, shaftTop, shaftBottom, gcx, gcy, grx, gry, armY, OL } = g, v = lk.mutLv, C = mutCols(g); let o = '';
+    const SO = `stroke="${OL}" stroke-width="2.6" stroke-linejoin="round"`;
+    // marques de couleur sur le corps (comme des taches de pigment) : plus nombreuses à chaque forme
+    const marks = [[-0.22, 0.25], [0.18, 0.45], [-0.15, 0.68], [0.2, 0.82], [0.05, 0.12]];
+    for (let i = 0; i < Math.min(5, v + 1); i++) { const [dx, k] = marks[i], x = cx + dx * sw, y = shaftTop + (shaftBottom - shaftTop) * k; o += `<path d="M${x - 7} ${y} q 7 -9 14 -3 q -5 2 -7 9 q -3 -4 -7 -6 z" fill="${C.acc}" opacity=".9"/>`; }
+    if (lk.mut === 'titan') {
+      // épaulières et plastron
+      [-1, 1].forEach(sd => { const x = cx + sd * (sw / 2 + 2), r = 12 + v * 4.5; o += `<path d="M${x - r} ${armY + 4} Q ${x} ${armY - r * 1.2} ${x + r} ${armY + 4} Z" fill="#e8eef6" ${SO}/><circle cx="${x}" cy="${armY - 2}" r="2.6" fill="#ffd23f"/>`; if (v >= 3) o += `<path d="M${x + sd * r * 0.2} ${armY - r * 0.7} l ${sd * 6} ${-8 - v * 2} l ${sd * 4} ${8 + v * 2}" fill="#e8eef6" ${SO}/>`; });
+      if (v >= 2) o += `<path d="M${cx - sw * 0.38} ${armY + 14} h ${sw * 0.76} l -4 ${22 + v * 4} q ${-sw * 0.34} 10 ${-sw * 0.68} 0 z" fill="#dfe6f0" ${SO}/><path d="M${cx} ${armY + 18} v ${18 + v * 3}" stroke="#ffd23f" stroke-width="3"/>`;
+    }
+    if (lk.mut === 'golem' && v >= 2) {
+      // éclats de cristal sur les épaules
+      [-1, 1].forEach(sd => { for (let i = 0; i < Math.min(3, v - 1); i++) { const x = cx + sd * (sw / 2 - 2 + i * 7), y = armY - 2 - i * 4, hgt = 14 + v * 3 - i * 3; o += `<path d="M${x - 5} ${y} L ${x + sd * 2} ${y - hgt} L ${x + 5} ${y} Z" fill="${C.acc2}" ${SO}/>`; } });
+    }
+    if ((lk.mut === 'bete' || lk.mut === 'dragon') && v >= 3) {
+      // griffes aux pieds
+      [-1, 1].forEach(sd => { const x = cx + sd * ballDX, y = ballY + ballR - 2; for (let i = -1; i <= 1; i++) o += `<path d="M${x + i * 7 - 3} ${y} l 3 ${8 + v} l 3 ${-8 - v} z" fill="#fff8e6" ${SO}/>`; });
+    }
+    if (v >= 4) {
+      // yeux incandescents
+      o += `<g class="glow10" opacity=".7"><circle cx="${gcx - grx * 0.4}" cy="${gcy + 1}" r="11" fill="${C.acc2}" opacity=".35"/><circle cx="${gcx + grx * 0.4}" cy="${gcy + 1}" r="11" fill="${C.acc2}" opacity=".35"/></g>`;
+    }
+    return o;
+  }
   /* ---------- Créature SVG ---------- */
   G.creatureSVG = function (lk, opt = {}) {
     const u = 'c' + (++UID);
@@ -127,7 +196,7 @@
     if (opt.silhouette) { h = 260; s = 20; l = 14; }
     const body = hsl(h, s, l), dark = hsl(h, s, l - 20), light = hsl(h, s - 5, l + 16);
     const gl = hsl(h + 8, s + 8, l + 6), glD = hsl(h + 8, s + 5, l - 14), glL = hsl(h + 8, s, l + 22);
-    const OL = opt.silhouette ? '#05020a' : hsl(h, 45, 13);
+    const OL = opt.silhouette ? '#05020a' : hsl(h, 48, 22);
     const GE = opt.gear || {};
     // couches d'équipement : chaque emplacement remplace la partie correspondante du rendu
     if (GE.tete && GE.tete.k === 'hat') lk = Object.assign({}, lk, { hat: GE.tete.v });
@@ -175,6 +244,7 @@
     if (has('aura') || opt.boss) back += `<circle class="aura" cx="${cx}" cy="${(top + ballY) / 2}" r="${110}" fill="url(#${u}a)"/>`;
     const GEO = { cx, top, ballY, ballR, ballDX, sw, shaftTop, shaftBottom, gcx, gcy, grx, gry, armY, OL, h, s, l, sil: !!opt.silhouette, u };
     if (lk.anat && lk.anat.length) back += anatBack(lk.anat, GEO);
+    if (lk.mut && lk.mutLv > 0 && !opt.silhouette) back += mutBack(lk, GEO);
     if (lk.tier >= 6) back += tierBack(lk, GEO);
     if (has('speed')) for (let i = 0; i < 4; i++) back += `<path d="M${cx - 70 - i * 6} ${130 + i * 26} h-${40 + i * 10}" stroke="${hsl(h, 90, 75)}" stroke-width="5" stroke-linecap="round" opacity=".7"/>`;
     if (has('wings')) {
@@ -308,6 +378,7 @@
     g += `</g>`;
 
     if (lk.anat && lk.anat.length) g += anatFront(lk.anat, GEO);
+    if (lk.mut && lk.mutLv > 0 && !opt.silhouette) g += mutFront(lk, GEO);
     if (lk.tier >= 6 && !opt.silhouette) g += tierFront(lk, GEO);
     mid += `<g class="lean" transform="rotate(${curve} ${cx} ${ballY - 10})">${g}</g>`;
     if (has('stars') || lk.shiny) {
@@ -568,7 +639,7 @@
     if (ce && opt.plain !== true) {
       if (stage === ce.stage) {
         const ev = opt.evo || ce.evo || 1;
-        lk.scale = (lk.scale || 1) * (1 + 0.035 * (ev - 1));
+        // (V11 : la taille suit la forme dans formLook ; plus d'agrandissement supplémentaire ici)
         lk.ex = (lk.ex || []).slice();
         if (ev >= 4 && !lk.ex.includes('aura')) lk.ex.push('aura');
         if (ev >= 5 && !lk.ex.includes('stars')) lk.ex.push('stars');

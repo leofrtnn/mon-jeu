@@ -61,7 +61,7 @@
     const el = document.querySelector('.cre3'); if (!el) return;
     const e = G.S.coll[sid], cap = G.lvlCap(e), need = G.xpNeed(e.lvl), p = e.lvl >= cap ? 1 : Math.min(1, (e.xp || 0) / need);
     const lc = G.$('.c3-left .lcap', el);
-    if (lc && !G.$('.xp10', el)) lc.insertAdjacentHTML('afterend', `<div class="xp10 b10w"><div class="bite10"><i style="width:${p * 100}%"></i></div><small>${e.lvl >= cap ? 'MAX' : Math.floor(p * 100) + ' %'}</small></div>`);
+    if (lc && !G.$('.xp10', el)) lc.insertAdjacentHTML('afterend', `<div class="xp10"><div class="bar11 xp"><i style="width:${p * 100}%"></i></div><small>${e.lvl >= cap ? 'MAX' : Math.floor(p * 100) + ' %'}</small></div>`);
   };
 
   /* ================== ENTRAÎNEMENT : la Goutte remplace la fiole ================== */
@@ -72,7 +72,7 @@
   const STARS = { C: 1, R: 2, E: 3, L: 4, M: 5, S: 5 };
   G.revealCreature = function (sid, res, title = 'Nouveau Zob !') {
     const sp = G.SPECIES[sid], R = G.RARITY[sp.r], e = (res && res.entry) || G.S.coll[sid];
-    if (R.ord >= 2) G.sfx('rare'); else G.sfx('level');
+    /* son : jingle « nouveau Zob » (audio11) */
     if (R.ord >= 3) G.fx.confetti(110);
     const info = res && res.isNew ? '<span class="newtag">NOUVEAU !</span>' : res && res.wish ? `<span class="rv-dup">${G.icon('wish')} Doublon : +1 Vœu</span>` : '';
     return G.choose('', `<div class="rv10 r-${sp.r}" style="--rc:${R.col}"><div class="rv-title">${esc(title)}</div>
@@ -95,7 +95,7 @@
     const card = G.$('.ht-card', el), btn = G.$('#h1', el);
     if (card && btn && !card.querySelector('.odds10')) {
       btn.insertAdjacentHTML('beforebegin', `<div class="odds10">${Object.entries(E.rates).sort((a, b) => G.RARITY[b[0]].ord - G.RARITY[a[0]].ord).map(([r, v]) => `<span style="background:${G.RARITY[r].col}">${G.RARITY[r].n} ${v}%</span>`).join('')}</div>
-        <div class="pity10 b10w"><div class="bite10"><i style="position:absolute;left:0;top:0;bottom:0;width:${Math.min(100, (G.S.eggPity[k] || 0) / E.pity * 100)}%;background:linear-gradient(180deg,#ffd76a,#ff9f1a)"></i></div><small>${G.RARITY[E.pityR].n} garanti : ${G.S.eggPity[k] || 0}/${E.pity}</small></div>`);
+        <div class="pity10"><div class="bar11 gold"><i style="position:absolute;left:0;top:0;bottom:0;width:${Math.min(100, (G.S.eggPity[k] || 0) / E.pity * 100)}%;background:linear-gradient(180deg,#ffd76a,#ff9f1a)"></i></div><small>${G.RARITY[E.pityR].n} garanti : ${G.S.eggPity[k] || 0}/${E.pity}</small></div>`);
     }
   };
 })(window.G);

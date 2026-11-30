@@ -29,6 +29,7 @@
       balls: (h >>> 7) % 4 === 0 ? 3 : 2, heads: c === 'BERSERKER' || c === 'MAGE' || (h >>> 9) % 5 === 0 ? ((h >>> 11) % 3 === 0 ? 3 : 2) : 1, headSide: (h >>> 12) % 2 ? 1 : -1,
       wings: c !== 'TANK' || (h >>> 13) % 3 === 0,
       wingType: ({ CHAUD: ['flame', 'bat'], FROID: ['fin', 'crystal'], POILU: ['leaf', 'feather'], GLUANT: ['crystal', 'bat'], COSMIQUE: ['mech', 'feather'] }[sp.t] || ['feather'])[(h >>> 14) % 2], halo: ['ring', 'sun', 'arc'][(h >>> 15) % 3],
+      mut: ({ TANK: ['titan', 'golem'], ASSASSIN: ['bete', 'dragon'], MAGE: ['seraph', 'kraken'], BERSERKER: ['dragon', 'bete'], SOIGNEUR: ['seraph', 'golem'], BARDE: ['kraken', 'seraph'] }[c] || ['dragon'])[(h >>> 16) % 2],
       len: P.len * j(2), w: P.w * j(4), bs: P.bs * j(6), curve: ((h >>> 8) % 11 - 5) * 1.6,
     };
   };
@@ -46,7 +47,9 @@
     if (f >= 4) { lk.legs = gn.legs; lk.balls = gn.balls; }
     if (f >= 5) { lk.heads = gn.heads >= 2 ? 2 : 1; lk.headSide = gn.headSide; lk.tier = 6; lk.el = sp.t; lk.wings10 = gn.wings; lk.wingType = gn.wingType; lk.halo10 = gn.halo; lk.hue10 = lk.h; lk.scale = 1.16; }
     if (f >= 6) { lk.heads = gn.heads; lk.tier = 7; lk.wings10 = true; lk.scale = 1.2; lk.ex = (lk.ex || []).concat('stars'); }
-    lk.scale = [0.84, 0.92, 1, 1.07, 1.12, 1.16, 1.2][f];
+    // V11 : lignée de mutation propre à chaque Zob, qui transforme la silhouette dès la forme 3
+    lk.mut = gn.mut; lk.mutLv = Math.max(0, f - 1);
+    lk.scale = [0.74, 0.84, 0.94, 1.03, 1.1, 1.17, 1.24][f];
     return lk;
   };
   G.formNames = function (sid) {
