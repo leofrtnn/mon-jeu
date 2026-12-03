@@ -141,13 +141,14 @@ const touchSwipe = async (p, dx, y = 420) => {
   /* ---------- 7. évolutions ---------- */
   const mt = await p.evaluate(() => {
     const ids = Object.keys(G.KITS).filter(s => G.SPECIES[s]);
-    const lines = {}; ids.forEach(s => { const m = G.formLook(s, 6).mut; lines[m] = (lines[m] || 0) + 1; });
-    const lv = [0, 1, 2, 3, 4, 5, 6].map(f => G.formLook('zgeg', f).mutLv);
-    const grow = ids.every(s => { const L = [2, 3, 4].map(f => G.speciesSVG(s, f).replace(/zq\d+_/g, '')); return new Set(L).size === 3 && L[2].length > L[0].length && /arch12/.test(G.speciesSVG(s, 6)); });
-    return { lines, lv, grow };
+    // V13 : plus de familles partagées — chaque Zob a sa propre recette
+    const lines = {}; ids.forEach(s => { if (G.Z13[s]) lines[s] = 1; });
+    const lv = [0, 1, 2, 3, 4, 5, 6].map(f => (G.speciesSVG('zgeg', f).match(/ f(\d)/) || [])[1]).join();
+    const grow = ids.every(s => { const L = [0, 1, 2, 3, 4, 5, 6].map(f => G.speciesSVG(s, f, { plain: true }).replace(/zq\d+_/g, '')); return new Set(L).size === 7 && /ult/.test(L[6]); });
+    return { lines, lv, grow, n: ids.length };
   });
-  ok('Lignées de mutation propres à chaque Zob (dragon, titan, séraphin, bête, kraken, golem)', Object.keys(mt.lines).length === 6, JSON.stringify(mt.lines));
-  ok('La silhouette se transforme un peu plus à chaque forme', mt.lv.join() === '0,0,1,2,3,4,5' && mt.grow, JSON.stringify(mt));
+  ok('Une lignée propre à chaque Zob (aucune famille partagée)', Object.keys(mt.lines).length === mt.n, JSON.stringify(Object.keys(mt.lines).length));
+  ok('La silhouette se transforme à chaque forme', mt.lv === '0,1,2,3,4,5,6' && mt.grow, JSON.stringify({ lv: mt.lv, grow: mt.grow }));
   await p.evaluate(() => { G.addCreature('zgeg'); const e = G.S.coll.zgeg; e.stage = 6; e.evo = 7; window.__evo = G.evoAnim('zgeg', 5, 6, { hp: 100, atk: 10, def: 10, spd: 10 }, { hp: 150, atk: 14, def: 12, spd: 11 }); });
   await p.waitForSelector('.ev11.s2', { timeout: 4000 });
   const ev2 = await p.evaluate(() => ({ ult: document.querySelector('.ev11').classList.contains('ult'), banner: document.querySelector('.ev11-banner').textContent, music: G.music.wanted() }));

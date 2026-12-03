@@ -32,7 +32,7 @@ async function open(b, dev) {
     const f7 = ids.every(s => { const l = G.formLook(s, 6); return l.tier === 7 && l.ex.includes('stars'); });
     const finals = new Set(ids.map(s => JSON.stringify([G.formLook(s, 6).head, G.formLook(s, 6).shaft, G.formLook(s, 6).legs, G.formLook(s, 6).wingType, G.formLook(s, 6).heads, G.formLook(s, 6).h]))).size;
     const shapes = { heads: new Set(ids.map(s => G.formLook(s, 6).head)).size, shafts: new Set(ids.map(s => G.formLook(s, 6).shaft)).size, legs: new Set(ids.map(s => G.formLook(s, 6).legs)).size, wings: new Set(ids.map(s => G.formLook(s, 6).wingType)).size };
-    const notRecolor = ids.every(s => /arch12/.test(G.speciesSVG(s, 5)) && /arch12/.test(G.speciesSVG(s, 6)) && !/arch12/.test(G.speciesSVG(s, 4)));
+    const notRecolor = ids.every(s => G.Z13[s] && new RegExp('z13-' + s + ' f5').test(G.speciesSVG(s, 5)) && /z13[^"]* f6 ult/.test(G.speciesSVG(s, 6)));   // V13 : lignée dessinée pour ce Zob
     return { n: ids.length, per, names, morph, f6, f7, finals, shapes, notRecolor, max: G.maxStage('zboub'), evoMax: G.EVO_MAX };
   });
   ok('7 formes visuellement différentes pour chaque Zob, 7 noms', f.per && f.names && f.max === 6 && f.evoMax === 7, JSON.stringify({ n: f.n, per: f.per, names: f.names }));

@@ -109,6 +109,14 @@ node tests/economy.js 56 assidu   # simulation de 8 semaines de progression (ou 
 
 Tests : `node tests/v5.js` (les 19 points demandés). Recherche : `docs/RECHERCHE.md`. Rapport : `RAPPORT_V5.md`.
 
+## Version 13 — Combats, dessin des Zobs, lignées uniques
+- Scène de combat recomposée : perspective légère, grands personnages sans chevauchement, PV compacts, frise des tours, zone de compétences fixe.
+- Animations d'élan, d'impact, de soin, de charge, 6 K.O. différents, victoire ; sons distincts par type d'action.
+- 48 lignées dessinées à la main : 7 formes par Zob, 336 dessins tous différents, métamorphose propre à chaque Zob.
+- Vie hors combat : respiration, clignement, mouvement propre à la forme, réaction au toucher.
+
+Tests : `node tests/v13.js`. Rapport : `RAPPORT_V13.md`.
+
 ## Version 12 — Progression, Bulbiz, tutoriel, formes évoluées
 - Choix du starter (3 communs) et tutoriel interactif des niveaux 1 à 10 avec déblocage progressif.
 - Formes 6 et 7 : anatomies propres à 6 lignées × 3 variantes (dragon, titan, séraphin, bête, kraken, golem).

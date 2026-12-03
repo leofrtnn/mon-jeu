@@ -79,13 +79,13 @@ const ok = (m, c, d = '') => { c ? pass++ : fail++; console.log((c ? 'OK   ' : '
   const fm = await p.evaluate(() => {
     const ids = Object.keys(G.KITS).filter(s => G.SPECIES[s]);
     const lin = {}, combos = new Set();
-    ids.forEach(s => { const svg = G.speciesSVG(s, 6), m = (svg.match(/a-([a-z]+)/) || [])[1]; lin[m] = (lin[m] || 0) + 1; combos.add(m + ':' + (G.hash(s + 'v12') >>> 0) % 3); });
-    const arch = ids.every(s => /arch12/.test(G.speciesSVG(s, 5)) && /arch12 [^"]*ult/.test(G.speciesSVG(s, 6)) && !/arch12/.test(G.speciesSVG(s, 4)));
-    const finals = new Set(ids.map(s => G.speciesSVG(s, 6).replace(/zq\d+_/g, ''))).size;
+    ids.forEach(s => { const m = (G.speciesSVG(s, 6).match(/z13-([a-z]+)/) || [])[1]; lin[m] = (lin[m] || 0) + 1; combos.add(m); });
+    const arch = ids.every(s => /z13[^"]* f5/.test(G.speciesSVG(s, 5)) && /z13[^"]* f6 ult/.test(G.speciesSVG(s, 6)));
+    const finals = new Set(ids.map(s => G.speciesSVG(s, 6, { plain: true }).replace(/zq\d+_/g, '').replace(/z13-[a-z]+/, ''))).size;
     return { n: ids.length, lin, combos: combos.size, arch, finals };
   });
-  ok('Forme 6 (niv. 100) : nouvelle anatomie selon la lignée ; forme 7 (niv. 200) : version ultime', fm.arch, JSON.stringify(fm.lin));
-  ok('Formes finales très variées : 6 lignées × 3 variantes, toutes différentes', Object.keys(fm.lin).length === 6 && fm.combos >= 15 && fm.finals === fm.n, JSON.stringify(fm));
+  ok('Forme 6 (niv. 100) spectaculaire ; forme 7 (niv. 200) : version ultime', fm.arch, JSON.stringify(fm.n));
+  ok('Formes finales toutes différentes, une lignée par Zob', Object.keys(fm.lin).length === fm.n && fm.finals === fm.n, JSON.stringify({ lin: Object.keys(fm.lin).length, finals: fm.finals, n: fm.n }));
 
   /* ---------- 6. Starters ---------- */
   const sr = await p.evaluate(() => G.STARTERS.map(s => ({ sid: s.sid, r: G.SPECIES[s.sid].r, c: G.SPECIES[s.sid].c, t: G.SPECIES[s.sid].t })));

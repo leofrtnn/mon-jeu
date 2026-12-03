@@ -93,7 +93,9 @@
     fill.className = 'hpfill ' + (p < 0.25 ? 'low' : p < 0.5 ? 'mid' : '');
     setTimeout(() => { ghost.style.width = (p * 100) + '%'; }, 350 / G.speedMul);
     u.el.querySelector('.hpshield').style.width = Math.min(100, (u.shield / u.maxhp) * 100) + '%';
-    u.el.querySelector('.hptext').textContent = `${Math.max(0, Math.ceil(u.hp))}${u.shield > 0 ? ' +' + Math.round(u.shield) : ''} / ${u.maxhp}`;
+    { const ht = u.el.querySelector('.hptext'), hb = u.el.querySelector('.u-info'), hpN = Math.max(0, Math.ceil(u.hp)), full = `${hpN}/${u.maxhp}`, txt = full.length > 7 ? String(hpN) : full;
+      ht.textContent = txt; ht.title = full; ht.classList.toggle('lng', txt.length > 5);
+      if (u.shield > 0) hb.dataset.sh = '+' + Math.round(u.shield); else delete hb.dataset.sh; }
     const sts = Object.entries(u.st).map(([k, v]) => `<span class="st ${G.STATUS[k].bad ? 'bad' : 'good'}" title="${G.STATUS[k].n} : ${G.STATUS[k].d}">${G.STATUS[k].ico}${v.stacks > 1 ? '<i>' + v.stacks + '</i>' : ''}<b>${v.tu}</b></span>`).join('');
     u.el.querySelector('.u-status').innerHTML = sts;
     u.el.classList.toggle('dead', !u.alive);
