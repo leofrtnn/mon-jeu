@@ -3596,6 +3596,11 @@ export class Match3D {
     const S = D6.snaps, EV = v._skEv || [];
     const foot = (P3, i) => P3.legs[i].ankle.localToWorld(new V3(0.1, -0.05, 0));
     const pts = (P3) => [...P3.legs.flatMap((l) => [l.ankle, l.knee, l.hip]), ...P3.arms.map((a) => a.hand || a.el), P3.headPivot, P3.upper];
+    // (complément 6d-C, diagnostic seul) articulations nommées : hanche, genou, cheville, pied (bout du pied) de chaque jambe, mains, tête, buste
+    const JN = ['hanche G', 'genou G', 'cheville G', 'pied G', 'hanche D', 'genou D', 'cheville D', 'pied D', 'main G', 'main D', 'tête', 'buste'];
+    const jts = (P3) => [...P3.legs.flatMap((l, i) => [l.hip.getWorldPosition(new V3()), l.knee.getWorldPosition(new V3()), l.ankle.getWorldPosition(new V3()), foot(P3, i)]), ...P3.arms.map((a) => (a.hand || a.el).getWorldPosition(new V3())), P3.headPivot.getWorldPosition(new V3()), P3.upper.getWorldPosition(new V3())];
+    const gById = new Map(G.gestures.map((x) => [x.id, x]));
+    const ikKind = (ik) => (ik ? gById.get(ik.gid)?.kind || (ik.part ? 'contrôle ' + ik.part : '?') : null);
     const holderAt = (t) => { let i = S.length - 1; while (i > 0 && S[i].t > t) i--; return S[i]?.holder ?? null; };
     const engAt = (id, t) => { let i = S.length - 1; while (i > 0 && S[i].t > t) i--; return S[i]?.st?.get(id) || null; };
     const allC = G.contacts || [];
@@ -3616,13 +3621,19 @@ export class Match3D {
       if (S.length < 2 || S[0].t > g.t0 - 0.3 || S[S.length - 1].t < tEnd + 0.4) { rec.cut = true; out.push(rec); continue; }
       const P3 = e.p3; P3._sm = null;
       let dispOn = null, dispOff = null, wrong = 0, wrongMax = 0, run = 0, phase = 0, after = 0, prevP = null, prevR = null, jump = 0, jN = 0, jInfo = null, prevIK = null, prevFi = null, jl = [], minFoot = 9, fake = [], pen = 0, n = 0;
+      const ser = [], fakeD = [], cD = cs.map(() => null), cMin = cs.map(() => 9);   // (complément 6d-C : sauts image par image, faux contacts, contacts)
+      let prevJ = null, prevS = null;
       const atC = cs.map(() => null), shownKind = new Set();
       for (let t = g.t0 - 0.3; t <= tEnd + 0.4; t += fr) {
         if (!D6.sample(mode, t)) break; const p = D6.disp.get(g.pid); if (!p) break; const B = D6.ballN;
         const [x, z] = this.toWorld(p.x, p.y, flip); P3.root.position.set(x, 0, z);
         P3.pose(p, flip, { dt: fr, ballAng: Math.atan2((B.y - p.y) * W, (B.x - p.x) * L) }); P3.smoothPose(fr);
-        if (p._ik) this.applyIK(e, p, flip, B); this.antiPen(e, p, flip, B);
-        P3.root.updateMatrixWorld(true);
+        // (complément 6d-C, diagnostic seul) positions des articulations après chaque étape : pose + lissage, cinématique inverse, anti-pénétration
+        P3.root.updateMatrixWorld(true); const J0 = jts(P3), R0 = P3.root.position.clone();
+        if (p._ik) this.applyIK(e, p, flip, B);
+        P3.root.updateMatrixWorld(true); const J1 = jts(P3);
+        this.antiPen(e, p, flip, B);
+        P3.root.updateMatrixWorld(true); const J2 = jts(P3);
         const on = (p.skillT || 0) > 0 && !!p.skill;
         if (on) shownKind.add(p.skill);
         if (on && t >= g.t0 - 0.05 && dispOn == null) dispOn = t - g.t0;
@@ -3635,7 +3646,25 @@ export class Match3D {
         const df = Math.min(foot(P3, 0).distanceTo(C), foot(P3, 1).distanceTo(C)) - BALL_R;
         if (t >= g.t0 && t <= tEnd) minFoot = Math.min(minFoot, df);
         cs.forEach((c, k) => { if (Math.abs(t - c.t) <= fr / 2 + 1e-6 && (atC[k] == null || df < atC[k])) atC[k] = df; });
-        if (t >= g.t0 && t <= tEnd + 0.2 && df < 0.02 && !mine.some((tc) => Math.abs(tc - t) <= 0.05)) fake.push(+(t - g.t0).toFixed(3));
+        if (t >= g.t0 && t <= tEnd + 0.2 && df < 0.02 && !mine.some((tc) => Math.abs(tc - t) <= 0.05)) {
+          fake.push(+(t - g.t0).toFixed(3));
+          if (fakeD.length < 12) {
+            // (complément 6d-C) contexte du faux contact : geste affiché, pose de touche (et geste du moteur dont elle vient), contact du joueur le plus proche
+            let nc = null; for (const c of allC) if (c.pid === g.pid && (!nc || Math.abs(c.t - t) < Math.abs(nc.t - t))) nc = c;
+            fakeD.push({ t: +(t - g.t0).toFixed(3), df: +df.toFixed(3), on, skill: on ? p.skill : null, u: on && p.skillMax ? +(1 - p.skillT / p.skillMax).toFixed(2) : null, sm: !!p._skMiss, tkU: p._tkU ?? null,
+              ik: p._ik ? { kind: ikKind(p._ik), gid: p._ik.gid ?? null, w: +(p._ik.w || 0).toFixed(2), dtc: +(p._ik.dtc ?? 0).toFixed(3), reach: p._ik.reach || null } : null,
+              near: nc ? { dt: +(nc.t - t).toFixed(3), kind: gById.get(nc.gid)?.kind || null, role: nc.role || null, part: nc.part || null, gidSame: nc.gid === g.id } : null, holder: holderAt(t) === g.pid, end: +((endE ?? g.t0 + dur) - g.t0).toFixed(3) });
+          }
+        }
+        cs.forEach((c, k) => {
+          if (Math.abs(t - c.t) <= 0.05 + 1e-6) cMin[k] = Math.min(cMin[k], df);
+          if (Math.abs(t - c.t) <= fr / 2 + 1e-6 && (cD[k] == null || df < cD[k].df)) {
+            // (complément 6d-C) au contact du moteur : portée, fente (déplacement d'affichage du corps vers le ballon), décalage, pivot
+            const R = P3.root.position;
+            cD[k] = { df: +df.toFixed(3), reach: p._ik?.reach || null, kind: ikKind(p._ik), w: +(p._ik?.w || 0).toFixed(2), lunge: +(p._ik?.lunge || 0).toFixed(3), side: +(p._ik?.side || 0).toFixed(3), yaw: +(p._ik?.yaw || 0).toFixed(2),
+              stretch: !!p._ik?.stretch, shift: +Math.hypot(R.x - R0.x, R.z - R0.z).toFixed(3), sm: !!p._skMiss, dBall: +Math.hypot(C.x - R0.x, C.z - R0.z).toFixed(2), hBall: +(C.y - BALL_R).toFixed(2) };
+          }
+        });
         if (df < -0.03) pen++;
         const P = pts(P3).map((o) => o.getWorldPosition(new V3())), R = P3.root.position.clone();
         // (diagnostic des sauts de pose) état de la cinématique inverse et chevilles dans le repère du joueur
@@ -3646,12 +3675,47 @@ export class Match3D {
           if (jf > 0.5) { jN++; if (jl.length < 8) jl.push({ t: +(t - g.t0).toFixed(3), k: jk, jf: +jf.toFixed(3), on, prev: prevFi, cur: fiOf() }); }
           if (jf > jump) { jump = jf; jInfo = { t: +(t - g.t0).toFixed(3), k: jk, on, skill: p.skill || null, ik: p._ik ? { w: +(p._ik.w || 0).toFixed(2), wy: +(p._ik.wy || 0).toFixed(2), yaw: +(p._ik.yaw || 0).toFixed(2), part: p._ik.part || null, gid: p._ik.gid ?? null } : null, ik0: prevIK, air: !!p._air, tk: p._tkU != null, sm: !!p._skMiss, fall: p.fall || 0 }; }
         }
+        {
+          // (complément 6d-C) série image par image : saut (même mesure que jump), articulation, part de chaque étape
+          const loc = J2.map((q) => P3.root.worldToLocal(q.clone()));
+          const st = { on, ikw: p._ik ? +(p._ik.w || 0) : 0, kind: ikKind(p._ik), reach: p._ik?.reach || null, leg: p._ik?.legUsed ?? null, gid: p._ik?.gid ?? null, sm: !!p._skMiss, tk: p._tkU != null };
+          const row = { t: +(t - g.t0).toFixed(3), tA: t, loc, jf: 0 };
+          if (prevJ && prevP) {
+            const dR0 = R0.clone().sub(prevJ.R0); let jf = 0; const dr = P3.root.position.distanceTo(prevR);
+            for (let k = 0; k < P.length; k++) jf = Math.max(jf, P[k].distanceTo(prevP[k]) - dr);   // (identique à la mesure jump, mêmes points)
+            row.jf = jf;
+            if (jf > 0.2) {
+              let kw = 0, best = -1, comp = null;
+              for (let k = 0; k < J2.length; k++) {
+                const b = J0[k].clone().sub(prevJ.J0[k]).sub(dR0), ik = J1[k].clone().sub(J0[k]).sub(prevJ.J1[k].clone().sub(prevJ.J0[k])), ap = J2[k].clone().sub(J1[k]).sub(prevJ.J2[k].clone().sub(prevJ.J1[k]));
+                const tot = b.clone().add(ik).add(ap).length();
+                if (tot > kw) { kw = tot; best = k; comp = { b: +b.length().toFixed(3), ik: +ik.length().toFixed(3), ap: +ap.length().toFixed(3) }; }
+              }
+              Object.assign(row, { k: JN[best], ki: best, amp: +kw.toFixed(3), comp, s0: prevS, s1: st });
+            }
+          }
+          ser.push(row); prevJ = { J0, J1, J2, R0 }; prevS = st;
+        }
         prevIK = p._ik ? { w: +(p._ik.w || 0).toFixed(2), wy: +(p._ik.wy || 0).toFixed(2), yaw: +(p._ik.yaw || 0).toFixed(2) } : null;
         prevFi = fiOf(); prevP = P; prevR = R; n++;
       }
+      // (complément 6d-C) épisodes de saut : amplitude, articulation, durée (retour de l'articulation, dans le repère du joueur,
+      // à moins de 15 cm de sa position avant le saut ; au plus 0,5 s), phase du geste, part de chaque étape et cause probable.
+      const tEndR = endE ?? g.t0 + dur, phOf = (t) => (t < g.t0 ? 'avant le geste' : cs.some((c) => Math.abs(t - c.t) <= 0.1) ? 'contact' : t < g.t0 + 0.1 ? 'début' : Math.abs(t - tEndR) <= 0.1 ? 'fin' : t > tEndR ? 'récupération' : 'exécution');
+      const eps = [], hist = { n02: 0, n05: 0 };
+      ser.forEach((r, i) => {
+        if (r.jf > 0.2 && r.jf <= 0.5) hist.n02++;
+        if (!(r.jf > 0.5) || r.ki == null) return; hist.n05++;
+        const ref = ser[i - 1].loc[r.ki]; let back = null;
+        for (let j = i; j < Math.min(ser.length, i + 31); j++) if (ser[j].loc[r.ki].distanceTo(ref) < 0.15) { back = j - i; break; }
+        const s0 = r.s0 || {}, s1 = r.s1 || {}, dw = +((s1.ikw || 0) - (s0.ikw || 0)).toFixed(2), m = Math.max(r.comp.b, r.comp.ik, r.comp.ap);
+        const touchKind = (s1.ikw || 0) >= (s0.ikw || 0) ? s1.kind || s0.kind : s0.kind || s1.kind;
+        const cause = m === r.comp.ap ? 'anti-pénétration' : m === r.comp.ik ? (Math.abs(dw) >= 0.15 || s0.gid !== s1.gid ? 'entrée/sortie de pose de touche' : s0.leg !== s1.leg ? 'changement de jambe' : s0.reach !== s1.reach ? 'changement de portée (' + s0.reach + ' → ' + s1.reach + ')' : 'solveur de jambe (poids stable)') : s0.on !== s1.on ? 'début/fin de pose du geste' : 'pose / lissage';
+        eps.push({ t: r.t, ph: phOf(r.tA), jf: +r.jf.toFixed(3), k: r.k, amp: r.amp, comp: r.comp, cause, touchKind, dw, w0: +(s0.ikw || 0).toFixed(2), w1: +(s1.ikw || 0).toFixed(2), reach0: s0.reach || null, reach1: s1.reach || null, leg0: s0.leg ?? null, leg1: s1.leg ?? null, on0: !!s0.on, on1: !!s1.on, sm0: !!s0.sm, sm1: !!s1.sm, tk0: !!s0.tk, tk1: !!s1.tk, dur: back, durS: back == null ? null : +(back / 60).toFixed(3) });
+      });
       Object.assign(rec, { n, dispOn: dispOn == null ? null : +dispOn.toFixed(3), dispOff: dispOff == null ? null : +dispOff.toFixed(3), wrong, wrongMax: +wrongMax.toFixed(3),
         shown: [...shownKind], phase: +phase.toFixed(3), afterInt: +after.toFixed(3), atC: atC.map((x) => (x == null ? null : +x.toFixed(3))), minFoot: +minFoot.toFixed(3),
-        fake: fake.length, fakeFirst: fake[0] ?? null, fakeT: fake.slice(0, 12), pen, jump: +jump.toFixed(3), jN, jInfo, jl });
+        fake: fake.length, fakeFirst: fake[0] ?? null, fakeT: fake.slice(0, 12), pen, jump: +jump.toFixed(3), jN, jInfo, jl , eps, hist, fakeD, cD, cMin: cMin.map((x) => +x.toFixed(3)) });
       out.push(rec);
     }
     return out;
