@@ -1879,7 +1879,15 @@ rapports précédents ; seule la comparaison 6d-B / 6d-C l'est.
 Moyennes ×1 contrat : 208,4 (6d-B) contre 198,5 (6d-C). Écarts au niveau du bruit : aucun surcoût mesurable.
 
 ### Non-régression
-NONREG_A_COMPLETER
+Version finale `917082d` (code) :
+* Empreintes du moteur inchangées, déterministes, diagnostic neutre : 112bd1dc ; graine 104 → 2a6d7bc9 ;
+  graine 300 → 8b411e7e ; moteur rapide b47d8708.
+* Tests unitaires (`npm test`) : réussis (dont le test 6d-C du contrat dans `tests/animsync.test.js`).
+* Interface (`npm run test:ui`) : deux passes réussies.
+* Match en ligne (`tests/duel.e2e.cjs`) : réussi (même match des deux côtés, 0-0, 576 001 pas ; pause, mi-temps,
+  transfert et discussion entre managers).
+* Les sondes des familles déjà migrées (6b à 6d-B) ne sont pas touchées : seules les touches issues des gestes
+  techniques changent de réglage (pas de pivot, jambe tendue), les touches de conduite gardent les leurs.
 
 ### Outils conservés
 `probeSK` (`SK=1`, `SPEED=20`) avec trace des sauts (`jN`, `jInfo`, `jl`) et instants des faux contacts
