@@ -72,7 +72,7 @@
       <div class="u-turn">▼</div>
       <div class="u-status"></div>
       <div class="u-charge"><x-i class=ic-warning></x-i> CHARGE</div>${G.roleOf(u.cls) === 'tank' ? '<div class="u-role" title="Tank : ciblé en priorité"><x-i class=ic-shield></x-i></div>' : ''}
-      <div class="u-sprite"><div class="u-flip">${G.speciesSVG(u.sid, u.stage, { shiny: u.shiny, boss: u.isBoss, cos: u.side === 'A' ? u.cos : false, plain: u.side !== 'A' })}</div></div>
+      <div class="u-sprite"><div class="u-flip">${G.speciesSVG(u.sid, u.stage, { shiny: u.shiny, boss: u.isBoss, cos: u.side === 'A' ? u.cos : false, plain: u.side !== 'A', fight: true })}</div></div>
       <div class="u-info">
         <div class="u-name"><span class="u-type" style="background:${T.col}">${T.ico}</span><span class="u-lvl">${u.lvl}</span>${G.esc(u.name)}</div>
         <div class="hpbar"><div class="hpghost"></div><div class="hpfill"></div><div class="hpshield"></div><div class="hptext"></div></div><div class="gbar"><i></i></div>
@@ -193,7 +193,7 @@
     const tl = G.$('#timeline'); if (!tl) return;
     const order = [cur].concat(predictOrder(6));
     B.units.forEach(x => { const g = x.el && x.el.querySelector('.gbar i'); if (g) g.style.width = (x === cur ? 0 : Math.max(0, Math.min(100, x.gauge / 10))) + '%'; });
-    tl.innerHTML = '<span class="tl-lbl">ORDRE</span>' + order.map((u, i) => `<div class="tl-item ${u.side === 'A' ? 'a' : 'b'} ${i === 0 ? 'now' : i === 1 ? 'next' : ''}">${i === 0 ? '<em>JOUE</em>' : i === 1 ? '<em>SUIVANT</em>' : ''}${G.speciesSVG(u.sid, u.stage, { shiny: u.shiny, boss: u.isBoss, cos: u.side === 'A' ? undefined : false, plain: u.side !== 'A' })}</div>`).join('');
+    tl.innerHTML = '<span class="tl-lbl">ORDRE</span>' + order.map((u, i) => `<div class="tl-item ${u.side === 'A' ? 'a' : 'b'} ${i === 0 ? 'now' : i === 1 ? 'next' : ''}">${i === 0 ? '<em>JOUE</em>' : i === 1 ? '<em>SUIVANT</em>' : ''}${G.speciesSVG(u.sid, u.stage, { shiny: u.shiny, boss: u.isBoss, cos: u.side === 'A' ? undefined : false, plain: u.side !== 'A', portrait: true })}</div>`).join('');
   }
 
   async function takeTurn(u) {

@@ -823,6 +823,8 @@
     }
     if (opt.cos === undefined && !opt.boss && !opt.silhouette && G.S && G.S.coll[sid]) opt = Object.assign({}, opt, { cos: G.S.coll[sid].cos });
     if (opt.cos) { if (opt.cos.hat && !(opt.gear && opt.gear.tete)) lk.hat = opt.cos.hat; if (opt.cos.dye !== undefined && opt.cos.dye !== null && !lk.shiny) { lk.h = (lk.h + opt.cos.dye) % 360; if (lk.s < 30) lk.s = 60; } }
+    // V13 : chaque Zob a sa propre lignée dessinée à la main pour ses 7 formes
+    if (G.Z13 && G.Z13[sid] && !opt.boss && G.zob13SVG) return G.zob13SVG(sid, stage, lk, opt);
     // V12 : formes 6 et 7 → anatomie propre à la lignée
     if (lk.tier >= 6 && lk.mut && !opt.silhouette && !opt.boss) return G.archSVG(lk, opt);
     return G.creatureSVG(lk, Object.assign({ rar: sp && !opt.boss ? sp.r : null }, opt));
@@ -913,4 +915,6 @@
   G.centerOf = function (el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.45]; };
   G.shake = function (strong) { const a = G.$('#app'); a.classList.remove('shake', 'shake2'); void a.offsetWidth; a.classList.add(strong ? 'shake2' : 'shake'); };
   G.flash = function (col = '#fff') { const f = G.$('#flash'); f.style.background = col; f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); };
+  /* V13 : pièces de base partagées avec le moteur de lignées (js/zobs13.js) */
+  G.R13 = { hsl, ELC, eyes, mouth, hat2, glasses, weapon2, shoe, accessory, uid: () => 'zq' + (++UID) + '_' };
 })(window.G);

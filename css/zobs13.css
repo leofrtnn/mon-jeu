@@ -1,0 +1,49 @@
+/* =========================================================
+   V13 : animations propres aux formes des Zobs (hors combat et en combat)
+   ========================================================= */
+.bit.z13 g[class^="z13-"], .bit.z13 g[class*=" z13-"] { transform-box: view-box; }
+.bit.z13 .z13-hover { animation: z13hover 3.2s ease-in-out infinite; }
+@keyframes z13hover { 50% { transform: translateY(-7px); } }
+.bit.z13 .z13-sway { animation: z13sway 3s ease-in-out infinite; }
+@keyframes z13sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+.bit.z13 .z13-sway2 { animation: z13sway 2.2s ease-in-out infinite reverse; }
+.bit.z13 .z13-flap { animation: z13flap 1.6s ease-in-out infinite; }
+@keyframes z13flap { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-12deg) scale(1.04); } }
+.bit.z13 .z13-flapR { animation: z13flapR 1.6s ease-in-out infinite; }
+@keyframes z13flapR { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(12deg) scale(1.04); } }
+.bit.z13 .z13-spin { animation: z13spin 14s linear infinite; }
+.bit.z13 .z13-spinR { animation: z13spin 10s linear infinite reverse; }
+@keyframes z13spin { to { transform: rotate(360deg); } }
+.bit.z13 .z13-flick { animation: z13flick .7s ease-in-out infinite alternate; }
+@keyframes z13flick { from { transform: scale(1, .9) skewX(-4deg); } to { transform: scale(.94, 1.12) skewX(4deg); } }
+.bit.z13 .z13-pulse { animation: z13pulse 1.8s ease-in-out infinite; }
+@keyframes z13pulse { 50% { transform: scale(1.12); } }
+.bit.z13 .z13-bob { animation: z13bob 2.6s ease-in-out infinite; }
+@keyframes z13bob { 50% { transform: translateY(-6px); } }
+.bit.z13 .z13-wag { animation: z13wag .9s ease-in-out infinite; }
+@keyframes z13wag { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+.bit.z13 .z13-drift { animation: z13drift 6s ease-in-out infinite; }
+@keyframes z13drift { 0%, 100% { transform: translate(0, 0); } 33% { transform: translate(4px, -5px); } 66% { transform: translate(-4px, -2px); } }
+.bit.z13 .z13-blinkfx { animation: z13blk 2.4s ease-in-out infinite; }
+@keyframes z13blk { 50% { opacity: .35; } }
+.bit.z13 .z13-strum { animation: z13strum .5s ease-in-out infinite alternate; }
+@keyframes z13strum { to { transform: rotate(-6deg); } }
+/* toucher / sélection : petit bond, visage joyeux, la signature s'accélère */
+.bit.z13.poke13 .squash { animation: z13poke .6s cubic-bezier(.3, 1.6, .5, 1) !important; }
+@keyframes z13poke { 0% { transform: scale(1); } 25% { transform: scale(1.12, .86); } 55% { transform: scale(.92, 1.1) translateY(-10px); } 100% { transform: scale(1); } }
+.bit.z13.poke13 [class^="z13-"] { animation-duration: .5s !important; }
+.sel .bit.z13 .squash, .selected .bit.z13 .squash, .on .bit.z13 .squash { animation-duration: 1.2s !important; }
+.reduce-motion .bit.z13 [class^="z13-"], html.lowfx .bit.z13 [class^="z13-"] { animation: none !important; }
+/* métamorphose : chaque lignée se transforme à sa façon pendant l'évolution */
+.ev11.ev13-grow.s2 .ev11-spr.show { animation: ev13grow .4s ease-out; }
+@keyframes ev13grow { from { transform: scale(.6); } }
+.ev11.ev13-spin.s2 .ev11-spr { animation: ev13spin .5s linear infinite; }
+@keyframes ev13spin { to { transform: rotateY(360deg); } }
+.ev11.ev13-shake.s2 .ev11-spr { animation: shake9 .06s linear infinite; }
+.ev11.ev13-bounce.s2 .ev11-spr { animation: ev13bounce .35s ease-in-out infinite; }
+@keyframes ev13bounce { 50% { transform: translateY(-14%) scale(.94, 1.08); } }
+.ev11.ev13-stretch.s2 .ev11-spr { animation: ev13stretch .4s ease-in-out infinite alternate; }
+@keyframes ev13stretch { from { transform: scale(1.25, .8); } to { transform: scale(.8, 1.25); } }
+.ev11.ev13-blink.s2 .ev11-spr { animation: ev13blink .25s steps(2) infinite; }
+@keyframes ev13blink { 50% { transform: translateX(8%) skewX(-8deg); } }
+.reduce-motion .ev11[class*="ev13-"] .ev11-spr { animation: none !important; }

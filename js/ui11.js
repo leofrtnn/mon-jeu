@@ -197,14 +197,14 @@
   const W = (ms) => new Promise(r => setTimeout(r, RM() ? Math.min(ms, 120) : ms));
   G.evoAnim = async function (sid, from, to, before, after) {
     const e = G.S.coll[sid], sp = G.SPECIES[sid], names = G.formNames(sid), T = G.TYPES[sp.t] || { col: '#ffd23f' };
-    const big = to >= 5, ult = to >= 6, col = T.col;
+    const big = to >= 5, ult = to >= 6, col = T.col, E13 = (G.EVO13 && G.EVO13[sid]) || [null, ['#fff', col, '#ffd23f'], 'star', 'grow'];
     const title = ult ? 'FORME ABSOLUE' : big ? 'FORME CÉLESTE' : 'ÉVOLUTION';
     const spr = (st, cls) => `<div class="ev11-spr ${cls}">${G.speciesSVG(sid, st, { shiny: e.shiny })}</div>`;
-    const m = G.h(`<div class="modal-wrap ev11 ${big ? 'big' : ''} ${ult ? 'ult' : ''}" style="--ec:${col}">
+    const m = G.h(`<div class="modal-wrap ev11 ev13-${E13[3]} ${big ? 'big' : ''} ${ult ? 'ult' : ''}" style="--ec:${col}">
       <div class="ev11-bg"></div><div class="ev11-rays"></div><div class="ev11-pillar"></div>
       <div class="ev11-banner"><span>${title}</span></div>
       <div class="ev11-stage"><div class="ev11-ped"></div>${spr(from, 'o11')}${spr(to, 'n11')}<div class="ev11-ring"></div><div class="ev11-ring r2"></div><div class="ev11-ring r3"></div></div>
-      <div class="ev11-name"><small>FORME ${to + 1}/${G.EVO_MAX}</small><b>${esc(names[to])}</b>${big && G.LINEAGE ? `<span class="ev12-line">${G.LINEAGE[G.formLook(sid, to).mut] || ''}</span>` : ''}<em>${esc(names[from])} <i>›</i> ${esc(names[to])}</em></div>
+      <div class="ev11-name"><small>FORME ${to + 1}/${G.EVO_MAX}</small><b>${esc(names[to])}</b>${G.EVO13 && G.EVO13[sid] ? `<span class="ev12-line">${G.EVO13[sid][0]}</span>` : ''}<em>${esc(names[from])} <i>›</i> ${esc(names[to])}</em></div>
       <div class="ev11-stats">${[['hp', 'heart', 'PV'], ['atk', 'bolt', 'ATQ'], ['def', 'shield', 'DÉF'], ['spd', 'fast', 'VIT']].map(([k, ic, n], i) => `<div style="--i:${i}"><span>${G.icon(ic)}</span><small>${n}</small><b>${G.fmt(before[k])} <i>›</i> <em>${G.fmt(after[k])}</em></b></div>`).join('')}</div>
       <button class="v3btn teal big ev11-ok">SUPER !</button><p class="ev11-skip">Touche pour accélérer</p></div>`);
     G.$('#modals').appendChild(m);
@@ -219,10 +219,10 @@
     for (let i = 0; i < swaps && !skip; i++) { const on = i % 2 === 0; old.classList.toggle('hide', on); nw.classList.toggle('show', on); G.sfx('tick'); await W(Math.max(70, 360 - i * 38)); }
     old.classList.add('hide'); nw.classList.add('show');
     m.classList.add('s3'); G.flash('#ffffff'); G.shake && G.shake(true);  // 3. explosion de lumière
-    if (G.fx && G.fx.burst) { G.fx.burst(innerWidth / 2, innerHeight * 0.4, { color: ['#fff', col, '#ffd23f'], n: big ? 110 : 70, shape: 'star', speed: big ? 13 : 10 }); }
+    if (G.fx && G.fx.burst) { G.fx.burst(innerWidth / 2, innerHeight * 0.4, { color: E13[1], n: big ? 110 : 70, shape: E13[2], speed: big ? 13 : 10 }); }
     G.sfx('rare'); await wait(500);
     m.classList.add('s4'); G.fx.confetti(big ? 160 : 90);            // 4. révélation de la nouvelle forme
-    if (ult && G.fx.burst) { await wait(500); G.flash(col); G.fx.burst(innerWidth / 2, innerHeight * 0.4, { color: [col, '#fff'], n: 90, shape: 'star', speed: 15 }); }
+    if (ult && G.fx.burst) { await wait(500); G.flash(col); G.fx.burst(innerWidth / 2, innerHeight * 0.4, { color: E13[1].concat(col), n: 90, shape: E13[2], speed: 15 }); }
     await wait(big ? 1100 : 750);
     m.classList.add('s5');                                          // 5. nouvelles statistiques
     await new Promise(res => { m.querySelector('.ev11-ok').onclick = res; });

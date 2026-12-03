@@ -181,3 +181,4 @@
 @keyframes idle13f { 0%, 100% { transform: scaleX(-1); } 50% { transform: scaleX(-1) scale(1.02, .975) translateY(1%); } }
 .reduce-motion .b13 .unit .u-sprite .u-flip { animation: none !important; }
 .b13 .unit.a-slam, .b13 .unit.a-magic { z-index: 90 !important; }
+.b13 .tl-item svg.por13 { width: 100% !important; height: 100% !important; margin: 0 !important; }
