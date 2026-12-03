@@ -1845,7 +1845,29 @@ contact éventuel est l'instant de contact du moteur, la récupération est la s
 * La vue 2D n'a pas d'animation de geste technique : non concernée.
 
 ### Captures (graine 21, même instant moteur, avant / après)
-CAPTURES_A_COMPLETER
+`SEED=21 SK=1 KEYS=pid:t0 OFFS=… TRIES=6000 node tools/bench/anim-shots.cjs <dossier> 1`, lancé sur la version
+6d-B + outils (`9ea4765`) puis sur la version finale, même instant moteur pour chaque paire. Six paires sur les
+sept cas prévus ; la caméra télé suit le joueur de près et le ballon sort souvent du cadre. L'arbitre et l'horloge
+ne viennent pas du tampon d'affichage : ils peuvent différer d'une image à l'autre (arbitre visible d'un côté
+seulement, horloge décalée d'une seconde), les joueurs sont au même instant.
+* Feinte interrompue par un tacle (2261 à 12,6 s, +0,3 / +0,6 s) : avant, geste affiché avec 0,5 s de retard
+  (joueur en fente à +0,3 s) ; après, pose du geste dès la décision, puis arrêt à l'interruption (0,479 s) ; à
+  +0,6 s les deux images sont identiques, aucune pose de geste après l'interruption.
+* Jongle interrompu par une chute (2371 à 369,4 s, +0,15 / +0,6 s) : avant, début à +0,35 s et pose jouée
+  jusqu'à 0,93 s après l'interruption ; après, pose dès +0,017 s, arrêt à 0,302 s. À +0,6 s, la chute est la
+  même des deux côtés.
+* Talon avec contact (2373 à 523,0 s, instant du contact +0,344 s) : avant, geste jamais affiché, joueur debout
+  jambes tendues ; après, jambe d'appel tendue vers l'arrière, geste du talon visible au contact.
+* Jongle avec contact puis fin par un tacle (2266 à 695,3 s, +0,583 / +1,0 s) : au contact, avant, le pied est
+  derrière le ballon sans le toucher (début affiché à +0,383 s) ; après, pied d'appui posé et jambe vers le
+  ballon. À +1,0 s (après la fin à 0,812 s), poses identiques.
+* Crochet avec deux contacts, dribble conservé (2374 à 1111,7 s, +0,115 / +0,365 s) : avant, geste en retard
+  (+0,367 s) : au premier contact, jambe repliée haute en arrière (foulée de course) ; après, appuis fléchis et
+  jambe basse sous le corps aux deux contacts. Le ballon est hors du cadre.
+* Feinte à trois contacts, dribble conservé (2371 à 947,4 s, +0,167 / +0,437 s) : déjà affichée à temps avant
+  (+0,017 s) ; poses quasi identiques, cas témoin sans changement visible.
+* Non capturé : crochet sans contact (2374 à 3029,7 s, faux contacts 5 → 2 à la mesure) ; la passe avant a
+  atteint la limite de 2 h de la tâche avant cet instant. Couvert par les mesures seulement.
 
 ### Performances (même machine, mêmes conditions, médianes de 9 mesures, ms par image)
 Rendu logiciel de l'environnement de test : les valeurs absolues (~200 ms par image) ne sont pas comparables aux
