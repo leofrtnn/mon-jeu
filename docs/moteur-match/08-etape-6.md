@@ -1714,7 +1714,7 @@ déplacement du joueur retiré (seuil inchangé).
 en 6d-A), ralenti vérifié en conditions réelles en 2D et en 3D, aucun des 22 changements de pose ne révèle de défaut
 de synchronisation ; non-régression satisfaisante.
 
-## 6d-C — Gestes techniques — en cours
+## 6d-C — Gestes techniques — rapport (en attente de validation)
 
 **Décision (utilisateur)** : feu vert pour 6d-C uniquement. Migrer les gestes techniques vers le contrat
 d'animation issu du moteur, sans seconde source de vérité ; le moteur reste seul responsable des décisions,
@@ -1727,3 +1727,141 @@ instants, gestes interrompus ou sans contact sans faux contact visuel, performan
 Non-régression habituelle. Hors périmètre : anomalies du backlog (écritures de `jump`, `appeal`, `headHands`,
 entrée des remplaçants pendant l'avance rapide, discontinuités de célébration). Pas de clôture de l'étape 6 ni
 d'étape suivante sans validation explicite du rapport 6d-C.
+
+### Constat de départ (version 6d-B + outils, `9ea4765`, même sonde)
+Sonde dédiée `probeSK` (`SK=1 SPEED=20 node tools/bench/anim-probe.cjs`) : chaque geste « geste technique » du
+journal du moteur (`GestureLog`, lecture seule) est relevé avec son mouvement (`move`), son instant de décision,
+sa durée d'animation (`skillMax` × 1,6), sa fin réelle (`end`), son issue (`contact`, `sans contact`,
+`interrompu` et la cause), ses contacts principaux avec le ballon et l'issue du dribble. L'affichage est rejoué
+à 60 images/s sur toute la durée du geste : début et fin de la pose affichée par rapport au moteur, phase
+affichée, pose encore présente après une interruption, distance pied-ballon aux instants de contact du moteur,
+faux contacts (pied au ballon en dehors de ±0,05 s d'un contact réel), pied dans le ballon, sauts de pose
+(> 0,5 m d'une image à l'autre, déplacement du corps entier retiré). Trois matchs complets (graines 21, 22, 24,
+×20, ralentis désactivés).
+
+Inventaire (moteur, identique avant et après) : 94 gestes appariés (même joueur, même instant moteur).
+| mouvement | graine 21 | graine 22 | graine 24 | total |
+|---|---|---|---|---|
+| feinte | 8 | 9 | 4 | 21 |
+| crochet | 8 | 2 | 9 | 19 |
+| passement | 6 | 8 | 5 | 19 |
+| petitpont | 4 | 3 | 8 | 15 |
+| jongle | 5 | 1 | 6 | 12 |
+| talon | 3 | 3 | 0 | 6 |
+| roulette | 0 | 2 | 0 | 2 |
+
+Issues du moteur : 78 avec contact (dont 3 terminés ensuite par un nouveau geste ou une chute), 14 sans contact
+(« animation terminée sans contact »), 2 interrompus avant tout contact (tacle en fente ; chute). L'issue
+« annulé » n'existe pas pour les gestes techniques dans le moteur ; les feintes sont un mouvement (`feinte`) avec
+ou sans contact. Mouvements prévus par le moteur mais jamais observés : `sombrero`, `virgule`,
+`coupdusombrero` (non mesurés). Un 95ᵉ geste (graine 21, passement à 5929,9 s) n'est relevé que dans la passe
+après : il tombe hors de la fenêtre de la sonde (horloge réelle), ce n'est pas un écart du moteur.
+
+Avant, la pose de geste était pilotée par les anciens indicateurs (`skill`, `skillT` recopiés de l'état du
+joueur à une cadence irrégulière) et les touches du geste par la pose générique de conduite :
+* début affiché en retard ou absent : 33/94 gestes, jusqu'à 0,95 s, 6 jamais affichés ;
+* fin : la pose restait affichée jusqu'à 0,98 s après la fin du moteur ; 2 gestes interrompus restaient joués
+  après l'interruption (jusqu'à 0,93 s) ;
+* pied loin du ballon aux contacts du moteur : médiane 0,477 m, 117/141 contacts à plus de 0,15 m ;
+* faux contacts : 24/94 gestes.
+
+### Principe (rendu seul ; moteur, physique, contacts, décisions et arbitrage inchangés)
+* Contrat (`js/ui/animSync.js`, `SKILL6`) : la pose du geste est lue dans le journal du moteur — début à la
+  décision (ou à la relance `t0re`), durée décidée par le moteur, arrêt à la fin réelle (`end` : interruption,
+  nouveau geste ou chute, y compris après un contact). Rien avant la décision ni après la fin. Les anciens
+  indicateurs ne pilotent plus les gestes techniques (le mode `ancien` reste disponible pour la mesure).
+* Touches : chaque contact principal « pied » d'un geste technique donne une touche calée sur l'instant du
+  contact (fenêtre `TOUCH`, pose IK `touch`), sans le pivot d'orientation des touches de conduite :
+  l'orientation reste celle du geste.
+* Pas de faux contact : pendant le geste, hors de ±0,05 s d'un contact réel (`SK_CT`), les pieds sont tenus à
+  3 cm au moins du ballon (`_skMiss`, comme le tacle manqué de 6c-C).
+* Ballon hors de portée à l'instant d'une touche (`js/ui/match3d.js`, `applyIK`) : la jambe se tend vers le
+  ballon jusqu'à sa portée, sans le toucher (`reach = 'tendue'`), au lieu de rester dans la pose puis d'y sauter.
+  Aucun contact n'est représenté si le moteur place le ballon trop loin.
+* Commits : `42cd051`, `6e60a8e`, `917082d` (et `1be7e25`, trace de diagnostic seule).
+
+### Résultats appariés (graines 21, 22, 24 ; 94 gestes ; couverture 100 %)
+| | avant (6d-B) | après |
+|---|---|---|
+| début affiché − décision du moteur, max | 0,95 s | 0,017 s (1 image) |
+| gestes au début tardif (> 0,05 s) ou jamais affichés | 33 (dont 6 jamais) | 0 |
+| fin affichée − fin du moteur, max | 0,98 s | 0,015 s |
+| interrompus encore joués après l'interruption | 2/2 (max 0,933 s) | 0/2 |
+| pied-ballon aux contacts du moteur, médiane | 0,477 m | 0,006 m |
+| contacts à plus de 0,15 m | 117/141 | 17/141 |
+| gestes avec faux contact | 24 | 9 |
+| pied dans le ballon | 0 | 0 |
+| gestes avec saut de pose > 0,5 m | 43 | 61 |
+
+Par mouvement (avant → après) :
+| mouvement | n | pied-ballon au contact, médiane (m) | contacts > 0,15 m | début tardif ou absent | faux contact | saut > 0,5 m |
+|---|---|---|---|---|---|---|
+| feinte | 21 | 0,489 → 0,010 | 31/35 → 4/35 | 7 → 0 | 3 → 2 | 7 → 13 |
+| jongle | 12 | 0,431 → 0,009 | 19/23 → 1/23 | 5 → 0 | 6 → 2 | 7 → 9 |
+| talon | 6 | 0,977 → 0,050 | 3/3 → 1/3 | 2 → 0 | 0 → 0 | 3 → 5 |
+| petitpont | 15 | 0,750 → 0,014 | 13/18 → 6/18 | 4 → 0 | 2 → 1 | 8 → 8 |
+| crochet | 19 | 0,735 → 0,016 | 15/18 → 3/18 | 6 → 0 | 6 → 2 | 9 → 13 |
+| passement | 19 | 0,440 → 0,002 | 32/40 → 1/40 | 8 → 0 | 7 → 2 | 8 → 11 |
+| roulette | 2 | 0,395 → 0,004 | 4/4 → 1/4 | 1 → 0 | 0 → 0 | 1 → 2 |
+
+Par issue du geste (moteur) :
+| issue | n | pied-ballon au contact, médiane (m) | contacts > 0,15 m | début tardif ou absent | faux contact | saut > 0,5 m |
+|---|---|---|---|---|---|---|
+| contact | 78 | 0,477 → 0,006 | 117/141 → 17/141 | 29 → 0 | 21 → 8 | 36 → 52 |
+| sans contact | 14 | — | — | 2 → 0 | 3 → 1 | 5 → 7 |
+| interrompu | 2 | — | — | 2 → 0 | 0 → 0 | 2 → 2 |
+
+Par issue du dribble (cas favorables : éliminé, conservé ; défavorables : perdu, ballon libre) :
+| issue | n | pied-ballon au contact, médiane (m) | contacts > 0,15 m | début tardif ou absent | faux contact | saut > 0,5 m |
+|---|---|---|---|---|---|---|
+| éliminé | 29 | 0,556 → 0,005 | 46/51 → 6/51 | 12 → 0 | 3 → 0 | 14 → 19 |
+| conservé | 21 | 0,385 → 0,004 | 30/38 → 1/38 | 4 → 0 | 12 → 4 | 8 → 14 |
+| perdu | 22 | 0,396 → 0,010 | 18/24 → 3/24 | 10 → 0 | 6 → 2 | 10 → 13 |
+| ballon libre | 22 | 0,685 → 0,029 | 23/28 → 7/28 | 7 → 0 | 3 → 3 | 11 → 15 |
+
+Phases : préparation et exécution suivent la progression du geste (0 à la décision, 1 à la fin prévue), le
+contact éventuel est l'instant de contact du moteur, la récupération est la sortie de pose après la fin réelle ;
+écart de phase affiché / moteur : 0 sur les 94 gestes.
+
+### Réserves (cas défavorables, non exclus des mesures)
+* **Sauts de pose > 0,5 m : 43 → 61 gestes** (hausse). Traces image par image (`jl`, `jInfo`) :
+  * l'entrée et la sortie d'une touche (poids IK `touch` : montée 0,08 s, descente 0,04 s) amènent le pied de la
+    pose du geste au ballon en une ou deux images ; avant, ces touches n'étaient presque jamais jouées au bon
+    instant, d'où moins de sauts mesurés ;
+  * le solveur de jambe (`ikLeg` puis `antiPen`) projette parfois la cheville d'une image à l'autre ; ce
+    comportement existait déjà sur les mêmes gestes avant ;
+  * les touches de conduite (6b) juste après la fin du geste.
+  Le correctif de jambe tendue a supprimé la bascule binaire pose / ballon sur les touches de geste, mais le
+  total n'a pas baissé. Les itérations ont été arrêtées ; deux options sont proposées pour décision : des durées IK propres
+  aux touches de geste (plus longues) ; une reprise du solveur de jambe, qui touche toutes les familles.
+* **17 contacts à plus de 0,15 m** (après), surtout graines 22 et 24 (petitpont 6, crochet 3, feinte 4, talon,
+  roulette, passement, jongle) : au contact, le moteur place le ballon jusqu'à 1,3 m du joueur, hors de portée de
+  la jambe. La jambe se tend vers le ballon sans le toucher ; aucun contact n'est inventé (principe 4). Écart à
+  examiner côté moteur (hors périmètre).
+* **Faux contacts restants : 9 gestes** (24 avant). Huit ont lieu après la fin du geste (pied au ballon par une
+  touche de conduite 6b, hors du contrat du geste). Un seul a lieu pendant le geste : jongle, graine 24, à
+  1,233–1,25 s, 0,39 s après le dernier contact du moteur ; cause non établie.
+* Mouvements jamais observés (`sombrero`, `virgule`, `coupdusombrero`) : même contrat, non mesurés.
+* La vue 2D n'a pas d'animation de geste technique : non concernée.
+
+### Captures (graine 21, même instant moteur, avant / après)
+CAPTURES_A_COMPLETER
+
+### Performances (même machine, mêmes conditions, médianes de 9 mesures, ms par image)
+Rendu logiciel de l'environnement de test : les valeurs absolues (~200 ms par image) ne sont pas comparables aux
+rapports précédents ; seule la comparaison 6d-B / 6d-C l'est.
+| version | ×1 contrat | ×1 direct | ×4 contrat | ×4 direct |
+|---|---|---|---|---|
+| 6d-B (`ee591a1`) | 189,4 (p95 274) | 195,5 | 321,8 (p95 409) | 321,4 |
+| 6d-C (`917082d`) | 201,3 (p95 252) | 194,8 | 315,2 (p95 409) | 326,1 |
+Moyennes ×1 contrat : 208,4 (6d-B) contre 198,5 (6d-C). Écarts au niveau du bruit : aucun surcoût mesurable.
+
+### Non-régression
+NONREG_A_COMPLETER
+
+### Outils conservés
+`probeSK` (`SK=1`, `SPEED=20`) avec trace des sauts (`jN`, `jInfo`, `jl`) et instants des faux contacts
+(`fakeT`) ; `anim-shots.cjs` mode geste technique (`SK=1`, `KEYS=pid:t0`, `OFFS`).
+
+### Décision
+En attente de l'examen du rapport par l'utilisateur. L'étape 6 n'est pas déclarée terminée.
