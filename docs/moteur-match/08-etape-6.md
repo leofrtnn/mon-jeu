@@ -1837,10 +1837,12 @@ contact éventuel est l'instant de contact du moteur, la récupération est la s
 * **17 contacts à plus de 0,15 m** (après), surtout graines 22 et 24 (petitpont 6, crochet 3, feinte 4, talon,
   roulette, passement, jongle) : au contact, le moteur place le ballon jusqu'à 1,3 m du joueur, hors de portée de
   la jambe. La jambe se tend vers le ballon sans le toucher ; aucun contact n'est inventé (principe 4). Écart à
-  examiner côté moteur (hors périmètre).
+  examiner côté moteur (hors périmètre). *(Précisé par le complément : 8 de ces contacts relèvent du moteur, 6 de
+  l'affichage ; la fente avance le corps affiché vers le ballon.)*
 * **Faux contacts restants : 9 gestes** (24 avant). Huit ont lieu après la fin du geste (pied au ballon par une
   touche de conduite 6b, hors du contrat du geste). Un seul a lieu pendant le geste : jongle, graine 24, à
-  1,233–1,25 s, 0,39 s après le dernier contact du moteur ; cause non établie.
+  1,233–1,25 s, 0,39 s après le dernier contact du moteur ; cause non établie. *(Corrigé par le complément : il a
+  lieu après l'interruption du geste par une chute, dans la pose de chute 6d-A.)*
 * Mouvements jamais observés (`sombrero`, `virgule`, `coupdusombrero`) : même contrat, non mesurés.
 * La vue 2D n'a pas d'animation de geste technique : non concernée.
 
@@ -1895,3 +1897,178 @@ Version finale `917082d` (code) :
 
 ### Décision
 En attente de l'examen du rapport par l'utilisateur. L'étape 6 n'est pas déclarée terminée.
+
+## 6d-C — Complément d'analyse (en attente de validation)
+Demandé après le premier rapport 6d-C : analyse sans correction. **Aucun changement d'affichage, de moteur,
+de physique, de contact ou de décision** dans ce complément : seule la sonde `probeSK` a reçu des relevés
+supplémentaires (commit `f12c9e3`, diagnostic seul). Les deux options du premier rapport (durées des touches de
+geste plus longues, reprise du calcul de la jambe) **ne sont pas appliquées**.
+
+### Méthode
+* Nouvelle passe appariée, graines 21, 22, 24, même sonde (`SK=1 SPEED=20`) des deux côtés : version 6d-B + outils
+  (`9ea4765`) avec le même diagnostic ajouté hors dépôt, contre la version 6d-C (`b67942d`).
+* Pour chaque image (1/60 s) de chaque geste, positions monde de 12 points (hanche, genou, cheville, bout du pied
+  de chaque jambe, mains, tête, buste) relevées après chacune des trois étapes du rendu : pose animée + lissage,
+  cinématique inverse (`applyIK` : touches, fente, pivot), anti-pénétration (`antiPen`). Le saut est la mesure
+  inchangée du premier rapport (déplacement d'un point moins déplacement du corps, > 0,5 m) ; on relève en plus
+  l'articulation, l'étape responsable, la phase du geste, l'état de la touche (poids, portée, jambe) et la durée
+  (images jusqu'au retour de l'articulation à moins de 0,15 m de sa position d'avant, au plus 30 images).
+* **Couverture de la sonde** : la sonde relève les gestes par fenêtres de temps réel ; la passe « avant » en a
+  manqué 17 (77 au lieu de 94). La comparaison porte sur les **77 gestes relevés des deux côtés**, mêmes instants
+  moteur (le moteur est identique et déterministe : mêmes gestes, mêmes contacts).
+* **Variabilité de la mesure (constat nouveau)** : la même version 6d-C relevée deux fois donne 61 puis 54 gestes
+  avec saut sur 94 (51 puis 45 sur les 77 gestes communs) ; l'amplitude maximale diffère sur 52 des 77 gestes et la
+  distance pied-ballon au contact sur 21. Les contacts, les faux contacts et les instants moteur sont identiques.
+  Cause probable (non démontrée) : la sonde rejoue la pose sur le vrai joueur sans réinitialiser l'état persistant
+  du squelette (jambe de touche retenue `e._ikLeg`, rotation et accélération accumulées), laissé par l'affichage en
+  direct au moment du relevé. Conséquence : **un écart de ±6 gestes sur 77 est du bruit de mesure**.
+* Résultat à retenir sur les mêmes 77 gestes : 37 → 51 gestes avec saut (première passe), 35 → 45 (seconde passe).
+  La hausse (+10 à +14) dépasse ce bruit : elle est réelle.
+
+### 1. Les sauts de pose, en détail (seconde passe, 77 gestes)
+| | avant (6d-B) | après (6d-C) |
+|---|---|---|
+| images de saut > 0,5 m | 70 | 109 |
+| gestes avec saut > 0,5 m | 35 | 45 |
+| amplitude médiane / p90 / max (m) | 0,90 / 1,65 / 2,15 | 0,89 / 1,55 / 2,06 |
+| images de saut 0,2–0,5 m | 269 | 462 |
+
+**Par famille de cause** (après ; amplitude médiane / max en m ; durée : retour la même image / 1–3 images /
+4–30 images / pas de retour en 0,5 s) :
+| famille | avant | après | amplitude | durée (après) | articulations (après) | phases (après) |
+|---|---|---|---|---|---|---|
+| contact réel : touche de conduite 6b (entrée/sortie de pose) | 40 | 42 | 0,84 / 1,55 | 11 / 3 / 2 / 26 | pied D 22, pied G 11, mains 9 | avant le geste 22, récupération 12, fin 8 |
+| contact réel : touche du geste (entrée/sortie de pose) | 0 | **28** | 0,85 / 1,58 | 0 / 1 / 3 / 24 | pied D 21, pied G 7 | **contact 28** |
+| calcul de la jambe : anti-pénétration | 14 | **20** | 1,52 / 2,06 | 0 / 1 / 2 / 17 | pied D 13, pied G 6, cheville D 1 | contact 7, début 6, exécution 3, avant 4 |
+| calcul de la jambe : solveur (poids de touche stable) | 8 | 10 | 0,74 / 1,92 | 7 / 0 / 0 / 3 | mains 6, pied D 3, genou D 1 | avant 5, récupération 2, contact 2, début 1 |
+| calcul de la jambe : changement de portée | 2 | 3 | 0,91 / 1,02 | — | pied D 2, main D 1 | avant 2, récupération 1 |
+| pose d'un autre geste (tacle avec fente) | 3 | 3 | 0,62 / 1,18 | — | pied D 3 | récupération 3 |
+| animation (pose, lissage, début/fin du geste) | 3 | 3 | 0,93 / 0,95 | — | mains 3 | fin 2, récupération 1 |
+
+* **Articulations** : la hanche n'est jamais en cause ; genou 1 fois, cheville 1 fois ; le **bout du pied** dans
+  88 cas sur 109 ; les mains dans 19 cas (tous hérités : pivot du corps d'une touche de conduite 6b, ou pose ; un
+  saut de main revient en général la même image).
+* **Étape responsable** (part dominante) : cinématique inverse dans 85 cas, anti-pénétration dans 20, pose
+  animée dans 3. Médiane de la part « pose animée » : 0,06 m. **Les sauts ne viennent pas des animations de geste
+  elles-mêmes**, mais du passage de la pose animée à la position du ballon (touches) et de l'anti-pénétration.
+* **Phase** (après / avant) : avant le geste 33 / 31 ; début 7 / 3 ; exécution 3 / 1 ; **contact 37 / 5** ;
+  fin 10 / 11 ; récupération 19 / 19. Toute la hausse est au contact et au début du geste.
+* **Durée** : 74 sauts sur 109 ne « reviennent » pas : le pied passe d'une position à une autre et y reste (pose
+  du geste → ballon, ou l'inverse), ce n'est pas un scintillement d'une image ; 21 reviennent dès l'image suivante
+  (surtout les mains, pivot de la touche de conduite).
+* **Par mouvement** (gestes avec saut, avant → après ; images) : crochet 7 → 11 (14 → 25) ; passement 8 → 10
+  (16 → 20) ; feinte 6 → 7 (16 → 17) ; petitpont 5 → 6 (10 → 22) ; jongle 6 → 6 (9 → 12) ; talon 2 → 3 (4 → 10) ;
+  roulette 1 → 2 (1 → 3).
+* **Par joueur** : concentrés sur les dribbleurs qui font le plus de gestes (22/2594 : 6 gestes ; 21/4331,
+  21/2374, 24/2371, 24/2374 : 3 chacun ; avant : 22/2594 5, 24/2371 3) ; aucun joueur ni morphologie isolé.
+
+**Mécanisme des touches de geste (28 images, nouvelles)** : 21 sorties de pose 0,013 à 0,039 s après le contact
+du moteur (poids de la touche qui chute de 0,4 à 0,6 en une image : descente réglée à 0,04 s), 7 entrées 0,013 à
+0,044 s avant (montée 0,08 s, +0,24 à +0,30 par image). Le pied passe en 2 à 3 images de la pose animée du geste
+au ballon, ou l'inverse ; l'écart entre ces deux positions est de l'ordre de 1 à 2 m (rapport amplitude / variation
+de poids, médiane 1,9, estimation : le pivot du corps y contribue aussi). Avant 6d-C, ces touches n'existaient pas
+(geste affiché sans pose au contact, pied à 0,48 m du ballon en médiane) : le saut est le prix du contact représenté.
+
+**Mécanisme de l'anti-pénétration (20 images après, 14 avant)** : quand le bout du pied entre dans le ballon hors de
+l'instant de contact, `antiPen` demande au solveur de jambe (`ikLeg`, poids 1) de le ressortir au rayon autorisé
+(au plus ~0,3 m de déplacement demandé). Le pied bouge en fait de **1,1 à 2,1 m** en une image (part
+« anti-pénétration » mesurée seule, celle des autres étapes est nulle) : le solveur ne converge pas vers la cible
+proche, il bascule la jambe (pas de 0,35 rad par itération sur 8 itérations, butées de hanche jusqu'à 1,9 rad ;
+cible relevée au-dessus du ballon aux passes 2 et 3). Ce mécanisme existait avant 6d-C sur 7 gestes, sans aucune
+pose de touche (poids 0) : il est antérieur et commun à toutes les familles. Ce que 6d-C ajoute : le pied tenu à
+3 cm du ballon hors des contacts réels (`_skMiss`) élargit le rayon qui déclenche `antiPen` ; 14 des 20 images
+après sont dans ce cas, et les 4 gestes où l'anti-pénétration apparaît (8 images) l'ont tous.
+
+### 2. Comparaison appariée image par image (même geste, même instant moteur)
+* Sauts communs aux deux versions : 49 images ; même cause 47/49 ; amplitude médiane 0,842 → 0,838 m. **Les
+  sauts déjà présents en 6d-B sont inchangés.**
+* Avec une tolérance de ±2 images (le même saut peut se décaler d'une image) : **50 nouveaux, 12 disparus**.
+  * Nouveaux : touche du geste 28 ; touche de conduite 6b 9 ; anti-pénétration avec pied tenu à 3 cm 8 ;
+    solveur 3 ; anti-pénétration au rayon normal 2. Phases : contact 32, avant le geste 10, début 4, exécution 2,
+    récupération 2.
+  * Disparus : touche de conduite 6b 8 ; anti-pénétration 4.
+  * Les variations « touche de conduite » (+9 / −8) viennent de l'état persistant du squelette (jambe retenue)
+    qui diffère après un geste représenté : elles se compensent.
+* Par geste : 32 gestes avec saut dans les deux versions, 13 nouveaux, 3 disparus. Plus grand saut des 13
+  nouveaux : touche du geste au contact 6 ; anti-pénétration 4 (début 2, exécution 1, contact 1) ; touche de
+  conduite avant le geste 2 ; solveur au contact 1.
+* Bilan : **la régression a deux causes identifiées, toutes deux propres à 6d-C** : (a) les touches de geste,
+  désormais jouées au contact du moteur avec les durées d'entrée et de sortie des touches 6b (28 images) ; (b) le
+  rayon de 3 cm hors contact, qui déclenche plus souvent un défaut antérieur du solveur dans `antiPen` (8 à
+  10 images). Le reste est inchangé ou du bruit.
+
+### 3. Les 9 faux contacts (gestes ; 30 images ; identiques dans les deux passes)
+Dans **les 30 images, le geste technique n'est plus affiché** (fin du moteur passée, aucune pose du geste,
+aucune touche du geste active) : aucune animation technique ne continue après son interruption ou sa fin.
+| cas | fin du moteur | faux contact | cause établie |
+|---|---|---|---|
+| passement 21/4331 à 2886,1 s | 0,958 s | 1,033–1,15 s (8 images) | foulée de course du porteur, ballon au pied entre la touche du geste (−0,18 s) et la touche de conduite suivante (+0,15 s) |
+| crochet 21/2374 à 3029,7 s | 0,552 s | 0,667 et 0,717 s | foulée du porteur, touche de conduite suivante 0,41 s plus tard |
+| crochet 21/2376 à 5076,0 s | 0,552 s | 0,567 s | foulée ; touche du geste terminée (poids 0) |
+| passement 24/2618 à 1610,2 s | 0,958 s | 1,05–1,133 s (6 images) | foulée du porteur, 0,12 à 0,21 s après la touche du geste |
+| jongle 24/2374 à 4543,3 s | 1,271 s | 1,35–1,45 s (5 images) | foulée du porteur, touche de conduite 0,39 à 0,49 s plus tard |
+| feinte 22/27396 à 3511,4 s | 0,719 s | 0,85 et 0,883 s | foulée du porteur, entre la touche du geste (−0,19 s) et la touche de conduite (+0,17 s) |
+| feinte 21/2376 à 2972,6 s | 0,719 s | 0,75 s | pose de la touche de conduite 6b qui monte (poids 0,28), 0,052 s avant le contact du moteur |
+| petitpont 24/2371 à 357,2 s | 0,635 s | 0,70–0,733 s (3 images) | foulée (poids 0) puis pose de la touche de conduite qui monte, 0,058 à 0,092 s avant le contact |
+| **jongle 24/2368 à 5938,6 s** | **0,99 s (interrompu : chute)** | 1,233 et 1,25 s | **chute du joueur (pose 6d-A)**, ballon libre à côté |
+
+* Huit cas appartiennent bien à la **conduite** : six à la foulée de course du porteur qui frôle (≤ 2 cm) le
+  ballon gardé au pied entre deux touches, deux à la montée de la pose d'une touche de conduite 6b qui arrive au
+  ballon quelques centièmes avant le contact du moteur. Ce sont des comportements de la famille 6b (validée),
+  pas du geste.
+* **Le faux contact de la jongle (correction du premier rapport)** : il n'a pas lieu pendant le geste. Le moteur
+  termine la jongle à 0,99 s avec l'issue « contact » et la raison « chute / blessure » (le joueur tombe,
+  `fall` > 0,3 s ; dribble : ballon libre). La durée nominale de l'animation (1,28 s) avait fait croire à un
+  contact « pendant le geste ». À 1,233 s le joueur est au sol dans la pose de chute 6d-A, le ballon libre passe à
+  3 mm de son pied, sans contact du moteur. Avant 6d-C, la même image était un faux contact du geste (jongle
+  encore affichée à 97 % de son animation après l'interruption) ; en 6d-C, c'est la pose de chute.
+* Aucun faux contact n'est accepté sans explication ; aucun n'est corrigé (familles 6b et 6d-A validées,
+  hors périmètre).
+
+### 4. Les contacts hors de portée
+Seconde passe : **14 contacts sur 141** à plus de 0,15 m au contact du moteur (17 à la première passe : même
+variabilité de mesure). Distance au ballon mesurée depuis la position du moteur :
+* **8 contacts où le moteur place le ballon à 1,21–1,32 m du joueur** (hors de portée d'une jambe) : feinte
+  22/2594 à 1193,2 s et à 5310,6 s (deux contacts) ; talon 22/2373 à 4791,4 s ; petitpont 24/2373 à 431,2 s ;
+  crochet 24/2619 à 660,8 s ; feinte 24/2368 à 5706,8 s ; jongle 24/2368 à 5938,6 s. Anomalie du moteur,
+  inscrite au backlog moteur (ci-dessous), non compensée.
+* **6 contacts où le ballon est à portée (0,50–0,93 m) mais où le pied affiché n'y est pas** (correction du
+  premier rapport, qui les attribuait tous au moteur) :
+  * 3 de décalage temporel : le pied touche le ballon à ±0,05 s du contact (minimum 0,02–0,13 m : petitpont
+    24/2371 à 357,2 s, deux contacts dont un sans pose de touche car le contact suit le précédent de 0,07 s ;
+    petitpont 24/2371 à 3272,5 s) ;
+  * 3 où le pied reste loin (0,24–0,74 m au plus près) malgré une touche au poids plein : passement 22/2594 à
+    1643,6 s, roulette 22/2373 à 4699,7 s, crochet 24/2372 à 5644,8 s. Défaut d'affichage (jambe choisie ou
+    butées du solveur), cause précise non établie.
+* Vérifications demandées :
+  * **Aucun contact physique inexistant n'est montré** : voir les faux contacts, tous hors du geste et expliqués.
+  * **Le pied se tend vers le ballon sans le toucher** quand il est inaccessible : oui, portée « tendue » ou
+    « fente », pied à 0,16–0,99 m au plus près.
+  * **Le ballon n'est jamais déplacé** par l'affichage (position du moteur).
+  * **Le joueur, lui, est déplacé à l'affichage : réserve.** La fente des touches 6b (corps avancé vers le
+    ballon, au plus 0,5 m, sans changer la position du moteur) s'applique aussi aux touches de geste depuis 6d-C :
+    52 contacts sur 141 (médiane 0,20 m, max 0,50 m), dont 27 où le ballon est à 1,15 m ou plus ; parmi les
+    8 contacts hors de portée, 5 ont le corps avancé de 0,15 à 0,50 m. Avant 6d-C : aucun (pas de touche). C'est un
+    déplacement artificiel du joueur pour rapprocher le pied du ballon, contraire à la demande ; il n'est **pas
+    corrigé sans autorisation**. Les mêmes durées d'entrée et de sortie s'y appliquent (avancée en 0,08 s, retour en
+    0,04 s) ; ce glissement du corps n'est pas compté par la mesure des sauts, qui retranche le déplacement du corps.
+  * **Les cas restent identifiables** : `cD` (portée, fente, décalage du corps, distance au ballon depuis la
+    position du moteur) et `cMin` dans `probeSK`.
+* Backlog moteur (ajout) : contacts de geste technique enregistrés avec le ballon à plus de 1,2 m du joueur
+  (8 cas ci-dessus, graines 22 et 24). Aucune modification de la physique ni des décisions.
+
+### 5. Couverture des gestes : limites
+* **Sombrero, virgule, coup du foulard (`coupdusombrero`)** : jamais observés sur les trois graines (0 des
+  94 gestes ; réservés aux joueurs à 4 étoiles de gestes techniques pour le sombrero, 5 pour la virgule et le coup du foulard). Même contrat que les autres
+  mouvements, **mais non validés** : aucune mesure, aucune capture.
+* **Issue « annulé »** : elle existe dans le journal des gestes et dans le moteur pour les frappes et passes
+  armées (`live.js`, ballon hors de portée du pied), **jamais pour un geste technique** : non observée, non
+  validée. Issues observées pour les gestes techniques : contact, sans contact, interrompu.
+
+### 6. Tests (version `b67942d`)
+* Tests unitaires (`npm test`) : **135 tests, 135 réussis**, 0 échec, 0 ignoré.
+* Interface (`npm run test:ui`) : deux passes, 13 vérifications réussies sur 13 à chaque passe.
+* Match en ligne (`tests/duel.e2e.cjs`) : réussi (même match des deux côtés, 0-0, 576 001 pas ; pause commune,
+  transfert négocié, discussion).
+* Empreintes du moteur inchangées, deux exécutions identiques, diagnostic neutre : 112bd1dc ; graine 104 →
+  2a6d7bc9 ; graine 300 → 8b411e7e ; moteur rapide b47d8708.
