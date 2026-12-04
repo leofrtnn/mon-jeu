@@ -23,6 +23,8 @@ const GK_ARM_Z = 0.45;   // bras du gardien en attente : mains basses, devant lu
 const BALL_R = 0.11 * (COARSE ? 1.45 : 1.15);
 /** Rotation d'affichage vers un ballon touché derrière (étape 6b) : seulement au-delà de cette distance horizontale (m). */
 const TURN_R = 0.35;
+/** (Correctif 6d-C, piste B) Anti-pénétration : déplacement du pied toléré au-delà de la sortie demandée (m). */
+const AP_TOL = 0.05;
 /**
  * Saut (étape 6c-A, étalonnage `calib6`) : au coup de tête (phase 0,5), le bassin est monté d'environ
  * 0,67 m, le front est à 1,95 m + cette montée et la poitrine 0,58 m plus bas. L'amplitude du saut affiché est réglée pour que le front
@@ -4098,10 +4100,15 @@ export class Match3D {
       const dir = t.clone().sub(C); if (dir.lengthSq() < 1e-8) dir.set(-1, 0, 0);
       if (pass > 0) dir.normalize().add(V.set(0, pass, 0));
       const tgt = C.clone().add(dir.normalize().multiplyScalar(rMin + 0.004)), need = tgt.distanceTo(t);
+      const q0 = [Lg.hip.rotation.x, Lg.hip.rotation.z, Lg.knee.rotation.z];
       e.p3.ikLeg(leg, tgt, 1);
-      // (sonde, correctif 6d-C) déplacement réel du pied comparé à la sortie demandée
+      // (Correctif 6d-C, piste B) Correction bornée : le pied ne se déplace pas plus que la sortie demandée (+ AP_TOL). Le
+      // solveur, parti d'une pose où le pied est dans le ballon, peut converger vers une autre solution et déplacer le
+      // pied de plus d'un mètre : repli sur la pose d'avant cette passe (pied laissé où il était), puis passe suivante
+      // (sortie par le dessus) ; aucune autre correction de la jambe.
       e.p3.root.updateMatrixWorld(true);
-      const moved = Lg.ankle.localToWorld(V.set(0.1, -0.05, 0)).distanceTo(t), ok = true;
+      const moved = Lg.ankle.localToWorld(V.set(0.1, -0.05, 0)).distanceTo(t), ok = moved <= need + AP_TOL;
+      if (!ok) { Lg.hip.rotation.x = q0[0]; Lg.hip.rotation.z = q0[1]; Lg.knee.rotation.z = q0[2]; e.p3.root.updateMatrixWorld(true); }
       if (log) log.push({ pid: p.id, leg, pass, need: +need.toFixed(3), moved: +moved.toFixed(3), ok, r: +(r - BALL_R).toFixed(3), rMin: +(rMin - BALL_R).toFixed(3) });
     }
     if (log) {   // (sonde) pénétration restante après la correction
