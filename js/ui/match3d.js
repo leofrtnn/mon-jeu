@@ -4024,7 +4024,7 @@ export class Match3D {
     const tooHigh = Cc.y - BALL_R > 0.75;
     let hip = P3.legs[leg].hip.getWorldPosition(new THREE.Vector3()), need = Cc.distanceTo(hip) - BALL_R - P3._legLen * 0.85;
     k.lunge = 0;
-    if (need > 0 && k.w > 0 && !tooHigh && (!k.noShift || k.lungeMax > 0)) {   // (tacle, 6c-C : glissé sans déplacement ; fente au plus lungeMax)
+    if (need > 0 && k.w > 0 && !tooHigh && !k.noLunge && (!k.noShift || k.lungeMax > 0)) {   // (tacle, 6c-C : glissé sans déplacement ; fente au plus lungeMax ; correctif 6d-C, piste D : touche d’un geste technique, pas de fente)
       // Fente : le corps se porte vers le ballon (horizontalement), au plus 0,5 m.
       const R = P3.root.position, dx = Cc.x - R.x, dz = Cc.z - R.z, dl = Math.hypot(dx, dz) || 1, sft = Math.min(k.lungeMax ?? 0.5, need) * k.w;
       R.x += (dx / dl) * sft; R.z += (dz / dl) * sft; k.lunge = sft;
