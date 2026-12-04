@@ -3590,6 +3590,27 @@ export class Match3D {
    * moins de 2 cm de la surface du ballon à plus de 0,05 s de tout contact du joueur), pied dans le ballon,
    * saut de pose. Le rendu ne modifie rien : seules les poses affichées sont rejouées.
    */
+  /**
+   * (Correctif 6d-C, piste F — outil de mesure seulement.) Rejeu de sonde reproductible : l'état persistant du squelette
+   * et du joueur affiché (lissage, accumulateurs de la pose, jambe de touche choisie, minuteurs de phase) est remis à
+   * zéro avant le rejeu — il dépendait sinon de la dernière image rendue à l'écran, donc du rythme d'affichage — puis
+   * rendu tel quel après le rejeu, pour que l'affichage du match ne voie aucune différence. Renvoie la fonction de remise.
+   */
+  probeFresh(e) {
+    const P3 = e.p3, R = P3.root;
+    const KP = ['_sm', '_acc', '_pf', '_turn', '_tph', '_kMax', '_kPrev', '_skMax', '_skPrev', '_slideMax', '_slidePrev', '_fallMax', '_fallPrev', '_flOn', '_flTr'];
+    const KE = ['_ikLeg', '_flY', '_thBall', '_thInfo', '_thPosture', '_thHL', '_thYaw', '_thPrev', '_thTurn', '_thDropEnd', '_gkLast', '_gkO', '_hold', '_heldPos'];
+    const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+    const sp = KP.map((k) => [k, has(P3, k), Array.isArray(P3[k]) ? P3[k].slice() : P3[k]]), se = KE.map((k) => [k, has(e, k), e[k]]);
+    const pos = R.position.clone(), rot = R.rotation.clone(), by = P3.body.position.y;
+    for (const k of KP) delete P3[k];
+    for (const k of KE) delete e[k];
+    return () => {
+      for (const [k, h, v] of sp) { if (h) P3[k] = v; else delete P3[k]; }
+      for (const [k, h, v] of se) { if (h) e[k] = v; else delete e[k]; }
+      R.position.copy(pos); R.rotation.copy(rot); P3.body.position.y = by; R.updateMatrixWorld(true);
+    };
+  }
   probeSK(mode, tFrom, tTo) {
     const v = this.v, D6 = v.disp6, G = v.live?.gest; if (!D6 || !G) return [];
     const flip = this.flip(), fr = 1 / 60, out = [], V3 = THREE.Vector3;
@@ -3619,7 +3640,7 @@ export class Match3D {
         contacts: cs.map((c) => +(c.t - g.t0).toFixed(3)), result, resultT: beaten ? +(beaten.t - g.t0).toFixed(3) : lostAt ? +(lostAt.t - g.t0).toFixed(3) : null, skillEv: !!sk };
       const tEnd = Math.max(endE ?? g.t0 + dur, g.t0 + dur);
       if (S.length < 2 || S[0].t > g.t0 - 0.3 || S[S.length - 1].t < tEnd + 0.4) { rec.cut = true; out.push(rec); continue; }
-      const P3 = e.p3; P3._sm = null;
+      const P3 = e.p3, restore = this.probeFresh(e);   // (correctif 6d-C, piste F : rejeu depuis un état remis à zéro, rendu ensuite à l'affichage)
       let dispOn = null, dispOff = null, wrong = 0, wrongMax = 0, run = 0, phase = 0, after = 0, prevP = null, prevR = null, jump = 0, jN = 0, jInfo = null, prevIK = null, prevFi = null, jl = [], minFoot = 9, fake = [], pen = 0, n = 0;
       const ser = [], fakeD = [], cD = cs.map(() => null), cMin = cs.map(() => 9);   // (complément 6d-C : sauts image par image, faux contacts, contacts)
       let prevJ = null, prevS = null;
@@ -3699,6 +3720,7 @@ export class Match3D {
         prevIK = p._ik ? { w: +(p._ik.w || 0).toFixed(2), wy: +(p._ik.wy || 0).toFixed(2), yaw: +(p._ik.yaw || 0).toFixed(2) } : null;
         prevFi = fiOf(); prevP = P; prevR = R; n++;
       }
+      restore();
       // (complément 6d-C) épisodes de saut : amplitude, articulation, durée (retour de l'articulation, dans le repère du joueur,
       // à moins de 15 cm de sa position avant le saut ; au plus 0,5 s), phase du geste, part de chaque étape et cause probable.
       const tEndR = endE ?? g.t0 + dur, phOf = (t) => (t < g.t0 ? 'avant le geste' : cs.some((c) => Math.abs(t - c.t) <= 0.1) ? 'contact' : t < g.t0 + 0.1 ? 'début' : Math.abs(t - tEndR) <= 0.1 ? 'fin' : t > tEndR ? 'récupération' : 'exécution');
