@@ -3687,7 +3687,14 @@ export class Match3D {
             // (complément 6d-C) au contact du moteur : portée, fente (déplacement d'affichage du corps vers le ballon), décalage, pivot
             const R = P3.root.position;
             cD[k] = { df: +df.toFixed(3), reach: p._ik?.reach || null, kind: ikKind(p._ik), w: +(p._ik?.w || 0).toFixed(2), lunge: +(p._ik?.lunge || 0).toFixed(3), side: +(p._ik?.side || 0).toFixed(3), yaw: +(p._ik?.yaw || 0).toFixed(2),
-              stretch: !!p._ik?.stretch, shift: +Math.hypot(R.x - R0.x, R.z - R0.z).toFixed(3), sm: !!p._skMiss, dBall: +Math.hypot(C.x - R0.x, C.z - R0.z).toFixed(2), hBall: +(C.y - BALL_R).toFixed(2) };
+              stretch: !!p._ik?.stretch, shift: +Math.hypot(R.x - R0.x, R.z - R0.z).toFixed(3), sm: !!p._skMiss, dBall: +Math.hypot(C.x - R0.x, C.z - R0.z).toFixed(2), hBall: +(C.y - BALL_R).toFixed(2),
+              // (correctif 6d-C, piste E — diagnostic) jambe de touche, ballon dans le repère du joueur (avant, côté), écart du bout du
+              // pied de cette jambe à la surface du ballon après la pose (e0), la cinématique inverse (e1) et l'anti-pénétration (e2),
+              // cible de la cinématique inverse (ballon au contact) et torsion de hanche imposée par l'animation (non réglée par le solveur)
+              ...(() => { const lg = p._ik?.legUsed; if (lg == null) return {}; const fi = lg * 4 + 3, bq = P3.root.worldToLocal(C.clone()), Lg = P3.legs[lg];
+                const at = p._ik.at ? (() => { const [ax, az] = this.toWorld(p._ik.at.x / L, p._ik.at.y / W, flip); return new V3(ax, BALL_R + Math.max(0, p._ik.at.z - 0.11), az); })() : null;
+                return { leg: lg, bq: [+bq.x.toFixed(2), +bq.z.toFixed(2)], e0: +(J0[fi].distanceTo(C) - BALL_R).toFixed(3), e1: +(J1[fi].distanceTo(C) - BALL_R).toFixed(3), e2: +(J2[fi].distanceTo(C) - BALL_R).toFixed(3),
+                  tgtOff: at ? +at.distanceTo(C).toFixed(3) : null, e1t: at ? +(J1[fi].distanceTo(at) - BALL_R).toFixed(3) : null, hip: [+Lg.hip.rotation.x.toFixed(2), +Lg.hip.rotation.y.toFixed(2), +Lg.hip.rotation.z.toFixed(2)], knee: +Lg.knee.rotation.z.toFixed(2), legLen: +(P3._legLen || 0).toFixed(3) }; })() };
           }
         });
         if (df < -0.03) pen++;
