@@ -670,7 +670,14 @@ export class Player3D {
       if (small.has(o.geometry)) { this.lodMeshes.push(o); o.castShadow = false; } else o.castShadow = true;
     });
     this.detail = true;
+    this._rest6 = this.probeJoints().map((o) => o.rotation.clone()).concat([this.body.position.y]);   // (sonde seule : repos, voir probeFresh)
     this._sm = null; // poses lissées (pas d'à-coups entre deux gestes)
+  }
+
+  /** (Correctif 6d-C, piste F, sonde seule) Articulations pilotées par la pose et état de repos (à la construction) : rejeu reproductible. */
+  probeJoints() {
+    const [lL, lR] = this.legs, [aL, aR] = this.arms;
+    return [lL.hip, lR.hip, lL.knee, lR.knee, aL.sh, aR.sh, aL.el, aR.el, this.body, this.headPivot, this.upper, lL.ankle, lR.ankle];
   }
 
   /** Lissage des articulations : la pose calculée devient une cible vers laquelle on glisse. */
@@ -3605,9 +3612,14 @@ export class Match3D {
     const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
     const sp = KP.map((k) => [k, has(P3, k), Array.isArray(P3[k]) ? P3[k].slice() : P3[k]]), se = KE.map((k) => [k, has(e, k), e[k]]);
     const pos = R.position.clone(), rot = R.rotation.clone(), by = P3.body.position.y;
+    // (piste F, suite) rotations des articulations : l'état laissé par l'affichage en direct servait de départ
+    // (composantes non réécrites par la pose, IK partant de la pose courante) ; départ du repos, rendu ensuite.
+    const JT = P3.probeJoints(), jr = JT.map((o) => o.rotation.clone());
+    if (P3._rest6) { JT.forEach((o, i) => o.rotation.copy(P3._rest6[i])); P3.body.position.y = P3._rest6[JT.length]; }
     for (const k of KP) delete P3[k];
     for (const k of KE) delete e[k];
     return () => {
+      JT.forEach((o, i) => o.rotation.copy(jr[i]));
       for (const [k, h, v] of sp) { if (h) P3[k] = v; else delete P3[k]; }
       for (const [k, h, v] of se) { if (h) e[k] = v; else delete e[k]; }
       R.position.copy(pos); R.rotation.copy(rot); P3.body.position.y = by; R.updateMatrixWorld(true);
