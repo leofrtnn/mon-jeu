@@ -1087,7 +1087,7 @@ export class Player3D {
       // Vie à l'arrêt : respiration (plus ample quand il est fatigué), transfert d'appui d'une
       // jambe sur l'autre, tête qui balaie le jeu ; près du ballon, en alerte sur la pointe des pieds.
       if (!(p.kick > 0) && !(p.celeb > 0) && !(p.fall > 0) && !(p.slide > 0) && !(p.hurt > 0)) {
-        const t = performance.now() / 1000 + (p.id ?? 0) * 1.37;
+        const t = (ctx.clock ?? performance.now() / 1000) + (p.id ?? 0) * 1.37;   // (ctx.clock : sondes seulement — instant moteur, rejeu reproductible ; en jeu, l'horloge murale comme avant)
         const tired = Math.max(0, Math.min(1, (70 - (p.mp?.energy ?? p.energy ?? 90)) / 40));
         const br = Math.sin(t * (1.5 + tired * 1.6));
         this.upper.rotation.z += br * (0.014 + tired * 0.03);
@@ -3663,7 +3663,7 @@ export class Match3D {
       for (let t = g.t0 - 0.3; t <= tEnd + 0.4; t += fr) {
         if (!D6.sample(mode, t)) break; const p = D6.disp.get(g.pid); if (!p) break; const B = D6.ballN;
         const [x, z] = this.toWorld(p.x, p.y, flip); P3.root.position.set(x, 0, z);
-        P3.pose(p, flip, { dt: fr, ballAng: Math.atan2((B.y - p.y) * W, (B.x - p.x) * L) }); P3.smoothPose(fr);
+        P3.pose(p, flip, { dt: fr, clock: t, ballAng: Math.atan2((B.y - p.y) * W, (B.x - p.x) * L) }); P3.smoothPose(fr);
         // (complément 6d-C, diagnostic seul) positions des articulations après chaque étape : pose + lissage, cinématique inverse, anti-pénétration
         P3.root.updateMatrixWorld(true); const J0 = jts(P3), R0 = P3.root.position.clone();
         if (p._ik) this.applyIK(e, p, flip, B);
@@ -3791,7 +3791,7 @@ export class Match3D {
         const p = D6.disp.get(g.pid); if (!p) break;
         const [x, z] = this.toWorld(p.x, p.y, flip); e.p3.root.position.set(x, 0, z);
         const B = D6.ballN, ballAng = Math.atan2((B.y - p.y) * W, (B.x - p.x) * L);
-        e.p3.pose(p, flip, { dt: step, ballAng }); e.p3.smoothPose(step); if (p._air) this.applyAir(e, p, flip, B); if (p._ik) this.applyIK(e, p, flip, B); this.antiPen(e, p, flip, B); e.p3.root.updateMatrixWorld(true);
+        e.p3.pose(p, flip, { dt: step, clock: t, ballAng }); e.p3.smoothPose(step); if (p._air) this.applyAir(e, p, flip, B); if (p._ik) this.applyIK(e, p, flip, B); this.antiPen(e, p, flip, B); e.p3.root.updateMatrixWorld(true);
         let [bx, bz] = this.toWorld(B.x, B.y, flip), by = BALL_R + B.h * 26;
         if (mode === 'contrat' && D6.rel) { const Cp = this.puntBlend(new THREE.Vector3(bx, by, bz), flip); bx = Cp.x; by = Cp.y; bz = Cp.z; }   // (relance du gardien ballon en main, 6c-B)
         const d = Math.min(...pts(p).map((q) => Math.hypot(q.x - bx, q.y - by, q.z - bz))) - BALL_R;
