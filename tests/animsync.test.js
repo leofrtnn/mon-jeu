@@ -11,7 +11,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cfgFor, createMatch, LiveSim, hash } from '../tools/bench/common.mjs';
-import { DisplayBuffer, DELAY, kickPhase, peakPhase, jumpPhase, JUMP, SKILL6 } from '../js/ui/animSync.js';
+import { DisplayBuffer, DELAY, kickPhase, peakPhase, jumpPhase, JUMP, SKILL6, skillPhase } from '../js/ui/animSync.js';
 
 const dt = 1 / 96;
 async function play(seed, withDisplay, minutes = 5) {
@@ -202,7 +202,7 @@ test('gestes techniques (6d-C) : pose pilotée par le geste du moteur, arrêt à
   const view = { live: sim, players: sim.players, phys: sim.P };
   const D = new DisplayBuffer(view);
   const F = ['skill', 'skillT', 'skillMax', 'touch', 'touchFoot'];
-  let checked = 0, idle = 0, seen = new Set(), interrupted = 0;
+  let checked = 0, idle = 0, seen = new Set(), interrupted = 0; const lastU = new Map();
   for (let k = 0; k < 96 * 60 * 45 && m.phase !== 'ft' && seen.size < 4; k++) {
     sim.step(dt); if (m.phase === 'ht') sim.resumeHT = true;
     const before = new Map([...sim.players].map(([id, p]) => [id, F.map((f) => p[f])]));
@@ -218,7 +218,13 @@ test('gestes techniques (6d-C) : pose pilotée par le geste du moteur, arrêt à
       const tEnd = g.end != null ? Math.min(g.end, t0 + dur) : t0 + dur;
       if (tD >= t0 && tD < tEnd) {
         assert.equal(d.skill, g.src, 'geste affiché = geste du moteur');
-        assert.ok(Math.abs((1 - d.skillT / d.skillMax) - (tD - t0) / dur) < 1e-6, 'phase = temps écoulé depuis la décision du moteur');
+        // (correctif 6d-C, piste A) phase = temps écoulé depuis la décision du moteur, sauf à ±0,12 s d'un contact réel du pied où
+        // la pose de contact est recalée sur l'instant du contact (écart ≤ 0,09 s, phase continue et croissante).
+        const u = 1 - d.skillT / d.skillMax, cts = sim.gest.contacts.filter((c) => c.gid === g.id && c.role === 'principal' && c.part === 'pied' && c.t <= sim.now && c.t >= t0).map((c) => c.t).sort((a, b) => a - b);
+        assert.ok(Math.abs(u - skillPhase(g.src, t0, dur, tD, cts)) < 1e-6, 'phase = phase du moteur, recalée seulement autour des contacts');
+        if (!cts.some((tc) => Math.abs(tD - tc) < 0.12)) assert.ok(Math.abs(u - (tD - t0) / dur) < 1e-6, 'phase = temps écoulé depuis la décision du moteur (hors voisinage d\'un contact)');
+        else assert.ok(Math.abs(u - (tD - t0) / dur) * dur <= 0.09 + 1e-6, 'recalage autour du contact borné à 0,09 s');
+        const ku = g.id + '@' + t0, pk = lastU.get(ku); if (pk != null) assert.ok(u >= pk - 1e-9, 'phase croissante'); lastU.set(ku, u);
         checked++; seen.add(g.id);
       } else if (tD >= tEnd && tD < tEnd + 0.3) {
         assert.equal(d.skillT, 0, 'rien après la fin ou l\'interruption du geste');
