@@ -3640,7 +3640,8 @@ export class Match3D {
         contacts: cs.map((c) => +(c.t - g.t0).toFixed(3)), result, resultT: beaten ? +(beaten.t - g.t0).toFixed(3) : lostAt ? +(lostAt.t - g.t0).toFixed(3) : null, skillEv: !!sk };
       const tEnd = Math.max(endE ?? g.t0 + dur, g.t0 + dur);
       if (S.length < 2 || S[0].t > g.t0 - 0.3 || S[S.length - 1].t < tEnd + 0.4) { rec.cut = true; out.push(rec); continue; }
-      const P3 = e.p3, restore = this.probeFresh(e);   // (correctif 6d-C, piste F : rejeu depuis un état remis à zéro, rendu ensuite à l'affichage)
+      const P3 = e.p3, restore = this.probeFresh(e);   // (correctif 6d-C, piste F : rejeu depuis un état remis à zéro, rendu ensuite à l’affichage)
+      const apLog = (this._apLog = []); let shT = 0, shA = 0, shTN = 0, shTn = 0;   // (correctif 6d-C : journal de l’anti-pénétration ; écart du corps affiché à la position du moteur)
       let dispOn = null, dispOff = null, wrong = 0, wrongMax = 0, run = 0, phase = 0, after = 0, prevP = null, prevR = null, jump = 0, jN = 0, jInfo = null, prevIK = null, prevFi = null, jl = [], minFoot = 9, fake = [], pen = 0, n = 0;
       const ser = [], fakeD = [], cD = cs.map(() => null), cMin = cs.map(() => 9);   // (complément 6d-C : sauts image par image, faux contacts, contacts)
       let prevJ = null, prevS = null;
@@ -3655,6 +3656,7 @@ export class Match3D {
         P3.root.updateMatrixWorld(true); const J1 = jts(P3);
         this.antiPen(e, p, flip, B);
         P3.root.updateMatrixWorld(true); const J2 = jts(P3);
+        { const sh = Math.hypot(P3.root.position.x - R0.x, P3.root.position.z - R0.z); if (t >= g.t0 - 0.05 && t <= tEnd + 0.1) shA = Math.max(shA, sh); if (p._ik?.stretch && p._ik.w > 0) { shTn++; shT = Math.max(shT, sh); if (sh > 0.001) shTN++; } }
         const on = (p.skillT || 0) > 0 && !!p.skill;
         if (on) shownKind.add(p.skill);
         if (on && t >= g.t0 - 0.05 && dispOn == null) dispOn = t - g.t0;
@@ -3720,7 +3722,8 @@ export class Match3D {
         prevIK = p._ik ? { w: +(p._ik.w || 0).toFixed(2), wy: +(p._ik.wy || 0).toFixed(2), yaw: +(p._ik.yaw || 0).toFixed(2) } : null;
         prevFi = fiOf(); prevP = P; prevR = R; n++;
       }
-      restore();
+      restore(); this._apLog = null;
+      const apC = apLog.filter((x) => x.pass != null), apR = apLog.filter((x) => x.rest != null);
       // (complément 6d-C) épisodes de saut : amplitude, articulation, durée (retour de l'articulation, dans le repère du joueur,
       // à moins de 15 cm de sa position avant le saut ; au plus 0,5 s), phase du geste, part de chaque étape et cause probable.
       const tEndR = endE ?? g.t0 + dur, phOf = (t) => (t < g.t0 ? 'avant le geste' : cs.some((c) => Math.abs(t - c.t) <= 0.1) ? 'contact' : t < g.t0 + 0.1 ? 'début' : Math.abs(t - tEndR) <= 0.1 ? 'fin' : t > tEndR ? 'récupération' : 'exécution');
@@ -3737,7 +3740,8 @@ export class Match3D {
       });
       Object.assign(rec, { n, dispOn: dispOn == null ? null : +dispOn.toFixed(3), dispOff: dispOff == null ? null : +dispOff.toFixed(3), wrong, wrongMax: +wrongMax.toFixed(3),
         shown: [...shownKind], phase: +phase.toFixed(3), afterInt: +after.toFixed(3), atC: atC.map((x) => (x == null ? null : +x.toFixed(3))), minFoot: +minFoot.toFixed(3),
-        fake: fake.length, fakeFirst: fake[0] ?? null, fakeT: fake.slice(0, 12), pen, jump: +jump.toFixed(3), jN, jInfo, jl , eps, hist, fakeD, cD, cMin: cMin.map((x) => +x.toFixed(3)) });
+        fake: fake.length, fakeFirst: fake[0] ?? null, fakeT: fake.slice(0, 12), pen, jump: +jump.toFixed(3), jN, jInfo, jl , eps, hist, fakeD, cD, cMin: cMin.map((x) => +x.toFixed(3)),
+        shT: +shT.toFixed(3), shTN, shTn, shA: +shA.toFixed(3), ap: { n: apC.length, rej: apC.filter((x) => !x.ok).length, div: apC.filter((x) => x.moved > x.need + 0.05).length, divMoved: apC.filter((x) => x.moved > x.need + 0.05).map((x) => x.moved).slice(0, 6), movedMax: +Math.max(0, ...apC.filter((x) => x.ok).map((x) => x.moved)).toFixed(3), rejMoved: apC.filter((x) => !x.ok).map((x) => x.moved).slice(0, 6), restN: apR.length, restMin: apR.length ? Math.min(...apR.map((x) => x.rest)) : null, restRMin: apR.length ? apR[0].rMin : null } });
       out.push(rec);
     }
     return out;
@@ -3760,7 +3764,7 @@ export class Match3D {
         return [foot(0), foot(1)];
       };
       let best = null, atC = null, first = null, lastT = null, maxPen = 0, geo = null, penT = null, dFr = null, cross = null;
-      e.p3._sm = null;   // lissage repris au début de la fenêtre, comme à l'écran
+      const restore = this.probeFresh(e), apLog = (this._apLog = []);   // (correctif 6d-C : rejeu depuis un état remis à zéro, rendu ensuite ; journal de l'anti-pénétration)
       for (let t = g.tContact - 0.35; t <= g.tContact + 0.3; t += step) {
         if (!D6.sample(mode, t)) break;
         const p = D6.disp.get(g.pid); if (!p) break;
@@ -3785,7 +3789,9 @@ export class Match3D {
         if (Math.abs(t - g.tContact) > step + 1e-6 && -d > maxPen) { maxPen = -d; penT = t - g.tContact; }   // pénétration hors du pas du contact
         if (this._probeSeries) { const R = e.p3.root.position; (this._probeSeries[g.id] ||= { kind: g.kind, part: g.cPart, rows: [] }).rows.push([+(t - g.tContact).toFixed(3), +d.toFixed(3), +(p._ik?.w || 0).toFixed(2), +Math.hypot(bx - R.x, bz - R.z).toFixed(2), +by.toFixed(2), p._ik?.at ? +Math.hypot(this.toWorld(p._ik.at.x / L, p._ik.at.y / W, flip)[0] - bx, this.toWorld(p._ik.at.x / L, p._ik.at.y / W, flip)[1] - bz).toFixed(3) : null]); }
       }
-      if (best) out.push({ gid: g.id, kind: g.kind + (g.reflex && !['contrôle', 'subi', 'touche de conduite'].includes(g.kind) ? ' (sans armé)' : ''), part: g.cPart, minD: +best.d.toFixed(3), dtMin: +(best.t - g.tContact).toFixed(4), dAtC: +(atC ?? best.d).toFixed(3), dFrame: +(dFr ?? best.d).toFixed(3), cross, touchFrom: first, touchTo: lastT, maxPen: +maxPen.toFixed(3), penT: penT == null ? null : +penT.toFixed(3), ...(geo || {}), tC: g.tContact, pid: g.pid });
+      restore(); this._apLog = null;
+      const apC = apLog.filter((x) => x.pass != null), apR = apLog.filter((x) => x.rest != null), ap = { n: apC.length, rej: apC.filter((x) => !x.ok).length, div: apC.filter((x) => x.moved > x.need + 0.05).length, movedMax: +Math.max(0, ...apC.map((x) => x.moved)).toFixed(3), restN: apR.length, restMin: apR.length ? Math.min(...apR.map((x) => x.rest)) : null };
+      if (best) out.push({ ap, gid: g.id, kind: g.kind + (g.reflex && !['contrôle', 'subi', 'touche de conduite'].includes(g.kind) ? ' (sans armé)' : ''), part: g.cPart, minD: +best.d.toFixed(3), dtMin: +(best.t - g.tContact).toFixed(4), dAtC: +(atC ?? best.d).toFixed(3), dFrame: +(dFr ?? best.d).toFixed(3), cross, touchFrom: first, touchTo: lastT, maxPen: +maxPen.toFixed(3), penT: penT == null ? null : +penT.toFixed(3), ...(geo || {}), tC: g.tContact, pid: g.pid });
     }
     return out;
   }
@@ -4083,14 +4089,23 @@ export class Match3D {
     const C = (this._apC ||= new THREE.Vector3()).set(bx, by, bz), V = (this._apV ||= new THREE.Vector3());
     // (6c-C) Tacle sans contact avec le ballon : les pieds restent à 3 cm au moins du ballon (jamais de contact ballon représenté).
     const atContact = p._ik && Math.abs(p._ik.dtc) <= 1 / 96 + 1e-6, rMin = atContact ? BALL_R - 0.008 : p._tkMiss || p._skMiss ? BALL_R + 0.03 : BALL_R;   // (6d-C : geste technique hors contact réel, idem)
+    const log = this._apLog;   // (sonde seulement)
     for (const leg of [0, 1]) for (let pass = 0; pass < 3; pass++) {
       e.p3.root.updateMatrixWorld(true);
-      const t = e.p3.legs[leg].ankle.localToWorld(V.set(0.1, -0.05, 0)), r = t.distanceTo(C);
+      const Lg = e.p3.legs[leg], t = Lg.ankle.localToWorld(V.set(0.1, -0.05, 0)).clone(), r = t.distanceTo(C);
       if (r >= rMin) break;
       // Sortie du ballon : radialement, puis (passes suivantes) en levant le pied au-dessus du ballon.
       const dir = t.clone().sub(C); if (dir.lengthSq() < 1e-8) dir.set(-1, 0, 0);
       if (pass > 0) dir.normalize().add(V.set(0, pass, 0));
-      e.p3.ikLeg(leg, C.clone().add(dir.normalize().multiplyScalar(rMin + 0.004)), 1);
+      const tgt = C.clone().add(dir.normalize().multiplyScalar(rMin + 0.004)), need = tgt.distanceTo(t);
+      e.p3.ikLeg(leg, tgt, 1);
+      // (sonde, correctif 6d-C) déplacement réel du pied comparé à la sortie demandée
+      e.p3.root.updateMatrixWorld(true);
+      const moved = Lg.ankle.localToWorld(V.set(0.1, -0.05, 0)).distanceTo(t), ok = true;
+      if (log) log.push({ pid: p.id, leg, pass, need: +need.toFixed(3), moved: +moved.toFixed(3), ok, r: +(r - BALL_R).toFixed(3), rMin: +(rMin - BALL_R).toFixed(3) });
+    }
+    if (log) {   // (sonde) pénétration restante après la correction
+      for (const leg of [0, 1]) { e.p3.root.updateMatrixWorld(true); const r = e.p3.legs[leg].ankle.localToWorld(V.set(0.1, -0.05, 0)).distanceTo(C); if (r < rMin) log.push({ pid: p.id, leg, rest: +(r - BALL_R).toFixed(3), rMin: +(rMin - BALL_R).toFixed(3) }); }
     }
   }
 
