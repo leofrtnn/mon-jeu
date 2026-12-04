@@ -2072,3 +2072,101 @@ variabilité de mesure). Distance au ballon mesurée depuis la position du moteu
   transfert négocié, discussion).
 * Empreintes du moteur inchangées, deux exécutions identiques, diagnostic neutre : 112bd1dc ; graine 104 →
   2a6d7bc9 ; graine 300 → 8b411e7e ; moteur rapide b47d8708.
+
+### 7. Performances (séries appariées répétées)
+**Méthode.** 8 tours ; à chaque tour et pour chaque vitesse (×1, ×4), une mesure de 6d-B (`ee591a1`) et une de
+6d-C (`917082d`), dans deux copies séparées du dépôt, ordre alterné (tours impairs : 6d-B d'abord). Chaque mesure :
+`REP=3 AB6=1 node tools/bench/render-cost.cjs 15 <vitesse>`, soit 3 répétitions de 15 s en mode contrat et en mode
+direct. Valeur d'un tour : médiane des médianes des répétitions (ms par image) ; moyenne pondérée par les images.
+Rendu logiciel de l'environnement de test (4 cœurs, charge ~3,5–4) : les valeurs absolues ne valent que pour cette
+comparaison.
+
+| ×1 (8 tours) | médiane des tours (IQR) | min–max | moyenne (écart-type entre tours) | p95 médian |
+|---|---|---|---|---|
+| 6d-B contrat | 154,7 (149,0–179,8) | 16,7–192,5 | 151,0 (57,2) | 195,8 |
+| 6d-C contrat | 168,8 (157,6–178,3) | 150,4–186,8 | 170,3 (12,5) | 200,3 |
+| 6d-B direct | 154,1 (143,0–165,4) | 16,7–188,7 | 143,9 (54,1) | 201,2 |
+| 6d-C direct | 167,7 (152,7–187,8) | 143,5–197,3 | 168,4 (18,6) | 199,8 |
+
+| ×4 (8 tours) | médiane des tours (IQR) | min–max | moyenne (écart-type entre tours) | p95 médian |
+|---|---|---|---|---|
+| 6d-B contrat | 249,6 (239,4–263,7) | 212,0–282,2 | 249,1 (21,0) | 310,2 |
+| 6d-C contrat | 250,8 (247,4–260,2) | 231,2–284,3 | 256,1 (23,1) | 302,8 |
+| 6d-B direct | 236,5 (224,3–249,6) | 195,9–265,6 | 238,2 (22,3) | 300,7 |
+| 6d-C direct | 252,1 (246,7–258,1) | 220,3–272,2 | 251,7 (17,8) | 308,8 |
+
+**Écarts appariés 6d-C − 6d-B (même tour) :**
+| | médiane (IQR) | moyenne ± IC 95 % | tours où 6d-C est plus lent |
+|---|---|---|---|
+| ×1 contrat | +14,9 (−21,6 à +30,6) | +19,2 ± 52,9 | 4/8 |
+| ×1 direct | +21,9 (−18,1 à +35,3) | +24,5 ± 56,8 | 5/8 |
+| ×4 contrat | +8,3 (−17,0 à +23,4) | +7,1 ± 26,9 | 4/8 |
+| ×4 direct | +15,6 (−0,3 à +34,1) | +13,5 ± 23,0 | 6/8 |
+
+Rapport contrat / direct (médiane des tours) : ×1 1,053 (6d-B) et 1,026 (6d-C) ; ×4 1,048 et 1,021.
+
+**Anomalie gardée dans les chiffres.** Au tour 5 en ×1, la mesure 6d-B donne 16,7 ms par image (900 images en
+15 s, plafond de 60 i/s) dans les deux modes, alors que toutes les autres sont à 140–270 ms : le rendu n'a
+manifestement pas tourné normalement pendant cette mesure (cause non établie ; la mesure 6d-C du même tour est
+normale). Elle n'est pas exclue des tableaux ci-dessus. À titre de sensibilité seulement, sans ce tour (7 tours) :
+écart ×1 contrat médiane +7,7, moyenne −1,1 ± 26,7, 6d-C plus lent 3/7 ; ×1 direct médiane +11,7, moyenne
++2,7 ± 28,5, 4/7. Deux autres mesures ont un match qui n'avance pas (temps de jeu 0 s, 6d-B ×1 tour 2 contrat
+et 6d-C ×4 tour 5 contrat) ; elles sont aussi gardées.
+
+**Lecture.**
+* Dispersion : d'un tour à l'autre, la même version varie de 30 à 50 ms (×1) ou 50 à 70 ms (×4) entre min et
+  max, et au sein d'une même mesure les répétitions vont de ~140 à ~270 ms. L'écart entre versions est plus petit
+  que cette dispersion.
+* Tendance : 6d-C est en moyenne un peu plus lent (+7 à +25 ms selon le cas, +3 à +5 % en ×4 direct), mais aucun
+  intervalle de confiance n'exclut zéro, et 6d-C n'est plus lent que sur 4 à 6 tours sur 8. Seul le cas ×4 direct
+  penche nettement (6/8, IQR presque entièrement positif) : un **surcoût faible (~10–15 ms, ~5 %) est possible mais
+  non démontré**.
+* **189 → 201 ms du premier rapport** (×1 contrat, médianes de 9 mesures, non appariées et non alternées) :
+  +12 ms, du même ordre que l'écart apparié médian ici (+15 ms, IQR −22 à +31) et bien plus petit que la
+  dispersion entre tours. Il n'est pas confirmé comme surcoût : il entre dans le bruit de mesure. Le premier rapport
+  donnait d'ailleurs l'écart inverse sur les moyennes (208 contre 199 ms).
+* Le rapport contrat/direct reste à ~1,02–1,05 pour les deux versions : le mode contrat ne coûte pas plus en 6d-C.
+
+### Réserves (6d-C, état actuel)
+1. **Sauts du pied aux touches de geste** : 28 nouvelles images de saut (> 0,5 m) sur 13 gestes, toutes au contact
+   (entrée 0,013–0,044 s avant, sortie 0,013–0,039 s après) ; le poids de la touche varie de 0,4 à 0,6 par image.
+2. **Divergence du solveur dans l'anti-pénétration** : correction demandée ~0,3 m au plus, pied déplacé de
+   1,1 à 2,1 m ; préexistant (7 gestes en 6d-B), plus fréquent en 6d-C (20 images) avec la marge de 3 cm des
+   touches manquées (`_skMiss`).
+3. **Fente sur les touches de geste** : corps affiché avancé vers le ballon (52 contacts sur 141, jusqu'à 0,5 m),
+   y compris quand le ballon est hors de portée : déplacement artificiel du joueur.
+4. **3 contacts où le pied affiché reste loin** d'un ballon pourtant à portée (2594/1643, 2373/4699, 2372/5644) et
+   3 contacts décalés dans le temps (2371/357 ×2, 2371/3272).
+5. **9 faux contacts** hors geste (foulée de course 6, pose de touche 6b montée tôt 2, pose de chute 1) : aucun
+   n'est une animation de geste qui continue ; ils relèvent de la conduite (6b) et de la chute (6d-A), hors
+   périmètre 6d-C.
+6. **Couverture** : sombrero, virgule, coup du foulard et issue « annulé » non observés, non validés.
+7. **Reproductibilité de la sonde** : deux passes de la même version diffèrent (±6 gestes sur 77, amplitude des
+   sauts différente sur 52/77) ; les comptes sont à lire avec cette marge.
+8. **Performances** : surcoût non démontré, possible à ~5 % en ×4 direct.
+
+### Pistes de correction (non appliquées, en attente d'autorisation)
+Toutes locales aux touches de geste (SKILL6) ou aux outils de mesure ; aucune ne touche le moteur, ni la jambe
+dans son ensemble, ni les familles validées en 6b, 6c et 6d-A/B.
+* **A — Saut à la touche de geste** : (a) aligner la pose « contact » de l'image clé du geste sur l'instant de
+  contact du moteur, pour que la touche n'ait presque rien à corriger ; (b) limiter le déplacement du pied par
+  image pendant la seule touche de geste (plafond de vitesse sur la cible). L'allongement des durées d'entrée et
+  de sortie est écarté, comme demandé.
+* **B — Divergence de l'anti-pénétration** : borner la correction appliquée par l'anti-pénétration à la
+  distance demandée (plus une marge), ou revenir à la pose d'entrée quand le solveur n'atteint pas la cible ;
+  modification limitée à l'anti-pénétration, pas au calcul de la jambe.
+* **C — Marge `_skMiss`** : ne pas appliquer la marge de 3 cm aux touches de geste manquées (ou la réduire), cause
+  des 4 gestes nouveaux touchés par la piste B.
+* **D — Fente** : désactiver la fente pour les touches de geste (le pied se tend, le corps ne bouge plus) ;
+  conséquence attendue : plus de contacts « tendus » sans toucher le ballon quand il est loin, ce qui correspond
+  à la demande.
+* **E — Pied resté loin** : examiner au cas par cas les 3 contacts d'affichage (cible du pied, côté de la jambe,
+  instant) avant toute correction.
+* **F — Mesure** : faire remettre à zéro par la sonde l'état persistant du squelette (`e._ikLeg`, accumulateurs)
+  avant chaque rejeu, pour rendre deux passes comparables ; outil seulement, sans effet sur le jeu.
+* **G — Backlog moteur** : contacts de geste enregistrés avec le ballon à plus de 1,2 m (8 cas) ; à traiter côté
+  moteur, dans une étape dédiée, pas à l'affichage.
+
+### Décision
+En attente de validation. Aucune correction appliquée depuis `917082d` ; l'étape 6 n'est pas déclarée terminée et
+aucune nouvelle étape n'est commencée.
