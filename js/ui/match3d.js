@@ -3607,7 +3607,7 @@ export class Match3D {
    */
   probeFresh(e) {
     const P3 = e.p3, R = P3.root;
-    const KP = ['_sm', '_acc', '_pf', '_turn', '_tph', '_kMax', '_kPrev', '_skMax', '_skPrev', '_slideMax', '_slidePrev', '_fallMax', '_fallPrev', '_flOn', '_flTr'];
+    const KP = ['_sm', '_acc', '_pf', '_turn', '_tph', '_kMax', '_kPrev', '_skMax', '_skPrev', '_slideMax', '_slidePrev', '_fallMax', '_fallPrev', '_flOn', '_flTr', '_legLen', '_armLen'];   // (_legLen : calculée au premier contact avec la cheville dans sa pose du moment — valeur variable d'une passe à l'autre)
     const KE = ['_ikLeg', '_flY', '_thBall', '_thInfo', '_thPosture', '_thHL', '_thYaw', '_thPrev', '_thTurn', '_thDropEnd', '_gkLast', '_gkO', '_hold', '_heldPos'];
     const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
     const sp = KP.map((k) => [k, has(P3, k), Array.isArray(P3[k]) ? P3[k].slice() : P3[k]]), se = KE.map((k) => [k, has(e, k), e[k]]);
