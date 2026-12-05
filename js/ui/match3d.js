@@ -687,12 +687,13 @@ export class Player3D {
    * et flexion du genou (moindres carrés amortis sur le vrai squelette), à partir de la pose animée.
    * Utilisé seulement autour d'un contact physique (le geste touche le ballon là où il est).
    */
-  ikLeg(leg, target, w) {
+  ikLeg(leg, target, w, unstick = false) {
     if (!(w > 0)) return;
     const Lg = this.legs[leg], V = (this._ikV ||= new THREE.Vector3()), toe = () => { this.root.updateMatrixWorld(true); return Lg.ankle.localToWorld(V.set(0.1, -0.05, 0)).clone(); };
     const q0 = [Lg.hip.rotation.x, Lg.hip.rotation.z, Lg.knee.rotation.z];
-    const q = q0.slice(), set = (v) => { Lg.hip.rotation.x = v[0]; Lg.hip.rotation.z = v[1]; Lg.knee.rotation.z = v[2]; };
+    let q = q0.slice(); const set = (v) => { Lg.hip.rotation.x = v[0]; Lg.hip.rotation.z = v[1]; Lg.knee.rotation.z = v[2]; };
     const lim = [[-0.9, 0.9], [-1.6, 1.9], [-2.4, 0]];
+    const solve = (q) => {
     for (let it = 0; it < 8; it++) {
       set(q); const p0 = toe(), e = [target.x - p0.x, target.y - p0.y, target.z - p0.z];
       if (Math.hypot(...e) < 0.005) break;
@@ -708,6 +709,20 @@ export class Player3D {
         [(A[1][0] * A[2][1] - A[1][1] * A[2][0]) / det, (A[0][1] * A[2][0] - A[0][0] * A[2][1]) / det, (A[0][0] * A[1][1] - A[0][1] * A[1][0]) / det]];
       const y = [0, 1, 2].map((r) => inv[r][0] * e[0] + inv[r][1] * e[1] + inv[r][2] * e[2]);
       for (let k = 0; k < 3; k++) { let d = J[k][0] * y[0] + J[k][1] * y[1] + J[k][2] * y[2]; d = Math.max(-0.35, Math.min(0.35, d)); q[k] = Math.max(lim[k][0], Math.min(lim[k][1], q[k] + d)); }
+    }
+    set(q); return toe().distanceTo(target);
+    };
+    const err = solve(q);
+    // (Correctif 6d-C, piste E — roulette et crochet seulement, `unstick`) Le solveur peut rester bloqué contre la limite
+    // arrière de la hanche (hip.z = -1,6), genou tendu : minimum local, alors qu'une pose atteignable existe (cuisse
+    // portée vers l'avant, genou fléchi). Dans ce cas seulement, nouveaux départs depuis des flexions avant (dans les
+    // limites) ; la solution la plus proche de la cible est gardée si elle fait mieux. Limites et pondération inchangées.
+    if (unstick && err > 0.02 && q[1] <= lim[1][0] + 1e-3 && q[2] >= -0.05) {
+      let best = err;
+      for (const [hz, kz] of [[0.5, -0.6], [1.0, -1.2], [1.45, -1.2]]) {
+        const qs = [q0[0], hz, kz], e2 = solve(qs);
+        if (e2 < best - 0.01) { best = e2; q = qs; }
+      }
     }
     set(q0.map((a, k) => a + (q[k] - a) * w));
     this.root.updateMatrixWorld(true);
@@ -4078,7 +4093,7 @@ export class Match3D {
     }
     if (k.w > 0 && !tooFar && !tooHigh) {
       const t0 = toeOf(leg), dir = t0.clone().sub(Cc); if (dir.lengthSq() < 1e-8) dir.set(-1, 0, 0);
-      P3.ikLeg(leg, Cc.clone().add(dir.normalize().multiplyScalar(BALL_R)), k.w);
+      P3.ikLeg(leg, Cc.clone().add(dir.normalize().multiplyScalar(BALL_R)), k.w, !!k.unstick);   // (correctif 6d-C, piste E : roulette et crochet)
     }
   }
   /**
