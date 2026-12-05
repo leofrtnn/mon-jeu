@@ -2170,3 +2170,208 @@ dans son ensemble, ni les familles validées en 6b, 6c et 6d-A/B.
 ### Décision
 En attente de validation. Aucune correction appliquée depuis `917082d` ; l'étape 6 n'est pas déclarée terminée et
 aucune nouvelle étape n'est commencée.
+
+## 6d-C — Correctif ciblé (pistes F, A, B, D ; analyse E) — rapport comparatif (en attente de décision)
+
+Périmètre autorisé : F (sonde reproductible), A (pose de contact), B (anti-pénétration bornée), D (pas de fente
+aux touches de geste), E (analyse des 3 cas, sans correction). Non touchés : marge `_skMiss` de 3 cm (C), les 8
+contacts moteur à ballon > 1,2 m (G), les faux contacts de conduite, de foulée et de chute, le moteur (décisions,
+contacts, statistiques, physique) et les seuils de mesure.
+
+### Modifications et commits
+| Commit | Piste | Contenu | Effet sur le jeu |
+|---|---|---|---|
+| `b639b84`, `37951cc` | F | sonde : état persistant du squelette remis à zéro avant chaque rejeu, rendu ensuite | aucun |
+| `5ac3556` | outils | journal de l'anti-pénétration, écart du corps à la position du moteur, rejeu remis à zéro dans la sonde 6b | aucun |
+| `c08e2f1` | D | touche de geste sans fente (`noLunge`) : le corps reste à la position du moteur, seule la jambe se tend | rendu |
+| `bd6f97d`, `330e4a9` | A | phase du geste recalée localement (±0,12 s, vitesse 0,25–1,75 ×) pour placer le sommet de l'image clé sur le contact du moteur ; test du contrat adapté | rendu |
+| `54925a9` | B | correction de l'anti-pénétration refusée si le pied bouge de plus que la sortie demandée + 5 cm ; repli sur la pose d'avant la passe | rendu |
+| `bd6e25f`, `0159493` | E | diagnostic des contacts de geste et du solveur de jambe dans la sonde | aucun |
+| `b64dd11`, `beedd84`, `c143401`, `a41413c` | F (suite) | sonde : rotations de repos, longueur de jambe recalculée, horloge et énergie de l'instant rejoué fournies à la pose | aucun (paramètres optionnels, absents en jeu) |
+| `5501e63` | B (repli) | si la correction est refusée : pose de jambe de l'image précédente (≤ 0,05 s) quand elle tient le pied hors du ballon, sinon pose d'avant la passe | rendu |
+
+### 1. Piste F — reproductibilité de la mesure
+Avant F, deux passes identiques (même version, mêmes graines) donnaient 16/34 et 12/28 gestes identiques.
+Quatre états cachés faussaient le rejeu, trouvés l'un après l'autre en comparant les passes :
+1. rotations des articulations laissées par l'affichage en direct (point de départ de la cinématique inverse) ;
+2. longueur de jambe `_legLen`, calculée une seule fois au premier contact avec la cheville dans sa pose du
+   moment : **0,99 à 1,11 m pour un même joueur** selon la passe (défaut du jeu, voir réserves) ;
+3. vie à l'arrêt (respiration, appui) réglée sur l'horloge murale ;
+4. fatigue lue sur le joueur vivant à l'instant où la sonde tourne.
+
+Après correction (version finale de la sonde, deux passes, mêmes graines) :
+
+| Graine | Gestes communs | Identiques sur tous les champs |
+|---|---|---|
+| 21 | 34 | 32 |
+| 22 | 28 | 28 |
+
+Les 2 gestes restants sont ceux d'un même joueur (2267) en fin de match : écart de 2 mm au contact, saut de
+0,43 contre 0,49 m sur l'un. Chaque passe reproduit exactement ses propres valeurs d'une série à l'autre ; les bras
+diffèrent dès la première image du rejeu ; la cause n'est pas identifiée. Ces 2 gestes sont signalés dans les
+comparaisons. Les sondes de diagnostic relancées plus tard reproduisent à l'identique les 234 contacts déjà
+mesurés.
+
+### 2. Mesures appariées avant / après (gestes techniques)
+Avant = `5ac3556` + diagnostic E + outils F ; après = version corrigée, même sonde, mêmes graines (21, 22, 24),
+gestes appariés par identifiant et instant moteur : **95 gestes communs, 144 contacts**. La variante « sans A »
+(D + B seulement, même sonde) isole l'effet de A. Le repli final de B (`5501e63`) a été mesuré sur les graines 21 et
+24 (66 gestes communs) : sur les gestes techniques il donne exactement les mêmes sauts, contacts et faux contacts
+que le premier repli.
+
+#### Sauts de pose (> 0,5 m d'une image à l'autre), par phase
+| Phase | Avant | Sans A (D+B) | Après (A+D+B) |
+|---|---|---|---|
+| avant le geste | 31 | 23 | 23 |
+| début | 6 | 1 | 1 |
+| exécution | 7 | 0 | 0 |
+| contact | 45 | 38 | 44 |
+| fin | 12 | 12 | 12 |
+| récupération | 25 | 23 | 23 |
+| **total** (gestes touchés) | **126** (54) | **97** (44) | **103** (46) |
+| amplitude médiane / p90 / max | 0,77 / 1,50 / 1,85 m | 0,69 / 1,12 / 1,62 m | 0,68 / 1,06 / 1,67 m |
+
+Durée (retour à moins de 15 cm de la position d'avant le saut) : avant 22 à l'image suivante, 14 en 0,1 s au plus,
+7 en 0,1–0,5 s, 83 sans retour en 0,5 s ; après 22 / 7 / 9 / 65. Un saut « sans retour » est un changement de pose
+qui dure (entrée dans la pose de touche), pas un aller-retour.
+
+Par cause : les 30 sauts de l'anti-pénétration disparaissent (B) ; les sauts d'entrée et de sortie de la pose de
+touche des gestes passent de 35 à 35 sans A et à 40 avec A ; ceux des touches de conduite (6b, hors périmètre)
+restent à 42.
+
+#### Piste A — constat : aucun bénéfice mesuré
+* Écart pied ↔ ballon de la pose seule au contact (avant cinématique inverse) : médiane 0,623 m avant, 0,627 m
+  après ; contacts où la pose seule est à moins de 10 cm du ballon : 10 et 10.
+* La pose de geste est procédurale (sommets de jambe à des phases fixes) et ne vise pas le ballon : la recaler
+  dans le temps ne la rapproche pas du ballon. A ajoute 6 sauts au contact et 7 nouveaux sauts appariés (entrée de
+  touche plus brusque quand la pose est déplacée).
+* Effet secondaire mesuré : en changeant la pose de départ du solveur, A fait converger 2 des 3 cas de la piste E
+  (voir §5), par hasard et non par construction.
+* **Recommandation : retirer A** (`bd6f97d`, test `330e4a9`). Décision laissée à l'utilisateur ; le code la
+  contient encore.
+
+#### Piste D — position du corps pendant les touches de geste
+| | Avant | Après |
+|---|---|---|
+| images de touche de geste | 1 037 | 1 037 |
+| dont corps affiché écarté de la position du moteur (> 1 mm) | 449 | **0** |
+| écart maximal pendant ces images | 0,50 m | **0,000 m** |
+| contacts en fente | 61 (fente médiane 0,17 m, max 0,50 m) | **0** |
+
+Sur toute la durée du geste, un écart d'au plus 0,335 m subsiste en dehors des touches de geste : il vient des
+touches de conduite (6b) qui précèdent ou suivent le geste, hors périmètre.
+
+Les contacts qui utilisaient la fente (57 dans ces mesures, 52 dans le rapport précédent) : après correctif, plus
+de fente ni de déplacement du corps ; portée « tendue » 33, « ok » 24 ; pied à ≤ 3 cm 16 (35 avant), 3–10 cm 11,
+10–30 cm 18, > 30 cm 12 (médiane 0,117 m contre 0,014 m) ; aucun pied dans le ballon. C'est le prix attendu de
+D : le joueur n'est plus déplacé, le pied ne peut pas toujours atteindre le ballon.
+
+Ensemble des 144 contacts : pied à ≤ 3 cm 101 → 80 ; portée {ok 83, fente 57, tendue 4} → {ok 107, tendue 37} ;
+aucun pied dans le ballon (< −1 cm) avant comme après ; le ballon n'est jamais déplacé (affichage seul).
+
+#### Hors de portée
+* Contacts classés hors de portée (jambe tendue vers le ballon) : 37 ; aucun pied dans le ballon ; 2 à moins de
+  3 cm (0,7 et 2,9 cm) : le ballon y est juste au-delà de la portée.
+* Contacts avec le ballon à ≥ 1,15 m du corps : 33 ; pied à ≤ 3 cm 13 avant, 4 après ; ces 4 sont classés
+  « à portée » depuis la hanche (ballon de côté, jambe longue), pas hors de portée.
+
+### 3. Piste B — anti-pénétration
+Gestes techniques (95 gestes) :
+
+| | Avant | Après |
+|---|---|---|
+| corrections | 358 | 371 |
+| corrections qui auraient déplacé le pied de plus que la sortie demandée + 5 cm | 31 (0,23–2,12 m) | 51 (refusées) |
+| déplacement maximal accepté | 2,116 m | 0,366 m |
+| sauts dus à l'anti-pénétration | 30 | 0 |
+| images où le pied reste dans la zone interdite (marge comprise) | 0 | 23 (pire 1,4 cm sous la surface) |
+| images avec le pied > 3 cm dans le ballon | 0 | 0 |
+| faux contacts (images, gestes) | 30 (9) | 41 (12) |
+
+Les 11 images de faux contact en plus sont toutes sur des gestes où la correction a été refusée (5 gestes) : le pied
+reste posé contre le ballon (≤ 2 cm) là où, avant, il était projeté à 1,1–1,6 m en une image.
+
+Variante sans A : un jongle (graine 24, 4911) garde le pied **10,3 cm dans le ballon** pendant une image ; avec A,
+ce geste ne pénètre pas, mais c'est un effet du calage, pas une garantie.
+
+**Familles déjà validées (6b), sonde des contacts, graines 21 et 24, environ 6 100 contacts communs par graine.**
+Images avec le pied à plus de 3 cm dans le ballon :
+
+| Famille | Avant | B, repli « pose d'avant la passe » (`54925a9`) | B, repli « image précédente » (`5501e63`) |
+|---|---|---|---|
+| touche de conduite | 0 / 1 | 19 / 17 (max 10,5 / 10,9 cm) | 9 / 10 (max 8,8 / 9,2 cm) |
+| passe | 0 / 0 | 4 / 4 | 1 / 0 |
+| contrôle | 47 / 31 | 48 / 36 | 47 / 33 |
+| frappe | 0 / 0 | 0 / 1 | 0 / 0 |
+| subi | 3 / 4 | 3 / 5 | 2 / 5 |
+| autres familles | 0 | 0 | 0 |
+
+(graine 21 / graine 24 ; les comptes « avant » varient d'un ou deux contacts entre les deux comparaisons, faute du
+même ensemble de contacts communs.) Le premier repli violait la condition « aucune pénétration significative
+introduite par le repli » ; le repli sur l'image précédente la réduit de moitié sans l'annuler. Distances au
+contact inchangées (médianes et p90 identiques par famille). Le repli sur l'image précédente ne change rien aux
+gestes techniques (mêmes sauts, contacts, faux contacts sur les graines 21 et 24).
+
+Conclusion B : on supprime des sauts du pied de 1 à 2 m en une image, au prix de quelques images de pénétration
+(9 à 10 par match en touche de conduite, jusqu'à 9 cm). Un repli à la fois sans saut et sans pénétration n'existe
+pas toujours avec le calcul de jambe actuel (la seule sortie trouvée par le solveur est loin) ; aller plus loin
+toucherait au calcul de la jambe, exclu du périmètre.
+
+### 4. Corps et position du moteur
+Voir piste D : pendant toutes les images de touche de geste (1 037), le corps affiché est exactement à la position
+du moteur (écart 0,000 m), contre 449 images écartées (jusqu'à 0,5 m) avant.
+
+### 5. Piste E — les 3 cas (cause exacte, aucune correction)
+Diagnostic ajouté à la sonde : au contact, même cible, solveur poursuivi (40 itérations au lieu de 8) depuis la pose
+animée, puis relancé depuis une jambe neutre avec et sans la torsion de hanche de l'animation.
+
+| Cas | Ballon (avant, côté) | Pose seule → après solveur | Diagnostic | Cause |
+|---|---|---|---|---|
+| passement 2594, graine 22, t0 1643,6 (1er contact) | −0,74 ; −0,17 m (derrière) | 0,93 → 0,39 m | 40 itérations : 0,000 m (hanche 0,78 → −0,01 rad, genou −1,91 → −1,38) ; aucune butée | **solveur arrêté avant convergence** : la pose de passement part hanche fléchie, genou très plié ; 8 itérations à pas borné ne suffisent pas |
+| roulette 2373, graine 22, t0 4699,7 | 0,78 ; 0,45 m | 0,77 → 1,63 m | 40 itérations : 1,64 m, hanche en butée basse (−1,6 rad), genou tendu ; idem depuis une jambe neutre | **minimum local en butée de hanche** : depuis cette pose, le solveur part en extension jusqu'à la butée et éloigne le pied ; une solution existe (hanche ≈ +1,45 rad, genou ≈ −1,2 rad) |
+| crochet 2372, graine 24, t0 5644,8 | 0,93 ; 0,09 m | 0,70 → 1,78 m | 40 itérations : 1,82 m, butée basse ; idem depuis une jambe neutre | **même cause** que la roulette (solution existante : hanche ≈ +1,44 rad) |
+
+Écartés pour les trois : choix de la jambe (jambe du côté du ballon), torsion de hanche imposée par l'animation
+(sans torsion, même résultat), anti-pénétration (écart inchangé après elle), cible (au ballon à 0,2–4 cm près).
+Après correctif, la roulette et le crochet touchent le ballon (0,4 et 7 cm) parce que A change la pose de départ ;
+le passement reste à 0,39 m.
+
+Sur l'ensemble des contacts après correctif avec ballon à moins de 1,15 m et pied à plus de 3 cm (32) :
+* 14 : le solveur, poursuivi, atteint le ballon (convergence incomplète) ;
+* 18 : ni poursuivi ni relancé depuis une jambe neutre il n'atteint le ballon (dont 4 en butée basse de hanche,
+  genou tendu, pied éloigné par le solveur ; 4 avant correctif, 5 sans A).
+
+Pistes possibles, non appliquées (elles touchent le calcul de la jambe, hors périmètre) : plus d'itérations ou un
+pas plus grand pour les seules touches de geste ; relance depuis une autre pose de départ quand le solveur éloigne
+le pied.
+
+### 6. Non-régression (version `5501e63`)
+* Empreintes du moteur inchangées, déterministes, diagnostic neutre : 112bd1dc ; graine 104 → 2a6d7bc9 ; graine
+  300 → 8b411e7e ; moteur rapide b47d8708.
+* Tests unitaires : **135 / 135** réussis (le test du contrat 6d-C vérifie la phase recalée de A : exacte hors du
+  voisinage des contacts, écart ≤ 0,09 s autour, croissante).
+* Interface (`npm run test:ui`) : deux passes réussies.
+* Match en ligne (`tests/duel.e2e.cjs`) : réussi (même match des deux côtés, 0-0, 576 001 pas ; résultat, transfert
+  et discussion entre managers).
+* Familles déjà migrées : seule l'anti-pénétration (B) les touche ; effets mesurés au §3.
+* Performances comparées à 6d-B : mesure appariée en cours (8 tours, ×1 et ×4) ; résultats ajoutés à la suite.
+
+### Réserves
+1. **A sans bénéfice** : +6 sauts au contact, distance pose ↔ ballon inchangée ; retrait recommandé.
+2. **B : pénétration résiduelle** dans les familles validées (touches de conduite 9–10 images par match, jusqu'à
+   9 cm ; passes 0–1) et 11 images de faux contact en plus sur les gestes ; un repli sans saut ni pénétration
+   demanderait de toucher au calcul de la jambe.
+3. **D : moins de contacts au pied** (101 → 80 à ≤ 3 cm) : le joueur n'est plus déplacé ; les ballons qui ne sont
+   atteignables qu'avec une fente restent à distance (jambe tendue).
+4. **Solveur de jambe (E)** : 14 contacts à convergence incomplète, 18 inaccessibles (dont 4 à 5 en butée de
+   hanche) ; non corrigé.
+5. **Longueur de jambe variable** (`_legLen`, 0,99–1,11 m pour un même joueur selon l'instant du premier contact) :
+   défaut du jeu qui touche aussi les familles validées (portée, fente, jambe tendue) ; non corrigé (hors
+   périmètre), seule la sonde le neutralise.
+6. **Sonde** : 2 gestes sur 62 non reproductibles (un joueur, fin de match), cause non identifiée.
+7. Inchangés : marge `_skMiss` (C), 8 contacts moteur à ballon > 1,2 m (G), faux contacts de conduite, de foulée
+   et de chute, sauts d'entrée et de sortie des touches de conduite (6b).
+
+### Décision
+En attente de décision de l'utilisateur. Ce correctif ne vaut pas validation de 6d-C ; l'étape 6 n'est pas
+déclarée terminée et aucune autre étape n'est commencée.
