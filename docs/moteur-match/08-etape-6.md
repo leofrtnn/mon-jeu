@@ -2578,7 +2578,33 @@ touches de passement.
 * Tests unitaires : **135 / 135** réussis.
 * Interface (`npm run test:ui`) : deux passes réussies.
 * Match en ligne (`tests/duel.e2e.cjs`) : réussi (résultat, transfert négocié, discussion entre managers).
-* Performances : PERF_A_COMPLETER
+* Performances comparées à 6d-B (`ee591a1` contre `0adb07e`, mesure appariée, 8 tours, `REP=3 AB6=1
+  render-cost.cjs 15`, sans autre charge sur la machine ; ms par image de la mesure, plus bas = mieux) :
+
+  | Vitesse | Mode | 6d-B médiane des médianes | suite médiane des médianes | écart apparié suite − 6d-B (médiane, IQR) | moyenne ± IC 95 % | tours où la suite est plus lente |
+  |---|---|---|---|---|---|---|
+  | ×1 | contrat | 164.7 | 180.8 | +11.8 (3.0 à 25.0) | +10.1 ± 15.7 | 6/8 |
+  | ×1 | direct | 161.6 | 181.0 | +13.8 (1.4 à 25.3) | +8.5 ± 13.7 | 5/8 |
+  | ×4 | contrat | 254.8 | 263.5 | +7.1 (−7.3 à 22.8) | +2.9 ± 22.5 | 5/8 |
+  | ×4 | direct | 245.3 | 246.9 | −1.6 (−33.7 à 24.1) | −3.9 ± 29.2 | 3/8 |
+
+  Images par tour à ×1 : 268.5 → 248.5 (contrat), 263.5 → 251.5 (direct) ; à ×4 : 178.5 → 173.5 (contrat),
+  177.0 → 181.5 (direct).
+  Rapport contrat/direct : 6d-B 1.007 (×1) et 1.004 (×4) ; suite 1.015 (×1, de 0.946 à 1.090) et 1.030 (×4, de
+  0.963 à 1.126).
+  Lecture :
+  - **×1 : signal de ralentissement non écarté.** La suite est plus lente d'environ 12 en médiane (≈ 7 %), sur 6 tours
+    sur 8 en contrat et 5 sur 8 en direct, avec moins d'images par tour. L'intervalle de confiance de la moyenne
+    contient 0 dans les deux modes : le ralentissement n'est pas démontré, mais il n'est pas exclu non plus. La
+    dispersion est inégale : écart-type entre tours 17.5 pour 6d-B contre 4.9 pour la suite en contrat.
+  - Le ralentissement touche aussi le mode direct, qui n'exécute pas le chemin des gestes du contrat. Mais B et E
+    agissent dans `applyIK` et `antiPen`, communs aux deux modes : le mode direct ne permet donc pas de mettre le
+    correctif hors de cause.
+  - **×4 : aucune différence distinguable** (intervalles larges, écart médian de −1.6 à +7.1).
+  - Surcoût propre au contrat : rapport contrat/direct de 1.015 (×1) et 1.030 (×4) contre ≈ 1.00 pour 6d-B, dans la
+    dispersion entre tours (jusqu'à 1.126) ; non démontré, non exclu.
+  - Conclusion : aucune absence de régression de performance n'est établie. Il faudrait une mesure plus longue, ou
+    un profilage de `applyIK`/`antiPen` sur les images avec geste, pour trancher à ×1.
 
 ### 8. Réserves et limites de validation
 1. **Bruit des sondes** des familles déjà validées, gardien, tacle et touche : deux passes du même code diffèrent
@@ -2596,6 +2622,9 @@ touches de passement.
 7. Inchangés : marge `_skMiss` (C), contacts moteur à ballon > 1,2 m (G), faux contacts de conduite, de foulée et de
    chute, sauts d'entrée et de sortie des touches de conduite (6b), longueur de jambe `_legLen` variable en jeu (seule
    la sonde la remet à zéro).
+8. **Performances** : à ×1, la suite est plus lente d'environ 12 ms en médiane sur 5–6 tours sur 8, avec un
+   intervalle de confiance qui contient 0. Le ralentissement n'est ni démontré ni exclu (§7) ; à ×4, aucune différence
+   n'est distinguable.
 
 ### Décision
 En attente de décision de l'utilisateur. 6d-C n'est pas déclarée validée, l'étape 6 n'est pas terminée, aucune autre
