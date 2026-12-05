@@ -3678,13 +3678,20 @@ export class Match3D {
       for (let t = g.t0 - 0.3; t <= tEnd + 0.4; t += fr) {
         if (!D6.sample(mode, t)) break; const p = D6.disp.get(g.pid); if (!p) break; const B = D6.ballN;
         const [x, z] = this.toWorld(p.x, p.y, flip); P3.root.position.set(x, 0, z);
+        const trc = globalThis.__skTrace?.includes(g.id) ? (rec.trace ||= []) : null;   // (6d-C, diagnostic de répétabilité seul : entrées, état du squelette et sorties image par image)
+        const prim = (o) => (o ? Object.keys(o).sort().filter((k) => o[k] == null || typeof o[k] !== 'object').map((k) => k + '=' + (typeof o[k] === 'number' ? +o[k].toFixed(6) : o[k])).join(';') : '');
+        const rq = () => P3.probeJoints().map((o) => [o.rotation.x, o.rotation.y, o.rotation.z].map((a) => +a.toFixed(6)).join(',')).join('|') + '|' + (+P3.body.position.y.toFixed(6));
+        if (trc) trc.push({ t: +(t - g.t0).toFixed(4), inP: prim(p), inIK: prim(p._ik), inB: prim(B), en: engAt(g.pid, t)?.energy ?? null, sm0: (P3._sm || []).map((a) => +a.toFixed(6)).join(','), q0: rq(), legLen: P3._legLen ?? null, apPrev: JSON.stringify(e._apPrev || null), ikLeg: JSON.stringify(e._ikLeg || null) });
         P3.pose(p, flip, { dt: fr, clock: t, energy: engAt(g.pid, t)?.energy, ballAng: Math.atan2((B.y - p.y) * W, (B.x - p.x) * L) }); P3.smoothPose(fr);
+        if (trc) trc[trc.length - 1].q1 = rq();
         // (complément 6d-C, diagnostic seul) positions des articulations après chaque étape : pose + lissage, cinématique inverse, anti-pénétration
         P3.root.updateMatrixWorld(true); const J0 = jts(P3), R0 = P3.root.position.clone(), Q0 = P3.legs.map((l) => [l.hip.rotation.clone(), l.knee.rotation.z]);
         if (p._ik) this.applyIK(e, p, flip, B);
         P3.root.updateMatrixWorld(true); const J1 = jts(P3);
+        if (trc) trc[trc.length - 1].q2 = rq();
         this.antiPen(e, p, flip, B);
         P3.root.updateMatrixWorld(true); const J2 = jts(P3);
+        if (trc) { const x = trc[trc.length - 1]; x.q3 = rq(); x.root = [P3.root.position.x, P3.root.position.y, P3.root.position.z, P3.root.rotation.y].map((a) => +a.toFixed(6)).join(','); }
         { const sh = Math.hypot(P3.root.position.x - R0.x, P3.root.position.z - R0.z); if (t >= g.t0 - 0.05 && t <= tEnd + 0.1) shA = Math.max(shA, sh); if (p._ik?.stretch && p._ik.w > 0) { shTn++; shT = Math.max(shT, sh); if (sh > 0.001) shTN++; } }
         const on = (p.skillT || 0) > 0 && !!p.skill;
         if (on) shownKind.add(p.skill);

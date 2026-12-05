@@ -39,6 +39,7 @@ const serve = () => new Promise((resolve) => {
   await ctx.route(/wikipedia\.org|wikimedia\.org|flagcdn/, (r) => r.abort());
   // SEED=n : Math.random de la page fixé (création de la partie, choix d'affichage) — le même match est
   // rejoué à chaque passe, pour comparer les MÊMES gestes avant / après une correction de rendu.
+  if (process.env.SKTRACE) await ctx.addInitScript((l) => { globalThis.__skTrace = l.split(',').map(Number); }, process.env.SKTRACE);   // (6d-C : trace image par image de gestes donnés, répétabilité)
   if (process.env.SEED) await ctx.addInitScript((seed) => { const realNow = Date.now.bind(Date); window.__freezeNow = true; Date.now = () => (window.__freezeNow ? 1767225600000 + seed * 1000 : realNow()); let a = seed >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, +process.env.SEED);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.error('ERREUR PAGE :', e.message, (e.stack || '').split('\n').slice(0, 3).join(' | ')));
