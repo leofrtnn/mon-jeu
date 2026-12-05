@@ -190,7 +190,7 @@ export class DisplayBuffer {
       // (6d-B) Type de célébration : relevé à chaque pas (champ texte apparu au premier but, absent jusqu'à 1 s sinon).
       for (const k of ST6DS) if (p[k] != null) o[k] = p[k];
       // (6d, mesure : minuteurs d'état du moteur relevés directement à chaque pas, pour la sonde)
-      if (this.probeSt) st.set(id, { fall: p.fall || 0, hurt: p.hurt || 0, celeb: p.celeb || 0, celebType: p.celebType ?? null, skillT: p.skillT || 0, skill: p.skill ?? null });
+      if (this.probeSt) st.set(id, { fall: p.fall || 0, hurt: p.hurt || 0, celeb: p.celeb || 0, celebType: p.celebType ?? null, skillT: p.skillT || 0, skill: p.skill ?? null, energy: p.mp?.energy ?? p.energy });   // (énergie : sonde seule, rejeu reproductible de la vie à l'arrêt)
       // (6c-D) Début du ballon tenu (touche) et ballon posé à cet instant : champs d'affichage seulement.
       if (p.hold > 0) { if (!hs.has(id)) hs.set(id, { t, x: P.x, y: P.y, z: P.z }); const h = hs.get(id); o.thT0 = h.t; o.thBx = h.x; o.thBy = h.y; o.thBz = h.z; } else hs.delete(id);
     }

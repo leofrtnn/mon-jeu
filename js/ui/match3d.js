@@ -1088,7 +1088,7 @@ export class Player3D {
       // jambe sur l'autre, tête qui balaie le jeu ; près du ballon, en alerte sur la pointe des pieds.
       if (!(p.kick > 0) && !(p.celeb > 0) && !(p.fall > 0) && !(p.slide > 0) && !(p.hurt > 0)) {
         const t = (ctx.clock ?? performance.now() / 1000) + (p.id ?? 0) * 1.37;   // (ctx.clock : sondes seulement — instant moteur, rejeu reproductible ; en jeu, l'horloge murale comme avant)
-        const tired = Math.max(0, Math.min(1, (70 - (p.mp?.energy ?? p.energy ?? 90)) / 40));
+        const tired = Math.max(0, Math.min(1, (70 - (ctx.energy ?? p.mp?.energy ?? p.energy ?? 90)) / 40));   // (ctx.energy : sondes seulement — énergie relevée à l'instant rejoué)
         const br = Math.sin(t * (1.5 + tired * 1.6));
         this.upper.rotation.z += br * (0.014 + tired * 0.03);
         for (const a of this.arms) a.sh.rotation.z += br * 0.025;
@@ -3663,7 +3663,7 @@ export class Match3D {
       for (let t = g.t0 - 0.3; t <= tEnd + 0.4; t += fr) {
         if (!D6.sample(mode, t)) break; const p = D6.disp.get(g.pid); if (!p) break; const B = D6.ballN;
         const [x, z] = this.toWorld(p.x, p.y, flip); P3.root.position.set(x, 0, z);
-        P3.pose(p, flip, { dt: fr, clock: t, ballAng: Math.atan2((B.y - p.y) * W, (B.x - p.x) * L) }); P3.smoothPose(fr);
+        P3.pose(p, flip, { dt: fr, clock: t, energy: engAt(g.pid, t)?.energy, ballAng: Math.atan2((B.y - p.y) * W, (B.x - p.x) * L) }); P3.smoothPose(fr);
         // (complément 6d-C, diagnostic seul) positions des articulations après chaque étape : pose + lissage, cinématique inverse, anti-pénétration
         P3.root.updateMatrixWorld(true); const J0 = jts(P3), R0 = P3.root.position.clone();
         if (p._ik) this.applyIK(e, p, flip, B);
