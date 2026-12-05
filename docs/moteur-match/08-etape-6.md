@@ -2385,3 +2385,218 @@ le pied.
 ### Décision
 En attente de décision de l'utilisateur. Ce correctif ne vaut pas validation de 6d-C ; l'étape 6 n'est pas
 déclarée terminée et aucune autre étape n'est commencée.
+
+## 6d-C — Suite du correctif ciblé : A retirée, B limitée aux gestes, E roulette/crochet (en attente de décision)
+
+Périmètre autorisé : retrait de A ; B reprise et limitée aux gestes techniques affichés ; E limitée à la roulette et au
+crochet (déblocage de la butée de hanche du calcul de jambe) ; passement diagnostiqué seulement ; remise à zéro de
+`_legLen` conservée dans la sonde ; explication des 2 gestes non reproductibles du joueur 2267. Non touchés : moteur
+(décisions, contacts, physique, arbitrage, statistiques), seuils de mesure, autres gestes techniques, familles déjà
+validées (vérifiées seulement).
+
+### 1. Commits et modifications exactes
+| Commit | Piste | Contenu | Effet sur le jeu |
+|---|---|---|---|
+| `ff8c907` | A retirée | la phase des gestes techniques redevient celle du moteur (annule `bd6f97d`, test `330e4a9` rétabli) ; aucune synchronisation générale de remplacement | rendu |
+| `5f096a9` | B | correction anti-pénétration bornée **seulement pendant un geste technique affiché** (`p.skillT > 0`) ; toutes les autres familles retrouvent la correction d'origine. Si la correction est refusée (pied déplacé de plus que la sortie demandée + 5 cm) : 1) la même correction refaite en partant de la pose de jambe de l'image précédente (≤ 0,05 s), retenue si le pied sort du ballon sans aller plus loin ; 2) sinon la pose de l'image précédente telle quelle si elle tient le pied hors du ballon ; 3) sinon la pose d'avant la passe | rendu (gestes techniques) |
+| `f437c51` | B | dernier repli pendant un geste : fraction de la solution refusée (0,07 à 0,5), la plus petite qui sort le pied du ballon sans dépasser la sortie demandée + 5 cm | rendu (gestes techniques) |
+| `2b67b5d` | E | `ikLeg(…, unstick)` : quand le solveur finit contre la butée arrière de hanche (genou presque tendu, pied encore loin), il est relancé depuis 3 poses de départ fixes (hanche 0,5 / 1,0 / 1,45 rad, genou −0,6 / −1,2) et la meilleure solution est gardée si elle rapproche le pied d'au moins 1 cm. Limites anatomiques inchangées (hanche x ±0,9, z [−1,6 ; 1,9], genou [−2,4 ; 0]), pas de 8 itérations inchangé. Drapeau posé seulement pour `roulette` et `crochet` | rendu (roulette, crochet) |
+| `21c75a3`, `a2d318b` | outils | sonde : trace image par image de gestes donnés (`SKTRACE`), banc du solveur (`IKTEST`), diagnostic des contacts de geste | aucun |
+| `f1526e7` | E | correctif : l'objet de touche transmettait le geste sans son nom (`src`) ; le drapeau roulette/crochet restait toujours faux et E ne s'appliquait jamais en jeu | rendu (roulette, crochet) |
+| `55aea38` | E | condition de déblocage : hanche à moins de 0,1 rad de la butée (et non 0,001) — le pas borné à 0,35 rad fait osciller la solution juste avant la limite (crochet 7462 bloqué à −1,55) | rendu (roulette, crochet) |
+| `0adb07e` | E | même déblocage pour la jambe tendue vers un ballon hors de portée (appel « tendue » de `ikLeg`) — crochet 7462 était bloqué par ce chemin | rendu (roulette, crochet) |
+
+Fichiers : `js/ui/animSync.js`, `js/ui/match3d.js`, `tests/animsync.test.js`, `tools/bench/anim-probe.cjs` (+ version).
+
+### 2. Résultats comparatifs (gestes techniques)
+Avant = même référence que le rapport précédent (`5ac3556` + sonde F) ; après = `0adb07e`. Même sonde, mêmes graines
+(21, 22, 24), mêmes seuils, gestes appariés par identifiant et instant moteur : **95 gestes appariés, 144 contacts**.
+Non appariés : aucun sur ces graines (35 / 28 / 32 gestes de chaque côté) ; une passe de la graine 21 en couvre un de
+plus ou de moins selon la fin de match. L'échantillon reste petit (95 gestes, 2 roulettes) : les écarts de 1 à 3
+unités ne sont pas significatifs.
+
+| Mesure | Avant | Après |
+|---|---|---|
+| sauts de pose > 0,5 m (images / gestes) | 126 / 54 | **99 / 44** |
+| — avant le geste · début · exécution · contact · fin · récupération | 31 · 6 · 7 · 45 · 12 · 25 | 31 · **1 · 0 · 30** · 12 · 25 |
+| amplitude médiane / p90 / max | 0,77 / 1,50 / 1,85 m | 0,71 / 1,32 / 1,85 m |
+| durée : image suivante · ≤ 0,1 s · 0,1–0,5 s · sans retour en 0,5 s | 22 · 14 · 7 · 83 | 22 · 10 · 7 · 60 |
+| sauts dus à l'anti-pénétration | 30 | **10** (tous hors du geste affiché : avant le geste, récupération — chemin d'origine, identiques à avant) |
+| sauts 0,2–0,5 m (images) | 571 | 604 |
+| images avec le pied > 3 cm dans le ballon | 0 | 0 |
+| contacts avec le pied dans le ballon (< −1 cm) | 0 | 0 |
+| faux contacts (images / gestes) | 30 / 9 | 30 / 9 (mêmes 9 gestes, mêmes causes qu'au rapport d'analyse §3) |
+| distance pied ↔ ballon au contact : médiane / p90 | 0,007 / 0,176 m | 0,020 / 0,436 m |
+| pied à ≤ 3 cm au contact | 101 / 144 | 81 / 144 |
+| portée | ok 83 · fente 57 · tendue 4 | ok 106 · tendue 38 |
+| corps affiché écarté de la position du moteur pendant les touches de geste | 449 images (max 0,50 m) | 0 |
+
+Appariement des sauts à ±2 images : 95 communs, 31 disparus, **4 nouveaux**, tous hérités de D/B (déjà présents au
+rapport précédent) : feinte 2377/2768 et passement 2594/2793 (entrée de pose de touche, 0,55 et 0,53 m), petit pont
+2594/3687 ×2 (1,07 et 1,24 m).
+
+Par geste (gestes appariés ; sauts > 0,5 m · pied ≤ 3 cm au contact · faux contacts · pire pénétration) :
+
+| Geste | n | Sauts | ≤ 3 cm | Faux contacts | Pire |
+|---|---|---|---|---|---|
+| feinte | 21 | 18 → 19 | 24/35 → 19/35 | 3 → 3 | −0,7 → −0,7 cm |
+| jongle | 12 | 18 → 10 | 17/23 → 16/23 | 7 → 7 | −0,8 → −0,8 cm |
+| talon | 6 | 11 → 11 | 1/3 → 0/3 | 0 → 0 | 0 → 0 |
+| petit pont | 15 | 30 → 30 | 11/18 → 5/18 | 3 → 3 | −0,5 → −0,8 cm |
+| crochet | 19 | 27 → 14 | 13/18 → 9/18 | 3 → 3 | −0,4 → −0,4 cm |
+| passement | 20 | 19 → 14 | 32/43 → 28/43 | 14 → 14 | −0,8 → −0,8 cm |
+| roulette | 2 | 3 → 1 | 3/4 → 4/4 | 0 → 0 | −0,1 → −0,1 cm |
+
+La baisse des contacts à ≤ 3 cm vient de D (plus de fente : le corps n'est plus déplacé vers le ballon), déjà
+mesurée au rapport précédent (101 → 80) ; elle n'est pas compensée.
+
+**Contacts avec ballon à moins de 1,15 m et pied à plus de 3 cm** (classés avec le diagnostic du solveur : même
+cible, 40 itérations depuis la pose animée, puis relances) :
+
+| | Avant | Après |
+|---|---|---|
+| total | 23 | 33 |
+| solveur arrêté trop tôt (atteint le ballon en 40 itérations) | — (15 « non atteints » sans distinction) | 11 (passement 6, feinte 2, talon 1, jongle 1, petit pont 1) |
+| réellement hors de portée (jambe tendue, ballon au-delà) | — | 16 |
+| non atteint même en 40 itérations | 15 | 6 (petit pont 4, jongle 1, crochet 1) |
+| en fente | 8 | 0 |
+
+Les 10 contacts de plus sont ceux que la fente atteignait avant (D) : ils passent en « tendue » ou « arrêté trop
+tôt ». Aucun n'est un pied dans le ballon.
+
+### 3. Les 2 gestes non reproductibles du joueur 2267 (diagnostic)
+Rejeu de l'ancienne sonde (`37951cc`, avant les remises à zéro F-suite) deux fois sur la graine 21 avec la trace
+image par image (`SKTRACE`) des gestes 6166 et 7684, puis comparaison entrée par entrée (`trdiff`) :
+
+* les sorties diffèrent (6166 : distance minimale du pied −0,3 / +0,4 / +0,7 / −0,4 cm selon la passe ; 7684 : 2,3 /
+  2,5 / 2,3 / 2,5 cm) ;
+* la **première** divergence est à l'image 0, uniquement dans les **entrées** de l'affichage : phase de foulée
+  (`inP.phase` 239,6019 contre 238,8649, même décalage de 0,737 sur les deux gestes : dérive accumulée plus tôt dans
+  la passe), rotations des articulations au départ du calcul (`q0`), longueur de jambe (`legLen` 1,0932686 contre
+  1,0963597) ;
+* les entrées du calcul de jambe propres au geste (cible, ballon, état du moteur) sont identiques.
+
+Conclusion : la variation venait d'**états résiduels de la sonde au rejeu** (horloge de foulée, pose de départ,
+longueur de jambe), pas du calcul de l'affichage. Ces trois états sont remis à zéro depuis `c143401`, `b64dd11` et
+`beedd84`. Avec la sonde actuelle : 34 / 34 gestes identiques entre deux passes (graine 21), traces des gestes 6166
+et 7684 identiques image par image ; les 2 gestes « en plus » d'une passe sont de la couverture de fin de match, pas
+une variation.
+
+Limite : cette reproductibilité est démontrée pour la sonde des gestes techniques. Les sondes des autres familles
+(contacts 6b, gardien, tacle, touche) **ne sont pas reproductibles** d'une passe à l'autre (voir §4) ; la cause
+n'est pas identifiée et n'a pas été corrigée (hors périmètre).
+
+### 4. B — résultats et familles déjà validées
+**Gestes techniques** (95 gestes) : 349 corrections, 21 refusées et remplacées par un repli (reprise depuis l'image
+précédente, pose de l'image précédente ou correction partielle), aucune image où le pied reste dans la zone interdite,
+aucun pied > 3 cm dans le ballon, faux contacts inchangés (30 / 9). Les sauts de l'anti-pénétration pendant le geste
+affiché disparaissent (20 → 0) ; les 10 restants sont hors du geste (chemin d'origine, inchangé).
+Compromis : les 11 images de faux contact en plus du rapport précédent ont disparu (41 → 30) avec la reprise et la
+correction partielle.
+
+**Familles déjà validées** — sonde des contacts, graines 21 et 24, ~6 100–6 400 contacts communs par graine. Le bruit
+a été mesuré : **deux passes du même code** (avant / avant, après / après) ne sont pas identiques.
+
+| Comparaison | Contacts communs | Identiques (hors journal anti-pén.) | maxPen écart > 5 mm |
+|---|---|---|---|
+| avant / avant répété, g21 | 6 245 | 6 217 | 1 |
+| après / après répété, g21 | 6 225 | 6 198 | 2 |
+| avant / après, g21 | 6 138 | 6 108 | 4 |
+| avant / avant répété, g24 | 6 460 | 6 440 | 1 |
+| avant / après, g24 | 6 263 | 6 240 | 1 |
+
+Images avec le pied (ou la partie du corps) à plus de 3 cm dans le ballon, par famille et par passe :
+
+| Famille | avant g21 (2 passes) | après g21 (2 passes) | avant g24 (2 passes) | après g24 |
+|---|---|---|---|---|
+| touche de conduite | 0 · 0 | 0 · 1 | 1 · 1 | 1 |
+| passe | 0 · 0 | 0 · 0 | 0 · 0 | 0 |
+| contrôle | 48 · 49 | 50 · 53 | 33 · 35 | 33 |
+| frappe, passe levée, centre, dégagement, remise en jeu | 0 | 0 | 0 | 0 |
+| subi | 4 · 4 | 4 · 3 | 4 · 4 | 4 |
+
+Distances au contact (médiane, part à ≤ 3 cm) identiques à 0,1–0,5 point près pour toutes les familles. Le repli de
+B s'est déclenché sur 2 à 5 contacts par match (touches de conduite et un contrôle pendant un geste affiché) ; aucun
+n'a de pénétration (maxPen ≤ 0,7 cm).
+
+Contacts dont la pénétration change de plus de 5 mm, examinés un par un :
+* contrôle 2261@251 (g21) : 5,8 / 11,8 cm — alterne d'une passe à l'autre **avec le même code** (avant comme après) :
+  bruit de la sonde ;
+* contrôle 2379@2921 (g21) : 4,6 / 13,2 cm — idem, bruit ;
+* contrôle 2619@7786 (g24) : 0,6 / 8,0 cm — présent dans une passe **avant** répétée : bruit ;
+* touche de conduite 2373@7184 (g21) : 4,1 cm dans une seule des deux passes après, sans refus de B : bruit probable ;
+* **contrôle de la poitrine 2260@859 et 2260@860 (g21) : 0 avant (2 passes complètes, 1 passe courte), 9,8 et 9,5 cm
+  après (2 passes complètes, 1 passe courte)**. Bissection en passes courtes (700 s) : déjà 9,8 / 9,5 cm à `5501e63`
+  (correctif précédent), identique à `0adb07e` ; absent d'une passe complète de `5501e63`. Ce cas **ne vient pas de
+  cette suite** (A retirée, B limitée, E), mais du correctif précédent (D, A, B ou sonde F-suite), et sa valeur dépend
+  aussi du déroulé de la passe. Partie du corps : poitrine, aucune correction anti-pénétration sur ce contact. Cause
+  exacte non établie ; signalé comme régression possible héritée.
+
+Autres familles (graine 21) :
+* **tête** (contacts aériens, 214 communs) : aucune pénétration avant ni après ; écarts > 5 mm : 3 avant/après, 6
+  entre deux passes du même code ;
+* **gardien** (31 gestes) : 2 / 31 identiques avant/après ; 2 / 31 aussi entre deux passes avant, et entre deux
+  passes après. Pénétrations des mains (< −1 cm) : avant 7 et 7, après 6 et 5 ; écart dans le bruit, code du gardien
+  non modifié ;
+* **tacle** (118 communs) : 34 identiques avant/après ; 37 entre deux passes avant, 37 entre deux passes après.
+  Pénétrations : avant 4 et 7, après 6 et 6 ; médiane au contact 1,7 / 1,8 cm avant, 1,4 / 2,1 cm après. Un tacle
+  (6937) passe de 43–58 cm à −3 cm, de façon stable sur deux passes : sa distance minimale dans ±1 pas était déjà
+  −1,7 cm avant (instant du minimum déplacé) ; aucun geste technique à proximité ; non expliqué ;
+* **touche** (35 communs) : aucune paire identique (écarts de quelques millimètres sur les mains), indicateurs agrégés
+  inchangés (écart mains-ballon maximal en tenue 0,9 cm, pénétration minimale −0,2 / −0,3 cm, aucun saut > 0,5 m) ;
+  une seule passe de chaque côté, bruit non mesuré pour cette famille.
+
+Conclusion B : sur les familles déjà validées, **aucune différence au-delà du bruit mesuré n'est attribuable à cette
+suite** ; cela ne prouve pas l'absence de régression. Les seules différences reproductibles (contrôle 2260, tacle 6937)
+ne sont pas causées par B (aucune correction anti-pénétration sur ces contacts) ; le contrôle 2260 date du correctif
+précédent.
+
+### 5. E — roulette et crochet
+| Geste | Avant | Après (`0adb07e`) |
+|---|---|---|
+| roulette 6269, graine 22 | pied à 1,631 m du ballon après le solveur ; 2 sauts | **0,005 m** ; 0 saut ; hanche [−0,66 ; 0,28 ; 1,39], genou −1,25 |
+| crochet 7459, graine 24 | 1,78 m ; 3 sauts | **0,074 m** ; 0 saut |
+| crochet 7462, graine 24 | 2,051 m (jambe tendue) ; 3 sauts | **0,06 m**, jambe tendue : ballon à 1,24 m du corps, réellement hors de portée ; 0 saut |
+
+Pour ces trois contacts : aucune pénétration, aucun faux contact, poses dans les limites anatomiques (vérifiées sur
+les rotations finales). Les autres roulettes et crochets sont inchangés : le déblocage ne se déclenche que si le
+solveur finit contre la butée arrière avec le pied encore à plus de 2 cm. Sur 95 gestes : crochet 27 → 14 sauts,
+roulette 3 → 1. Échantillon : 2 roulettes et 19 crochets seulement.
+
+### 6. Passement — diagnostic (aucune correction)
+Passement 2594, graine 22 (premier contact) : ballon derrière le joueur (avant −0,74, côté −0,17 m), pied à 0,385 m
+après 8 itérations. Trace du solveur : la hanche monte de 0,55 à la butée haute (1,9 rad) puis le genou atteint sa
+butée (−2,4 rad) ; la solution oscille entre les deux butées jusqu'à la 8e itération. Poursuivi à 40 itérations
+depuis la même pose : **0,000 m** (hanche [−0,2 ; −0,01], genou −1,38), sans butée. Cause : **solveur arrêté avant
+convergence** (pas borné à 0,35 rad + butées), pas un minimum local. Sur l'ensemble des contacts, 6 passements sur les
+11 « arrêtés trop tôt » ont la même cause. Correction possible (non appliquée) : plus d'itérations pour les seules
+touches de passement.
+
+### 7. Tests, empreintes, performances (version `0adb07e`)
+* Empreintes inchangées, déterministes, diagnostic neutre : 112bd1dc ; graine 104 → 2a6d7bc9 ; graine 300 →
+  8b411e7e ; moteur rapide b47d8708.
+* Tests unitaires : **135 / 135** réussis.
+* Interface (`npm run test:ui`) : deux passes réussies.
+* Match en ligne (`tests/duel.e2e.cjs`) : réussi (résultat, transfert négocié, discussion entre managers).
+* Performances : PERF_A_COMPLETER
+
+### 8. Réserves et limites de validation
+1. **Bruit des sondes** des familles déjà validées, gardien, tacle et touche : deux passes du même code diffèrent
+   (environ 30 contacts sur 6 200, 29 gestes de gardien sur 31, 80 tacles sur 118). Une différence plus petite que ce
+   bruit ne peut pas être attribuée ; l'absence de différence démontrée n'est pas une preuve d'absence de régression.
+   La sonde des gestes techniques, elle, est reproductible.
+2. **Contrôle de la poitrine 2260@859/860** : pénétration de 9,8 cm reproductible, apparue avec le correctif
+   précédent (pas cette suite), cause non établie.
+3. **Tacle 6937** : passe de « trop loin » à −3 cm de façon stable, sans lien établi avec les modifications.
+4. **D** : contacts à ≤ 3 cm 101 → 81 sur les gestes techniques (plus de fente) ; non compensé.
+5. **Solveur de jambe** : 11 contacts arrêtés avant convergence (dont 6 passements), 6 non atteints même en 40
+   itérations ; seule la roulette et le crochet ont été traités (E).
+6. **Échantillon** : 95 gestes, 2 roulettes ; 3 graines pour les gestes, 2 pour les familles validées, 1 pour gardien,
+   tacle et touche.
+7. Inchangés : marge `_skMiss` (C), contacts moteur à ballon > 1,2 m (G), faux contacts de conduite, de foulée et de
+   chute, sauts d'entrée et de sortie des touches de conduite (6b), longueur de jambe `_legLen` variable en jeu (seule
+   la sonde la remet à zéro).
+
+### Décision
+En attente de décision de l'utilisateur. 6d-C n'est pas déclarée validée, l'étape 6 n'est pas terminée, aucune autre
+étape n'est commencée.
