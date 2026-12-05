@@ -696,6 +696,7 @@ export class Player3D {
     const solve = (q) => {
     for (let it = 0; it < 8; it++) {
       set(q); const p0 = toe(), e = [target.x - p0.x, target.y - p0.y, target.z - p0.z];
+      if (this._ikTr) this._ikTr.push([...q.map((a) => +a.toFixed(3)), +Math.hypot(...e).toFixed(3)]);   // (banc IKTEST seulement)
       if (Math.hypot(...e) < 0.005) break;
       const J = [];
       for (let k = 0; k < 3; k++) { const qq = q.slice(); qq[k] += 0.01; set(qq); const p1 = toe(); J.push([(p1.x - p0.x) / 0.01, (p1.y - p0.y) / 0.01, (p1.z - p0.z) / 0.01]); }
@@ -3735,6 +3736,13 @@ export class Match3D {
                     const run = (hx, hy, hz, kz) => { Lg.hip.rotation.set(hx, hy, hz); Lg.knee.rotation.z = kz; for (let i = 0; i < 5; i++) P3.ikLeg(lg, tg, 1); P3.root.updateMatrixWorld(true);
                       return { e: +(foot(P3, lg).distanceTo(C) - BALL_R).toFixed(3), hip: [+Lg.hip.rotation.x.toFixed(2), +Lg.hip.rotation.z.toFixed(2)], knee: +Lg.knee.rotation.z.toFixed(2) }; };
                     const q = Q0[lg], r = { eLong: run(q[0].x, q[0].y, q[0].z, q[1]), eNeu: run(0, q[0].y, 0, 0), eNeu0: run(0, 0, 0, 0) };
+                    // (suite 6d-C, piste E, diagnostic seul) appel réel avec nouveaux départs depuis la pose animée, itérations tracées ;
+                    // drapeau du geste, rotation du corps, ballon et hanche dans le repère du bassin (parent de la hanche)
+                    Lg.hip.rotation.copy(q[0]); Lg.knee.rotation.z = q[1]; P3._ikTr = []; P3.ikLeg(lg, tg, 1, true); P3.root.updateMatrixWorld(true);
+                    const pb = Lg.hip.parent.worldToLocal(C.clone()), ph = Lg.hip.position;
+                    r.eUn = { e: +(foot(P3, lg).distanceTo(C) - BALL_R).toFixed(3), hip: [+Lg.hip.rotation.x.toFixed(2), +Lg.hip.rotation.z.toFixed(2)], knee: +Lg.knee.rotation.z.toFixed(2), it: P3._ikTr, flag: !!p._ik.unstick,
+                      q0: [q[0].x, q[0].y, q[0].z, q[1]].map((a) => +a.toFixed(3)), body: [P3.body.rotation.x, P3.body.rotation.y, P3.body.rotation.z].map((a) => +a.toFixed(2)), ballBassin: pb.toArray().map((a) => +a.toFixed(2)), hancheBassin: ph.toArray().map((a) => +a.toFixed(2)) };
+                    P3._ikTr = null;
                     Lg.hip.rotation.copy(cur[0]); Lg.knee.rotation.z = cur[1]; P3.root.updateMatrixWorld(true); return r; })() }; })() };
           }
         });
@@ -4200,6 +4208,27 @@ export class Match3D {
    * l'angle `ang` (0 = devant, π = derrière) et à la hauteur `h` ; contact de la tête au poids maximal. Renvoie
    * la zone de la tête touchée, la distance tête et poitrine ↔ ballon, l'angle entre le regard et le ballon.
    */
+  /**
+   * Banc d'essai du calcul de jambe (correctif 6d-C, piste E, outil) : joueur seul à l'origine du repère local, pour chaque
+   * cas [hanche x, y (torsion), z, genou, ballon devant (m), ballon côté (m), jambe], cible = surface du ballon vers le pied ;
+   * renvoie l'erreur et les angles à chaque itération, sans et avec nouveaux départs (`unstick`), et la position locale du
+   * pied pour hanche z = ±0,5 (sens de la flexion).
+   */
+  ikTest(cases) {
+    const e = [...this.players.values()][0]; if (!e) return null;
+    const P3 = e.p3, R = P3.root, out = [], toe = (lg) => { R.updateMatrixWorld(true); return P3.legs[lg].ankle.localToWorld(new THREE.Vector3(0.1, -0.05, 0)); };
+    R.position.set(0, 0, 0); R.rotation.set(0, 0, 0); P3.body.rotation.set(0, 0, 0); P3.body.position.y = P3._rest6 ? P3._rest6[P3.probeJoints().length] : P3.body.position.y; P3.upper.rotation.set(0, 0, 0);
+    for (const [hx, hy, hz, kz, bf, bs, lg] of cases) {
+      const Lg = P3.legs[lg], put = (a, b, c, d) => { Lg.hip.rotation.set(a, b, c); Lg.knee.rotation.z = d; Lg.ankle.rotation.set(0, 0, 0); R.updateMatrixWorld(true); };
+      put(hx, hy, 0.5, 0); const fP = R.worldToLocal(toe(lg)); put(hx, hy, -0.5, 0); const fM = R.worldToLocal(toe(lg));
+      put(hx, hy, hz, kz); const hip = R.worldToLocal(Lg.hip.getWorldPosition(new THREE.Vector3()));
+      const C = R.localToWorld(new THREE.Vector3(bf, BALL_R, bs)), t0 = toe(lg), dir = t0.clone().sub(C).normalize(), tgt = C.clone().add(dir.multiplyScalar(BALL_R));
+      const res = { cas: [hx, hy, hz, kz, bf, bs, lg], hanche: hip.toArray().map((v) => +v.toFixed(2)), piedZp: fP.toArray().map((v) => +v.toFixed(2)), piedZm: fM.toArray().map((v) => +v.toFixed(2)), e0: +t0.distanceTo(tgt).toFixed(3) };
+      for (const un of [false, true]) { put(hx, hy, hz, kz); P3._ikTr = []; P3.ikLeg(lg, tgt, 1, un); res[un ? 'avec' : 'sans'] = { e: +toe(lg).distanceTo(tgt).toFixed(3), q: [Lg.hip.rotation.x, Lg.hip.rotation.z, Lg.knee.rotation.z].map((v) => +v.toFixed(2)), it: P3._ikTr }; P3._ikTr = null; }
+      out.push(res);
+    }
+    return out;
+  }
   headTest(cases) {
     const e = [...this.players.values()][0]; if (!e) return null;
     const P3 = e.p3, out = [], V = new THREE.Vector3();
