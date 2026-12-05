@@ -24,7 +24,7 @@ const BALL_R = 0.11 * (COARSE ? 1.45 : 1.15);
 /** Rotation d'affichage vers un ballon touché derrière (étape 6b) : seulement au-delà de cette distance horizontale (m). */
 const TURN_R = 0.35;
 /** (Correctif 6d-C, piste B) Anti-pénétration : déplacement du pied toléré au-delà de la sortie demandée (m). */
-const AP_TOL = 0.05;
+const AP_TOL = 0.05, AP_PREV_DT = 0.05;
 /**
  * Saut (étape 6c-A, étalonnage `calib6`) : au coup de tête (phase 0,5), le bassin est monté d'environ
  * 0,67 m, le front est à 1,95 m + cette montée et la poitrine 0,58 m plus bas. L'amplitude du saut affiché est réglée pour que le front
@@ -3608,7 +3608,7 @@ export class Match3D {
   probeFresh(e) {
     const P3 = e.p3, R = P3.root;
     const KP = ['_sm', '_acc', '_pf', '_turn', '_tph', '_kMax', '_kPrev', '_skMax', '_skPrev', '_slideMax', '_slidePrev', '_fallMax', '_fallPrev', '_flOn', '_flTr', '_legLen', '_armLen'];   // (_legLen : calculée au premier contact avec la cheville dans sa pose du moment — valeur variable d'une passe à l'autre)
-    const KE = ['_ikLeg', '_flY', '_thBall', '_thInfo', '_thPosture', '_thHL', '_thYaw', '_thPrev', '_thTurn', '_thDropEnd', '_gkLast', '_gkO', '_hold', '_heldPos'];
+    const KE = ['_ikLeg', '_flY', '_thBall', '_thInfo', '_thPosture', '_thHL', '_thYaw', '_thPrev', '_thTurn', '_thDropEnd', '_gkLast', '_gkO', '_hold', '_heldPos', '_apPrev'];
     const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
     const sp = KP.map((k) => [k, has(P3, k), Array.isArray(P3[k]) ? P3[k].slice() : P3[k]]), se = KE.map((k) => [k, has(e, k), e[k]]);
     const pos = R.position.clone(), rot = R.rotation.clone(), by = P3.body.position.y;
@@ -3769,7 +3769,7 @@ export class Match3D {
       Object.assign(rec, { n, dispOn: dispOn == null ? null : +dispOn.toFixed(3), dispOff: dispOff == null ? null : +dispOff.toFixed(3), wrong, wrongMax: +wrongMax.toFixed(3),
         shown: [...shownKind], phase: +phase.toFixed(3), afterInt: +after.toFixed(3), atC: atC.map((x) => (x == null ? null : +x.toFixed(3))), minFoot: +minFoot.toFixed(3),
         fake: fake.length, fakeFirst: fake[0] ?? null, fakeT: fake.slice(0, 12), pen, jump: +jump.toFixed(3), jN, jInfo, jl , eps, hist, fakeD, cD, cMin: cMin.map((x) => +x.toFixed(3)),
-        shT: +shT.toFixed(3), shTN, shTn, shA: +shA.toFixed(3), ap: { n: apC.length, rej: apC.filter((x) => !x.ok).length, div: apC.filter((x) => x.moved > x.need + 0.05).length, divMoved: apC.filter((x) => x.moved > x.need + 0.05).map((x) => x.moved).slice(0, 6), movedMax: +Math.max(0, ...apC.filter((x) => x.ok).map((x) => x.moved)).toFixed(3), rejMoved: apC.filter((x) => !x.ok).map((x) => x.moved).slice(0, 6), restN: apR.length, restMin: apR.length ? Math.min(...apR.map((x) => x.rest)) : null, restRMin: apR.length ? apR[0].rMin : null } });
+        shT: +shT.toFixed(3), shTN, shTn, shA: +shA.toFixed(3), ap: { n: apC.length, rej: apC.filter((x) => !x.ok).length, prev: apC.filter((x) => x.fb === 'image précédente').length, div: apC.filter((x) => x.moved > x.need + 0.05).length, divMoved: apC.filter((x) => x.moved > x.need + 0.05).map((x) => x.moved).slice(0, 6), movedMax: +Math.max(0, ...apC.filter((x) => x.ok).map((x) => x.moved)).toFixed(3), rejMoved: apC.filter((x) => !x.ok).map((x) => x.moved).slice(0, 6), restN: apR.length, restMin: apR.length ? Math.min(...apR.map((x) => x.rest)) : null, restRMin: apR.length ? apR[0].rMin : null } });
       out.push(rec);
     }
     return out;
@@ -3818,7 +3818,7 @@ export class Match3D {
         if (this._probeSeries) { const R = e.p3.root.position; (this._probeSeries[g.id] ||= { kind: g.kind, part: g.cPart, rows: [] }).rows.push([+(t - g.tContact).toFixed(3), +d.toFixed(3), +(p._ik?.w || 0).toFixed(2), +Math.hypot(bx - R.x, bz - R.z).toFixed(2), +by.toFixed(2), p._ik?.at ? +Math.hypot(this.toWorld(p._ik.at.x / L, p._ik.at.y / W, flip)[0] - bx, this.toWorld(p._ik.at.x / L, p._ik.at.y / W, flip)[1] - bz).toFixed(3) : null]); }
       }
       restore(); this._apLog = null;
-      const apC = apLog.filter((x) => x.pass != null), apR = apLog.filter((x) => x.rest != null), ap = { n: apC.length, rej: apC.filter((x) => !x.ok).length, div: apC.filter((x) => x.moved > x.need + 0.05).length, movedMax: +Math.max(0, ...apC.map((x) => x.moved)).toFixed(3), restN: apR.length, restMin: apR.length ? Math.min(...apR.map((x) => x.rest)) : null };
+      const apC = apLog.filter((x) => x.pass != null), apR = apLog.filter((x) => x.rest != null), ap = { n: apC.length, rej: apC.filter((x) => !x.ok).length, prev: apC.filter((x) => x.fb === 'image précédente').length, div: apC.filter((x) => x.moved > x.need + 0.05).length, movedMax: +Math.max(0, ...apC.map((x) => x.moved)).toFixed(3), restN: apR.length, restMin: apR.length ? Math.min(...apR.map((x) => x.rest)) : null };
       if (best) out.push({ ap, gid: g.id, kind: g.kind + (g.reflex && !['contrôle', 'subi', 'touche de conduite'].includes(g.kind) ? ' (sans armé)' : ''), part: g.cPart, minD: +best.d.toFixed(3), dtMin: +(best.t - g.tContact).toFixed(4), dAtC: +(atC ?? best.d).toFixed(3), dFrame: +(dFr ?? best.d).toFixed(3), cross, touchFrom: first, touchTo: lastT, maxPen: +maxPen.toFixed(3), penT: penT == null ? null : +penT.toFixed(3), ...(geo || {}), tC: g.tContact, pid: g.pid });
     }
     return out;
@@ -4134,9 +4134,21 @@ export class Match3D {
       // (sortie par le dessus) ; aucune autre correction de la jambe.
       e.p3.root.updateMatrixWorld(true);
       const moved = Lg.ankle.localToWorld(V.set(0.1, -0.05, 0)).distanceTo(t), ok = moved <= need + AP_TOL;
-      if (!ok) { Lg.hip.rotation.x = q0[0]; Lg.hip.rotation.z = q0[1]; Lg.knee.rotation.z = q0[2]; e.p3.root.updateMatrixWorld(true); }
-      if (log) log.push({ pid: p.id, leg, pass, need: +need.toFixed(3), moved: +moved.toFixed(3), ok, r: +(r - BALL_R).toFixed(3), rMin: +(rMin - BALL_R).toFixed(3) });
+      let fb = null;
+      if (!ok) {
+        Lg.hip.rotation.x = q0[0]; Lg.hip.rotation.z = q0[1]; Lg.knee.rotation.z = q0[2]; e.p3.root.updateMatrixWorld(true); fb = 'passe';
+        // (Correctif 6d-C, piste B, repli) Pose de jambe affichée à l'image précédente (au plus AP_PREV_DT avant), si elle tient
+        // le pied hors du ballon : ni saut (c'est la pose déjà vue), ni pénétration ; sinon la pose d'avant la passe.
+        const pv = e._apPrev, tNow = this.v.disp6?.tD;
+        if (pv && tNow != null && tNow - pv.t > 0 && tNow - pv.t <= AP_PREV_DT) {
+          const q = pv.q[leg]; Lg.hip.rotation.x = q[0]; Lg.hip.rotation.z = q[1]; Lg.knee.rotation.z = q[2]; e.p3.root.updateMatrixWorld(true);
+          if (Lg.ankle.localToWorld(V.set(0.1, -0.05, 0)).distanceTo(C) >= rMin) { fb = 'image précédente'; pass = 3; }
+          else { Lg.hip.rotation.x = q0[0]; Lg.hip.rotation.z = q0[1]; Lg.knee.rotation.z = q0[2]; e.p3.root.updateMatrixWorld(true); }
+        }
+      }
+      if (log) log.push({ pid: p.id, leg, pass, need: +need.toFixed(3), moved: +moved.toFixed(3), ok, fb, r: +(r - BALL_R).toFixed(3), rMin: +(rMin - BALL_R).toFixed(3) });
     }
+    { const tNow = this.v.disp6?.tD; if (tNow != null) e._apPrev = { t: tNow, q: e.p3.legs.map((l) => [l.hip.rotation.x, l.hip.rotation.z, l.knee.rotation.z]) }; }   // (repli de l'image suivante)
     if (log) {   // (sonde) pénétration restante après la correction
       for (const leg of [0, 1]) { e.p3.root.updateMatrixWorld(true); const r = e.p3.legs[leg].ankle.localToWorld(V.set(0.1, -0.05, 0)).distanceTo(C); if (r < rMin) log.push({ pid: p.id, leg, rest: +(r - BALL_R).toFixed(3), rMin: +(rMin - BALL_R).toFixed(3) }); }
     }
