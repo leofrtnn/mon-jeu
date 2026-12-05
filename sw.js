@@ -6,7 +6,7 @@
  * VERSION est incrémentée par scripts/update-sw.js à chaque livraison.
  */
 const IMG_CACHE = 'cdp-img';
-const VERSION = 'cdp-v258';
+const VERSION = 'cdp-v259';
 const ASSETS = [
   './',
   './css/style.css',

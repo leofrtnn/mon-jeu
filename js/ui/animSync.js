@@ -284,7 +284,7 @@ export class DisplayBuffer {
           const g = gs[j]; if (g.kind !== SKILL6 || !g.contacts.length) continue;
           for (const c of G.contacts) {
             if (c.gid !== g.id || c.role !== 'principal' || c.part !== 'pied' || c.t > simNow) continue;
-            const u = peakPhase(c.t, tD, TOUCH.lead, TOUCH.post); if (u != null) { touch = { g: { id: g.id, kind: SKILL6, tContact: c.t, style: null }, u }; break; }
+            const u = peakPhase(c.t, tD, TOUCH.lead, TOUCH.post); if (u != null) { touch = { g: { id: g.id, kind: SKILL6, src: g.src, tContact: c.t, style: null }, u }; break; }
           }
         }
       }
