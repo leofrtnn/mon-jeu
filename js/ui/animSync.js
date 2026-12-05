@@ -50,39 +50,6 @@ export const MIGRATED = new Set([...KICKS, ...CTRLS, 'touche de conduite', ...AI
  *  calées sur les contacts réels du moteur ; les anciens indicateurs (skill, skillT, touch) ne les pilotent plus. */
 export const SKILL6 = 'geste technique';
 const SK_CT = 0.05;   // (6d-C) voisinage d'un contact réel où le pied peut toucher le ballon
-/**
- * (Correctif 6d-C, piste A) Pose de contact des gestes techniques : phase (0-1) où l'animation du geste porte la
- * jambe le plus loin (sommet de chaque mouvement de jambe des images clés, `Player3D.pose`). Feinte : aucun
- * mouvement de jambe, pas de recalage.
- */
-const SK_PEAK = { crochet: [0.5], passement: [0.25, 0.75], jongle: [1 / 6, 0.5, 5 / 6], petitpont: [0.5], talon: [0.5], roulette: [0.275, 0.725], sombrero: [0.475], virgule: [0.275, 0.7], coupdusombrero: [0.55] };
-/** Recalage local autour d'un contact (s) : au plus le différé d'affichage (le contact est connu avant que le recalage
- *  commence, donc jamais de saut de phase) ; vitesse de l'animation entre 0,25 et 1,75 fois la normale. */
-const SK_WARP = { half: 0.12, kMin: 0.25, kMax: 1.75 };
-/**
- * Phase affichée d'un geste technique (piste A) : identique à la phase du moteur (début, durée et fin inchangés), sauf
- * dans ±SK_WARP.half autour de chaque contact réel du pied, où l'animation est accélérée ou ralentie pour que la pose
- * de contact la plus proche tombe à l'instant du contact (ou s'en approche autant que la vitesse bornée le permet).
- * Continue et croissante ; un contact trop proche du précédent recalé (fenêtres qui se chevaucheraient) n'est pas recalé.
- */
-export function skillPhase(src, t0, dur, tD, cts) {
-  const u0 = (tD - t0) / dur, pk = SK_PEAK[src];
-  if (!pk || !cts.length) return u0;
-  // Contacts recalés : chacun à 2 × SK_WARP.half au moins du précédent recalé (décision qui ne dépend que des contacts
-  // antérieurs, déjà connus : l'arrivée d'un contact ultérieur ne change jamais la phase déjà affichée).
-  let last = -Infinity;
-  for (const tc of cts) {
-    if (tc - last < 2 * SK_WARP.half) continue;
-    const h = Math.min(SK_WARP.half, tc - t0, t0 + dur - tc); if (!(h >= 0.03)) continue;
-    last = tc;
-    if (Math.abs(tD - tc) >= h) continue;
-    const uc = (tc - t0) / dur, hu = h / dur;
-    let up = pk.reduce((b, x) => (Math.abs(x - uc) < Math.abs(b - uc) ? x : b), pk[0]);
-    up = Math.max(uc - (1 - SK_WARP.kMin) * hu, Math.min(uc + (SK_WARP.kMax - 1) * hu, up));
-    return tD < tc ? (uc - hu) + (up - (uc - hu)) * (tD - (tc - h)) / h : up + ((uc + hu) - up) * (tD - tc) / h;
-  }
-  return u0;
-}
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 /** Gardien (6c-B) : gestes à contact des mains ; fenêtre de cinématique inverse des bras autour du contact (s). */
 export const GK = new Set(['plongeon', 'saut', 'mains']);
@@ -329,12 +296,7 @@ export class DisplayBuffer {
         const t0 = g.t0re != null && g.t0re <= tD ? g.t0re : g.t0, dur = g.anim?.dur || 0.5;
         if (tD < t0) continue;
         const tEnd = g.end != null ? Math.min(g.end, t0 + dur) : t0 + dur;   // (fin réelle du moteur : interruption, nouveau geste ou chute, même après un contact)
-        if (tD < tEnd) {
-          // (correctif 6d-C, piste A) pose de contact calée sur l'instant des contacts réels du pied (connus : différé d'affichage)
-          const cts = []; for (const c of G.contacts) if (c.gid === g.id && c.role === 'principal' && c.part === 'pied' && c.t <= simNow && c.t >= t0) cts.push(c.t);
-          cts.sort((a, b) => a - b);
-          skill = { g, u: skillPhase(g.src, t0, dur, tD, cts), dur };
-        }
+        if (tD < tEnd) skill = { g, u: (tD - t0) / dur, dur };
         break;
       }
       if (skill) { d.skill = skill.g.src; d.skillMax = skill.dur; d.skillT = Math.max(1e-6, skill.dur * (1 - skill.u)); }
