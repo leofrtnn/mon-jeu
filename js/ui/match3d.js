@@ -4104,7 +4104,7 @@ export class Match3D {
       // (6d-C) Touche d'un geste technique, ballon hors de portée : la jambe se tend vers le ballon jusqu'à sa portée
       // (sans le toucher) au lieu de rester dans la pose, puis d'y sauter quand le ballon entre dans la portée.
       const u = Cc.clone().sub(hip).normalize();
-      P3.ikLeg(leg, hip.clone().addScaledVector(u, P3._legLen * 0.97), k.w); k.reach = 'tendue';
+      P3.ikLeg(leg, hip.clone().addScaledVector(u, P3._legLen * 0.97), k.w, !!k.unstick); k.reach = 'tendue';   // (piste E : même blocage en butée de hanche, roulette et crochet)
     }
     if (k.w > 0 && !tooFar && !tooHigh) {
       const t0 = toeOf(leg), dir = t0.clone().sub(Cc); if (dir.lengthSq() < 1e-8) dir.set(-1, 0, 0);
