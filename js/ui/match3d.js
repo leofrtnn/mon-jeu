@@ -718,7 +718,7 @@ export class Player3D {
     // arrière de la hanche (hip.z = -1,6), genou tendu : minimum local, alors qu'une pose atteignable existe (cuisse
     // portée vers l'avant, genou fléchi). Dans ce cas seulement, nouveaux départs depuis des flexions avant (dans les
     // limites) ; la solution la plus proche de la cible est gardée si elle fait mieux. Limites et pondération inchangées.
-    if (unstick && err > 0.02 && q[1] <= lim[1][0] + 1e-3 && q[2] >= -0.05) {
+    if (unstick && err > 0.02 && q[1] <= lim[1][0] + 0.1 && q[2] >= -0.05) {   // (à 0,1 rad de la butée : le pas borné à 0,35 rad fait osciller la solution juste avant la limite, ex. -1,55)
       let best = err;
       for (const [hz, kz] of [[0.5, -0.6], [1.0, -1.2], [1.45, -1.2]]) {
         const qs = [q0[0], hz, kz], e2 = solve(qs);
