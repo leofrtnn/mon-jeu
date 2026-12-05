@@ -3665,7 +3665,7 @@ export class Match3D {
         const [x, z] = this.toWorld(p.x, p.y, flip); P3.root.position.set(x, 0, z);
         P3.pose(p, flip, { dt: fr, clock: t, energy: engAt(g.pid, t)?.energy, ballAng: Math.atan2((B.y - p.y) * W, (B.x - p.x) * L) }); P3.smoothPose(fr);
         // (complément 6d-C, diagnostic seul) positions des articulations après chaque étape : pose + lissage, cinématique inverse, anti-pénétration
-        P3.root.updateMatrixWorld(true); const J0 = jts(P3), R0 = P3.root.position.clone();
+        P3.root.updateMatrixWorld(true); const J0 = jts(P3), R0 = P3.root.position.clone(), Q0 = P3.legs.map((l) => [l.hip.rotation.clone(), l.knee.rotation.z]);
         if (p._ik) this.applyIK(e, p, flip, B);
         P3.root.updateMatrixWorld(true); const J1 = jts(P3);
         this.antiPen(e, p, flip, B);
@@ -3706,7 +3706,14 @@ export class Match3D {
               ...(() => { const lg = p._ik?.legUsed; if (lg == null) return {}; const fi = lg * 4 + 3, bq = P3.root.worldToLocal(C.clone()), Lg = P3.legs[lg];
                 const at = p._ik.at ? (() => { const [ax, az] = this.toWorld(p._ik.at.x / L, p._ik.at.y / W, flip); return new V3(ax, BALL_R + Math.max(0, p._ik.at.z - 0.11), az); })() : null;
                 return { leg: lg, bq: [+bq.x.toFixed(2), +bq.z.toFixed(2)], e0: +(J0[fi].distanceTo(C) - BALL_R).toFixed(3), e1: +(J1[fi].distanceTo(C) - BALL_R).toFixed(3), e2: +(J2[fi].distanceTo(C) - BALL_R).toFixed(3),
-                  tgtOff: at ? +at.distanceTo(C).toFixed(3) : null, e1t: at ? +(J1[fi].distanceTo(at) - BALL_R).toFixed(3) : null, hip: [+Lg.hip.rotation.x.toFixed(2), +Lg.hip.rotation.y.toFixed(2), +Lg.hip.rotation.z.toFixed(2)], knee: +Lg.knee.rotation.z.toFixed(2), legLen: +(P3._legLen || 0).toFixed(3) }; })() };
+                  tgtOff: at ? +at.distanceTo(C).toFixed(3) : null, e1t: at ? +(J1[fi].distanceTo(at) - BALL_R).toFixed(3) : null, hip: [+Lg.hip.rotation.x.toFixed(2), +Lg.hip.rotation.y.toFixed(2), +Lg.hip.rotation.z.toFixed(2)], knee: +Lg.knee.rotation.z.toFixed(2), legLen: +(P3._legLen || 0).toFixed(3),
+                  // (piste E, diagnostic seul) même cible, solveur poursuivi (5 × 8 itérations) depuis la pose animée (eLong), depuis une jambe
+                  // neutre en gardant la torsion de hanche de l'animation (eNeu), et sans cette torsion (eNeu0) ; état de l'image rendu ensuite
+                  ...(() => { const cur = [Lg.hip.rotation.clone(), Lg.knee.rotation.z], tg = C.clone().add(J0[fi].clone().sub(C).normalize().multiplyScalar(BALL_R));
+                    const run = (hx, hy, hz, kz) => { Lg.hip.rotation.set(hx, hy, hz); Lg.knee.rotation.z = kz; for (let i = 0; i < 5; i++) P3.ikLeg(lg, tg, 1); P3.root.updateMatrixWorld(true);
+                      return { e: +(foot(P3, lg).distanceTo(C) - BALL_R).toFixed(3), hip: [+Lg.hip.rotation.x.toFixed(2), +Lg.hip.rotation.z.toFixed(2)], knee: +Lg.knee.rotation.z.toFixed(2) }; };
+                    const q = Q0[lg], r = { eLong: run(q[0].x, q[0].y, q[0].z, q[1]), eNeu: run(0, q[0].y, 0, 0), eNeu0: run(0, 0, 0, 0) };
+                    Lg.hip.rotation.copy(cur[0]); Lg.knee.rotation.z = cur[1]; P3.root.updateMatrixWorld(true); return r; })() }; })() };
           }
         });
         if (df < -0.03) pen++;
