@@ -2354,7 +2354,17 @@ le pied.
 * Match en ligne (`tests/duel.e2e.cjs`) : réussi (même match des deux côtés, 0-0, 576 001 pas ; résultat, transfert
   et discussion entre managers).
 * Familles déjà migrées : seule l'anti-pénétration (B) les touche ; effets mesurés au §3.
-* Performances comparées à 6d-B : mesure appariée en cours (8 tours, ×1 et ×4) ; résultats ajoutés à la suite.
+* Performances comparées à 6d-B (ee591a1 contre 5501e63, mesure appariée, 8 tours, `REP=3 AB6=1 render-cost.cjs 15`) :
+
+  | Vitesse | Mode | 6d-B médiane des médianes | correctif médiane des médianes | écart apparié correctif − 6d-B (médiane, IQR) | moyenne ± IC 95 % | tours où le correctif est plus lent |
+  |---|---|---|---|---|---|---|
+  | ×1 | contrat | 168.0 | 173.8 | −8.4 (−66.0 à 23.2) | −34.4 ± 62.2 | 3/8 |
+  | ×1 | direct | 166.6 | 166.3 | −29.9 (−84.3 à 27.1) | −36.1 ± 61.1 | 3/8 |
+  | ×4 | contrat | 244.7 | 271.8 | +29.4 (7.3 à 53.3) | +47.3 ± 73.1 | 6/8 |
+  | ×4 | direct | 239.8 | 274.5 | +31.3 (21.9 à 42.8) | +51.9 ± 71.5 | 7/8 |
+
+  Rapport contrat/direct : 6d-B 0.982 (×1) et 1.017 (×4) ; correctif 1.000 (×1) et 0.989 (×4).
+  Lecture : la mesure est très bruitée (un tour aberrant à 16.7 de chaque côté, écart-type entre tours jusqu'à 79). À ×1, aucune différence n'est distinguable. À ×4, le correctif est plus lent sur 6 ou 7 tours sur 8, d'environ 30 en médiane, et l'intervalle de confiance de la moyenne contient 0. Ce ralentissement touche aussi le mode direct, qui n'exécute pas le chemin des gestes. Le correctif n'en est donc probablement pas la cause, sans que cela soit démontré. Le surcoût propre au contrat reste nul (rapport contrat/direct ≈ 1). Réserve : aucune conclusion ferme sur ×4 sans une mesure plus longue.
 
 ### Réserves
 1. **A sans bénéfice** : +6 sauts au contact, distance pose ↔ ballon inchangée ; retrait recommandé.
