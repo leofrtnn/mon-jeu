@@ -2629,3 +2629,385 @@ touches de passement.
 ### Décision
 En attente de décision de l'utilisateur. 6d-C n'est pas déclarée validée, l'étape 6 n'est pas terminée, aucune autre
 étape n'est commencée.
+
+
+## 6d-C — Complément de diagnostic et validation comparative (en attente de décision)
+
+Point de départ : code `0adb07e` (rapport `330d3ad`). Périmètre : diagnostic de la poitrine 2260@859/860, des 10 sauts
+résiduels, des 20 contacts perdus et des 11 calculs « arrêtés trop tôt » ; échantillon roulette/crochet élargi ;
+performances sur un échantillon apparié plus grand ; non-régression. **Aucune modification du jeu dans ce
+complément** (voir §1 et §2 : aucun correctif sûr dans le périmètre autorisé). Moteur, physique, contacts,
+décisions, arbitrage, statistiques, seuils de mesure, logique E et calcul du passement : non touchés.
+
+### 1. Commits et modifications exactes
+| Commit | Contenu | Effet sur le jeu |
+|---|---|---|
+| `89a0122` | `js/ui/match3d.js` (sonde seulement) : `LOD=mh|simple` imposé aussi dans la sonde des contacts 6b (`probe6`), modèle relevé par contact, puis remis ; `tools/bench/render-cost.cjs` : option `SEED=n` (hasard et date figés comme dans `anim-probe`, même match pour les deux versions comparées) ; la sortie indique la graine et la charge machine ; l'aide précise que le 2e argument est le **ralentissement du processeur émulé**, pas la vitesse du jeu | aucun (outil) |
+| (commit de ce rapport) | `docs/moteur-match/08-etape-6.md` : ce rapport | aucun |
+
+Correction d'une erreur des rapports précédents : les colonnes « ×1 / ×4 » des performances désignent le
+ralentissement du processeur émulé par Chrome (CPU ×1, CPU ×4), **pas** la vitesse du jeu.
+
+Outils de diagnostic non versionnés (copies de travail) : trace image par image du rejeu de la sonde 6b (racine du
+joueur après pose, saut, cinématique inverse et anti-pénétration ; distance du buste visible) et relevé de
+l'affichage en direct (`live-chest`). Avant `89a0122`, `LOD` ne s'appliquait qu'aux sondes aérienne et gardien.
+
+Changement de conteneur en cours de complément : le commit d'outils, non poussé, a été perdu puis refait à
+l'identique (`89a0122`). Les fichiers bruts des sondes des §2 à §6 et §8 (familles) ont aussi été perdus ; les
+chiffres rapportés sont ceux relevés avant la perte, sur le même code du jeu. Ont été refaites après la perte : la
+mesure de performance (§7), les tests d'interface, le match en ligne et les tests unitaires (§8).
+
+### 2. Contrôle de la poitrine 2260@859/860 — cause exacte, aucun correctif appliqué
+
+**La valeur dépend du modèle affiché, pas de la version du code.** Le joueur est dessiné avec le modèle réaliste
+(« mh ») ou le modèle simplifié selon sa distance à la caméra et le niveau graphique, que `adaptQuality` ajuste à la
+cadence réelle des images : le modèle au moment du rejeu dépend donc de l'horloge, d'où la bissection non monotone
+du rapport précédent. Toutes les passes « 9,8 cm » avaient le modèle simplifié, toutes les passes « 0 » le modèle
+réaliste. Avec le modèle imposé (graine 21, 700 premières secondes) :
+
+| Modèle imposé | 6d-B (`ee591a1`, avant tout 6d-C) | `0adb07e` |
+|---|---|---|
+| simplifié : 859 / 860 | −9,7 / −9,6 cm | −9,8 / −9,5 cm |
+| réaliste : 859 / 860 | +2,2 / +2,5 cm | +2,2 / +2,5 cm |
+| contrôles de la poitrine < −1 cm (simplifié) | 10 / 14 | 10 / 14 |
+| contrôles de la poitrine < −1 cm (réaliste) | 3 / 13 | 4 / 12 |
+
+Ce n'est **pas une régression de 6d-C** : le défaut existe à l'identique avant 6d-C. Le rapport précédent
+(« apparu avec le correctif précédent ») était faux. Le défaut est déterministe à modèle égal (3 passes sur 3 avec
+le modèle simplifié : −9,8 / −9,5 cm).
+
+**Chronologie (trace image par image, pas de 1/96 s, modèle simplifié, geste 860, contact à 666,708 s) :**
+
+| Instant / contact | Poids du contact | Saut (bassin) | Racine relevée par l'anti-pénétration | « Poitrine » échantillonnée | Buste visible |
+|---|---|---|---|---|---|
+| −0,13 s | 0 | 0,02 m | 0 | 1,90 m | 1,91 m |
+| −0,017 s | 0,93 | 0,56 m | 0 | 4,7 cm | 5,1 cm |
+| 0 (contact) | 0,98–0,99 | 0,59–0,61 m | 0 | 0 à 1,9 cm | **−0,5 à −4,6 cm** |
+| +0,035 s | 0,21 | 0,66 m | 8,4 cm | 0,3 cm | −7,7 cm |
+| +0,067 s (sommet du saut) | 0 | 0,67 m | 15,3 cm | 0,3 cm | −7,2 cm |
+| +0,12 s | 0 | 0,64 m | 4,6 cm | 0,1 cm | **−12,1 cm** |
+| +0,19 s | 0 | 0,53 m | 0 | 12 cm | +0,5 cm |
+
+Causes, dans l'ordre :
+1. **Échantillon de surface du modèle simplifié** (`_sampleSimple`, depuis 6c-A) : la « poitrine » est prise sur les
+   pièces rattachées au groupe `upper` (épaules, col, cou). Le **buste** du modèle simplifié (`torsoA`, posé à 0,92 m)
+   reste rattaché à `body` et n'est donc pas dans l'échantillon. La fente du contrôle de poitrine (cinématique
+   inverse) amène les épaules au ballon, et le buste visible est déjà 0,5 à 4,6 cm dedans au contact. Après le
+   contact, l'anti-pénétration ne contrôle, elle aussi, que les épaules.
+2. **Chronologie du saut et du ballon après le contact** (commune aux deux modèles) : le saut réflexe du contrôle
+   atteint son sommet 0,07 s **après** le contact, et le joueur pivote (+0,23 rad en 0,1 s). Le ballon du moteur
+   reste à 1,4–1,5 m de hauteur et glisse latéralement devant le corps (2,3 m/s relativement au joueur). Pendant
+   0,19 s, il traverse donc la zone du buste.
+3. **Repli anti-pénétration du corps** : il soulève toute la racine pour sortir la partie échantillonnée.
+   - Modèle simplifié : jusqu'à 15,3 cm vers le haut et 7,8 cm à l'horizontale ; le buste reste jusqu'à 12 cm dans
+     le ballon.
+   - Modèle réaliste (le cas « bon ») : jusqu'à **27,2 cm vers le haut** et 18,3 cm à l'horizontale. La pénétration
+     n'y disparaît que par ce déplacement artificiel du corps.
+
+Ni la pose précédente ni la synchronisation (différé du contrat) ne sont en cause. En mode « ancien », la poitrine
+reste à 25 cm, sans saut aligné sur le ballon.
+
+Mesure en direct (relevé de l'affichage réel pendant le match, modèle simplifié, environ 8 images/s en headless) :
+poitrine échantillonnée à 0,2–1,2 cm, point fixe du buste à −2,4 cm, racine relevée de 2 à 6 cm. La cadence trop
+basse ne permet pas d'observer le pire instant (+0,12 s).
+
+**Contrôles comparables** (sonde complète, graines 21 et 24, modèle du moment) :
+- graine 21 : 46 contrôles de la poitrine sur 58 affichés en modèle simplifié ont le buste à plus de 1 cm dans le
+  ballon (point fixe), contre 0 sur 2 en modèle réaliste ;
+- graine 24 : 30 sur 52 en modèle simplifié.
+
+Dans le jeu réel, le modèle réaliste ne s'affiche qu'à moins de 34 m de la caméra (85 m en qualité Ultra) : la
+plupart des contrôles de la poitrine sont vus avec le modèle simplifié. Le défaut est donc systématique, pas propre
+au joueur 2260.
+
+**Pourquoi aucun correctif n'est appliqué.** Le seul correctif ciblé du défaut propre au modèle simplifié est
+d'ajouter le buste à l'échantillon « poitrine ». L'anti-pénétration ferait alors disparaître la pénétration en
+soulevant le corps d'environ 27 cm, comme sur le modèle réaliste. C'est exactement le déplacement artificiel du
+corps exclu par la consigne. Supprimer la pénétration sans déplacer le corps demande une **nouvelle pose** du
+contrôle de poitrine après le contact : buste qui recule et accompagne le ballon, ou sommet du saut avancé au
+contact. C'est un changement de comportement d'une famille validée (contrôle, 6c-A), pas un correctif ciblé.
+
+Options soumises à décision (aucune appliquée) :
+- **P1** : ajouter le buste simplifié à l'échantillon « poitrine », en repère `body`. Le contact est alors visé sur
+  le buste visible et la fente est plus courte. La pénétration après le contact disparaît, mais par le relèvement
+  existant d'environ 27 cm.
+- **P2** : P1 limité à la cible de la fente (contact juste), sans toucher l'anti-pénétration. Le buste reste dans
+  le ballon après le contact.
+- **P3** : pose de poitrine qui cède après le contact (buste qui recule de l'angle nécessaire tant que le ballon est
+  à moins d'un rayon du buste), sans déplacement de la racine. Correction la plus juste, mais nouvelle pose à
+  valider sur toutes les têtes et poitrines.
+- **P4** : sommet du saut réflexe au contact, avec descente aussitôt après.
+
+### 3. Les 10 sauts B résiduels — détail
+Sonde des gestes techniques reproductible (graines 21, 22, 24 ; trace image par image `SKTRACE`, pas de 1/60 s).
+Les 10 images de saut forment **5 épisodes**, chacun compté deux fois (départ et retour de la pose). Aucun n'a lieu
+pendant le geste technique affiché (`skillT = 0`) : ce sont des images de **touche de conduite** ou de récupération,
+où l'anti-pénétration d'origine s'applique, hors du périmètre de B.
+
+| Graine | Geste (joueur) | Images (instant / geste) | Temps moteur | Amplitude (bout du pied) | Durée | Pose avant → après la correction | Contexte |
+|---|---|---|---|---|---|---|---|
+| 21 | jongle 6559 (2283) | −0,150 et −0,133 s | 4939,548 / 4939,565 | 1,33 / 1,31 m | 2 images, 33 ms | hanche D z −0,08 → **−1,60**, genou −0,22 → **0** | conduite avant le geste, pied D 0,5–0,9 cm dans le ballon |
+| 21 | crochet 6875 (2379) | −0,133 s | 5169,002 | 2,12 m | 1 image, 17 ms | hanche G z 0,62 → **−1,60** | sortie de la touche 6873 (poids 0) |
+| 22 | petit pont 3132 (2594) | −0,250, −0,233, −0,217 s | 2478,927 – 2478,960 | 1,59–1,60 m | 3 images, 50 ms | hanche D z 0,53 → **−1,60**, genou −0,54 → **0** | conduite avant le geste |
+| 22 | feinte 4581 (27396) | +0,867 s (fin du geste 0,719) | 3512,263 | 1,62 m | 1 image, 17 ms | hanche D z 0,22 → **−1,60**, genou −0,33 → **0** | récupération après le geste |
+| 24 | jongle 1519 (2374) | −0,067 et −0,050 s | 1199,850 / 1199,867 | 1,48 / 1,47 m | 2 images, 33 ms | hanche D z 0,10 → **−1,60**, genou −0,17 → **0** | au contact de la touche de conduite 1518 (poids 0,99 / 0,77) |
+
+**Cause exacte, la même pour les 5 épisodes.**
+- La passe 0 de l'anti-pénétration de jambe sort le pied radialement. Ici, le pied est encore dans le ballon de
+  0,5 à 1,6 cm.
+- La passe 1 demande alors une sortie « par le haut » de 0,19 à 0,22 m.
+- Le solveur (8 itérations, pas borné à 0,35 rad) part d'une pose où le pied est dans le ballon. Il finit contre la
+  **butée arrière de la hanche** (−1,6 rad), genou tendu, jambe tendue en arrière : le pied se déplace de 1,3 à
+  2,1 m au lieu des 0,2 m demandés.
+- Hors d'un geste affiché, aucune borne de B ne s'applique (chemin d'origine), donc la solution est acceptée.
+- À l'image suivante, le même calcul converge normalement : hanche +0,4 à +1,3, genou −1,3 à −1,45, pied levé de
+  0,2 m. C'est le retour.
+
+C'est le même blocage que E corrige pour la roulette et le crochet, mais dans la correction anti-pénétration des
+touches de conduite.
+
+Visibilité (estimée, non vérifiée à l'œil) :
+- **Vitesse normale** (60 images/s) : une jambe tendue en arrière pendant 17 à 50 ms. Sur un joueur lointain, au
+  seuil de perception ; l'épisode de 50 ms (petit pont 3132) est probablement perceptible comme un « coup de pied
+  arrière ».
+- **Ralenti** (0,55× puis 0,4×) : 30 à 125 ms, visible.
+
+Ce sont des poses incorrectes réelles, non lissées.
+
+Aucun correctif : la cause est établie, mais ces images appartiennent aux touches de conduite (famille validée). Les
+corriger étend B (ou E) hors des gestes techniques, ce qui sort du périmètre autorisé. Proposition soumise à
+décision : appliquer la borne de B (pied déplacé ≤ sortie demandée + 5 cm, sinon repli) à **toutes** les
+corrections anti-pénétration de jambe, ou les relances E à la passe 1.
+
+### 4. Les 20 contacts perdus (≤ 3 cm)
+Bilan de l'appariement avant / après sur les 144 contacts :
+- 21 contacts perdus et 1 gagné (roulette 2373/6269, graine 22 : 1,003 → 0,005 m), soit −20 net ;
+- les 21 sont de **vrais contacts du moteur** ;
+- les 21 avaient une **fente avant** (0,04 à 0,5 m), supprimée par D ; le corps reste désormais à la position du
+  moteur ;
+- ballon à 0,78–1,28 m du corps (médiane 1,13 m) ;
+- écart du pied après : 0,033–1,34 m (médiane 0,25 m).
+
+Par geste : petit pont 6, feinte 5, crochet 4, passement 4, talon 1, jongle 1.
+
+Classement par cause démontrée (solveur rejoué sur la même cible : 40 itérations, relances) :
+
+| Groupe | n | Contacts | Cause | Conséquence |
+|---|---|---|---|---|
+| A — hors de portée | 13 | talon 4331/966 ; petit pont 2371/1357, 4331/5523, 2374/32, 2371/4357 ; crochet 2281/4919, 2619/807, 2630/5778 #0 ; passement 2261/7787, 2587/7440, 2618/7303 ; feinte 2598/1573, 2383/578 #1 | non atteint même en 40 itérations : sans fente, le ballon est au-delà de la jambe | **gain de réalisme** (le corps n'est plus déplacé jusqu'à 0,5 m) ; visuel : la jambe se tend vers un ballon qu'elle ne touche pas ; le moteur, lui, compte une touche |
+| B1 — convergence partielle | 4 | feinte 2383/578 #2 ; jongle 2611/4911 (0,67 m, 0,155 en 40 it.) ; petit pont 2611/5221 ; crochet 2630/5778 #1 (0,369, 0,12 en 40 it.) | 8 itérations insuffisantes | **régression de convergence** (le solveur pourrait s'approcher) |
+| B2 — divergence | 1 | petit pont 2594/4887 (1,34 m > départ 0,96 m ; hanche −1,6, genou 0) | blocage en butée arrière (hors roulette/crochet, donc pas de E) | **régression**, même mécanisme qu'au §3 |
+| C — atteignable | 3 | feinte 2376/5785 (3,3 cm ; 1,5 cm en 40 it.) ; passement 2594/3584 #4 (9,1 cm, oscillation 10,6 ↔ 12,5 cm ; 0,6 cm en 40 it.) ; feinte 2374/4683 (5,1 cm : poids 0,93 et cible décalée de 5,5 cm) | arrêt du solveur, poids du contact et cible | **régression de convergence/synchronisation**, faible amplitude |
+
+Aucun de ces contacts n'est un pied dans le ballon. Compromis de D : le corps reste à la position du moteur (avant :
+449 images déplacées, jusqu'à 0,5 m), mais le contact n'est plus montré pour 13 ballons réellement hors de portée
+de la jambe.
+
+### 5. Les 11 calculs « arrêtés trop tôt » — diagnostic corrigé
+**Correction du rapport précédent** : la règle de classement (distance du ballon < 1,15 m, écart > 3 cm, atteint en
+40 itérations) confondait trois causes.
+
+Trace du solveur seul (8 itérations, poids 1) :
+- **10 des 11 convergent** à 0,1–0,5 cm. Le résidu affiché vient :
+  - du **poids du contact** à l'image relevée (0,93–0,99) : écart ≈ e0 × (1 − w). Par exemple talon 4,2 cm contre
+    4,4 cm prédits, passement 2371/3899 5,6 contre 6,1 cm ;
+  - et du **décalage de la cible** : point de contact du moteur contre ballon affiché, 0,6–5,5 cm.
+
+  Ce n'est pas un arrêt du solveur.
+- **1 seul vrai non-convergé** : passement 2594/2063 #0 (8 itérations : 52,2 cm ; 40 itérations : 0). Le solveur
+  oscille entre la butée haute de la hanche (1,9) et la butée du genou (−2,4).
+
+Par famille :
+
+| Geste | Selon l'ancienne règle | Vraiment non convergés |
+|---|---|---|
+| passement | 6 : 2377/5253, 2594/2063 #0 et #1, 2594/3584 #3, 2372/3880, 2371/3899 | 1 |
+| feinte | 2 | 0 |
+| talon | 1 | 0 |
+| jongle | 1 | 0 |
+| petit pont | 1 | 0 |
+
+Deux contacts classés « jambe tendue » s'arrêtent aussi trop tôt : passement 2594/3584 #4 (oscillation) et feinte
+2376/5785 (plateau à 3 cm).
+
+Passement : **diagnostic seulement**, calcul et limites non modifiés. Correction possible, soumise à décision : plus
+d'itérations pour les seules touches de passement.
+
+Roulette et crochet (E) : voir §6 ; pas de nouvelle modification de E.
+
+### 6. Roulette et crochet — échantillon élargi (code `0adb07e`)
+Graines 21, 22, 24 (sondes du rapport précédent) et **31, 32, 33** (nouvelles), même sonde, mêmes seuils. Un calcul
+est « convergé » si le solveur, rejoué depuis la pose animée sur la même cible, finit à ≤ 2 cm en 8 itérations.
+
+| | Roulette | Crochet |
+|---|---|---|
+| gestes (joueurs) | 6 (3) | 35 (21) |
+| contacts réels du geste | 15 | 41 |
+| calcul convergé / non convergé | 11 / 4 | 23 / 18 |
+| contacts atteignables (portée ok) / jambe tendue (ballon hors de portée) | 11 / 4 | 27 / 14 |
+| distance pied ↔ ballon : médiane, p90, max | 1,9 / 51,4 / 54,8 cm | 2,1 / 45,2 / 81,5 cm |
+| ≤ 3 cm : tous / atteignables | 10/15 · 10/11 | 22/41 · 22/27 |
+| pénétrations du pied > 1 cm | 0 (pire −0,1 cm) | 0 (pire −0,4 cm) |
+| faux contacts (images) | 0 | 5 |
+| sauts > 0,5 m (images / gestes) | 13 / 4 | 29 / 13 |
+| — dont anti-pénétration | 2 | 6 |
+| — dont entrée/sortie de pose de touche | 7 | 18 |
+| — dont solveur de jambe | 2 | 4 |
+| reproductibilité (graine 31 rejouée, 27 gestes tous identiques) | 2 / 2 identiques | 6 / 6 identiques |
+
+Jambe du contact : roulette gauche 6 / droite 9 ; crochet gauche 31 / droite 10.
+
+Non convergés **atteignables** restants, où E ne s'applique pas car la butée n'est pas la butée arrière :
+- crochet 27414/1269 (g24) : 3,9 cm, hanche z 1,01 ;
+- crochet 2267/6738 (g31) : 40,4 cm, hanche x −0,87, près de la butée de ±0,9 ;
+- crochet 2266/7212 (g31) : 8,9 cm ;
+- crochet 2371/3256 #2 (g32) : 20,6 cm, hanche z **1,9**, butée haute.
+
+Les autres non-convergés (4 roulettes, 14 crochets) sont en jambe tendue vers un ballon à 0,88–1,30 m.
+
+Les sauts des roulettes et crochets sont, pour l'essentiel, des sauts d'entrée et de sortie de pose de touche (6b) et
+de l'anti-pénétration hors geste (§3). L'échantillon de roulettes reste petit (6 gestes, 3 joueurs).
+
+### 7. Performances — échantillon élargi
+Protocole : 6d-B (`ee591a1`) contre le code actuel (`0adb07e`), **24 tours appariés**, ordre alterné ABBA (A-B, B-A,
+B-A, A-B…), graine `SEED` = numéro du tour, donc le même match pour les deux versions d'un même tour. Chaque passage
+`render-cost` compte 3 paires de fenêtres direct / contrat de 15 s. Ralentissement du processeur émulé ×1 et ×4
+(pas la vitesse du jeu). Rendu logiciel headless : les durées absolues (≈ 130 ms à ×1) ne représentent pas un
+appareil réel, seule la comparaison compte.
+
+Conditions : machine sans autre travail que la mesure, après le changement de conteneur de la session (les 24 tours
+précédents ont été perdus et entièrement refaits). Charge sur 1 min, médiane : ×1 1,39 (6d-B) / 1,42 (actuel) ;
+×4 1,83 / 1,79 ; maximum 2,78.
+
+Valeur aberrante vérifiée : au tour 23, les deux versions tournent à 16,7 ms par image (900 images, 60 images/s),
+dans les deux modes et aux deux ralentissements. La scène de ce match est donc bien moins coûteuse, de la même façon
+pour les deux versions. Le tour est gardé : l'appariement l'absorbe. Il gonfle les écarts-types entre tours (≈ 29 ms
+à ×1) mais pas les écarts appariés. La moyenne tronquée à 10 % ci-dessous sert de contrôle.
+
+Écart apparié **actuel − 6d-B** par tour, en ms (positif = actuel plus lent). « IC » : bootstrap pour la médiane,
+t de Student pour la moyenne.
+
+| Processeur | Mode | Mesure | Médiane des écarts [IC 95 %] | Moyenne ± IC 95 % | Écart-type | Min / max | Moyenne tronquée 10 % | Tours actuel plus lent | Test du signe | Relatif (médiane) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ×1 | direct | moyenne des images | +0,90 [−3,20 ; +4,91] | +1,54 ± 3,48 | 8,17 | −12,9 / +20,6 | +1,28 | 14 / 24 | p = 0,54 | +0,6 % |
+| ×1 | direct | médiane des images | +2,05 [−0,55 ; +7,50] | +2,74 ± 4,10 | 9,60 | −14,5 / +24,1 | +2,55 | 13 / 24 | p = 0,68 | +1,6 % |
+| ×1 | direct | p95 | +1,60 [−5,30 ; +7,90] | −0,00 ± 9,87 | 23,13 | −38,5 / +45,0 | −0,52 | 13 / 24 | p = 0,84 | +0,9 % |
+| ×1 | contrat | moyenne des images | +0,71 [−2,62 ; +3,46] | +1,36 ± 4,18 | 9,80 | −16,7 / +28,0 | +0,74 | 13 / 24 | p = 0,68 | +0,5 % |
+| ×1 | contrat | médiane des images | 0,00 [−1,20 ; +2,20] | +2,18 ± 5,45 | 12,78 | −18,3 / +47,6 | +0,76 | 11 / 24 | p = 1,00 | 0,0 % |
+| ×1 | contrat | p95 | −1,15 [−6,60 ; +7,20] | +2,96 ± 11,67 | 27,35 | −52,6 / +92,9 | +1,18 | 11 / 24 | p = 0,84 | −0,7 % |
+| ×4 | direct | moyenne des images | −0,09 [−7,72 ; +3,32] | −0,88 ± 5,35 | 12,55 | −26,8 / +25,2 | −0,88 | 11 / 24 | p = 0,84 | −0,0 % |
+| ×4 | direct | médiane des images | −3,00 [−8,50 ; +1,60] | −1,84 ± 8,56 | 20,07 | −44,9 / +56,3 | −2,28 | 9 / 24 | p = 0,31 | −1,4 % |
+| ×4 | direct | p95 | −6,95 [−22,95 ; +7,10] | −6,33 ± 18,90 | 44,31 | −99,5 / +124,3 | −8,45 | 11 / 24 | p = 0,84 | −2,5 % |
+| ×4 | contrat | moyenne des images | +1,63 [−4,97 ; +8,56] | +2,56 ± 6,39 | 14,99 | −26,6 / +44,0 | +2,11 | 13 / 24 | p = 0,84 | +0,7 % |
+| ×4 | contrat | médiane des images | +0,40 [−3,60 ; +11,40] | +4,02 ± 9,12 | 21,37 | −39,7 / +55,2 | +3,39 | 12 / 24 | p = 1,00 | +0,2 % |
+| ×4 | contrat | p95 | +6,15 [−1,00 ; +13,80] | +4,97 ± 12,22 | 28,66 | −42,0 / +100,2 | +3,35 | 16 / 24 | p = 0,15 | +2,2 % |
+
+Niveaux absolus (médiane sur 24 tours de la médiane des images, ms) :
+- ×1 direct : 6d-B 131,7, actuel 137,1 ;
+- ×1 contrat : 134,3 et 134,1 ;
+- ×4 direct : 211,9 et 205,1 ;
+- ×4 contrat : 206,6 et 212,8.
+
+Rapport contrat / direct, médiane :
+- ×1 : 6d-B 1,008, actuel 0,994 ;
+- ×4 : 1,024 et 1,042.
+
+Variabilité du même code : écart-type entre les fenêtres d'un même tour de 9,7 à 17,8 ms selon le cas, du même
+ordre que l'écart-type des écarts appariés (8 à 15 ms sur la moyenne des images). Les différences entre versions
+sont donc noyées dans le bruit propre de la mesure.
+
+Lecture, sans conclure à l'absence de régression :
+- Aucun écart n'est distinguable du bruit ; tous les tests du signe donnent p ≥ 0,15.
+- **Mais la mesure ne permet pas d'exclure un surcoût de quelques pour cent.** Les bornes hautes des intervalles de
+  la moyenne des images vont de +3,5 à +8,6 ms, soit jusqu'à environ +4 % ; celles du p95 vont jusqu'à +13,8 ms.
+- Le point le moins favorable est le **p95 en mode contrat à ×4** : actuel plus lent sur 16 tours sur 24, médiane
+  +6,15 ms (+2,2 %), intervalle bootstrap [−1,00 ; +13,80] qui effleure zéro. C'est la queue de distribution du
+  mode contrat sur processeur lent, à surveiller.
+- Le même sens apparaît, plus faiblement, dans le rapport contrat/direct à ×4 (1,024 → 1,042), alors qu'il s'inverse
+  à ×1 (1,008 → 0,994).
+- La moyenne tronquée confirme que ces signes ne tiennent pas à un tour aberrant.
+- L'aperçu de 6 tours du complément perdu (contrat ×1 : +7,96 ± 14,57 ms) n'est pas confirmé sur 24 tours (+1,36 ± 4,18).
+
+Incertitude restante : un surcoût de l'ordre de 1 à 3 % sur la queue du mode contrat à ×4 n'est ni démontré ni
+exclu. Le trancher demanderait une mesure moins bruitée, par exemple le temps de calcul de l'affichage isolé ou un
+appareil réel, plutôt que davantage de tours headless.
+
+### 8. Tests, empreintes, non-régression
+Code du jeu identique à `0adb07e` (aucune modification dans ce complément).
+* **Empreintes** inchangées et déterministes (deux exécutions identiques, diagnostic neutre, la graine change le
+  résultat) : 112bd1dc ; graine 104 → 2a6d7bc9 ; graine 300 → 8b411e7e ; moteur rapide b47d8708 (40 matchs).
+* Tests unitaires : **135 / 135** réussis avant le changement de conteneur. Après reconstitution (`89a0122`), cinq
+  passes ont été faites. La première, lancée juste après le test du match en ligne, a donné **134 / 135 : un échec
+  non identifié**, dont la sortie détaillée n'a pas été conservée. Les quatre passes suivantes ont donné 135 / 135.
+  Le seul test de la suite qui dépend de l'horloge (`tests/life.test.js`, tournoi en moins de 3 s) est un candidat
+  plausible, **non confirmé**. Cet échec isolé reste donc inexpliqué.
+* Interface (`npm run test:ui`) : **deux passes réussies** (13 / 13 étapes chacune), sur la machine au repos
+  (charge ≈ 1,7). Les deux premières tentatives, faites avant le changement de conteneur sous une charge d'environ 23,
+  avaient échoué par dépassement de délai (120 s en attendant `[data-act=talk]`).
+* Match en ligne (`tests/duel.e2e.cjs`) : réussi (résultat, transfert négocié, discussion entre managers), y compris après reconstitution.
+* Familles validées : nouvelle mesure de la sonde des contacts 6b avec le **modèle simplifié imposé** (graine 21, match
+  entier), pour séparer le bruit du changement de modèle.
+
+  **Variabilité du même code** (`0adb07e`, deux passes) :
+
+  | Famille | Communs | Identiques | Écart > 5 mm (vers le ballon / s'éloignant) | Pénétration > 3 cm (passe 1 / 2) | Médiane au contact | ≤ 3 cm |
+  |---|---|---|---|---|---|---|
+  | touche de conduite | 4 511 | 4 428 | 7 (5 / 2) | 0 / 0 | 0,1 / 0,1 cm | 93,8 / 93,8 % |
+  | passe | 525 | 521 | 0 | 0 / 0 | −0,4 / −0,4 cm | 97,3 / 97,3 % |
+  | contrôle | 933 | 925 | 4 (2 / 2) | 48 / 48 | 1,9 / 1,9 cm | 68,1 / 68,1 % |
+  | frappe, passe levée, centre, dégagement, remise en jeu | 212 | 210 | 0 | 0 / 0 | −0,4 / −0,4 cm | 86,3 / 86,3 % |
+  | subi | 34 | 34 | 0 | 4 / 4 | 5,2 / 5,2 cm | 32,4 / 32,4 % |
+  | contrôle aérien | 108 | 29 | 13 (3 / 9) | 0 / 0 | −0,4 / −0,4 cm | 88,9 / 88,9 % |
+  | tête | 49 | 23 | 0 | 0 / 0 | −0,4 / −0,4 cm | 87,8 / 87,8 % |
+
+  Avec le modèle imposé, le bruit de la sonde 6b tombe à 11 écarts > 5 mm sur 6 215 contacts (contre environ 30 au
+  rapport précédent).
+
+  **6d-B (`ee591a1`) contre `0adb07e`** (apparié par geste ; non apparié : 6 637 contre 6 554 contacts relevés) :
+
+  | Famille | Communs | Identiques | Écart > 5 mm (vers le ballon / s'éloignant / pénétration +5 mm) | Pénétration > 3 cm | Médiane au contact | ≤ 3 cm |
+  |---|---|---|---|---|---|---|
+  | touche de conduite | 4 481 | 1 472 | 229 (121 / 108 / 18) | 0 / 0 | 0,1 / 0,1 cm | 94,2 → 93,9 % |
+  | passe | 531 | 338 | 28 (15 / 13 / 0) | 0 / 0 | −0,4 / −0,4 cm | 96,8 → 97,4 % |
+  | contrôle | 944 | 116 | 82 (38 / 42 / 13) | 49 / 50 | 1,9 / 1,9 cm | 68,9 → 68,0 % |
+  | frappe, passe levée, centre, dégagement, remise en jeu | 212 | 122 | 14 (6 / 8 / 0) | 0 / 0 | −0,4 / −0,4 cm | 85,4 → 85,8 % |
+  | subi | 36 | 9 | 4 (2 / 2 / 2) | 4 / 4 | 5,2 / 5,2 cm | 36,1 → 33,3 % |
+  | contrôle aérien | 108 | 24 | 14 (7 / 7 / 0) | 0 / 0 | −0,4 / −0,4 cm | 88,0 → 88,9 % |
+  | tête | 48 | 24 | 0 | 0 / 0 | −0,4 / −0,4 cm | 87,5 / 87,5 % |
+
+  Lecture :
+  - Les écarts individuels dépassent nettement le bruit du même code : 357 contacts à plus de 5 mm, contre 11.
+  - Mais cette comparaison mélange deux choses : les changements d'affichage de 6d-C et ceux de la **sonde** (remises
+    à zéro F au rejeu : foulée, pose de départ, longueur de jambe, absentes de la sonde 6d-B). Elle ne permet donc pas
+    d'attribuer ces écarts à l'affichage.
+  - Les indicateurs agrégés sont égaux à 0,3–0,9 point près.
+  - Les écarts sont symétriques (autant de contacts plus proches que plus éloignés).
+  - La pénétration > 3 cm reste à 0 pour la conduite et la passe ; elle passe de 49 à 50 pour les contrôles (+1).
+  - 33 contacts voient leur pénétration augmenter de plus de 5 mm : conduite 18, contrôle 13, subi 2, sans dépasser
+    3 cm pour la conduite.
+
+  La comparaison appariée à sonde égale (correctif contre référence 5ac3556 + F) reste celle du rapport précédent
+  (§4 de la suite).
+
+  Gardien, tacle, touche : non rejoués dans ce complément (code inchangé depuis la mesure précédente, qui reste
+  valable, bruit compris).
+
+### 9. Réserves
+1. **Poitrine** : défaut systématique sur le modèle simplifié (buste jusqu'à 12 cm dans le ballon après le contact).
+   Sur le modèle réaliste, il est masqué par un relèvement du corps jusqu'à 27 cm. Antérieur à 6d-C, non corrigé (§2).
+2. **5 épisodes de jambe tendue en arrière** (10 images), 17 à 50 ms, sur des touches de conduite ou de
+   récupération. Non corrigés, hors périmètre (§3).
+3. **Contacts perdus** : 13 sont un gain de réalisme (ballon hors de portée), 8 sont des régressions de convergence
+   ou de synchronisation de faible fréquence (§4).
+4. **Solveur** : un seul passement réellement non convergé. Pour la roulette et le crochet : 4 non-convergés
+   atteignables (butées autres que la butée arrière) et 18 en jambe tendue.
+5. **Sondes 6b** : leur variabilité entre deux passes du même code venait au moins en partie du changement de modèle
+   au rejeu. Avec le modèle imposé, deux passes du même code ne diffèrent plus que de 11 contacts à plus de 5 mm ; les contrôles aériens restent bruités (13 sur 108). La comparaison 6d-B / actuel à modèle imposé montre 357 écarts individuels non attribuables, car les sondes diffèrent, sans écart des indicateurs agrégés (§8).
+6. **Performances** : aucun écart distinguable du bruit sur 24 tours appariés, mais un surcoût de 1 à 3 % sur le p95
+   du mode contrat à ×4 (16 tours sur 24 plus lents) n'est pas exclu (§7).
+7. **Test unitaire** : un échec isolé et non identifié sur 5 passes (§8).
+8. **Échantillon** : 6 roulettes ; 6 graines pour les gestes techniques.
+
+### Décision
+En attente de décision de l'utilisateur. 6d-C n'est pas déclarée validée, l'étape 6 n'est pas terminée, aucune autre
+étape n'est commencée.
