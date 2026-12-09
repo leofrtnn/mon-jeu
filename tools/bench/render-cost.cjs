@@ -3,7 +3,7 @@
  * avec processeur ralenti (CPU ×4 par le protocole Chrome), match en direct sans avance rapide.
  * Mesure, sur N secondes de jeu : durée des images (requestAnimationFrame) — moyenne, médiane, p95,
  * part des images > 33 ms — et temps de calcul de la simulation par image.
- * Usage : node tools/bench/render-cost.cjs [secondes=20] [ralentissement=4]
+ * Usage : node tools/bench/render-cost.cjs [secondes=20] [ralentissement=4]   (ralentissement : facteur processeur émulé, pas la vitesse du jeu ; SEED=n : même match d'une version à l'autre)
  * Le rendu headless (logiciel) ne représente pas un vrai téléphone : la mesure sert à COMPARER deux
  * versions dans les mêmes conditions, pas à prédire les images par seconde d'un appareil réel.
  */
@@ -31,6 +31,9 @@ const serve = () => new Promise((resolve) => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ ...devices['Pixel 5 landscape'] });
   await ctx.addInitScript(() => { try { localStorage.setItem('cdp-tuto', JSON.stringify({ done: true })); } catch {} });
+  // SEED=n (complément 6d-C) : hasard et date figés comme dans anim-probe — même match pour deux versions comparées
+  // (le moteur étant identique) ; horloge rendue au jeu une fois le match lancé.
+  if (process.env.SEED) await ctx.addInitScript((seed) => { const realNow = Date.now.bind(Date); window.__freezeNow = true; Date.now = () => (window.__freezeNow ? 1767225600000 + seed * 1000 : realNow()); let a = seed >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, +process.env.SEED);
   await ctx.route(/wikipedia\.org|wikimedia\.org|flagcdn/, (r) => r.abort());
   const page = await ctx.newPage();
   try {
@@ -54,6 +57,7 @@ const serve = () => new Promise((resolve) => {
     if (!(await page.$('[data-act=play]'))) { await page.click('[data-act=simulate] >> nth=0'); await page.waitForSelector('.sheet [data-act=close]', { timeout: 30000 }); await page.click('.sheet [data-act=close]'); }
     await page.waitForSelector('[data-act=play]'); await page.click('[data-act=play]'); await page.click('[data-act=go]');
     await page.waitForFunction(() => window.__view?.live?.m?.phase === 'live', null, { timeout: 60000 });
+    if (process.env.SEED) await page.evaluate(() => { window.__freezeNow = false; });
     await page.evaluate(() => { window.__view.hlWant = () => true; });
     await page.waitForTimeout(4000);   // chargement terminé, jeu lancé
     const cdp = await ctx.newCDPSession(page);
@@ -72,7 +76,7 @@ const serve = () => new Promise((resolve) => {
       requestAnimationFrame(loop);
     }), SECS);
     const s = [...r.fr].sort((a, b) => a - b), q = (f) => s[Math.min(s.length - 1, Math.floor(f * s.length))];
-    console.log(JSON.stringify({ mode, cpuSlowdown: SLOW, frames: r.fr.length, wallS: +r.wall.toFixed(1), gameS: +r.gameS.toFixed(1), meanMs: +(r.fr.reduce((a, b) => a + b, 0) / r.fr.length).toFixed(1), medianMs: +q(0.5).toFixed(1), p95Ms: +q(0.95).toFixed(1), over33: +(100 * r.fr.filter((x) => x > 33.4).length / r.fr.length).toFixed(1), simMsPerFrame: +(r.simMs / r.fr.length).toFixed(2) }));
+    console.log(JSON.stringify({ mode, seed: process.env.SEED ? +process.env.SEED : null, load1: +require('os').loadavg()[0].toFixed(2), cpuSlowdown: SLOW, frames: r.fr.length, wallS: +r.wall.toFixed(1), gameS: +r.gameS.toFixed(1), meanMs: +(r.fr.reduce((a, b) => a + b, 0) / r.fr.length).toFixed(1), medianMs: +q(0.5).toFixed(1), p95Ms: +q(0.95).toFixed(1), over33: +(100 * r.fr.filter((x) => x > 33.4).length / r.fr.length).toFixed(1), simMsPerFrame: +(r.simMs / r.fr.length).toFixed(2) }));
     }
   } catch (e) { console.error('Échec :', e.message); process.exitCode = 1; }
   await browser.close(); srv.close();

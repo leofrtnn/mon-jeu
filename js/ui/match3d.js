@@ -3823,6 +3823,7 @@ export class Match3D {
       };
       let best = null, atC = null, first = null, lastT = null, maxPen = 0, geo = null, penT = null, dFr = null, cross = null;
       const restore = this.probeFresh(e), apLog = (this._apLog = []);   // (correctif 6d-C : rejeu depuis un état remis à zéro, rendu ensuite ; journal de l'anti-pénétration)
+      const lodK = !!(e.p3.mhGroup && e.p3.mhGroup.visible); if (this._probeLOD && e.p3.mhGroup) e.p3.showMH(this._probeLOD === 'mh'); const lodU = e.p3.mhGroup && e.p3.mhGroup.visible ? 'mh' : 'simple';   // (outil, complément 6d-C : modèle imposé par LOD=mh|simple)
       for (let t = g.tContact - 0.35; t <= g.tContact + 0.3; t += step) {
         if (!D6.sample(mode, t)) break;
         const p = D6.disp.get(g.pid); if (!p) break;
@@ -3849,7 +3850,8 @@ export class Match3D {
       }
       restore(); this._apLog = null;
       const apC = apLog.filter((x) => x.pass != null), apR = apLog.filter((x) => x.rest != null), ap = { n: apC.length, rej: apC.filter((x) => !x.ok).length, prev: apC.filter((x) => x.fb === 'image précédente').length, reprise: apC.filter((x) => x.fb === 'reprise image précédente').length, partiel: apC.filter((x) => x.fb === 'correction partielle').length, div: apC.filter((x) => x.moved > x.need + 0.05).length, movedMax: +Math.max(0, ...apC.map((x) => x.moved)).toFixed(3), restN: apR.length, restMin: apR.length ? Math.min(...apR.map((x) => x.rest)) : null };
-      if (best) out.push({ ap, gid: g.id, kind: g.kind + (g.reflex && !['contrôle', 'subi', 'touche de conduite'].includes(g.kind) ? ' (sans armé)' : ''), part: g.cPart, minD: +best.d.toFixed(3), dtMin: +(best.t - g.tContact).toFixed(4), dAtC: +(atC ?? best.d).toFixed(3), dFrame: +(dFr ?? best.d).toFixed(3), cross, touchFrom: first, touchTo: lastT, maxPen: +maxPen.toFixed(3), penT: penT == null ? null : +penT.toFixed(3), ...(geo || {}), tC: g.tContact, pid: g.pid });
+      if (this._probeLOD && e.p3.mhGroup) e.p3.showMH(lodK);   // (outil : modèle remis)
+      if (best) out.push({ lod: lodU, ap, gid: g.id, kind: g.kind + (g.reflex && !['contrôle', 'subi', 'touche de conduite'].includes(g.kind) ? ' (sans armé)' : ''), part: g.cPart, minD: +best.d.toFixed(3), dtMin: +(best.t - g.tContact).toFixed(4), dAtC: +(atC ?? best.d).toFixed(3), dFrame: +(dFr ?? best.d).toFixed(3), cross, touchFrom: first, touchTo: lastT, maxPen: +maxPen.toFixed(3), penT: penT == null ? null : +penT.toFixed(3), ...(geo || {}), tC: g.tContact, pid: g.pid });
     }
     return out;
   }
