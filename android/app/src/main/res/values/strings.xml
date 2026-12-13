@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Street to Legend</string>
+    <string name="title_activity_main">Street to Legend</string>
+    <string name="package_name">com.streettolegend.game</string>
+    <string name="custom_url_scheme">com.streettolegend.game</string>
+</resources>
