@@ -8,7 +8,8 @@
  *   pid : joueur ; t0 : début du geste technique (temps moteur, s) ; la trace couvre t0 − 1,0 s à t0 + 1,3 s,
  *   les 0,7 premières secondes servant de mise en route (non retenues). RESET=keys (défaut) : état persistant du
  *   squelette effacé avant la trace (mêmes clés que la sonde) ; RESET=fresh : remise à zéro de la sonde
- *   (probeFresh, absente de 6d-B).
+ *   (probeFresh, absente de 6d-B). FROM=x (s, défaut −1,0) : départ du rejeu à t0 + x (sensibilité à l'état de
+ *   départ ; −0,3 reproduit le départ de la sonde des gestes techniques).
  */
 const http = require('http');
 const fs = require('fs');
@@ -39,7 +40,7 @@ const SEEDN = +(process.env.SEED || 0), JT = (process.env.JT || '').split(',').f
   if (process.env.SEED) await ctx.addInitScript((seed) => { const realNow = Date.now.bind(Date); window.__freezeNow = true; Date.now = () => (window.__freezeNow ? 1767225600000 + seed * 1000 : realNow()); let a = seed >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, +process.env.SEED);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.error('ERREUR PAGE :', e.message));
-  const out = { seed: SEEDN, reset: process.env.RESET || 'keys', targets: [] };
+  const out = { seed: SEEDN, reset: process.env.RESET || 'keys', from: +(process.env.FROM || -1.0), targets: [] };
   try {
     await page.goto(`http://localhost:${srv.address().port}/?backend=local`);
     await page.click('[data-act=amode][data-v=signup]');
@@ -74,7 +75,7 @@ const SEEDN = +(process.env.SEED || 0), JT = (process.env.JT || '').split(',').f
       if (st.ph === 'ft' || st.ph === 'done') { console.log('fin du match avant', todo.map((x) => x.pid)); break; }
       while (todo.length && st.now >= todo[0].t0 + 1.8) {
         const tg = todo.shift();
-        const r = await page.evaluate(([tg, RESET]) => {
+        const r = await page.evaluate(([tg, RESET, FROM]) => {
           const v = window.__view, r3d = v.r3d, D6 = v.disp6, G = v.live.gest, THREE = r3d.constructor.THREE || window.THREE;
           const e = r3d.players.get(tg.pid); if (!e) return { err: 'joueur absent' };
           const P3 = e.p3, flip = r3d.flip(), fr = 1 / 60, BR = r3d.ball.geometry.parameters.radius;   // (rayon du ballon affiché, comme BALL_R)
@@ -82,7 +83,7 @@ const SEEDN = +(process.env.SEED || 0), JT = (process.env.JT || '').split(',').f
           // Geste technique du moteur le plus proche de t0 pour ce joueur (vérifie « même geste, même instant »).
           let g = null; for (const x of G.gestures) if (x.pid === tg.pid && x.kind === 'geste technique' && Math.abs(x.t0 - tg.t0) < 0.02 && (!g || Math.abs(x.t0 - tg.t0) < Math.abs(g.t0 - tg.t0))) g = x;
           const t0 = g ? g.t0 : tg.t0;
-          if (D6.snaps.length < 2 || D6.snaps[0].t > t0 - 1.05) return { err: 'hors historique', first: D6.snaps[0]?.t, now: v.live.now };
+          if (D6.snaps.length < 2 || D6.snaps[0].t > t0 + FROM - 0.05) return { err: 'hors historique', first: D6.snaps[0]?.t, now: v.live.now };
           // Sauvegarde de l'état du squelette (rendu ensuite à l'affichage).
           const KP = ['_sm', '_acc', '_pf', '_turn', '_tph', '_kMax', '_kPrev', '_skMax', '_skPrev', '_slideMax', '_slidePrev', '_fallMax', '_fallPrev', '_flOn', '_flTr', '_legLen', '_armLen'];
           const KE = ['_ikLeg', '_flY', '_thBall', '_thInfo', '_thPosture', '_thHL', '_thYaw', '_thPrev', '_thTurn', '_thDropEnd', '_gkLast', '_gkO', '_hold', '_heldPos', '_apPrev'];
@@ -100,7 +101,7 @@ const SEEDN = +(process.env.SEED || 0), JT = (process.env.JT || '').split(',').f
           const toe = (i) => P3.legs[i].ankle.localToWorld(new V3(0.1, -0.05, 0));
           const engAt = (id, t) => { const S = D6.snaps; let i = S.length - 1; while (i > 0 && S[i].t > t) i--; return S[i]?.st?.get(id) || null; };
           const rows = []; let prev = null;
-          for (let t = t0 - 1.0; t <= t0 + 1.3; t += fr) {
+          for (let t = t0 + FROM; t <= t0 + 1.3; t += fr) {   // (départ du rejeu : FROM, −1,0 s par défaut)
             if (!D6.sample('contrat', t)) break; const p = D6.disp.get(tg.pid); if (!p) break; const B = D6.ballN;
             const [x, z] = r3d.toWorld(p.x, p.y, flip); P3.root.position.set(x, 0, z);
             P3.pose(p, flip, { dt: fr, clock: t, energy: engAt(tg.pid, t)?.energy, ballAng: Math.atan2((B.y - p.y) * W, (B.x - p.x) * L) }); P3.smoothPose(fr);
@@ -112,7 +113,7 @@ const SEEDN = +(process.env.SEED || 0), JT = (process.env.JT || '').split(',').f
             P3.root.updateMatrixWorld(true); const T2 = [toe(0), toe(1)], Q2 = P3.legs.map((l) => [l.hip.rotation.x, l.hip.rotation.y, l.hip.rotation.z, l.knee.rotation.z]);
             const [bx, bz] = r3d.toWorld(B.x, B.y, flip), C = new V3(bx, BR + B.h * 26, bz);
             const rel = t - t0;
-            if (rel >= -0.35) {
+            if (rel >= Math.max(-0.35, FROM) - 1e-9) {
               const f = (a) => +a.toFixed(4), vv = (q) => [f(q.x), f(q.y), f(q.z)];
               const jump = prev ? [0, 1].map((i) => f(T2[i].distanceTo(prev[i]))) : null;
               rows.push({ rel: f(rel), t: +t.toFixed(4), skillT: +(p.skillT || 0).toFixed(3), skill: p.skill || null, ik: p._ik ? { w: +(p._ik.w || 0).toFixed(3), gid: p._ik.gid ?? null, part: p._ik.part || null, reach: p._ik.reach || null } : null,
@@ -124,7 +125,7 @@ const SEEDN = +(process.env.SEED || 0), JT = (process.env.JT || '').split(',').f
           }
           restore();
           return { BR, pid: tg.pid, t0: +t0.toFixed(6), t0given: tg.t0, gid: g?.id ?? null, move: g?.src ?? null, gEnd: g?.end ?? null, dur: g?.anim?.dur ?? null, rows };
-        }, [tg, process.env.RESET || 'keys']);
+        }, [tg, process.env.RESET || 'keys', +(process.env.FROM || -1.0)]);
         out.targets.push(r);
         const J = (r.rows || []).filter((x) => x.jump && Math.max(...x.jump) > 0.5);
         console.log(`joueur ${tg.pid} t0 ${r.t0} geste ${r.gid} ${r.move} : ${r.err || (r.rows.length + ' images ; sauts > 0,5 m : ' + J.map((x) => x.rel.toFixed(3) + ' (' + Math.max(...x.jump).toFixed(2) + ' m)').join(', '))}`);
