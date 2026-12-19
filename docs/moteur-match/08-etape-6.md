@@ -3154,9 +3154,9 @@ commits intermédiaires ne touchent que les outils et `js/version.js`, que les t
 |---|---|---|---|
 | au repos | 10 (+1 interrompue par un redémarrage du conteneur, conservée) | 0,0–1,1 au départ | **135 / 135 à chaque passe** |
 | sous charge (en parallèle des sondes) | 5 (+1 interrompue par un redémarrage) | ≈ 4–7 | **135 / 135 à chaque passe** |
-| forte charge artificielle (30 processus de calcul) | 2 | ≈ 33 | passe 1 : **135 / 135** ; passe 2 en cours |
+| forte charge artificielle (30 processus de calcul) | 2 | ≈ 33 | **135 / 135 à chaque passe** |
 
-**Aucun échec en 17 passes complètes.** L'échec historique (134 / 135, une passe juste après le test du match en
+**Aucun échec en 17 passes complètes** (10 au repos, 5 sous charge, 2 sous forte charge). L'échec historique (134 / 135, une passe juste après le test du match en
 ligne, sortie non conservée) **ne se reproduit pas**. Sa cause historique n'est pas identifiée et n'est pas
 prétendue l'être.
 
@@ -3171,7 +3171,7 @@ Mesure isolée de la section chronométrée de `tests/life.test.js` (même prép
 | forte charge artificielle (20 processus, charge 15–24) | 10 | 396 / 1 444 / **2 034 ms** | 0 |
 
 Dans `npm test`, le test entier (pas seulement la section chronométrée) dure environ 1,8 s au repos, 3,0 s sous
-charge et 19,2 s sous forte charge ; il passe à chaque fois.
+charge et 10,7 à 19,2 s sous forte charge ; il passe à chaque fois.
 
 Conclusion :
 * le test ne mesure pas une propriété fonctionnelle : il mesure le temps machine ;
