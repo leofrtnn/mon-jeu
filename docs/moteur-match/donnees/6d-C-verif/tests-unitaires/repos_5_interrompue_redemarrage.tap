@@ -1,0 +1,30 @@
+# passe repos 5 — début 2026-12-18T19:21:02+00:00 — commit ecb6841 — node v22.23.5 — nproc 4 — charge 1.04 1.87 2.16
+
+> mon-jeu-football-manager@1.0.0 test
+> DRIFT_SEASONS=${DRIFT_SEASONS:-60} node --test tests/*.test.js
+
+TAP version 13
+# Subtest: analyse : carte des tirs et constats
+ok 1 - analyse : carte des tirs et constats
+  ---
+  duration_ms: 1.245106
+  type: 'test'
+  ...
+# Subtest: séances collectives : maîtrise et effet lié à la tactique
+ok 2 - séances collectives : maîtrise et effet lié à la tactique
+  ---
+  duration_ms: 0.343154
+  type: 'test'
+  ...
+# Subtest: débrief : recadrer un joueur qui a bien joué le vexe
+ok 3 - débrief : recadrer un joueur qui a bien joué le vexe
+  ---
+  duration_ms: 0.252989
+  type: 'test'
+  ...
+# Subtest: polyvalence : jouer à un poste le rend principal
+ok 4 - polyvalence : jouer à un poste le rend principal
+  ---
+  duration_ms: 2.043231
+  type: 'test'
+  ...

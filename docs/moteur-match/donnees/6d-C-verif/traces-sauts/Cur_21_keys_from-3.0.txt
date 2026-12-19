@@ -1,0 +1,4 @@
+# Cur seed 21 JT=2283:4939.698,2379:5169.135 RESET=keys FROM=-3.0 — 2026-12-18T23:35:18+00:00 — commit aedd8ed — charge 35.26 35.26 32.42
+joueur 2283 t0 4939.697917 geste 6559 jongle : 100 images ; sauts > 0,5 m : -0.167 (1.36 m), -0.117 (1.18 m), 0.133 (0.60 m)
+joueur 2379 t0 5169.135417 geste 6875 crochet : 100 images ; sauts > 0,5 m : -0.117 (2.10 m), -0.100 (1.92 m), 0.817 (0.55 m), 0.883 (0.65 m)
+# fin code 0 2026-12-18T23:54:21+00:00

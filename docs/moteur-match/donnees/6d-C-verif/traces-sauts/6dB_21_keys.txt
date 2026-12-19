@@ -1,0 +1,4 @@
+# 6dB seed 21 JT=2283:4939.698,2379:5169.135 RESET=keys — 2026-12-18T21:52:49+00:00 — commit ee591a1 — charge 2.72 6.47 7.45
+joueur 2283 t0 4939.697917 geste 6559 jongle : 99 images ; sauts > 0,5 m : -0.167 (1.36 m), -0.117 (1.18 m)
+joueur 2379 t0 5169.135417 geste 6875 crochet : 99 images ; sauts > 0,5 m : -0.117 (2.10 m), -0.100 (1.92 m), 0.817 (0.55 m), 0.883 (0.65 m)
+# fin code 0 2026-12-18T22:14:13+00:00

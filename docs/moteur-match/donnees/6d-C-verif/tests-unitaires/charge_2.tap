@@ -1,0 +1,830 @@
+# passe charge 2 — début 2026-12-18T21:10:59+00:00 — commit ecb6841 — node v22.23.5 — nproc 4 — charge 6.65 7.32 6.75
+
+> mon-jeu-football-manager@1.0.0 test
+> DRIFT_SEASONS=${DRIFT_SEASONS:-60} node --test tests/*.test.js
+
+TAP version 13
+# Subtest: analyse : carte des tirs et constats
+ok 1 - analyse : carte des tirs et constats
+  ---
+  duration_ms: 5.870078
+  type: 'test'
+  ...
+# Subtest: séances collectives : maîtrise et effet lié à la tactique
+ok 2 - séances collectives : maîtrise et effet lié à la tactique
+  ---
+  duration_ms: 0.531226
+  type: 'test'
+  ...
+# Subtest: débrief : recadrer un joueur qui a bien joué le vexe
+ok 3 - débrief : recadrer un joueur qui a bien joué le vexe
+  ---
+  duration_ms: 0.330954
+  type: 'test'
+  ...
+# Subtest: polyvalence : jouer à un poste le rend principal
+ok 4 - polyvalence : jouer à un poste le rend principal
+  ---
+  duration_ms: 3.929919
+  type: 'test'
+  ...
+# Subtest: la couche d'affichage différé ne modifie pas le match
+ok 5 - la couche d'affichage différé ne modifie pas le match
+  ---
+  duration_ms: 114101.942098
+  type: 'test'
+  ...
+# Subtest: gestes migrés : contact animé = contact physique, animation commencée avant (≤ DELAY)
+ok 6 - gestes migrés : contact animé = contact physique, animation commencée avant (≤ DELAY)
+  ---
+  duration_ms: 20079.804783
+  type: 'test'
+  ...
+# Subtest: gestes aériens (6c-A) : coup de tête animé (phase 0,5) au contact, saut sans contact calé sur le contact prévu
+ok 7 - gestes aériens (6c-A) : coup de tête animé (phase 0,5) au contact, saut sans contact calé sur le contact prévu
+  ---
+  duration_ms: 53554.473281
+  type: 'test'
+  ...
+# Subtest: gardien (6c-B) : résultat lu dans l'enregistrement (capté / repoussé / dévié), fenêtre autour du contact, relance ballon en main
+ok 8 - gardien (6c-B) : résultat lu dans l'enregistrement (capté / repoussé / dévié), fenêtre autour du contact, relance ballon en main
+  ---
+  duration_ms: 1.550973
+  type: 'test'
+  ...
+# Subtest: tacles (6c-C) : phase des images clés calée sur la cinématique du moteur
+ok 9 - tacles (6c-C) : phase des images clés calée sur la cinématique du moteur
+  ---
+  duration_ms: 0.633875
+  type: 'test'
+  ...
+# Subtest: touche (6c-D) : ballon dans les mains jusqu'à l'instant réel du lâcher ; sans libération : ballon reposé, aucun lancer
+ok 10 - touche (6c-D) : ballon dans les mains jusqu'à l'instant réel du lâcher ; sans libération : ballon reposé, aucun lancer
+  ---
+  duration_ms: 104701.57183
+  type: 'test'
+  ...
+# Subtest: chute (6d-A) : chute affichée au pas même où le moteur la fixe, valeur de départ relevée, durée du moteur
+ok 11 - chute (6d-A) : chute affichée au pas même où le moteur la fixe, valeur de départ relevée, durée du moteur
+  ---
+  duration_ms: 40931.138881
+  type: 'test'
+  ...
+# Subtest: célébration (6d-B) : valeur et type du moteur relevés au pas même du but, sans écriture de l'affichage
+ok 12 - célébration (6d-B) : valeur et type du moteur relevés au pas même du but, sans écriture de l'affichage
+  ---
+  duration_ms: 541297.098909
+  type: 'test'
+  ...
+# Subtest: gestes techniques (6d-C) : pose pilotée par le geste du moteur, arrêt à l'interruption, touches aux contacts réels, sans écriture de l'affichage
+ok 13 - gestes techniques (6d-C) : pose pilotée par le geste du moteur, arrêt à l'interruption, touches aux contacts réels, sans écriture de l'affichage
+  ---
+  duration_ms: 101225.7595
+  type: 'test'
+  ...
+# Subtest: passe au sol : arrive au receveur à la vitesse voulue, en un temps réaliste
+ok 14 - passe au sol : arrive au receveur à la vitesse voulue, en un temps réaliste
+  ---
+  duration_ms: 51.064849
+  type: 'test'
+  ...
+# Subtest: centre enroulé : passe par le point visé, à hauteur de tête
+ok 15 - centre enroulé : passe par le point visé, à hauteur de tête
+  ---
+  duration_ms: 22.161043
+  type: 'test'
+  ...
+# Subtest: frappe cadrée : le ballon entre dans le but et reste dans les filets
+ok 16 - frappe cadrée : le ballon entre dans le but et reste dans les filets
+  ---
+  duration_ms: 35.788575
+  type: 'test'
+  ...
+# Subtest: poteau : le ballon rebondit sur le montant
+ok 17 - poteau : le ballon rebondit sur le montant
+  ---
+  duration_ms: 7.897272
+  type: 'test'
+  ...
+# Subtest: le ballon finit par s'arrêter (rebonds puis roulement)
+ok 18 - le ballon finit par s'arrêter (rebonds puis roulement)
+  ---
+  duration_ms: 52.55182
+  type: 'test'
+  ...
+# \# 68 cas — erreur moyenne 0.046 s, max 0.079 s (lancé à 6 m/s, virage 180°, 6 m (vitesse 40, énergie 100) : réel 3.250 s, prédit 3.171 s) ; ancienne formule : moyenne 0.633 s, max 1.449 s
+# Subtest: temps d'arrivée : erreur < 0,1 s entre prédiction et mouvement réel (scénarios contrôlés, 4 profils)
+ok 19 - temps d'arrivée : erreur < 0,1 s entre prédiction et mouvement réel (scénarios contrôlés, 4 profils)
+  ---
+  duration_ms: 104.911213
+  type: 'test'
+  ...
+# Subtest: poursuite d'une cible mobile (ballon qui roule en ralentissant) : erreur < 0,1 s
+ok 20 - poursuite d'une cible mobile (ballon qui roule en ralentissant) : erreur < 0,1 s
+  ---
+  duration_ms: 19.375952
+  type: 'test'
+  ...
+# Subtest: cohérence physique : plus rapide, plus frais, de face → arrive plus tôt ; demi-tour lancé coûteux
+ok 21 - cohérence physique : plus rapide, plus frais, de face → arrive plus tôt ; demi-tour lancé coûteux
+  ---
+  duration_ms: 0.881164
+  type: 'test'
+  ...
+# Subtest: borne d'élagage exacte : un point hors d'atteinte donne le même résultat avec ou sans simulation
+ok 22 - borne d'élagage exacte : un point hors d'atteinte donne le même résultat avec ou sans simulation
+  ---
+  duration_ms: 0.532737
+  type: 'test'
+  ...
+# Subtest: contact : ballon au pied devant le joueur → pied, toucher propre
+ok 23 - contact : ballon au pied devant le joueur → pied, toucher propre
+  ---
+  duration_ms: 1.943299
+  type: 'test'
+  ...
+# Subtest: contact : ballon à 1,9 m → hors d'atteinte (plus de réception à distance)
+ok 24 - contact : ballon à 1,9 m → hors d'atteinte (plus de réception à distance)
+  ---
+  duration_ms: 0.338786
+  type: 'test'
+  ...
+# Subtest: contact : en s'étirant (fente), le pied va jusqu'à ~1,2 m du corps, avec un toucher dégradé
+ok 25 - contact : en s'étirant (fente), le pied va jusqu'à ~1,2 m du corps, avec un toucher dégradé
+  ---
+  duration_ms: 0.375742
+  type: 'test'
+  ...
+# Subtest: contact : la hauteur du ballon décide de la partie du corps
+ok 26 - contact : la hauteur du ballon décide de la partie du corps
+  ---
+  duration_ms: 1.176309
+  type: 'test'
+  ...
+# Subtest: contact : ballon dans le dos → injouable
+ok 27 - contact : ballon dans le dos → injouable
+  ---
+  duration_ms: 0.190673
+  type: 'test'
+  ...
+# Subtest: contact : un ballon rapide réduit la zone (temps de réaction)
+ok 28 - contact : un ballon rapide réduit la zone (temps de réaction)
+  ---
+  duration_ms: 0.320777
+  type: 'test'
+  ...
+# Subtest: contact balayé : un ballon rapide qui traverse la zone pendant un grand pas est détecté
+ok 29 - contact balayé : un ballon rapide qui traverse la zone pendant un grand pas est détecté
+  ---
+  duration_ms: 0.569175
+  type: 'test'
+  ...
+# Subtest: interception : ballon qui roule vers le joueur → point atteignable ; ballon hors de portée → aucun
+ok 30 - interception : ballon qui roule vers le joueur → point atteignable ; ballon hors de portée → aucun
+  ---
+  duration_ms: 20.347436
+  type: 'test'
+  ...
+# Subtest: déplacement : se retourner coûte du temps (joueur lancé ; à l'arrêt, le modèle réel n'a pas de coût de pivot — étape 5c)
+ok 31 - déplacement : se retourner coûte du temps (joueur lancé ; à l'arrêt, le modèle réel n'a pas de coût de pivot — étape 5c)
+  ---
+  duration_ms: 0.642819
+  type: 'test'
+  ...
+# Subtest: qualité du toucher : technique, étirement, vitesse et pression comptent
+ok 32 - qualité du toucher : technique, étirement, vitesse et pression comptent
+  ---
+  duration_ms: 0.550138
+  type: 'test'
+  ...
+# Subtest: premier toucher : un bon toucher amortit, un mauvais laisse filer ; résultat déterministe
+ok 33 - premier toucher : un bon toucher amortit, un mauvais laisse filer ; résultat déterministe
+  ---
+  duration_ms: 0.386526
+  type: 'test'
+  ...
+# Subtest: passe : l'erreur d'exécution dépend de la technique, de la pression, du pied, de l'équilibre et de la difficulté
+ok 34 - passe : l'erreur d'exécution dépend de la technique, de la pression, du pied, de l'équilibre et de la difficulté
+  ---
+  duration_ms: 0.542756
+  type: 'test'
+  ...
+# Subtest: passe : erreur déterministe, centrée, sans résultat choisi d'avance
+ok 35 - passe : erreur déterministe, centrée, sans résultat choisi d'avance
+  ---
+  duration_ms: 9.602491
+  type: 'test'
+  ...
+# Subtest: réception : le receveur laisse venir un ballon qui arrive sur lui (il ne court pas devant)
+ok 36 - réception : le receveur laisse venir un ballon qui arrive sur lui (il ne court pas devant)
+  ---
+  duration_ms: 14.669991
+  type: 'test'
+  ...
+# Subtest: corps immobile : un ballon ne touche un joueur qui n'a pas réagi que s'il lui arrive dessus
+ok 37 - corps immobile : un ballon ne touche un joueur qui n'a pas réagi que s'il lui arrive dessus
+  ---
+  duration_ms: 0.338795
+  type: 'test'
+  ...
+# Subtest: gardien : ses mains vont plus haut qu'une tête de joueur de champ, seulement dans sa surface
+ok 38 - gardien : ses mains vont plus haut qu'une tête de joueur de champ, seulement dans sa surface
+  ---
+  duration_ms: 0.120056
+  type: 'test'
+  ...
+# Subtest: plongeon : un gardien agile va plus loin ; un ballon trop loin est hors de portée
+ok 39 - plongeon : un gardien agile va plus loin ; un ballon trop loin est hors de portée
+  ---
+  duration_ms: 0.213814
+  type: 'test'
+  ...
+# Subtest: plongeon : les mains suivent le geste, le ballon n'est arrêté que s'il passe réellement dans les mains
+ok 40 - plongeon : les mains suivent le geste, le ballon n'est arrêté que s'il passe réellement dans les mains
+  ---
+  duration_ms: 0.286714
+  type: 'test'
+  ...
+# Subtest: prise de balle : vitesse, extension, terrain glissant dégradent le geste
+ok 41 - prise de balle : vitesse, extension, terrain glissant dégradent le geste
+  ---
+  duration_ms: 0.308374
+  type: 'test'
+  ...
+# Subtest: tir : la frappe d'un bon tireur est plus précise ; une tête l'est moins qu'un plat du pied
+ok 42 - tir : la frappe d'un bon tireur est plus précise ; une tête l'est moins qu'un plat du pied
+  ---
+  duration_ms: 0.299013
+  type: 'test'
+  ...
+# Subtest: tacle : le pied suit le geste ; le ballon n'est touché que s'il passe réellement sous le pied
+ok 43 - tacle : le pied suit le geste ; le ballon n'est touché que s'il passe réellement sous le pied
+  ---
+  duration_ms: 0.211525
+  type: 'test'
+  ...
+# Subtest: tacle : la jambe peut toucher le joueur sans toucher le ballon ; le corps du porteur protège le ballon
+ok 44 - tacle : la jambe peut toucher le joueur sans toucher le ballon ; le corps du porteur protège le ballon
+  ---
+  duration_ms: 0.129902
+  type: 'test'
+  ...
+# Subtest: tacle et duel : qualités, timing, équilibre comptent ; la puissance ne garantit rien
+ok 45 - tacle et duel : qualités, timing, équilibre comptent ; la puissance ne garantit rien
+  ---
+  duration_ms: 0.225698
+  type: 'test'
+  ...
+# Subtest: dérive 60 saisons · 1-2. presse : réputation médias ni effondrée ni saturée
+ok 46 - dérive 60 saisons · 1-2. presse : réputation médias ni effondrée ni saturée
+  ---
+  duration_ms: 1.144318
+  type: 'test'
+  ...
+# Subtest: dérive 60 saisons · 3. vestiaire : moral et confiance stables
+ok 47 - dérive 60 saisons · 3. vestiaire : moral et confiance stables
+  ---
+  duration_ms: 0.408754
+  type: 'test'
+  ...
+# Subtest: dérive 60 saisons · 4. demandes des joueurs : fréquence raisonnable
+ok 48 - dérive 60 saisons · 4. demandes des joueurs : fréquence raisonnable
+  ---
+  duration_ms: 0.227896
+  type: 'test'
+  ...
+# Subtest: dérive 60 saisons · 5. propriétaires : environ 1 club sur 10 racheté par saison
+ok 49 - dérive 60 saisons · 5. propriétaires : environ 1 club sur 10 racheté par saison
+  ---
+  duration_ms: 0.223192
+  type: 'test'
+  ...
+# Subtest: dérive 60 saisons · 6-7. relations : pas d'hostilité généralisée
+ok 50 - dérive 60 saisons · 6-7. relations : pas d'hostilité généralisée
+  ---
+  duration_ms: 0.195621
+  type: 'test'
+  ...
+# Subtest: dérive 60 saisons · 8. finances : pas de faillite généralisée
+ok 51 - dérive 60 saisons · 8. finances : pas de faillite généralisée
+  ---
+  duration_ms: 0.155061
+  type: 'test'
+  ...
+# Subtest: dérive 60 saisons · 10. rumeurs bornées
+ok 52 - dérive 60 saisons · 10. rumeurs bornées
+  ---
+  duration_ms: 0.147492
+  type: 'test'
+  ...
+# Subtest: dérive 60 saisons · 12. supporters : ambiance stable
+ok 53 - dérive 60 saisons · 12. supporters : ambiance stable
+  ---
+  duration_ms: 0.27741
+  type: 'test'
+  ...
+# Subtest: dérive 60 saisons · 13. sponsors : le club n'en perd pas tous définitivement
+ok 54 - dérive 60 saisons · 13. sponsors : le club n'en perd pas tous définitivement
+  ---
+  duration_ms: 0.361146
+  type: 'test'
+  ...
+# Subtest: dérive 60 saisons · 14. blessures longues et rechutes contenues
+ok 55 - dérive 60 saisons · 14. blessures longues et rechutes contenues
+  ---
+  duration_ms: 0.283905
+  type: 'test'
+  ...
+# Subtest: dérive 60 saisons · 15. carrière : pas de valse permanente des clubs
+ok 56 - dérive 60 saisons · 15. carrière : pas de valse permanente des clubs
+  ---
+  duration_ms: 0.10316
+  type: 'test'
+  ...
+# Subtest: match entre managers (graine 11) : identique sur les deux appareils
+ok 57 - match entre managers (graine 11) : identique sur les deux appareils
+  ---
+  duration_ms: 516087.346052
+  type: 'test'
+  ...
+# buts 2.78 | jaunes 3.91 | rouges 0.21 | fautes 20.8 | corners 10.2 | tirs 30.6 | poss dom 52.3% | nuls 24.8% | dom 45.6% | plus fort gagne 66.5%
+# Subtest: même graine => même match (déterminisme)
+ok 58 - même graine => même match (déterminisme)
+  ---
+  duration_ms: 252.837576
+  type: 'test'
+  ...
+# Subtest: distributions réalistes sur 1000 matchs
+ok 59 - distributions réalistes sur 1000 matchs
+  ---
+  duration_ms: 11571.215592
+  type: 'test'
+  ...
+# Subtest: match pas à pas : mi-temps, temps additionnel, fin
+ok 60 - match pas à pas : mi-temps, temps additionnel, fin
+  ---
+  duration_ms: 5.323891
+  type: 'test'
+  ...
+# Subtest: remplacements limités à 5 et changement de formation
+ok 61 - remplacements limités à 5 et changement de formation
+  ---
+  duration_ms: 40.14594
+  type: 'test'
+  ...
+# Subtest: la fatigue fait baisser l'énergie au fil du match
+ok 62 - la fatigue fait baisser l'énergie au fil du match
+  ---
+  duration_ms: 55.931402
+  type: 'test'
+  ...
+# Subtest: coupe : prolongation puis tirs au but si égalité
+ok 63 - coupe : prolongation puis tirs au but si égalité
+  ---
+  duration_ms: 264.356272
+  type: 'test'
+  ...
+# Subtest: tireur de penalty désigné
+ok 64 - tireur de penalty désigné
+  ---
+  duration_ms: 449.178653
+  type: 'test'
+  ...
+# Subtest: profil de championnat : plus de buts et moins de fautes
+ok 65 - profil de championnat : plus de buts et moins de fautes
+  ---
+  duration_ms: 5286.364193
+  type: 'test'
+  ...
+# Subtest: heatmap et chronologie xG alimentées
+ok 66 - heatmap et chronologie xG alimentées
+  ---
+  duration_ms: 17.373746
+  type: 'test'
+  ...
+# Subtest: consignes d'équipe : tacles engagés => plus de fautes, passes courtes => plus de précision
+ok 67 - consignes d'équipe : tacles engagés => plus de fautes, passes courtes => plus de précision
+  ---
+  duration_ms: 8421.532761
+  type: 'test'
+  ...
+# Subtest: formation personnalisée : les postes déplacés sont utilisés par le moteur
+ok 68 - formation personnalisée : les postes déplacés sont utilisés par le moteur
+  ---
+  duration_ms: 1.355488
+  type: 'test'
+  ...
+# Subtest: code d'équipe : aller-retour et détection d'un code abîmé
+ok 69 - code d'équipe : aller-retour et détection d'un code abîmé
+  ---
+  duration_ms: 457.433153
+  type: 'test'
+  ...
+# Subtest: ligue entre amis : mêmes codes => mêmes résultats, quel que soit l'ordre
+ok 70 - ligue entre amis : mêmes codes => mêmes résultats, quel que soit l'ordre
+  ---
+  duration_ms: 1574.369266
+  type: 'test'
+  ...
+# Subtest: neutralité : enregistreur réel, enregistreur muet, journal complet et diagnostic donnent le même match
+ok 71 - neutralité : enregistreur réel, enregistreur muet, journal complet et diagnostic donnent le même match
+  ---
+  duration_ms: 104351.522011
+  type: 'test'
+  ...
+# Subtest: couverture, identifiants, temps et issues des gestes
+ok 72 - couverture, identifiants, temps et issues des gestes
+  ---
+  duration_ms: 28682.121179
+  type: 'test'
+  ...
+# Subtest: déplacement : lu du modèle cinématique (vitesse, mode, orientation)
+ok 73 - déplacement : lu du modèle cinématique (vitesse, mode, orientation)
+  ---
+  duration_ms: 8161.087787
+  type: 'test'
+  ...
+# Subtest: intentions : une priorité supérieure préempte immédiatement, puis retour à l'intention précédente quand elle se termine
+ok 74 - intentions : une priorité supérieure préempte immédiatement, puis retour à l'intention précédente quand elle se termine
+  ---
+  duration_ms: 4.850944
+  type: 'test'
+  ...
+# Subtest: intentions : expiration selon le temps écoulé depuis la dernière proposition valide ; fin explicite d'une mission
+ok 75 - intentions : expiration selon le temps écoulé depuis la dernière proposition valide ; fin explicite d'une mission
+  ---
+  duration_ms: 0.306524
+  type: 'test'
+  ...
+# Subtest: intentions : à priorité égale, une proposition concurrente ne remplace l'intention en cours qu'après 0,6 s et +25 % de valeur
+ok 76 - intentions : à priorité égale, une proposition concurrente ne remplace l'intention en cours qu'après 0,6 s et +25 % de valeur
+  ---
+  duration_ms: 0.483318
+  type: 'test'
+  ...
+# Subtest: intentions : dans un même créneau, une révision d'identifiant à priorité égale attend 0,6 s (pas d'oscillation de rôle)
+ok 77 - intentions : dans un même créneau, une révision d'identifiant à priorité égale attend 0,6 s (pas d'oscillation de rôle)
+  ---
+  duration_ms: 0.520961
+  type: 'test'
+  ...
+# Subtest: intentions : départage fixe (priorité, valeur, rang de source, identifiant)
+ok 78 - intentions : départage fixe (priorité, valeur, rang de source, identifiant)
+  ---
+  duration_ms: 0.186503
+  type: 'test'
+  ...
+# Subtest: intentions : hystérésis P1 (à sa place, ne repart qu'au-delà de 3 m, glisse jusqu'à 1 m, accéléré au-delà de 30 m, jamais de saut) ; P4-P5 immédiats
+ok 79 - intentions : hystérésis P1 (à sa place, ne repart qu'au-delà de 3 m, glisse jusqu'à 1 m, accéléré au-delà de 30 m, jamais de saut) ; P4-P5 immédiats
+  ---
+  duration_ms: 1.585654
+  type: 'test'
+  ...
+# Subtest: intentions : déterminisme
+ok 80 - intentions : déterminisme
+  ---
+  duration_ms: 0.602876
+  type: 'test'
+  ...
+# Subtest: intentions en match : l'arbitre est le seul propriétaire de la cible, un seul arbitrage par joueur et par pas
+ok 81 - intentions en match : l'arbitre est le seul propriétaire de la cible, un seul arbitrage par joueur et par pas
+  ---
+  duration_ms: 15645.713715
+  type: 'test'
+  ...
+# Subtest: intentions : fin d'une urgence, retour à une intention lissée → la cible glisse depuis le point courant (pas de saut)
+ok 82 - intentions : fin d'une urgence, retour à une intention lissée → la cible glisse depuis le point courant (pas de saut)
+  ---
+  duration_ms: 1.007262
+  type: 'test'
+  ...
+# Subtest: intentions : seuils propres à une intention (jump, settle)
+ok 83 - intentions : seuils propres à une intention (jump, settle)
+  ---
+  duration_ms: 0.547914
+  type: 'test'
+  ...
+# Subtest: textes de presse : au moins 300 formulations
+ok 84 - textes de presse : au moins 300 formulations
+  ---
+  duration_ms: 0.997101
+  type: 'test'
+  ...
+# Subtest: 1. interview : 1 à 3 questions contextuelles, effets après le choix, fatigue médiatique
+ok 85 - 1. interview : 1 à 3 questions contextuelles, effets après le choix, fatigue médiatique
+  ---
+  duration_ms: 181.127457
+  type: 'test'
+  ...
+# Subtest: 1. cohérence : « je fais confiance à X » puis X sur le banc → pénalité et rappel
+ok 86 - 1. cohérence : « je fais confiance à X » puis X sur le banc → pénalité et rappel
+  ---
+  duration_ms: 173.902121
+  type: 'test'
+  ...
+# Subtest: 1. ne pas répondre : coûte un peu de réputation médias
+ok 87 - 1. ne pas répondre : coûte un peu de réputation médias
+  ---
+  duration_ms: 123.851477
+  type: 'test'
+  ...
+# Subtest: 2. conférence d'avant-match : gros match, motivation adverse et pression
+ok 88 - 2. conférence d'avant-match : gros match, motivation adverse et pression
+  ---
+  duration_ms: 115.601597
+  type: 'test'
+  ...
+# Subtest: 3. vestiaire : un leader mécontent contamine, un leader heureux apaise
+ok 89 - 3. vestiaire : un leader mécontent contamine, un leader heureux apaise
+  ---
+  duration_ms: 136.898894
+  type: 'test'
+  ...
+# Subtest: 4. demande ignorée → sortie publique (board et vestiaire en baisse)
+ok 90 - 4. demande ignorée → sortie publique (board et vestiaire en baisse)
+  ---
+  duration_ms: 64.176024
+  type: 'test'
+  ...
+# Subtest: 4. promesse mémorisée puis vérifiée
+ok 91 - 4. promesse mémorisée puis vérifiée
+  ---
+  duration_ms: 64.647467
+  type: 'test'
+  ...
+# Subtest: 5. rachat : nouveau propriétaire, apport, budgets selon le profil
+ok 92 - 5. rachat : nouveau propriétaire, apport, budgets selon le profil
+  ---
+  duration_ms: 53.521493
+  type: 'test'
+  ...
+# Subtest: 6. rivaux : refus de vendre un titulaire à un concurrent direct, avec la raison
+ok 93 - 6. rivaux : refus de vendre un titulaire à un concurrent direct, avec la raison
+  ---
+  duration_ms: 49.249668
+  type: 'test'
+  ...
+# Subtest: 6. intouchable : prix multiplié, crise : soldes
+ok 94 - 6. intouchable : prix multiplié, crise : soldes
+  ---
+  duration_ms: 135.445786
+  type: 'test'
+  ...
+# Subtest: 7. relations : amitié = prix réduits, hostilité = match tendu, retour vers la base
+ok 95 - 7. relations : amitié = prix réduits, hostilité = match tendu, retour vers la base
+  ---
+  duration_ms: 60.887717
+  type: 'test'
+  ...
+# Subtest: 8. crise financière : détection, message « cherche à vendre », retrait de points
+ok 96 - 8. crise financière : détection, message « cherche à vendre », retrait de points
+  ---
+  duration_ms: 92.202174
+  type: 'test'
+  ...
+# Subtest: 10. agents et clauses : agent des joueurs importants, pourcentage à la revente
+ok 97 - 10. agents et clauses : agent des joueurs importants, pourcentage à la revente
+  ---
+  duration_ms: 79.272757
+  type: 'test'
+  ...
+# Subtest: 11. deadline day : événements valides et déterministes
+ok 98 - 11. deadline day : événements valides et déterministes
+  ---
+  duration_ms: 91.190847
+  type: 'test'
+  ...
+# Subtest: 12. supporters : l'ambiance module l'avantage du terrain et la billetterie
+ok 99 - 12. supporters : l'ambiance module l'avantage du terrain et la billetterie
+  ---
+  duration_ms: 83.946826
+  type: 'test'
+  ...
+# Subtest: 14. blessure longue : retour anticipé possible, rechute plus longue
+ok 100 - 14. blessure longue : retour anticipé possible, rechute plus longue
+  ---
+  duration_ms: 88.013982
+  type: 'test'
+  ...
+# Subtest: migration : une sauvegarde v2 est acceptée et migrée en v3
+ok 101 - migration : une sauvegarde v2 est acceptée et migrée en v3
+  ---
+  duration_ms: 139.610164
+  type: 'test'
+  ...
+# Subtest: intégration : une journée réelle crée l'interview et fait vivre les systèmes
+ok 102 - intégration : une journée réelle crée l'interview et fait vivre les systèmes
+  ---
+  duration_ms: 2199.015402
+  type: 'test'
+  ...
+# Subtest: monde réel : 60 championnats (dont 5 deuxièmes divisions), vrais clubs et joueurs, 18 à 38 journées
+ok 103 - monde réel : 60 championnats (dont 5 deuxièmes divisions), vrais clubs et joueurs, 18 à 38 journées
+  ---
+  duration_ms: 28039.642995
+  type: 'test'
+  ...
+# Subtest: messagerie : un joueur écrit, le coach répond (effets), le coach écrit en premier
+ok 104 - messagerie : un joueur écrit, le coach répond (effets), le coach écrit en premier
+  ---
+  duration_ms: 98.508754
+  type: 'test'
+  ...
+# Subtest: sélections : Coupe du monde, Euro, Copa, CAN… avec qualifiés par confédération, parcours des joueurs et palmarès
+ok 105 - sélections : Coupe du monde, Euro, Copa, CAN… avec qualifiés par confédération, parcours des joueurs et palmarès
+  ---
+  duration_ms: 3987.617732
+  type: 'test'
+  ...
+# Subtest: carrière et blessures : historique par saison, historique des blessures, rythme de match
+ok 106 - carrière et blessures : historique par saison, historique des blessures, rythme de match
+  ---
+  duration_ms: 38003.546411
+  type: 'test'
+  ...
+# Subtest: mercato sur plusieurs jours : offre → réponse du club → contrat → visite médicale → signature
+ok 107 - mercato sur plusieurs jours : offre → réponse du club → contrat → visite médicale → signature
+  ---
+  duration_ms: 145.476882
+  type: 'test'
+  ...
+# Subtest: cohésion : changer toute l'équipe en un mercato la fait plonger (et coûte du rendement), elle remonte en jouant
+ok 108 - cohésion : changer toute l'équipe en un mercato la fait plonger (et coûte du rendement), elle remonte en jouant
+  ---
+  duration_ms: 3871.409518
+  type: 'test'
+  ...
+# Subtest: match complet en direct : mi-temps, fin, score cohérent avec les buteurs
+ok 109 - match complet en direct : mi-temps, fin, score cohérent avec les buteurs
+  ---
+  duration_ms: 91953.444533
+  type: 'test'
+  ...
+# Subtest: moyennes réalistes sur 10 matchs (buts, tirs, fautes, corners, cartons)
+ok 110 - moyennes réalistes sur 10 matchs (buts, tirs, fautes, corners, cartons)
+  ---
+  duration_ms: 708679.414259
+  type: 'test'
+  ...
+# Subtest: le plus fort domine : le meilleur club de Ligue 1 bat nettement le plus faible
+ok 111 - le plus fort domine : le meilleur club de Ligue 1 bat nettement le plus faible
+  ---
+  duration_ms: 283984.918039
+  type: 'test'
+  ...
+# \# passes longues : 161, sorties sans contact : 10.6 %
+# Subtest: passe levée : difficulté comptée une seule fois (σ dosage levée = 1,45 × σ au sol, à 30, 40 et 50 m)
+ok 112 - passe levée : difficulté comptée une seule fois (σ dosage levée = 1,45 × σ au sol, à 30, 40 et 50 m)
+  ---
+  duration_ms: 1.367244
+  type: 'test'
+  ...
+# Subtest: passe levée : écart type du dosage borné (mètres) et cohérent avec la technique et la distance
+ok 113 - passe levée : écart type du dosage borné (mètres) et cohérent avec la technique et la distance
+  ---
+  duration_ms: 0.313584
+  type: 'test'
+  ...
+# Subtest: passe levée : sans erreur, le ballon passe au point visé à l'instant prévu (30, 40, 50 m, avec et sans effet)
+ok 114 - passe levée : sans erreur, le ballon passe au point visé à l'instant prévu (30, 40, 50 m, avec et sans effet)
+  ---
+  duration_ms: 73.584708
+  type: 'test'
+  ...
+# Subtest: passe levée : premier rebond au-delà de la cible, sans aggravation (anomalie documentée : rétro qui fait planer)
+ok 115 - passe levée : premier rebond au-delà de la cible, sans aggravation (anomalie documentée : rétro qui fait planer)
+  ---
+  duration_ms: 8.031306
+  type: 'test'
+  ...
+# Subtest: passe levée en match : peu de passes longues sortent sans être touchées (matchs de référence)
+ok 116 - passe levée en match : peu de passes longues sortent sans être touchées (matchs de référence)
+  ---
+  duration_ms: 152536.631161
+  type: 'test'
+  ...
+# Subtest: création : chaque manager a son club, son coach, son board et ses messages
+ok 117 - création : chaque manager a son club, son coach, son board et ses messages
+  ---
+  duration_ms: 3423.515059
+  type: 'test'
+  ...
+# Subtest: journée : les deux managers jouent, la tranche de B est fusionnée chez l'hôte
+ok 118 - journée : les deux managers jouent, la tranche de B est fusionnée chez l'hôte
+  ---
+  duration_ms: 9758.98772
+  type: 'test'
+  ...
+# Subtest: en ligne, chaque manager joue son match en direct : l'hôte reprend exactement ce résultat
+ok 119 - en ligne, chaque manager joue son match en direct : l'hôte reprend exactement ce résultat
+  ---
+  duration_ms: 127828.799422
+  type: 'test'
+  ...
+# Subtest: conflit : deux managers recrutent le même joueur libre → le second est annulé et remboursé
+ok 120 - conflit : deux managers recrutent le même joueur libre → le second est annulé et remboursé
+  ---
+  duration_ms: 9935.496937
+  type: 'test'
+  ...
+# Subtest: fin de saison à plusieurs : chaque manager reçoit son bilan et garde son club
+ok 121 - fin de saison à plusieurs : chaque manager reçoit son bilan et garde son club
+  ---
+  duration_ms: 7263.435365
+  type: 'test'
+  ...
+# Subtest: protocole serveur (local) : création, code, choix des clubs, prêts, publication
+ok 122 - protocole serveur (local) : création, code, choix des clubs, prêts, publication
+  ---
+  duration_ms: 14023.480834
+  type: 'test'
+  ...
+# Subtest: un invité qui reçoit la partie retrouve les 60 championnats
+ok 123 - un invité qui reçoit la partie retrouve les 60 championnats
+  ---
+  duration_ms: 4399.389434
+  type: 'test'
+  ...
+# Subtest: transfert entre deux managers : offre, contre-offre, accord, officialisé par l'hôte
+ok 124 - transfert entre deux managers : offre, contre-offre, accord, officialisé par l'hôte
+  ---
+  duration_ms: 8188.170489
+  type: 'test'
+  ...
+# Subtest: lignes : ballon arrêté avant, sur, et jusqu'à OUT_M au-delà de la ligne → jouable (touché, aucune remise)
+ok 125 - lignes : ballon arrêté avant, sur, et jusqu'à OUT_M au-delà de la ligne → jouable (touché, aucune remise)
+  ---
+  duration_ms: 27869.982969
+  type: 'test'
+  ...
+# Subtest: lignes : au-delà de OUT_M → sortie immédiate, remise selon le dernier toucheur
+ok 126 - lignes : au-delà de OUT_M → sortie immédiate, remise selon le dernier toucheur
+  ---
+  duration_ms: 10248.369149
+  type: 'test'
+  ...
+# Subtest: lignes : ballon qui franchit la ligne à différentes vitesses → sifflé dès qu'il dépasse OUT_M, jamais avant
+ok 127 - lignes : ballon qui franchit la ligne à différentes vitesses → sifflé dès qu'il dépasse OUT_M, jamais avant
+  ---
+  duration_ms: 9578.486887
+  type: 'test'
+  ...
+# Subtest: célébration : remise à zéro après un but refusé par la VAR, validé par la VAR, ou sans VAR
+ok 128 - célébration : remise à zéro après un but refusé par la VAR, validé par la VAR, ou sans VAR
+  ---
+  duration_ms: 5394.290072
+  type: 'test'
+  ...
+# Subtest: célébration : après un but refusé par la VAR, sorties, tacles et contacts du ballon libre fonctionnent (aucun blocage)
+ok 129 - célébration : après un but refusé par la VAR, sorties, tacles et contacts du ballon libre fonctionnent (aucun blocage)
+  ---
+  duration_ms: 26538.069748
+  type: 'test'
+  ...
+# Subtest: mission de recrutement : observations puis recommandations
+ok 130 - mission de recrutement : observations puis recommandations
+  ---
+  duration_ms: 4833.765412
+  type: 'test'
+  ...
+# Subtest: staff : négociation, contre-offre, embauche et prolongation
+ok 131 - staff : négociation, contre-offre, embauche et prolongation
+  ---
+  duration_ms: 196.609891
+  type: 'test'
+  ...
+# taille de sauvegarde : 2864 Ko, budget user 23487867
+# Subtest: deux saisons complètes sans erreur
+ok 132 - deux saisons complètes sans erreur
+  ---
+  duration_ms: 69013.949803
+  type: 'test'
+  ...
+# Subtest: import / export de noms
+ok 133 - import / export de noms
+  ---
+  duration_ms: 108.813126
+  type: 'test'
+  ...
+# Subtest: effectif : on ne peut pas tout libérer ; moins de 7 joueurs = défaite 3-0
+ok 134 - effectif : on ne peut pas tout libérer ; moins de 7 joueurs = défaite 3-0
+  ---
+  duration_ms: 198.721626
+  type: 'test'
+  ...
+# Subtest: mise à niveau : une ancienne partie récupère les nouveautés sans toucher aux notes
+ok 135 - mise à niveau : une ancienne partie récupère les nouveautés sans toucher aux notes
+  ---
+  duration_ms: 15559.814022
+  type: 'test'
+  ...
+1..135
+# tests 135
+# suites 0
+# pass 135
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1384780.505631
+# fin 2026-12-18T21:34:04+00:00 — code 0 — durée 1385.004561662 s — charge 6.57 7.04 7.36

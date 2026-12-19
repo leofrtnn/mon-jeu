@@ -1,0 +1,4 @@
+# Cur seed 22 JT=2594:2479.177,27396:3511.396 RESET=keys — 2026-12-18T22:23:43+00:00 — commit aedd8ed — charge 0.00 0.00 0.00
+joueur 2594 t0 2479.177083 geste 3132 petitpont : 99 images ; sauts > 0,5 m : 
+joueur 27396 t0 3511.396 geste null null : 99 images ; sauts > 0,5 m : -0.333 (1.59 m), 0.867 (1.61 m), 0.883 (1.61 m)
+# fin code 0 2026-12-18T22:35:34+00:00

@@ -1,0 +1,1202 @@
+{
+ "seeds": [
+  21,
+  22,
+  24
+ ],
+ "seuil": 0.03,
+ "gestesAvant": 95,
+ "gestesApres": 95,
+ "nonAppariesAvant": [],
+ "nonAppariesApres": [],
+ "contacts": 144,
+ "agregats": {
+  "av": {
+   "n": 144,
+   "le3": 101,
+   "reach": {
+    "ok": 83,
+    "fente": 57,
+    "tendue": 4
+   }
+  },
+  "cur": {
+   "n": 144,
+   "le3": 81,
+   "reach": {
+    "ok": 106,
+    "tendue": 38
+   }
+  }
+ },
+ "perdus": [
+  {
+   "seed": 21,
+   "joueur": 4331,
+   "geste": 966,
+   "famille": "talon",
+   "contact": 0,
+   "nContacts": 1,
+   "tRel": 0,
+   "tMoteur": 748.406,
+   "avant": {
+    "df": 0.004,
+    "portee": "fente",
+    "fente": 0.043,
+    "deplCorps": 0.043,
+    "w": 1,
+    "dBall": 1.23,
+    "hBall": 0
+   },
+   "apres": {
+    "df": 0.035,
+    "portee": "ok",
+    "fente": 0,
+    "deplCorps": 0,
+    "w": 1,
+    "dBall": 1.23,
+    "hBall": 0,
+    "jambe": 1,
+    "e0": 0.723,
+    "e1": 0.035,
+    "e2": 0.035,
+    "e1cible": 0.035,
+    "decalCible": 0,
+    "e40it": 0.035,
+    "eNeutre": 1.862,
+    "eNeutre0": 1.851,
+    "eRelances": 0.035,
+    "hanche": [
+     -0.9,
+     0.29,
+     1.36
+    ],
+    "genou": -0.34,
+    "legLen": 1.049,
+    "sm": false,
+    "stretch": true,
+    "kind": "geste technique",
+    "geo": {
+     "dHancheBallon": 1.088,
+     "legLen": 1.049,
+     "marge": -0.088
+    }
+   }
+  },
+  {
+   "seed": 21,
+   "joueur": 2371,
+   "geste": 1357,
+   "famille": "petitpont",
+   "contact": 0,
+   "nContacts": 1,
+   "tRel": 0.188,
+   "tMoteur": 1027.344,
+   "avant": {
+    "df": 0.007,
+    "portee": "fente",
+    "fente": 0.402,
+    "deplCorps": 0.402,
+    "w": 0.99,
+    "dBall": 1.2,
+    "hBall": 0
+   },
+   "apres": {
+    "df": 0.34,
+    "portee": "tendue",
+    "fente": 0,
+    "deplCorps": 0,
+    "w": 0.99,
+    "dBall": 1.2,
+    "hBall": 0,
+    "jambe": 1,
+    "e0": 1.033,
+    "e1": 0.34,
+    "e2": 0.34,
+    "e1cible": 0.319,
+    "decalCible": 0.024,
+    "e40it": 0.475,
+    "eNeutre": 0.506,
+    "eNeutre0": 0.506,
+    "eRelances": 0.475,
+    "hanche": [
+     0.17,
+     -0.03,
+     0.99
+    ],
+    "genou": -0.16,
+    "legLen": 0.994,
+    "sm": false,
+    "stretch": true,
+    "kind": "geste technique",
+    "geo": {
+     "dHancheBallon": 1.363,
+     "legLen": 0.994,
+     "marge": 0.242
+    }
+   }
+  },
+  {
+   "seed": 21,
+   "joueur": 2281,
+   "geste": 4919,
+   "famille": "crochet",
+   "contact": 0,
+   "nContacts": 1,
+   "tRel": 0.25,
+   "tMoteur": 3767.708,
+   "avant": {
+    "df": 0.001,
+    "portee": "fente",
+    "fente": 0.303,
+    "deplCorps": 0.303,
+    "w": 1,
+    "dBall": 0.95,
+    "hBall": 0
+   },
+   "apres": {
+    "df": 0.176,
+    "portee": "tendue",
+    "fente": 0,
+    "deplCorps": 0,
+    "w": 1,
+    "dBall": 0.95,
+    "hBall": 0,
+    "jambe": 0,
+    "e0": 1.154,
+    "e1": 0.176,
+    "e2": 0.176,
+    "e1cible": 0.176,
+    "decalCible": 0,
+    "e40it": 0.16,
+    "eNeutre": 0.288,
+    "eNeutre0": 0.266,
+    "eRelances": 0.16,
+    "hanche": [
+     0.49,
+     -0.28,
+     -0.02
+    ],
+    "genou": -0.8,
+    "legLen": 1.076,
+    "sm": false,
+    "stretch": true,
+    "kind": "geste technique",
+    "geo": {
+     "dHancheBallon": 1.22,
+     "legLen": 1.076,
+     "marge": 0.018
+    }
+   }
+  },
+  {
+   "seed": 21,
+   "joueur": 4331,
+   "geste": 5523,
+   "famille": "petitpont",
+   "contact": 0,
+   "nContacts": 1,
+   "tRel": 0.219,
+   "tMoteur": 4246.709,
+   "avant": {
+    "df": 0.014,
+    "portee": "fente",
+    "fente": 0.46,
+    "deplCorps": 0.46,
+    "w": 1,
+    "dBall": 1.19,
+    "hBall": 0
+   },
+   "apres": {
+    "df": 0.389,
+    "portee": "tendue",
+    "fente": 0,
+    "deplCorps": 0,
+    "w": 1,
+    "dBall": 1.19,
+    "hBall": 0,
+    "jambe": 1,
+    "e0": 1.264,
+    "e1": 0.389,
+    "e2": 0.389,
+    "e1cible": 0.397,
+    "decalCible": 0.015,
+    "e40it": 0.418,
+    "eNeutre": 0.846,
+    "eNeutre0": 0.861,
+    "eRelances": 0.418,
+    "hanche": [
+     -0.61,
+     -0.11,
+     -0.94
+    ],
+    "genou": -0.18,
+    "legLen": 1.104,
+    "sm": false,
+    "stretch": true,
+    "kind": "geste technique",
+    "geo": {
+     "dHancheBallon": 1.479,
+     "legLen": 1.104,
+     "marge": 0.249
+    }
+   }
+  },
+  {
+   "seed": 21,
+   "joueur": 2376,
+   "geste": 5785,
+   "famille": "feinte",
+   "contact": 1,
+   "nContacts": 2,
+   "tRel": 0.302,
+   "tMoteur": 4447.875,
+   "avant": {
+    "df": -0.005,
+    "portee": "fente",
+    "fente": 0.166,
+    "deplCorps": 0.166,
+    "w": 1,
+    "dBall": 0.96,
+    "hBall": 0
+   },
+   "apres": {
+    "df": 0.033,
+    "portee": "tendue",
+    "fente": 0,
+    "deplCorps": 0,
+    "w": 1,
+    "dBall": 0.96,
+    "hBall": 0,
+    "jambe": 0,
+    "e0": 0.799,
+    "e1": 0.033,
+    "e2": 0.033,
+    "e1cible": 0.038,
+    "decalCible": 0.007,
+    "e40it": 0.015,
+    "eNeutre": 1.804,
+    "eNeutre0": 1.787,
+    "eRelances": 0.015,
+    "hanche": [
+     0.81,
+     -0.29,
+     0.84
+    ],
+    "genou": -0.97,
+    "legLen": 1.073,
+    "sm": false,
+    "stretch": true,
+    "kind": "geste technique",
+    "geo": {
+     "dHancheBallon": 1.061,
+     "legLen": 1.073,
+     "marge": -0.138
+    }
+   }
+  },
+  {
+   "seed": 21,
+   "joueur": 2261,
+   "geste": 7787,
+   "famille": "passement",
+   "contact": 2,
+   "nContacts": 3,
+   "tRel": 0.667,
+   "tMoteur": 5930.563,
+   "avant": {
+    "df": 0.001,
+    "portee": "fente",
+    "fente": 0.493,
+    "deplCorps": 0.493,
+    "w": 1,
+    "dBall": 0.95,
+    "hBall": 0
+   },
+   "apres": {
+    "df": 0.369,
+    "portee": "tendue",
+    "fente": 0,
+    "deplCorps": 0,
+    "w": 1,
+    "dBall": 0.95,
+    "hBall": 0,
+    "jambe": 0,
+    "e0": 0.806,
+    "e1": 0.369,
+    "e2": 0.369,
+    "e1cible": 0.369,
+    "decalCible": 0,
+    "e40it": 0.488,
+    "eNeutre": 0.377,
+    "eNeutre0": 0.66,
+    "eRelances": 0.488,
+    "hanche": [
+     -0.43,
+     -0.24,
+     -0.39
+    ],
+    "genou": -0.76,
+    "legLen": 1.046,
+    "sm": false,
+    "stretch": true,
+    "kind": "geste technique",
+    "geo": {
+     "dHancheBallon": 1.416,
+     "legLen": 1.046,
+     "marge": 0.243
+    }
+   }
+  },
+  {
+   "seed": 22,
+   "joueur": 2598,
+   "geste": 1573,
+   "famille": "feinte",
+   "contact": 0,
+   "nContacts": 1,
+   "tRel": 0.281,
+   "tMoteur": 1219.385,
+   "avant": {
+    "df": -0.007,
+    "portee": "fente",
+    "fente": 0.374,
+    "deplCorps": 0.374,
+    "w": 0.99,
+    "dBall": 1.15,
+    "hBall": 0
+   },
+   "apres": {
+    "df": 0.251,
+    "portee": "tendue",
+    "fente": 0,
+    "deplCorps": 0,
+    "w": 0.99,
+    "dBall": 1.15,
+    "hBall": 0,
+    "jambe": 0,
+    "e0": 0.913,
+    "e1": 0.251,
+    "e2": 0.251,
+    "e1cible": 0.261,
+    "decalCible": 0.013,
+    "e40it": 0.314,
+    "eNeutre": 1.932,
+    "eNeutre0": 1.932,
+    "eRelances": 0.314,
+    "hanche": [
+     0.89,
+     -0.29,
+     0.96
+    ],
+    "genou": -1.06,
+    "legLen": 1.029,
+    "sm": false,
+    "stretch": true,
+    "kind": "geste technique",
+    "geo": {
+     "dHancheBallon": 1.235,
+     "legLen": 1.029,
+     "marge": 0.08
+    }
+   }
+  },
+  {
+   "seed": 22,
+   "joueur": 2594,
+   "geste": 3584,
+   "famille": "passement",
+   "contact": 4,
+   "nContacts": 5,
+   "tRel": 0.937,
+   "tMoteur": 2793.687,
+   "avant": {
+    "df": -0.004,
+    "portee": "fente",
+    "fente": 0.228,
+    "deplCorps": 0.228,
+    "w": 0.99,
+    "dBall": 0.78,
+    "hBall": 0
+   },
+   "apres": {
+    "df": 0.091,
+    "portee": "tendue",
+    "fente": 0,
+    "deplCorps": 0,
+    "w": 0.99,
+    "dBall": 0.78,
+    "hBall": 0,
+    "jambe": 0,
+    "e0": 0.647,
+    "e1": 0.091,
+    "e2": 0.091,
+    "e1cible": 0.11,
+    "decalCible": 0.024,
+    "e40it": 0.006,
+    "eNeutre": 0.038,
+    "eNeutre0": 0.037,
+    "eRelances": 0.006,
+    "hanche": [
+     0.24,
+     0.22,
+     -0.33
+    ],
+    "genou": -1.01,
+    "legLen": 1.006,
+    "sm": false,
+    "stretch": true,
+    "kind": "geste technique",
+    "geo": {
+     "dHancheBallon": 1.11,
+     "legLen": 1.006,
+     "marge": -0.022
+    }
+   }
+  },
+  {
+   "seed": 22,
+   "joueur": 2594,
+   "geste": 4887,
+   "famille": "petitpont",
+   "contact": 1,
+   "nContacts": 2,
+   "tRel": 0.5,
+   "tMoteur": 3687.948,
+   "avant": {
+    "df": 0.016,
+    "portee": "fente",
+    "fente": 0.282,
+    "deplCorps": 0.282,
+    "w": 1,
+    "dBall": 1.12,
+    "hBall": 0
+   },
+   "apres": {
+    "df": 0.991,
+    "portee": "tendue",
+    "fente": 0,
+    "deplCorps": 0,
+    "w": 1,
+    "dBall": 1.12,
+    "hBall": 0,
+    "jambe": 1,
+    "e0": 0.962,
+    "e1": 1.34,
+    "e2": 1.34,
+    "e1cible": 1.34,
+    "decalCible": 0,
+    "e40it": 0.18,
+    "eNeutre": 0.18,
+    "eNeutre0": 0.179,
+    "eRelances": 0.18,
+    "hanche": [
+     -0.9,
+     -0.06,
+     -1.6
+    ],
+    "genou": 0,
+    "legLen": 1.024,
+    "sm": false,
+    "stretch": true,
+    "kind": "geste technique",
+    "geo": {
+     "dHancheBallon": 1.215,
+     "legLen": 1.024,
+     "marge": 0.065
+    }
+   }
+  },
+  {
+   "seed": 22,
+   "joueur": 2587,
+   "geste": 7440,
+   "famille": "passement",
+   "contact": 0,
+   "nContacts": 1,
+   "tRel": 0.385,
+   "tMoteur": 5544.312,
+   "avant": {
+    "df": 0.013,
+    "portee": "tendue",
+    "fente": 0.499,
+    "deplCorps": 0.499,
+    "w": 1,
+    "dBall": 1.26,
+    "hBall": 0
+   },
+   "apres": {
+    "df": 0.474,
+    "portee": "tendue",
+    "fente": 0,
+    "deplCorps": 0,
+    "w": 1,
+    "dBall": 1.26,
+    "hBall": 0,
+    "jambe": 1,
+    "e0": 1.288,
+    "e1": 0.474,
+    "e2": 0.474,
+    "e1cible": 0.487,
+    "decalCible": 0.015,
+    "e40it": 0.449,
+    "eNeutre": 0.976,
+    "eNeutre0": 1.013,
+    "eRelances": 0.449,
+    "hanche": [
+     -0.47,
+     -0.28,
+     -0.65
+    ],
+    "genou": -0.72,
+    "legLen": 1.116,
+    "sm": false,
+    "stretch": true,
+    "kind": "geste technique",
+    "geo": {
+     "dHancheBallon": 1.423,
+     "legLen": 1.116,
+     "marge": 0.18
+    }
+   }
+  },
+  {
+   "seed": 24,
+   "joueur": 2374,
+   "geste": 32,
+   "famille": "petitpont",
+   "contact": 0,
+   "nContacts": 1,
+   "tRel": 0.042,
+   "tMoteur": 21.177,
+   "avant": {
+    "df": -0.005,
+    "portee": "fente",
+    "fente": 0.176,
+    "deplCorps": 0.176,
+    "w": 0.97,
+    "dBall": 1.24,
+    "hBall": 0
+   },
+   "apres": {
+    "df": 0.149,
+    "portee": "ok",
+    "fente": 0,
+    "deplCorps": 0,
+    "w": 0.89,
+    "dBall": 1.28,
+    "hBall": 0,
+    "jambe": 0,
+    "e0": 0.809,
+    "e1": 0.149,
+    "e2": 0.149,
+    "e1cible": 0.071,
+    "decalCible": 0.085,
+    "e40it": 0.128,
+    "eNeutre": 2.022,
+    "eNeutre0": 2.013,
+    "eRelances": 0.128,
+    "hanche": [
+     0.06,
+     -0.11,
+     1.17
+    ],
+    "genou": -0.41,
+    "legLen": 1.088,
+    "sm": false,
+    "stretch": true,
+    "kind": "geste technique",
+    "geo": {
+     "dHancheBallon": 1.187,
+     "legLen": 1.088,
+     "marge": -0.028
+    }
+   }
+  },
+  {
+   "seed": 24,
+   "joueur": 2383,
+   "geste": 578,
+   "famille": "feinte",
+   "contact": 1,
+   "nContacts": 3,
+   "tRel": 0.406,
+   "tMoteur": 473.989,
+   "avant": {
+    "df": -0.005,
+    "portee": "fente",
+    "fente": 0.29,
+    "deplCorps": 0.29,
+    "w": 0.98,
+    "dBall": 1.03,
+    "hBall": 0
+   },
+   "apres": {
+    "df": 0.158,
+    "portee": "tendue",
+    "fente": 0,
+    "deplCorps": 0,
+    "w": 0.98,
+    "dBall": 1.03,
+    "hBall": 0,
+    "jambe": 0,
+    "e0": 1.364,
+    "e1": 0.158,
+    "e2": 0.158,
+    "e1cible": 0.176,
+    "decalCible": 0.037,
+    "e40it": 0.231,
+    "eNeutre": 1.805,
+    "eNeutre0": 1.805,
+    "eRelances": 0.232,
+    "hanche": [
+     -0.88,
+     0,
+     0.73
+    ],
+    "genou": -0.82,
+    "legLen": 1.041,
+    "sm": false,
+    "stretch": true,
+    "kind": "geste technique",
+    "geo": {
+     "dHancheBallon": 1.115,
+     "legLen": 1.041,
+     "marge": -0.053
+    }
+   }
+  },
+  {
+   "seed": 24,
+   "joueur": 2383,
+   "geste": 578,
+   "famille": "feinte",
+   "contact": 2,
+   "nContacts": 3,
+   "tRel": 0.688,
+   "tMoteur": 474.271,
+   "avant": {
+    "df": -0.001,
+    "portee": "fente",
+    "fente": 0.425,
+    "deplCorps": 0.425,
+    "w": 0.99,
+    "dBall": 1.17,
+    "hBall": 0
+   },
+   "apres": {
+    "df": 0.29,
+    "portee": "tendue",
+    "fente": 0,
+    "deplCorps": 0,
+    "w": 0.99,
+    "dBall": 1.17,
+    "hBall": 0,
+    "jambe": 0,
+    "e0": 0.623,
+    "e1": 0.29,
+    "e2": 0.29,
+    "e1cible": 0.302,
+    "decalCible": 0.027,
+    "e40it": 0.176,
+    "eNeutre": 2.247,
+    "eNeutre0": 2.148,
+    "eRelances": 0.176,
+    "hanche": [
+     -0.64,
+     -0.28,
+     1.22
+    ],
+    "genou": -1.18,
+    "legLen": 1.041,
+    "sm": false,
+    "stretch": true,
+    "kind": "geste technique",
+    "geo": {
+     "dHancheBallon": 1.232,
+     "legLen": 1.041,
+     "marge": 0.064
+    }
+   }
+  },
+  {
+   "seed": 24,
+   "joueur": 2619,
+   "geste": 807,
+   "famille": "crochet",
+   "contact": 1,
+   "nContacts": 2,
+   "tRel": 0.437,
+   "tMoteur": 661.239,
+   "avant": {
+    "df": -0.002,
+    "portee": "fente",
+    "fente": 0.488,
+    "deplCorps": 0.488,
+    "w": 0.99,
+    "dBall": 1.26,
+    "hBall": 0
+   },
+   "apres": {
+    "df": 0.427,
+    "portee": "tendue",
+    "fente": 0,
+    "deplCorps": 0,
+    "w": 0.99,
+    "dBall": 1.26,
+    "hBall": 0,
+    "jambe": 0,
+    "e0": 0.986,
+    "e1": 0.427,
+    "e2": 0.427,
+    "e1cible": 0.457,
+    "decalCible": 0.031,
+    "e40it": 0.404,
+    "eNeutre": 0.441,
+    "eNeutre0": 0.441,
+    "eRelances": 0.407,
+    "hanche": [
+     0.49,
+     0,
+     -0.72
+    ],
+    "genou": -0.4,
+    "legLen": 1.075,
+    "sm": false,
+    "stretch": true,
+    "kind": "geste technique",
+    "geo": {
+     "dHancheBallon": 1.452,
+     "legLen": 1.075,
+     "marge": 0.25
+    }
+   }
+  },
+  {
+   "seed": 24,
+   "joueur": 2371,
+   "geste": 4357,
+   "famille": "petitpont",
+   "contact": 0,
+   "nContacts": 3,
+   "tRel": 0.094,
+   "tMoteur": 3272.615,
+   "avant": {
+    "df": 0.002,
+    "portee": "fente",
+    "fente": 0.195,
+    "deplCorps": 0.195,
+    "w": 0.93,
+    "dBall": 1.07,
+    "hBall": 0
+   },
+   "apres": {
+    "df": 0.185,
+    "portee": "tendue",
+    "fente": 0,
+    "deplCorps": 0,
+    "w": 0.93,
+    "dBall": 1.07,
+    "hBall": 0,
+    "jambe": 1,
+    "e0": 0.96,
+    "e1": 0.185,
+    "e2": 0.185,
+    "e1cible": 0.219,
+    "decalCible": 0.034,
+    "e40it": 0.267,
+    "eNeutre": 1.893,
+    "eNeutre0": 1.892,
+    "eRelances": 0.267,
+    "hanche": [
+     0.8,
+     -0.01,
+     0.5
+    ],
+    "genou": -0.02,
+    "legLen": 1.116,
+    "sm": false,
+    "stretch": true,
+    "kind": "geste technique",
+    "geo": {
+     "dHancheBallon": 1.236,
+     "legLen": 1.116,
+     "marge": -0.007
+    }
+   }
+  },
+  {
+   "seed": 24,
+   "joueur": 2374,
+   "geste": 4683,
+   "famille": "feinte",
+   "contact": 1,
+   "nContacts": 3,
+   "tRel": 0.292,
+   "tMoteur": 3494.844,
+   "avant": {
+    "df": -0.005,
+    "portee": "fente",
+    "fente": 0.057,
+    "deplCorps": 0.057,
+    "w": 0.97,
+    "dBall": 1.27,
+    "hBall": 0
+   },
+   "apres": {
+    "df": 0.051,
+    "portee": "ok",
+    "fente": 0,
+    "deplCorps": 0,
+    "w": 0.97,
+    "dBall": 1.27,
+    "hBall": 0,
+    "jambe": 0,
+    "e0": 1.173,
+    "e1": 0.051,
+    "e2": 0.051,
+    "e1cible": 0.104,
+    "decalCible": 0.055,
+    "e40it": 0.002,
+    "eNeutre": 1.85,
+    "eNeutre0": 1.85,
+    "eRelances": 0.01,
+    "hanche": [
+     0.43,
+     0,
+     1.41
+    ],
+    "genou": -0.7,
+    "legLen": 1.085,
+    "sm": false,
+    "stretch": true,
+    "kind": "geste technique",
+    "geo": {
+     "dHancheBallon": 1.047,
+     "legLen": 1.085,
+     "marge": -0.164
+    }
+   }
+  },
+  {
+   "seed": 24,
+   "joueur": 2611,
+   "geste": 4911,
+   "famille": "jongle",
+   "contact": 0,
+   "nContacts": 4,
+   "tRel": 0.198,
+   "tMoteur": 3738.479,
+   "avant": {
+    "df": -0.002,
+    "portee": "fente",
+    "fente": 0.294,
+    "deplCorps": 0.294,
+    "w": 0.99,
+    "dBall": 1.16,
+    "hBall": 0.32
+   },
+   "apres": {
+    "df": 0.67,
+    "portee": "tendue",
+    "fente": 0,
+    "deplCorps": 0,
+    "w": 0.99,
+    "dBall": 1.16,
+    "hBall": 0.32,
+    "jambe": 0,
+    "e0": 1.028,
+    "e1": 0.67,
+    "e2": 0.67,
+    "e1cible": 0.679,
+    "decalCible": 0.009,
+    "e40it": 0.155,
+    "eNeutre": 0.119,
+    "eNeutre0": 0.186,
+    "eRelances": 0.17,
+    "hanche": [
+     -0.45,
+     -0.29,
+     0.37
+    ],
+    "genou": -1.82,
+    "legLen": 1.108,
+    "sm": false,
+    "stretch": true,
+    "kind": "geste technique",
+    "geo": {
+     "dHancheBallon": 1.184,
+     "legLen": 1.108,
+     "marge": -0.05
+    }
+   }
+  },
+  {
+   "seed": 24,
+   "joueur": 2611,
+   "geste": 5221,
+   "famille": "petitpont",
+   "contact": 0,
+   "nContacts": 1,
+   "tRel": 0.583,
+   "tMoteur": 3945.708,
+   "avant": {
+    "df": 0.001,
+    "portee": "fente",
+    "fente": 0.38,
+    "deplCorps": 0.38,
+    "w": 1,
+    "dBall": 1.11,
+    "hBall": 0
+   },
+   "apres": {
+    "df": 0.25,
+    "portee": "tendue",
+    "fente": 0,
+    "deplCorps": 0,
+    "w": 1,
+    "dBall": 1.11,
+    "hBall": 0,
+    "jambe": 0,
+    "e0": 1.116,
+    "e1": 0.25,
+    "e2": 0.25,
+    "e1cible": 0.25,
+    "decalCible": 0,
+    "e40it": 0.185,
+    "eNeutre": 0.431,
+    "eNeutre0": 0.414,
+    "eRelances": 0.185,
+    "hanche": [
+     0.6,
+     -0.17,
+     -0.06
+    ],
+    "genou": -0.92,
+    "legLen": 1.095,
+    "sm": false,
+    "stretch": true,
+    "kind": "geste technique",
+    "geo": {
+     "dHancheBallon": 1.25,
+     "legLen": 1.095,
+     "marge": 0.029
+    }
+   }
+  },
+  {
+   "seed": 24,
+   "joueur": 2630,
+   "geste": 5778,
+   "famille": "crochet",
+   "contact": 0,
+   "nContacts": 2,
+   "tRel": 0.219,
+   "tMoteur": 4406.854,
+   "avant": {
+    "df": -0.004,
+    "portee": "fente",
+    "fente": 0.216,
+    "deplCorps": 0.216,
+    "w": 1,
+    "dBall": 0.99,
+    "hBall": 0
+   },
+   "apres": {
+    "df": 0.202,
+    "portee": "tendue",
+    "fente": 0,
+    "deplCorps": 0,
+    "w": 1,
+    "dBall": 0.99,
+    "hBall": 0,
+    "jambe": 0,
+    "e0": 0.787,
+    "e1": 0.202,
+    "e2": 0.202,
+    "e1cible": 0.209,
+    "decalCible": 0.013,
+    "e40it": 0.287,
+    "eNeutre": 0.169,
+    "eNeutre0": 0.169,
+    "eRelances": 0.287,
+    "hanche": [
+     0.86,
+     0,
+     -0.54
+    ],
+    "genou": 0,
+    "legLen": 1.073,
+    "sm": false,
+    "stretch": true,
+    "kind": "geste technique",
+    "geo": {
+     "dHancheBallon": 1.236,
+     "legLen": 1.073,
+     "marge": 0.037
+    }
+   }
+  },
+  {
+   "seed": 24,
+   "joueur": 2630,
+   "geste": 5778,
+   "famille": "crochet",
+   "contact": 1,
+   "nContacts": 2,
+   "tRel": 0.469,
+   "tMoteur": 4407.104,
+   "avant": {
+    "df": 0.03,
+    "portee": "fente",
+    "fente": 0.219,
+    "deplCorps": 0.219,
+    "w": 1,
+    "dBall": 0.88,
+    "hBall": 0
+   },
+   "apres": {
+    "df": 0.369,
+    "portee": "tendue",
+    "fente": 0,
+    "deplCorps": 0,
+    "w": 1,
+    "dBall": 0.88,
+    "hBall": 0,
+    "jambe": 0,
+    "e0": 1.165,
+    "e1": 0.369,
+    "e2": 0.369,
+    "e1cible": 0.384,
+    "decalCible": 0.015,
+    "e40it": 0.12,
+    "eNeutre": 0.374,
+    "eNeutre0": 0.342,
+    "eRelances": 0.119,
+    "hanche": [
+     0.45,
+     -0.29,
+     0.44
+    ],
+    "genou": -1.27,
+    "legLen": 1.073,
+    "sm": false,
+    "stretch": true,
+    "kind": "geste technique",
+    "geo": {
+     "dHancheBallon": 1.216,
+     "legLen": 1.073,
+     "marge": 0.016
+    }
+   }
+  },
+  {
+   "seed": 24,
+   "joueur": 2618,
+   "geste": 7303,
+   "famille": "passement",
+   "contact": 0,
+   "nContacts": 1,
+   "tRel": 0.229,
+   "tMoteur": 5511.437,
+   "avant": {
+    "df": 0.002,
+    "portee": "fente",
+    "fente": 0.366,
+    "deplCorps": 0.366,
+    "w": 0.97,
+    "dBall": 1.13,
+    "hBall": 0
+   },
+   "apres": {
+    "df": 0.25,
+    "portee": "tendue",
+    "fente": 0,
+    "deplCorps": 0,
+    "w": 0.97,
+    "dBall": 1.13,
+    "hBall": 0,
+    "jambe": 1,
+    "e0": 0.823,
+    "e1": 0.25,
+    "e2": 0.25,
+    "e1cible": 0.265,
+    "decalCible": 0.023,
+    "e40it": 0.525,
+    "eNeutre": 0.309,
+    "eNeutre0": 0.28,
+    "eRelances": 0.525,
+    "hanche": [
+     -0.87,
+     0.12,
+     0.76
+    ],
+    "genou": -0.87,
+    "legLen": 0.96,
+    "sm": false,
+    "stretch": true,
+    "kind": "geste technique",
+    "geo": {
+     "dHancheBallon": 1.264,
+     "legLen": 0.96,
+     "marge": 0.178
+    }
+   }
+  }
+ ],
+ "gagnes": [
+  {
+   "seed": 22,
+   "joueur": 2373,
+   "geste": 6269,
+   "famille": "roulette",
+   "contact": 0,
+   "nContacts": 1,
+   "tRel": 0.073,
+   "tMoteur": 4699.802,
+   "avant": {
+    "df": 1.003,
+    "portee": "ok",
+    "fente": 0,
+    "deplCorps": 0,
+    "w": 0.98,
+    "dBall": 0.9,
+    "hBall": 0
+   },
+   "apres": {
+    "df": 0.005,
+    "portee": "ok",
+    "fente": 0,
+    "deplCorps": 0,
+    "w": 0.98,
+    "dBall": 0.9,
+    "hBall": 0,
+    "jambe": 1,
+    "e0": 0.77,
+    "e1": 0.005,
+    "e2": 0.005,
+    "e1cible": 0.009,
+    "decalCible": 0.025,
+    "e40it": 1.644,
+    "eNeutre": 1.644,
+    "eNeutre0": 1.62,
+    "eRelances": 0,
+    "hanche": [
+     -0.66,
+     0.28,
+     1.39
+    ],
+    "genou": -1.25,
+    "legLen": 1.03,
+    "sm": false,
+    "stretch": true,
+    "kind": "geste technique",
+    "geo": {
+     "dHancheBallon": 0.884,
+     "legLen": 1.03,
+     "marge": -0.272
+    }
+   }
+  }
+ ]
+}

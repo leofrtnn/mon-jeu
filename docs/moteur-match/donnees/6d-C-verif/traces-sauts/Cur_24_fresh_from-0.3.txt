@@ -1,0 +1,3 @@
+# Cur seed 24 JT=2374:1199.917 RESET=fresh FROM=-0.3 — 2026-12-18T22:56:34+00:00 — commit aedd8ed — charge 0.47 1.57 2.39
+joueur 2374 t0 1199.917 geste null null : 97 images ; sauts > 0,5 m : -0.050 (1.52 m), 0.000 (1.51 m)
+# fin code 0 2026-12-18T23:00:48+00:00

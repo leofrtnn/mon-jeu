@@ -1,0 +1,4 @@
+# 6dB seed 22 JT=2594:2479.177,27396:3511.396 RESET=keys — 2026-12-18T21:52:49+00:00 — commit ee591a1 — charge 2.72 6.47 7.45
+joueur 2594 t0 2479.177083 geste 3132 petitpont : 99 images ; sauts > 0,5 m : 
+joueur 27396 t0 3511.396 geste null null : 99 images ; sauts > 0,5 m : -0.333 (1.59 m), 0.867 (1.61 m), 0.883 (1.61 m)
+# fin code 0 2026-12-18T22:08:03+00:00

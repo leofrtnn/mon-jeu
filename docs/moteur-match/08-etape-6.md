@@ -3011,3 +3011,267 @@ Code du jeu identique à `0adb07e` (aucune modification dans ce complément).
 ### Décision
 En attente de décision de l'utilisateur. 6d-C n'est pas déclarée validée, l'étape 6 n'est pas terminée, aucune autre
 étape n'est commencée.
+
+## 6d-C — Dernier complément de vérification avant décision de validation (en attente de décision)
+Vérifications et mesures seulement. Aucune modification du jeu, du calcul de jambe, des poses, du moteur, des
+contacts, des statistiques, des seuils ni des familles validées. Les conclusions déjà documentées (24 tours de
+performances appariés, direct / contrat, ×1 / ×4, réserve sur le p95 ×4 contrat, défaut poitrine 2260 antérieur et
+non corrigé) sont conservées sans nouvelle campagne.
+
+Versions utilisées :
+* **actuelle** : `aedd8ed` (code du jeu identique à `0adb07e`) ;
+* **6d-B** : `ee591a1` ;
+* **référence « avant »** (affichage `5ac3556` + outils actuels) : reconstruite localement (`c0872d3`, non poussé)
+  en annulant sur `0adb07e` les 9 commits d'affichage du correctif : `0adb07e`, `55aea38`, `f1526e7`, `f437c51`,
+  `2b67b5d`, `5f096a9`, `5501e63`, `54925a9`, `c08e2f1`. La méthode d'origine (rapport précédent) n'a pas été
+  conservée lors du changement de conteneur. Cette référence est donc **validée par reproduction** : elle redonne
+  exactement les agrégats « avant » publiés. L'écart avec `5ac3556` ne porte que sur les outils de mesure (diff
+  conservée).
+
+Moteur identique dans les trois versions : même graine, même match, gestes appariés par identifiant et instant
+moteur.
+
+### 1. Décompte réconcilié des contacts perdus
+Sondes des gestes techniques régénérées (`SK=1 SPEED=20`, graines 21, 22, 24, match entier), référence « avant »
+contre version actuelle :
+
+| | Avant (reconstruit) | Après | Rapport précédent |
+|---|---|---|---|
+| gestes appariés · contacts | 95 · 144 | 95 · 144 | 95 · 144 |
+| pied à ≤ 3 cm au contact | 101 | 81 | 101 → 81 |
+| portée | ok 83 · fente 57 · tendue 4 | ok 106 · tendue 38 | idem |
+| sauts > 0,5 m (images / gestes) | 126 / 54 | 99 / 44 | idem |
+| sauts par phase (avant · début · exécution · contact · fin · récupération) | 31 · 6 · 7 · 45 · 12 · 25 | 31 · 1 · 0 · 30 · 12 · 25 | idem |
+
+Les chiffres publiés sont reproduits à l'identique.
+
+**Explication de l'écart 20 / 21.** Aucun chiffre n'est faux et aucun contact n'est compté deux fois :
+* 21 contacts passent de ≤ 3 cm à > 3 cm et 1 contact fait le chemin inverse (roulette 2373/6269, graine 22 :
+  1,003 → 0,005 m) ;
+* « 20 contacts perdus » est donc un **solde net** (101 − 81 = 21 − 1) ;
+* les groupes portent sur les **21 contacts perdus bruts** : 13 (A, gain de réalisme) + 8 (B1 4 + B2 1 + C 3,
+  régressions) = 21. Le titre « Les 20 contacts perdus » du rapport précédent aurait dû dire « 21 perdus, 1 gagné ».
+
+**Catégories doubles.** Aucun **contact** n'appartient à deux catégories. En revanche, deux **gestes** ont un
+contact dans A et un autre dans B1 :
+* feinte 2383/578 : #1 en A, #2 en B1 ;
+* crochet 2630/5778 : #0 en A, #1 en B1.
+
+Les 21 contacts se répartissent donc sur 19 gestes. Par famille : petit pont 6, feinte 5, crochet 4, passement 4,
+talon 1, jongle 1.
+
+**Pour les 21 contacts :**
+* ce sont de **vrais contacts du moteur** (contact principal du geste) ;
+* tous avaient une **fente** avant le correctif : le corps affiché était porté vers le ballon de 0,043 à 0,499 m
+  (médiane 0,294). Le correctif D l'a supprimée et le corps reste à la position du moteur. C'est la seule cause de
+  la perte du contact visuel ;
+* ballon à 0,78–1,28 m du corps (médiane 1,13), au sol sauf 3 cas (jusqu'à 0,32 m) ;
+* écart pied ↔ ballon après correctif : 0,033–0,991 m (médiane 0,25).
+
+Le groupe se recalcule par une règle explicite, appliquée aux diagnostics du solveur rejoué sur la même cible :
+* **B2** : le calcul éloigne le pied (e1 > e0) ;
+* **C** : 40 itérations atteignent le ballon (≤ 3 cm) ;
+* **B1** : 40 itérations rapprochent le pied de plus de 5 cm sans atteindre 3 cm ;
+* **A** : les autres.
+
+Cette règle redonne exactement la liste du rapport précédent (13 · 4 · 1 · 3).
+
+Détail par contact, version actuelle. Colonnes :
+* **fente** : déplacement du corps avant correctif ;
+* **e0 / e1** : pied ↔ ballon après la pose, puis après le calcul de jambe (8 itérations) ;
+* **e40** : même calcul poursuivi à 40 itérations ;
+* **w** : poids du contact ;
+* **cible** : décalage entre le point de contact du moteur et le ballon affiché ;
+* **marge** : distance hanche ↔ surface du ballon moins longueur de jambe tendue (repère du bassin ; > 0 signifie
+  hors de portée géométrique ; indicatif).
+
+| Gr. | Graine | Joueur/geste #contact | Famille | Avant → après (m) | fente | e0 | e1 | e40 | w | cible | marge |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | 21 | 4331/966 #0 | talon | 0,004 → 0,035 | 0,043 | 0,723 | 0,035 | 0,035 | 1 | 0 | −0,088 |
+| A | 21 | 2371/1357 #0 | petit pont | 0,007 → 0,340 | 0,402 | 1,033 | 0,340 | 0,475 | 0,99 | 0,024 | +0,242 |
+| A | 21 | 2281/4919 #0 | crochet | 0,001 → 0,176 | 0,303 | 1,154 | 0,176 | 0,160 | 1 | 0 | +0,018 |
+| A | 21 | 4331/5523 #0 | petit pont | 0,014 → 0,389 | 0,460 | 1,264 | 0,389 | 0,418 | 1 | 0,015 | +0,249 |
+| A | 21 | 2261/7787 #2 | passement | 0,001 → 0,369 | 0,493 | 0,806 | 0,369 | 0,488 | 1 | 0 | +0,243 |
+| A | 22 | 2598/1573 #0 | feinte | −0,007 → 0,251 | 0,374 | 0,913 | 0,251 | 0,314 | 0,99 | 0,013 | +0,080 |
+| A | 22 | 2587/7440 #0 | passement | 0,013 → 0,474 | 0,499 | 1,288 | 0,474 | 0,449 | 1 | 0,015 | +0,180 |
+| A | 24 | 2374/32 #0 | petit pont | −0,005 → 0,149 | 0,176 | 0,809 | 0,149 | 0,128 | 0,89 | 0,085 | −0,028 |
+| A | 24 | 2383/578 #1 | feinte | −0,005 → 0,158 | 0,290 | 1,364 | 0,158 | 0,231 | 0,98 | 0,037 | −0,053 |
+| A | 24 | 2619/807 #1 | crochet | −0,002 → 0,427 | 0,488 | 0,986 | 0,427 | 0,404 | 0,99 | 0,031 | +0,250 |
+| A | 24 | 2371/4357 #0 | petit pont | 0,002 → 0,185 | 0,195 | 0,960 | 0,185 | 0,267 | 0,93 | 0,034 | −0,007 |
+| A | 24 | 2630/5778 #0 | crochet | −0,004 → 0,202 | 0,216 | 0,787 | 0,202 | 0,287 | 1 | 0,013 | +0,037 |
+| A | 24 | 2618/7303 #0 | passement | 0,002 → 0,250 | 0,366 | 0,823 | 0,250 | 0,525 | 0,97 | 0,023 | +0,178 |
+| B1 | 24 | 2383/578 #2 | feinte | −0,001 → 0,290 | 0,425 | 0,623 | 0,290 | 0,176 | 0,99 | 0,027 | +0,064 |
+| B1 | 24 | 2611/4911 #0 | jongle | −0,002 → 0,670 | 0,294 | 1,028 | 0,670 | 0,155 | 0,99 | 0,009 | −0,050 |
+| B1 | 24 | 2611/5221 #0 | petit pont | 0,001 → 0,250 | 0,380 | 1,116 | 0,250 | 0,185 | 1 | 0 | +0,029 |
+| B1 | 24 | 2630/5778 #1 | crochet | 0,030 → 0,369 | 0,219 | 1,165 | 0,369 | 0,120 | 1 | 0,015 | +0,016 |
+| B2 | 22 | 2594/4887 #1 | petit pont | 0,016 → 0,991 | 0,282 | 0,962 | 1,340 | 0,180 | 1 | 0 | +0,065 |
+| C | 21 | 2376/5785 #1 | feinte | −0,005 → 0,033 | 0,166 | 0,799 | 0,033 | 0,015 | 1 | 0,007 | −0,138 |
+| C | 22 | 2594/3584 #4 | passement | −0,004 → 0,091 | 0,228 | 0,647 | 0,091 | 0,006 | 0,99 | 0,024 | −0,022 |
+| C | 24 | 2374/4683 #1 | feinte | −0,005 → 0,051 | 0,057 | 1,173 | 0,051 | 0,002 | 0,97 | 0,055 | −0,164 |
+
+(Pour B2, l'écart « après » relevé au contact est 0,991 m ; e1 = 1,340 m est l'écart du bout du pied de la jambe de
+touche, mesuré dans le diagnostic.)
+
+**Conséquences, groupe A (13).** Gain de réalisme : le corps n'est plus déplacé, jusqu'à 0,5 m. Lisibilité : la
+jambe se tend vers un ballon qu'elle ne touche pas, alors que le moteur compte une touche.
+
+Nuances que le rapport précédent ne donnait pas :
+* **talon 4331/966** est à 0,5 cm du seuil (3,5 cm, inchangé en 40 itérations) : c'est un effet de seuil plus qu'un
+  ballon hors de portée ;
+* pour **4 contacts** (talon 4331/966, petit pont 2374/32, feinte 2383/578 #1, petit pont 2371/4357), la marge
+  géométrique est négative. Le ballon est à portée de la longueur de jambe, mais le calcul ne l'atteint pas, même
+  en 40 itérations, avec les butées et la torsion de hanche de l'animation. « Hors de portée » signifie ici « non
+  atteignable par le calcul de jambe actuel », pas « au-delà de la longueur de jambe » ;
+* **petit pont 2374/32** a aussi un poids de 0,89 et une cible décalée de 8,5 cm : il y a en plus une part de
+  synchronisation.
+
+### 2. Analyse des 8 régressions
+| Contact | Ballon atteignable ? | Cause | Classement |
+|---|---|---|---|
+| feinte 2383/578 #2 (B1) | non atteint en 40 itérations (17,6 cm), marge +6 cm | 8 itérations insuffisantes : 29 → 17,6 cm en 40 | convergence partielle ; probablement hors de portée au seuil de 3 cm |
+| jongle 2611/4911 (B1) | non atteint (15,5 cm), marge −5 cm | 67 → 15,5 cm en 40 itérations, genou −1,82 | **défaut de convergence** ; ballon peut-être atteignable avec d'autres départs |
+| petit pont 2611/5221 (B1) | non atteint (18,5 cm), marge +3 cm | 25 → 18,5 cm | convergence partielle ; hors de portée au seuil de 3 cm |
+| crochet 2630/5778 #1 (B1) | non atteint (12 cm), marge +2 cm | 36,9 → 12 cm | convergence partielle ; à la limite de portée |
+| petit pont 2594/4887 (B2) | non atteint (18 cm), marge +6,5 cm | le calcul **éloigne** le pied (96 → 134 cm) : hanche bloquée en butée arrière (−1,6), genou 0 | **autre cause : blocage en butée** (même mécanisme que les sauts du §5) ; ballon hors de portée |
+| feinte 2376/5785 (C) | **oui** (1,5 cm en 40 itérations) | 8 itérations : 3,3 cm, soit 0,3 cm au-dessus du seuil | **défaut de convergence**, faible amplitude |
+| passement 2594/3584 #4 (C) | **oui** (0,6 cm) | oscillation 10,6 ↔ 12,5 cm à 8 itérations | **défaut de convergence** |
+| feinte 2374/4683 (C) | **oui** (0,2 cm) | poids 0,97 et cible décalée de 5,5 cm : e0 × (1 − w) ≈ 3,5 cm + décalage | **synchronisation** (poids et cible), pas le solveur |
+
+Bilan :
+* sur les 8 régressions, **3 ballons sont réellement atteignables** (C) : 2 défauts de convergence et 1 défaut de
+  synchronisation ;
+* les 4 B1 ne sont pas atteints sous 3 cm même en 40 itérations : un meilleur solveur ne rétablirait pas le contact
+  au seuil, il réduirait seulement l'écart (de 12 à 18,5 cm restants) ;
+* B2 est un blocage en butée, avec un ballon hors de portée.
+
+Aucun seuil n'a été modifié et aucune correction n'a été tentée.
+
+### 3. Tests unitaires (sorties complètes conservées)
+Conditions : node v22.23.5, 4 processeurs, `npm test` (135 tests). Code du jeu identique dans toutes les passes : les
+commits intermédiaires ne touchent que les outils et `js/version.js`, que les tests n'importent pas.
+
+| Campagne | Passes | Charge (1 min) | Résultat |
+|---|---|---|---|
+| au repos | 10 (+1 interrompue par un redémarrage du conteneur, conservée) | 0,0–1,1 au départ | **135 / 135 à chaque passe** |
+| sous charge (en parallèle des sondes) | 5 (+1 interrompue par un redémarrage) | ≈ 4–7 | **135 / 135 à chaque passe** |
+| forte charge artificielle (30 processus de calcul) | 2 | ≈ 33 | passe 1 : **135 / 135** ; passe 2 en cours |
+
+**Aucun échec en 17 passes complètes.** L'échec historique (134 / 135, une passe juste après le test du match en
+ligne, sortie non conservée) **ne se reproduit pas**. Sa cause historique n'est pas identifiée et n'est pas
+prétendue l'être.
+
+### 4. Diagnostic du test d'horloge (« tournoi en moins de 3 s »)
+Mesure isolée de la section chronométrée de `tests/life.test.js` (même préparation, même appel
+`runSummerTournaments(s, 2030)`, même seuil de 3 000 ms) :
+
+| Condition | Répétitions | Durée min / médiane / max | Échecs |
+|---|---|---|---|
+| repos (charge ≈ 0,6–1,1) | 30 | 95 / 104 / 179 ms | 0 |
+| charge ≈ 4–5 | 30 | 78 / 95 / 184 ms | 0 |
+| forte charge artificielle (20 processus, charge 15–24) | 10 | 396 / 1 444 / **2 034 ms** | 0 |
+
+Dans `npm test`, le test entier (pas seulement la section chronométrée) dure environ 1,8 s au repos, 3,0 s sous
+charge et 19,2 s sous forte charge ; il passe à chaque fois.
+
+Conclusion :
+* le test ne mesure pas une propriété fonctionnelle : il mesure le temps machine ;
+* la section chronométrée prend environ 0,1 s au repos ; elle atteint 68 % du seuil sous une charge d'environ 24
+  sur 4 processeurs ;
+* il est donc **instable par construction sous forte charge**. C'est une cause plausible de l'échec isolé : les
+  tentatives d'interface du rapport précédent avaient échoué sous une charge d'environ 23. Ce n'est **pas
+  démontré**, faute de sortie conservée ;
+* aucun défaut fonctionnel n'est mis en évidence (résultats du tournoi corrects à chaque passe) ;
+* le test n'a pas été modifié.
+
+### 5. Les cinq épisodes de sauts — comparaison 6d-B / actuelle
+Outil `tools/bench/jump-trace.cjs` : même joueur, même instant moteur, même chaîne de calcul (pose + lissage,
+cinématique inverse, anti-pénétration, pas de 1/60 s), sur 6d-B et sur la version actuelle. Variantes de l'état de
+départ :
+* RESET=keys : état persistant du squelette effacé ;
+* RESET=fresh : remise à zéro de la sonde ;
+* FROM : départ du rejeu à t0 − 0,3 s, − 1,0 s ou − 3,0 s.
+
+Entrées du moteur identiques entre les deux versions : graines 21 et 22, écart 0 ; graine 24, ≤ 0,1 mm (arrondi),
+ballon affiché ≤ 0,9 mm.
+
+| Épisode | 6d-B | Actuelle | Origine |
+|---|---|---|---|
+| jongle 6559, joueur 2283 (g21), t0 − 0,17 s | 1,358 m, jambe en butée 50 ms | **identique** (même pied à 0,1 mm près) | anti-pénétration (étape 3 : 1,36 m ; pose et calcul de jambe : 0,015 m) ; hanche −1,6, genou 0 |
+| crochet 6875, joueur 2379 (g21), t0 − 0,12 s | 2,100 m, 17 ms | **identique** | idem |
+| petit pont 3132, joueur 2594 (g22), t0 − 0,25 s | 1,56 m, 50 ms (départ − 0,3 s) ; **absent** (départ − 1,0 s) | **identique** dans chaque variante (1,56 m à − 0,3 s ; absent à − 1,0 et − 3,0 s) | anti-pénétration ; apparaît seulement si le rejeu part 0,05 s avant |
+| feinte 4581, joueur 27396 (g22), t0 + 0,87 s | 1,612 m, 17 ms | **identique** (pied à 2,9 mm près) | anti-pénétration, butée −1,6 / 0 |
+| jongle 1519, joueur 2374 (g24), t0 − 0,05 s | 1,518 m, jambe en butée **50 ms** (retour à t0 : 1,56 m) ; autre épisode à t0 + 0,85 s (1,62 m) | 1,478 m, **17 ms** (retour à t0 − 0,033 s) ; pas d'épisode à + 0,85 s | anti-pénétration, butée −1,6 / 0 ; la pose de touche qui précède diffère (contrat 6d-C) |
+
+Constats :
+* **Aucun des cinq épisodes n'est introduit par 6d-C.** Tous existent en 6d-B au même instant moteur, avec la même
+  origine : passe 1 de l'anti-pénétration de jambe (« sortie par le haut »), qui laisse la hanche à la butée arrière
+  (−1,6 rad) et le genou tendu.
+* **Aucun n'est aggravé.** Quatre sont identiques à l'image près. Le jongle 1519 est plus court en version actuelle
+  (17 contre 50 ms), d'amplitude voisine (1,48 contre 1,52 m), et 6d-C supprime son second épisode à + 0,85 s.
+* **Le petit pont 3132 dépend de l'état de départ du rejeu** : il n'apparaît que lorsque la reconstitution commence
+  à t0 − 0,3 s, comme dans la sonde des gestes techniques. Avec 1 s ou 3 s de mise en route, il n'apparaît dans
+  aucune des deux versions. Il est probablement dû au démarrage de la mesure plutôt qu'à l'affichage continu, ce
+  que cette vérification ne permet pas de trancher.
+* **Différences d'amplitude avec le rapport précédent** (1,33 / 2,12 / 1,60 / 1,62 / 1,48 m) : elles tiennent à la
+  mesure, pas au calcul. La sonde des gestes prend le plus grand déplacement de toutes les articulations et part de
+  t0 − 0,3 s ; la trace prend le bout du pied, avec une grille décalée d'au plus une image.
+* Dans les mêmes fenêtres, la version actuelle montre en plus un saut de 0,60 m au contact du jongle 6559
+  (t0 + 0,13 s). Il vient du calcul de jambe (entrée/sortie de la pose de touche du geste technique). Il n'existe
+  pas en 6d-B, qui n'a pas de pose de geste technique, et il est déjà compté dans les 30 sauts « contact » du
+  tableau du §1. Ce n'est pas l'un des cinq épisodes.
+
+Les cinq épisodes restent des **anomalies distinctes, antérieures à 6d-C, à inscrire au backlog** (anti-pénétration
+de jambe, passe 1, butée arrière). Ils ne sont pas corrigés.
+
+### 6. Code du jeu
+Aucun code du jeu n'a été modifié dans ce complément. `git diff aedd8ed HEAD` hors `docs/` et `tools/` ne contient
+que les numéros de version (`version.json`, `sw.js`, `js/version.js`). Le code du jeu reste identique à `0adb07e`,
+hors fonctions de sonde déjà documentées. Les empreintes du rapport précédent restent valables (code inchangé).
+
+### 7. Commits et modifications d'outils
+* `ecb6841` : nouvel outil `tools/bench/jump-trace.cjs` (trace image par image de la pose affichée d'un joueur
+  autour d'instants moteur donnés), utilisable sur 6d-B et sur la version actuelle.
+* `3ba3575` : même outil, départ du rejeu paramétrable (`FROM`, défaut −1,0 s inchangé), pour tester la
+  sensibilité à l'état de départ (§5).
+* Commit de ce rapport et des données brutes (documentation seulement).
+
+Référence « avant » `c0872d3` : non poussée (branche de vérification locale). Ses deux différences sont conservées
+dans les données.
+
+### 8. Données brutes (reproductibilité)
+Dossier `docs/moteur-match/donnees/6d-C-verif/` :
+* `sondes-sk/` : sorties complètes et JSON compressés des sondes des gestes techniques :
+  * `Av21/22/24` : référence « avant » ;
+  * `Cur21/22/24` : version actuelle ;
+  * `Cur21_run1` : premier passage de la graine 21, qui s'est arrêté avant le passement 2261/7787 en fin de match.
+    Il est identique au second sur les gestes communs ;
+* `traces-sauts/` : traces 6d-B et actuelle, avec les variantes RESET=keys / fresh et FROM = −0,3 / −1,0 / −3,0. Les
+  deux traces interrompues par un redémarrage du conteneur sont conservées ;
+* `tests-unitaires/` : chaque passe (`repos_*`, `charge_*`, `stress30_*`) avec en-tête (date, commit, version de
+  node, processeurs, charge), sortie TAP complète, code et durée ; passes interrompues conservées ;
+* `horloge/` : mesures isolées du test d'horloge (repos, charge, forte charge), une ligne JSON par répétition ;
+* `analyse/` : sorties des scripts d'analyse :
+  * `contacts.json` : 144 contacts appariés, 21 perdus et 1 gagné avec tous les champs ;
+  * `sauts_*.json` : épisodes image par image, étape d'origine, butée ;
+* `scripts/` : scripts de campagne et d'analyse (`contacts.js`, `jumps.js`, `horloge.mjs`, `campagne.sh`,
+  `stress.sh`, `sk-*.sh`, `jt-*.sh`) ;
+* `reference-avant/` : différences de la référence reconstruite contre `0adb07e` et contre `5ac3556` ;
+* `perf-24-tours/` : données brutes des 24 tours de performances appariés du rapport précédent (récupérées), avec
+  leur script.
+
+Graines : 21, 22, 24. Paramètres :
+* sondes : `SEED=n SK=1 SPEED=20 node tools/bench/anim-probe.cjs 6000` ;
+* traces : `SEED=n JT="pid:t0,…" RESET=keys|fresh FROM=x node tools/bench/jump-trace.cjs`, avec les instants du §5.
+
+### Réserves
+1. La référence « avant » est reconstruite ; elle est validée par reproduction exacte des agrégats publiés, pas par
+   identité de méthode.
+2. La cause historique de l'échec unitaire isolé reste inconnue ; le test d'horloge est un candidat plausible, non
+   démontré.
+3. L'épisode du petit pont 3132 dépend de l'état de départ de la mesure ; son existence dans l'affichage continu
+   n'est pas tranchée.
+4. Échantillon de 3 graines pour les contacts perdus.
+
+### Décision
+En attente de décision de l'utilisateur. 6d-C n'est pas déclarée validée, l'étape 6 n'est pas terminée, aucune autre
+étape n'est commencée.

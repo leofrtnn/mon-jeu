@@ -1,0 +1,6 @@
+{"mode":"direct","seed":16,"load1":2.16,"cpuSlowdown":4,"frames":84,"wallS":15.2,"gameS":10.5,"meanMs":180.5,"medianMs":179.4,"p95Ms":205.1,"over33":100,"simMsPerFrame":10.18}
+{"mode":"contrat","seed":16,"load1":2.13,"cpuSlowdown":4,"frames":63,"wallS":15.3,"gameS":5.3,"meanMs":242.2,"medianMs":253.4,"p95Ms":305.9,"over33":100,"simMsPerFrame":3.99}
+{"mode":"direct","seed":16,"load1":2.17,"cpuSlowdown":4,"frames":60,"wallS":15,"gameS":11.5,"meanMs":250.8,"medianMs":253.9,"p95Ms":324.7,"over33":100,"simMsPerFrame":7.54}
+{"mode":"contrat","seed":16,"load1":2.06,"cpuSlowdown":4,"frames":70,"wallS":15,"gameS":11,"meanMs":214.3,"medianMs":205.7,"p95Ms":305,"over33":100,"simMsPerFrame":11.51}
+{"mode":"direct","seed":16,"load1":2.12,"cpuSlowdown":4,"frames":70,"wallS":15,"gameS":8.4,"meanMs":214.4,"medianMs":212.1,"p95Ms":297,"over33":100,"simMsPerFrame":12.69}
+{"mode":"contrat","seed":16,"load1":1.87,"cpuSlowdown":4,"frames":61,"wallS":15.2,"gameS":7.3,"meanMs":249.6,"medianMs":239.7,"p95Ms":330.5,"over33":100,"simMsPerFrame":23.85}

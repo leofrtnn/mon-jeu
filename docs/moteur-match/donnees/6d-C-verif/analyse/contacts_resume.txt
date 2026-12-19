@@ -1,0 +1,23 @@
+gestes 95/95 non appariés 0/0 · contacts 144 · ≤3cm 101 → 81 · portée {"ok":83,"fente":57,"tendue":4} → {"ok":106,"tendue":38} · perdus 21 gagnés 1
+21 talon 4331/966 #0 df 0.004→0.035 fente 0.043 portée fente→ok e0 0.723 e1 0.035 e40 0.035 eRel 0.035 w 1 cible 0 hanche -0.9,0.29,1.36 genou -0.34 marge -0.088
+21 petitpont 2371/1357 #0 df 0.007→0.34 fente 0.402 portée fente→tendue e0 1.033 e1 0.34 e40 0.475 eRel 0.475 w 0.99 cible 0.024 hanche 0.17,-0.03,0.99 genou -0.16 marge 0.242
+21 crochet 2281/4919 #0 df 0.001→0.176 fente 0.303 portée fente→tendue e0 1.154 e1 0.176 e40 0.16 eRel 0.16 w 1 cible 0 hanche 0.49,-0.28,-0.02 genou -0.8 marge 0.018
+21 petitpont 4331/5523 #0 df 0.014→0.389 fente 0.46 portée fente→tendue e0 1.264 e1 0.389 e40 0.418 eRel 0.418 w 1 cible 0.015 hanche -0.61,-0.11,-0.94 genou -0.18 marge 0.249
+21 feinte 2376/5785 #1 df -0.005→0.033 fente 0.166 portée fente→tendue e0 0.799 e1 0.033 e40 0.015 eRel 0.015 w 1 cible 0.007 hanche 0.81,-0.29,0.84 genou -0.97 marge -0.138
+21 passement 2261/7787 #2 df 0.001→0.369 fente 0.493 portée fente→tendue e0 0.806 e1 0.369 e40 0.488 eRel 0.488 w 1 cible 0 hanche -0.43,-0.24,-0.39 genou -0.76 marge 0.243
+22 feinte 2598/1573 #0 df -0.007→0.251 fente 0.374 portée fente→tendue e0 0.913 e1 0.251 e40 0.314 eRel 0.314 w 0.99 cible 0.013 hanche 0.89,-0.29,0.96 genou -1.06 marge 0.08
+22 passement 2594/3584 #4 df -0.004→0.091 fente 0.228 portée fente→tendue e0 0.647 e1 0.091 e40 0.006 eRel 0.006 w 0.99 cible 0.024 hanche 0.24,0.22,-0.33 genou -1.01 marge -0.022
+22 petitpont 2594/4887 #1 df 0.016→0.991 fente 0.282 portée fente→tendue e0 0.962 e1 1.34 e40 0.18 eRel 0.18 w 1 cible 0 hanche -0.9,-0.06,-1.6 genou 0 marge 0.065
+22 passement 2587/7440 #0 df 0.013→0.474 fente 0.499 portée tendue→tendue e0 1.288 e1 0.474 e40 0.449 eRel 0.449 w 1 cible 0.015 hanche -0.47,-0.28,-0.65 genou -0.72 marge 0.18
+24 petitpont 2374/32 #0 df -0.005→0.149 fente 0.176 portée fente→ok e0 0.809 e1 0.149 e40 0.128 eRel 0.128 w 0.89 cible 0.085 hanche 0.06,-0.11,1.17 genou -0.41 marge -0.028
+24 feinte 2383/578 #1 df -0.005→0.158 fente 0.29 portée fente→tendue e0 1.364 e1 0.158 e40 0.231 eRel 0.232 w 0.98 cible 0.037 hanche -0.88,0,0.73 genou -0.82 marge -0.053
+24 feinte 2383/578 #2 df -0.001→0.29 fente 0.425 portée fente→tendue e0 0.623 e1 0.29 e40 0.176 eRel 0.176 w 0.99 cible 0.027 hanche -0.64,-0.28,1.22 genou -1.18 marge 0.064
+24 crochet 2619/807 #1 df -0.002→0.427 fente 0.488 portée fente→tendue e0 0.986 e1 0.427 e40 0.404 eRel 0.407 w 0.99 cible 0.031 hanche 0.49,0,-0.72 genou -0.4 marge 0.25
+24 petitpont 2371/4357 #0 df 0.002→0.185 fente 0.195 portée fente→tendue e0 0.96 e1 0.185 e40 0.267 eRel 0.267 w 0.93 cible 0.034 hanche 0.8,-0.01,0.5 genou -0.02 marge -0.007
+24 feinte 2374/4683 #1 df -0.005→0.051 fente 0.057 portée fente→ok e0 1.173 e1 0.051 e40 0.002 eRel 0.01 w 0.97 cible 0.055 hanche 0.43,0,1.41 genou -0.7 marge -0.164
+24 jongle 2611/4911 #0 df -0.002→0.67 fente 0.294 portée fente→tendue e0 1.028 e1 0.67 e40 0.155 eRel 0.17 w 0.99 cible 0.009 hanche -0.45,-0.29,0.37 genou -1.82 marge -0.05
+24 petitpont 2611/5221 #0 df 0.001→0.25 fente 0.38 portée fente→tendue e0 1.116 e1 0.25 e40 0.185 eRel 0.185 w 1 cible 0 hanche 0.6,-0.17,-0.06 genou -0.92 marge 0.029
+24 crochet 2630/5778 #0 df -0.004→0.202 fente 0.216 portée fente→tendue e0 0.787 e1 0.202 e40 0.287 eRel 0.287 w 1 cible 0.013 hanche 0.86,0,-0.54 genou 0 marge 0.037
+24 crochet 2630/5778 #1 df 0.03→0.369 fente 0.219 portée fente→tendue e0 1.165 e1 0.369 e40 0.12 eRel 0.119 w 1 cible 0.015 hanche 0.45,-0.29,0.44 genou -1.27 marge 0.016
+24 passement 2618/7303 #0 df 0.002→0.25 fente 0.366 portée fente→tendue e0 0.823 e1 0.25 e40 0.525 eRel 0.525 w 0.97 cible 0.023 hanche -0.87,0.12,0.76 genou -0.87 marge 0.178
+GAGNÉ 22 roulette 2373/6269 #0 df 1.003→0.005
