@@ -709,9 +709,24 @@ export class Player3D {
         [(A[1][2] * A[2][0] - A[1][0] * A[2][2]) / det, (A[0][0] * A[2][2] - A[0][2] * A[2][0]) / det, (A[0][2] * A[1][0] - A[0][0] * A[1][2]) / det],
         [(A[1][0] * A[2][1] - A[1][1] * A[2][0]) / det, (A[0][1] * A[2][0] - A[0][0] * A[2][1]) / det, (A[0][0] * A[1][1] - A[0][1] * A[1][0]) / det]];
       const y = [0, 1, 2].map((r) => inv[r][0] * e[0] + inv[r][1] * e[1] + inv[r][2] * e[2]);
-      const dq = [0, 1, 2].map((k) => Math.max(-0.35, Math.min(0.35, J[k][0] * y[0] + J[k][1] * y[1] + J[k][2] * y[2])));
+      let dq = [0, 1, 2].map((k) => Math.max(-0.35, Math.min(0.35, J[k][0] * y[0] + J[k][1] * y[1] + J[k][2] * y[2])));
       const step = (f) => q.map((a, k) => Math.max(lim[k][0], Math.min(lim[k][1], a + dq[k] * f)));
       if (!safe) { const nq = step(1); for (let k = 0; k < 3; k++) q[k] = nq[k]; continue; }   // (tableau modifié sur place, comme avant)
+      // (safe) Articulation en butée poussée au-delà (genou tendu) : retirée de l'itération, direction recalculée avec les autres
+      // (moindres carrés amortis sur les articulations libres) — sinon la direction bornée n'est plus une descente.
+      { const out = [0, 1, 2].filter((k) => (q[k] <= lim[k][0] + 1e-6 && dq[k] < 0) || (q[k] >= lim[k][1] - 1e-6 && dq[k] > 0));
+        if (out.length && out.length < 3) {
+          const Jf = J.map((r, k) => (out.includes(k) ? [0, 0, 0] : r)), M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+          for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { let sum = 0; for (let k = 0; k < 3; k++) sum += Jf[k][r] * Jf[k][c]; M[r][c] = sum + (r === c ? 0.0025 : 0); }
+          const dt = M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0]) + M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0]);
+          if (Math.abs(dt) > 1e-12) {
+            const iv = [[(M[1][1] * M[2][2] - M[1][2] * M[2][1]) / dt, (M[0][2] * M[2][1] - M[0][1] * M[2][2]) / dt, (M[0][1] * M[1][2] - M[0][2] * M[1][1]) / dt],
+              [(M[1][2] * M[2][0] - M[1][0] * M[2][2]) / dt, (M[0][0] * M[2][2] - M[0][2] * M[2][0]) / dt, (M[0][2] * M[1][0] - M[0][0] * M[1][2]) / dt],
+              [(M[1][0] * M[2][1] - M[1][1] * M[2][0]) / dt, (M[0][1] * M[2][0] - M[0][0] * M[2][1]) / dt, (M[0][0] * M[1][1] - M[0][1] * M[1][0]) / dt]];
+            const yf = [0, 1, 2].map((r) => iv[r][0] * e[0] + iv[r][1] * e[1] + iv[r][2] * e[2]);
+            dq = [0, 1, 2].map((k) => Math.max(-0.35, Math.min(0.35, Jf[k][0] * yf[0] + Jf[k][1] * yf[1] + Jf[k][2] * yf[2])));
+          }
+        } }
       // (dernière correction 6d-C, `safe` : ballon atteignable d'après la portée réelle, touche d'un geste technique seulement) Près du
       // genou tendu (butée 0), le pas borné fait osciller la solution entre deux poses sans converger ; un pas qui n'améliore pas
       // l'écart est réduit de moitié (au plus 4 fois), sinon le calcul s'arrête sur la meilleure pose. Limites et itérations inchangées.
