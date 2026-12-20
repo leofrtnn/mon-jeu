@@ -4103,6 +4103,14 @@ export class Match3D {
     }
     k.reach = tooFar ? 'hors de portée' : tooHigh ? 'ballon haut' : k.lunge > 0.005 ? 'fente' : k.drop ? 'flexion' : 'ok';
     if (k.stretch && tooFar && !tooHigh && k.w > 0) {
+      // (dernière correction 6d-C, portée) La longueur de jambe mémorisée (_legLen) est relevée une fois, avec la cheville de la pose
+      // de ce moment ; la portée réelle dépend de la cheville de la pose courante (jusqu'à 11 cm d'écart). Touche d'un geste
+      // technique seulement : portée réelle = distance hanche ↔ bout du pied, genou tendu (limite anatomique), cheville de la pose.
+      // Si le ballon est à cette portée, il est visé comme un ballon atteignable (limites et calcul de jambe inchangés).
+      const Lg = P3.legs[leg], kz = Lg.knee.rotation.z; Lg.knee.rotation.z = 0; const reachNow = toeOf(leg).distanceTo(hip); Lg.knee.rotation.z = kz; P3.root.updateMatrixWorld(true);
+      if (Cc.distanceTo(hip) - BALL_R <= reachNow) { tooFar = false; k.reach = k.lunge > 0.005 ? 'fente' : 'ok'; k.reachFix = true; }
+    }
+    if (k.stretch && tooFar && !tooHigh && k.w > 0) {
       // (6d-C) Touche d'un geste technique, ballon hors de portée : la jambe se tend vers le ballon jusqu'à sa portée
       // (sans le toucher) au lieu de rester dans la pose, puis d'y sauter quand le ballon entre dans la portée.
       const u = Cc.clone().sub(hip).normalize();
