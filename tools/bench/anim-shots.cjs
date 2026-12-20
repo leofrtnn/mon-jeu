@@ -75,6 +75,8 @@ const serve = () => new Promise((resolve) => {
     if (RES || TKS || THS || FLS) await page.evaluate((x) => { window.__view.disp6.extra = x; }, THS || FLS ? 48 : process.env.KEYS || TKS ? 32 : AIR ? 5 : 1.4);   // (tacles : fenêtre de recherche de 30 s, historique d'affichage à la mesure)
     for (let tries = 0; tries < (process.env.TRIES ? +process.env.TRIES : AIR ? 600 : RES ? 200 : 80) && shots < PAIRS; tries++) {
       await page.waitForTimeout(1200);
+      // Mi-temps : causerie et reprise, comme la sonde anim-probe (sans effet sur le match) ; sans cela, les gestes de 2e mi-temps ne sont jamais atteints.
+      for (const sel of ['.sheet [data-act=talk] >> nth=1', '.sheet [data-act=resume]', '.sheet [data-act=ok]']) if (await page.isVisible(sel.split(' >> ')[0]).catch(() => false)) await page.click(sel).catch(() => {});
       const pick = await page.evaluate((args) => {
         const [want, done, RES, SEQ, AIR] = args, v = window.__view, G = v.live.gest, now = v.live.now;
         let g = null, why = null;
