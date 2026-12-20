@@ -693,15 +693,7 @@ export class Player3D {
     const q0 = [Lg.hip.rotation.x, Lg.hip.rotation.z, Lg.knee.rotation.z];
     let q = q0.slice(); const set = (v) => { Lg.hip.rotation.x = v[0]; Lg.hip.rotation.z = v[1]; Lg.knee.rotation.z = v[2]; };
     const lim = [[-0.9, 0.9], [-1.6, 1.9], [-2.4, 0]];
-    const solve = (q) => {
-    if (safe) {
-      // (dernière correction 6d-C, `safe`) Jambe presque tendue : le genou y déplace le pied presque perpendiculairement à la jambe et
-      // le calcul ne voit pas qu'en le dépliant, la jambe s'allonge (il stagne). Le genou est d'abord fixé, dans ses limites, à la
-      // flexion qui donne la distance hanche ↔ cible (dichotomie : la distance croît quand le genou se déplie), puis la hanche est orientée.
-      const hp = Lg.hip.getWorldPosition(new THREE.Vector3()), dT = hp.distanceTo(target), len = (kz) => { set([q[0], q[1], kz]); return toe().distanceTo(hp); };
-      let lo = lim[2][0], hi = lim[2][1];
-      if (len(hi) <= dT) q[2] = hi; else if (len(lo) >= dT) q[2] = lo; else { for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; if (len(m) < dT) lo = m; else hi = m; } q[2] = (lo + hi) / 2; }
-    }
+    const iter = (q) => {
     for (let it = 0; it < 8; it++) {
       set(q); const p0 = toe(), e = [target.x - p0.x, target.y - p0.y, target.z - p0.z];
       if (this._ikTr) this._ikTr.push([...q.map((a) => +a.toFixed(3)), +Math.hypot(...e).toFixed(3)]);   // (banc IKTEST seulement)
@@ -720,7 +712,7 @@ export class Player3D {
       let dq = [0, 1, 2].map((k) => Math.max(-0.35, Math.min(0.35, J[k][0] * y[0] + J[k][1] * y[1] + J[k][2] * y[2])));
       const step = (f) => q.map((a, k) => Math.max(lim[k][0], Math.min(lim[k][1], a + dq[k] * f)));
       if (!safe) { const nq = step(1); for (let k = 0; k < 3; k++) q[k] = nq[k]; continue; }   // (tableau modifié sur place, comme avant)
-      // (safe) Genou fixé à la flexion qui donne la distance hanche ↔ cible (voir plus bas) : direction recalculée sur la hanche seule
+      // (safe) Genou fixé à une flexion qui donne la distance hanche ↔ cible (voir plus bas) : direction recalculée sur la hanche seule
       // (moindres carrés amortis, flexion et écartement), bien conditionnée même jambe presque tendue.
       { const Jf = [J[0], J[1], [0, 0, 0]], M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
         for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { let sum = 0; for (let k = 0; k < 3; k++) sum += Jf[k][r] * Jf[k][c]; M[r][c] = sum + (r === c ? 0.0025 : 0); }
@@ -732,14 +724,31 @@ export class Player3D {
         const yf = [0, 1, 2].map((r) => iv[r][0] * e[0] + iv[r][1] * e[1] + iv[r][2] * e[2]);
         dq = [0, 1, 2].map((k) => (k === 2 ? 0 : Math.max(-0.35, Math.min(0.35, Jf[k][0] * yf[0] + Jf[k][1] * yf[1] + Jf[k][2] * yf[2]))));
       }
-      // (dernière correction 6d-C, `safe` : ballon atteignable d'après la portée réelle, touche d'un geste technique seulement) Près du
-      // genou tendu (butée 0), le pas borné fait osciller la solution entre deux poses sans converger ; un pas qui n'améliore pas
-      // l'écart est réduit de moitié (au plus 4 fois), sinon le calcul s'arrête sur la meilleure pose. Limites et itérations inchangées.
+      // (safe) Un pas qui n'améliore pas l'écart est réduit de moitié (au plus 4 fois), sinon le calcul s'arrête sur la meilleure
+      // pose (près du genou tendu, le pas borné faisait osciller la solution entre deux poses). Limites et itérations inchangées.
       const e0 = Math.hypot(...e); let ok = false;
       for (let f = 1, h = 0; h < 5; h++, f /= 2) { const qq = step(f); set(qq); const p1 = toe(); if (Math.hypot(target.x - p1.x, target.y - p1.y, target.z - p1.z) < e0) { for (let k = 0; k < 3; k++) q[k] = qq[k]; ok = true; break; } }
       if (!ok) break;
     }
     set(q); return toe().distanceTo(target);
+    };
+    const solve = (q) => {
+    if (!safe) return iter(q);
+    // (dernière correction 6d-C, `safe` : ballon atteignable d'après la portée réelle, touche d'un geste technique seulement)
+    // Jambe presque tendue : le genou y déplace le pied presque perpendiculairement à la jambe et le calcul ne voit pas qu'en le
+    // dépliant, la jambe s'allonge (il stagne). Le genou est d'abord fixé, dans ses limites, à une flexion qui donne la distance
+    // hanche ↔ cible, puis la hanche est orientée. La distance hanche ↔ pointe passe par un maximum avant le genou tendu (pied
+    // incliné) : deux flexions peuvent la donner, et selon la rotation propre de la hanche (non modifiée ici) une seule permet
+    // d'orienter la jambe vers la cible. Les deux sont essayées depuis la même pose ; la plus proche de la cible est gardée.
+    const hp = Lg.hip.getWorldPosition(new THREE.Vector3()), dT = hp.distanceTo(target), len = (kz) => { set([q[0], q[1], kz]); return toe().distanceTo(hp); };
+    const [lo, hi] = lim[2]; let a = lo, b = hi;
+    for (let i = 0; i < 20; i++) { const m1 = a + (b - a) / 3, m2 = b - (b - a) / 3; if (len(m1) < len(m2)) a = m1; else b = m2; }
+    const kP = (a + b) / 2, root = (l, h, up) => { for (let i = 0; i < 14; i++) { const m = (l + h) / 2; if ((len(m) < dT) === up) l = m; else h = m; } return (l + h) / 2; };
+    const ks = len(kP) <= dT ? [kP] : [len(lo) >= dT ? lo : root(lo, kP, true), len(hi) >= dT ? hi : root(kP, hi, false)];
+    let best = null;
+    for (const kz of ks) { const qc = [q[0], q[1], kz], e = iter(qc); if (!best || e < best[0]) best = [e, qc]; }
+    for (let k = 0; k < 3; k++) q[k] = best[1][k];
+    set(q); return best[0];
     };
     const err = solve(q);
     // (Correctif 6d-C, piste E — roulette et crochet seulement, `unstick`) Le solveur peut rester bloqué contre la limite
