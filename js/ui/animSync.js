@@ -193,8 +193,8 @@ export class DisplayBuffer {
     B.vx = b0.vx; B.vy = b0.vy; B.vz = b0.vz; B.rot.a = b0.ra + (b1.ra - b0.ra) * a; B.rot.b = b0.rb; B.spin = b0.spin; B.inGoal = b0.inGoal;
     this.ballN.x = B.x / 105; this.ballN.y = B.y / 68; this.ballN.h = Math.max(0, B.z - 0.11) / 26;
     this.holder = s0.holder; this.inHands = s0.inHands; this.tD = tD;
-    // (dernière correction 6d-C, synchronisation) pas d'affichage en temps moteur entre deux images (0 si inconnu : premier appel, saut de l'enregistrement)
-    { const st = this._tDprev != null ? tD - this._tDprev : 0; this.stepD = st > 0 && st <= 0.25 ? st : 0; this._tDprev = tD; }
+    // (dernière correction 6d-C, synchronisation) pas d'affichage en temps moteur entre deux images (0 si inconnu : premier appel, retour en arrière ou saut de l'enregistrement)
+    { const st = this._tDprev != null ? tD - this._tDprev : 0; this.stepD = st > 0 && st <= 0.25 ? st : st === 0 ? this.stepD || 0 : 0; this._tDprev = tD; }   // (même instant redemandé : pause, image figée — pas précédent gardé)
     if (mode === 'contrat') this.applyContract(tD, tAt != null ? tD + DELAY : L.now);
     return true;
   }
