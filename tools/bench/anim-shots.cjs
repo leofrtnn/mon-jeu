@@ -72,6 +72,7 @@ const serve = () => new Promise((resolve) => {
       // FL=1 : chutes (6d-A) ; OFFS en s depuis le début de la chute du moteur ; affichage rejoué image par image (1/60 s) depuis −0,4 s   // TH=1 : touches (6c-D) ; OFFS=h0.2,… : instants comptés depuis le début de la tenue du ballon   // TK=1 : tacles (6c-C)   // GK=1 : gestes du gardien (6c-B) ; OFFS=0,0.4 : instants capturés autour du contact (s)
     if (AIR) await page.evaluate((k) => { const v = window.__view; v.TS = k ? 20 : 6; v.opts.replays = false; v.replayPlan = null; }, !!process.env.KEYS);   // (gestes aériens rares : jeu accéléré entre deux captures)
     if (FLS) await page.evaluate(() => { window.__view.disp6.probeSt = true; });
+    if (SKS) await page.evaluate(() => { window.__view.live.gest.keep = 120; });   // (gestes techniques : 120 s d'historique des gestes, comme anim-probe ; sinon un geste peut être retiré avant d'être relevé)
     if (RES || TKS || THS || FLS) await page.evaluate((x) => { window.__view.disp6.extra = x; }, THS || FLS ? 48 : process.env.KEYS || TKS ? 32 : AIR ? 5 : 1.4);   // (tacles : fenêtre de recherche de 30 s, historique d'affichage à la mesure)
     for (let tries = 0; tries < (process.env.TRIES ? +process.env.TRIES : AIR ? 600 : RES ? 200 : 80) && shots < PAIRS; tries++) {
       await page.waitForTimeout(1200);
