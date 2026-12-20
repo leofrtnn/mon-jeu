@@ -687,7 +687,7 @@ export class Player3D {
    * et flexion du genou (moindres carrés amortis sur le vrai squelette), à partir de la pose animée.
    * Utilisé seulement autour d'un contact physique (le geste touche le ballon là où il est).
    */
-  ikLeg(leg, target, w, unstick = false) {
+  ikLeg(leg, target, w, unstick = false, safe = false) {   // (safe : dernière correction 6d-C, voir plus bas)
     if (!(w > 0)) return;
     const Lg = this.legs[leg], V = (this._ikV ||= new THREE.Vector3()), toe = () => { this.root.updateMatrixWorld(true); return Lg.ankle.localToWorld(V.set(0.1, -0.05, 0)).clone(); };
     const q0 = [Lg.hip.rotation.x, Lg.hip.rotation.z, Lg.knee.rotation.z];
@@ -709,7 +709,15 @@ export class Player3D {
         [(A[1][2] * A[2][0] - A[1][0] * A[2][2]) / det, (A[0][0] * A[2][2] - A[0][2] * A[2][0]) / det, (A[0][2] * A[1][0] - A[0][0] * A[1][2]) / det],
         [(A[1][0] * A[2][1] - A[1][1] * A[2][0]) / det, (A[0][1] * A[2][0] - A[0][0] * A[2][1]) / det, (A[0][0] * A[1][1] - A[0][1] * A[1][0]) / det]];
       const y = [0, 1, 2].map((r) => inv[r][0] * e[0] + inv[r][1] * e[1] + inv[r][2] * e[2]);
-      for (let k = 0; k < 3; k++) { let d = J[k][0] * y[0] + J[k][1] * y[1] + J[k][2] * y[2]; d = Math.max(-0.35, Math.min(0.35, d)); q[k] = Math.max(lim[k][0], Math.min(lim[k][1], q[k] + d)); }
+      const dq = [0, 1, 2].map((k) => Math.max(-0.35, Math.min(0.35, J[k][0] * y[0] + J[k][1] * y[1] + J[k][2] * y[2])));
+      const step = (f) => q.map((a, k) => Math.max(lim[k][0], Math.min(lim[k][1], a + dq[k] * f)));
+      if (!safe) { const nq = step(1); for (let k = 0; k < 3; k++) q[k] = nq[k]; continue; }   // (tableau modifié sur place, comme avant)
+      // (dernière correction 6d-C, `safe` : ballon atteignable d'après la portée réelle, touche d'un geste technique seulement) Près du
+      // genou tendu (butée 0), le pas borné fait osciller la solution entre deux poses sans converger ; un pas qui n'améliore pas
+      // l'écart est réduit de moitié (au plus 4 fois), sinon le calcul s'arrête sur la meilleure pose. Limites et itérations inchangées.
+      const e0 = Math.hypot(...e); let ok = false;
+      for (let f = 1, h = 0; h < 5; h++, f /= 2) { const qq = step(f); set(qq); const p1 = toe(); if (Math.hypot(target.x - p1.x, target.y - p1.y, target.z - p1.z) < e0) { for (let k = 0; k < 3; k++) q[k] = qq[k]; ok = true; break; } }
+      if (!ok) break;
     }
     set(q); return toe().distanceTo(target);
     };
@@ -4118,7 +4126,7 @@ export class Match3D {
     }
     if (k.w > 0 && !tooFar && !tooHigh) {
       const t0 = toeOf(leg), dir = t0.clone().sub(Cc); if (dir.lengthSq() < 1e-8) dir.set(-1, 0, 0);
-      P3.ikLeg(leg, Cc.clone().add(dir.normalize().multiplyScalar(BALL_R)), k.w, !!k.unstick);   // (correctif 6d-C, piste E : roulette et crochet)
+      P3.ikLeg(leg, Cc.clone().add(dir.normalize().multiplyScalar(BALL_R)), k.w, !!k.unstick, !!k.reachFix);   // (correctif 6d-C, piste E : roulette et crochet ; dernière correction : pas contrôlé si la portée réelle a été utilisée)
     }
   }
   /**
