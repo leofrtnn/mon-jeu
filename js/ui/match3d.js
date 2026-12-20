@@ -4145,7 +4145,7 @@ export class Match3D {
       P3.ikLeg(leg, hip.clone().addScaledVector(u, P3._legLen * 0.97), k.w, !!k.unstick); k.reach = 'tendue';   // (piste E : même blocage en butée de hanche, roulette et crochet)
     }
     if (k.w > 0 && !tooFar && !tooHigh) {
-      const t0 = toeOf(leg), dir = t0.clone().sub(Cc); if (dir.lengthSq() < 1e-8) dir.set(-1, 0, 0);
+      const t0 = toeOf(leg), dir = (k.reachFix ? hip.clone() : t0.clone()).sub(Cc); if (dir.lengthSq() < 1e-8) dir.set(-1, 0, 0);   // (portée réelle : point du ballon le plus proche de la hanche, celui que mesure le test de portée ; ailleurs, côté du pied, inchangé)
       P3.ikLeg(leg, Cc.clone().add(dir.normalize().multiplyScalar(BALL_R)), k.w, !!k.unstick, !!k.reachFix);   // (correctif 6d-C, piste E : roulette et crochet ; dernière correction : pas contrôlé si la portée réelle a été utilisée)
     }
   }
