@@ -45,7 +45,7 @@ const CCASE = (v, tc) => {
     const [x, z] = r3d.toWorld(p.x, p.y, flip); P3.root.position.set(x, 0, z);
     P3.pose(p, flip, { dt: fr, clock: t, energy: engAt(g.pid, t)?.energy, ballAng: Math.atan2((B.y - p.y) * W, (B.x - p.x) * L) }); P3.smoothPose(fr);
     P3.root.updateMatrixWorld(true);
-    const near = Math.abs(t - c.t) <= 0.1, T0 = [toe(0), toe(1)], Q0 = qs();
+    const near = Math.abs(t - c.t) <= (tc.win || 0.1), T0 = [toe(0), toe(1)], Q0 = qs();
     if (near) P3._ikTr = [];
     if (p._ik) r3d.applyIK(e, p, flip, B);
     const tr = P3._ikTr; P3._ikTr = null;
@@ -80,7 +80,7 @@ const CCASE = (v, tc) => {
     resume: { df: b.df, dtC: b.dtC, reach: b.ik?.reach, w: b.ik?.w, dtc: b.ik?.dtc, tgtOff: b.tgtOff, e0c: b.e0c, e1c: b.e1c, e1: b.e1, hipBallC: b.hipBallC, legLen: b.legLen, reachTrue: b.reachTrue, vAfter: b.vAfter, vBefore: b.vBefore, q1: b.q1 && b.ik?.leg != null ? b.q1[b.ik.leg] : null, nIt: b.it?.length } };
 };
 
-const SEEDN = +(process.env.SEED || 0), CC = (process.env.CC || '').split(',').filter(Boolean).map((s) => { const [gid, k] = s.split(':'); return { gid: +gid, k: +(k || 0) }; });
+const SEEDN = +(process.env.SEED || 0), CC = (process.env.CC || '').split(',').filter(Boolean).map((s) => { const [gid, k] = s.split(":"); return { gid: +gid, k: +(k || 0), win: +(process.env.WIN || 0.1) }; });
 (async () => {
   const srv = await serve();
   const browser = await chromium.launch();
