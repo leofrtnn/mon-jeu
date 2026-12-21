@@ -1,0 +1,109 @@
+# Cur c6b seed 21 (LOD=simple SPEED=20) — 2026-12-20T13:21:30+00:00 — commit aedd8ed — charge 5.16 6.49 6.33
+sonde visuelle : 6435 gestes (5928 s de jeu). d = distance partie du corps ↔ SURFACE du ballon au contact (minimum dans ±1 pas ; négatif = dans le ballon).
+classes : crédible −1 cm ≤ d ≤ 3 cm · trop éloigné d > 3 cm · pénétration d < −1 cm ; portée : ok / fente (le corps se porte vers le ballon, ≤ 0,5 m) / corps (contrôle poitrine, cuisse, tête) / hors de portée de la jambe / ballon haut (> 0,75 m)
+  remise en jeu au pied    ancien   n=  53 · d médiane 0.499 p90 0.947 p95 1.019 · |d| ≤ 1/2/3/4 cm : 2 % / 2 % / 4 % / 4 % · crédible 4 % · trop éloigné 96 % · pénétration 0 %
+  remise en jeu au pied    contrat  n=  53 · d médiane -0.004 p90 0.011 p95 0.036 · |d| ≤ 1/2/3/4 cm : 89 % / 92 % / 92 % / 96 % · crédible 92 % · trop éloigné 8 % · pénétration 0 %
+      à ± une image (60 i/s) du contact : |d| ≤ 1/2/3 cm : 89 % / 92 % / 92 % · d p95 0.036
+      portée : ok 45 (d médiane -0.004, ballon à 0.55 m du joueur, hauteur 0.00 m) · fente 8 (d médiane -0.004, ballon à 0.71 m du joueur, hauteur 0.02 m)
+      jambes croisées au contact (pied du geste passé de l'autre côté du pied d'appui) : > 5 cm 2 % · > 10 cm 0 % · > 15 cm 0 % · décalage latéral d'affichage : 18 (médiane 20 cm)
+      pénétration > 2 cm hors du contact : 0 (0 %) — 
+  contrôle                 ancien   n= 972 · d médiane 0.542 p90 0.680 p95 0.800 · |d| ≤ 1/2/3/4 cm : 1 % / 1 % / 1 % / 1 % · crédible 1 % · trop éloigné 99 % · pénétration 0 %
+  contrôle                 contrat  n= 972 · d médiane 0.019 p90 0.049 p95 0.107 · |d| ≤ 1/2/3/4 cm : 31 % / 48 % / 65 % / 81 % · crédible 63 % · trop éloigné 32 % · pénétration 4 %
+      à ± une image (60 i/s) du contact : |d| ≤ 1/2/3 cm : 80 % / 86 % / 88 % · d p95 0.063
+      portée : fente 521 (d médiane 0.019, ballon à 0.84 m du joueur, hauteur 0.00 m) · hors de portée 15 (d médiane 0.269, ballon à 1.08 m du joueur, hauteur 0.00 m) · corps 89 (d médiane 0.023, ballon à 0.57 m du joueur, hauteur 1.13 m) · ok 325 (d médiane 0.019, ballon à 0.81 m du joueur, hauteur 0.00 m) · ballon haut 22 (d médiane 0.025, ballon à 0.67 m du joueur, hauteur 0.55 m)
+      pivot d'affichage vers le ballon (ballon derrière ou sur le côté) : 227 (23 %) · médiane 53°, max 75° · d médiane 0.015
+      jambes croisées au contact (pied du geste passé de l'autre côté du pied d'appui) : > 5 cm 4 % · > 10 cm 3 % · > 15 cm 2 %
+      pénétration > 2 cm hors du contact : 50 (5 %) — 7.3 cm à -17 ms, ballon à 0.4 m ; 6.7 cm à +35 ms, ballon à 0.45 m ; 4.8 cm à +56 ms, ballon à 0.6 m ; 11.8 cm à +46 ms, ballon à 0.61 m ; 2.6 cm à +244 ms, ballon à 0.34 m ; 4.4 cm à +15 ms, ballon à 0.58 m ; 3.1 cm à +15 ms, ballon à 0.29 m ; 9.8 cm à +108 ms, ballon à 0.62 m ; 9.5 cm à +98 ms, ballon à 0.5 m ; 4.8 cm à +46 ms, ballon à 0.63 m ; 3.0 cm à +25 ms, ballon à 0.62 m ; 9.6 cm à +192 ms, ballon à 0.61 m ; 7.3 cm à +46 ms, ballon à 0.68 m ; 8.9 cm à +15 ms, ballon à 0.62 m ; 6.4 cm à +223 ms, ballon à 0.71 m ; 9.3 cm à +202 ms, ballon à 0.59 m ; 6.5 cm à +15 ms, ballon à 0.39 m ; 11.6 cm à +285 ms, ballon à 0.74 m ; 6.6 cm à +46 ms, ballon à 0.61 m ; 8.5 cm à +35 ms, ballon à 0.62 m ; 12.5 cm à +25 ms, ballon à 0.59 m ; 2.5 cm à +233 ms, ballon à 0.48 m ; 4.2 cm à +296 ms, ballon à 0.32 m ; 6.3 cm à +35 ms, ballon à 0.58 m ; 13.2 cm à +35 ms, ballon à 0.6 m ; 10.3 cm à +233 ms, ballon à 0.72 m ; 3.3 cm à +15 ms, ballon à 0.6 m ; 4.5 cm à +212 ms, ballon à 0.73 m ; 11.7 cm à +25 ms, ballon à 0.55 m ; 5.7 cm à +15 ms, ballon à 0.47 m ; 9.5 cm à -17 ms, ballon à 0.45 m ; 11.3 cm à +254 ms, ballon à 0.67 m ; 10.1 cm à +171 ms, ballon à 0.67 m ; 3.8 cm à -17 ms, ballon à 0.33 m ; 5.2 cm à +296 ms, ballon à 0.44 m ; 8.9 cm à +25 ms, ballon à 0.59 m ; 8.7 cm à +15 ms, ballon à 0.57 m ; 8.0 cm à -17 ms, ballon à 0.44 m ; 3.3 cm à +129 ms, ballon à 0.37 m ; 2.1 cm à +35 ms, ballon à 0.7 m ; 9.5 cm à +213 ms, ballon à 0.37 m ; 8.8 cm à -48 ms, ballon à 0.4 m ; 9.9 cm à +15 ms, ballon à 0.57 m ; 5.5 cm à +15 ms, ballon à 0.57 m ; 4.3 cm à +129 ms, ballon à 0.62 m ; 6.6 cm à +108 ms, ballon à 0.49 m ; 5.3 cm à +296 ms, ballon à 0.56 m ; 5.3 cm à +223 ms, ballon à 0.73 m ; 5.5 cm à +202 ms, ballon à 0.59 m ; 8.7 cm à +15 ms, ballon à 0.63 m
+  touche de conduite       ancien   n=4655 · d médiane 0.316 p90 0.774 p95 0.916 · |d| ≤ 1/2/3/4 cm : 4 % / 5 % / 6 % / 7 % · crédible 6 % · trop éloigné 94 % · pénétration 0 %
+  touche de conduite       contrat  n=4655 · d médiane 0.001 p90 0.013 p95 0.051 · |d| ≤ 1/2/3/4 cm : 87 % / 93 % / 94 % / 95 % · crédible 94 % · trop éloigné 6 % · pénétration 0 %
+      à ± une image (60 i/s) du contact : |d| ≤ 1/2/3 cm : 87 % / 93 % / 94 % · d p95 0.044
+      portée : fente 1280 (d médiane 0.002, ballon à 0.95 m du joueur, hauteur 0.00 m) · ok 3318 (d médiane 0.000, ballon à 0.40 m du joueur, hauteur 0.00 m) · hors de portée 57 (d médiane 0.438, ballon à 1.26 m du joueur, hauteur 0.00 m)
+      pivot d'affichage vers le ballon (ballon derrière ou sur le côté) : 1345 (29 %) · médiane 45°, max 75° · d médiane 0.000
+      jambes croisées au contact (pied du geste passé de l'autre côté du pied d'appui) : > 5 cm 7 % · > 10 cm 5 % · > 15 cm 3 %
+      pénétration > 2 cm hors du contact : 0 (0 %) — 
+  passe levée              ancien   n=  94 · d médiane 0.540 p90 0.953 p95 1.152 · |d| ≤ 1/2/3/4 cm : 0 % / 0 % / 0 % / 0 % · crédible 0 % · trop éloigné 100 % · pénétration 0 %
+  passe levée              contrat  n=  94 · d médiane -0.004 p90 0.037 p95 0.044 · |d| ≤ 1/2/3/4 cm : 79 % / 81 % / 85 % / 93 % · crédible 84 % · trop éloigné 14 % · pénétration 2 %
+      à ± une image (60 i/s) du contact : |d| ≤ 1/2/3 cm : 79 % / 82 % / 86 % · d p95 0.042
+      portée : ok 69 (d médiane -0.004, ballon à 0.27 m du joueur, hauteur 0.05 m) · fente 25 (d médiane -0.004, ballon à 0.78 m du joueur, hauteur 0.06 m)
+      jambes croisées au contact (pied du geste passé de l'autre côté du pied d'appui) : > 5 cm 3 % · > 10 cm 3 % · > 15 cm 2 % · décalage latéral d'affichage : 44 (médiane 18 cm)
+      pénétration > 2 cm hors du contact : 0 (0 %) — 
+  passe                    ancien   n= 552 · d médiane 0.339 p90 0.809 p95 0.877 · |d| ≤ 1/2/3/4 cm : 6 % / 8 % / 9 % / 11 % · crédible 9 % · trop éloigné 91 % · pénétration 0 %
+  passe                    contrat  n= 552 · d médiane -0.004 p90 0.010 p95 0.019 · |d| ≤ 1/2/3/4 cm : 91 % / 96 % / 97 % / 97 % · crédible 97 % · trop éloigné 3 % · pénétration 0 %
+      à ± une image (60 i/s) du contact : |d| ≤ 1/2/3 cm : 93 % / 97 % / 98 % · d p95 0.015
+      portée : ok 380 (d médiane -0.004, ballon à 0.31 m du joueur, hauteur 0.00 m) · fente 171 (d médiane -0.004, ballon à 0.89 m du joueur, hauteur 0.00 m) · hors de portée 1 (d médiane 0.357, ballon à 1.14 m du joueur, hauteur 0.00 m)
+      jambes croisées au contact (pied du geste passé de l'autre côté du pied d'appui) : > 5 cm 5 % · > 10 cm 3 % · > 15 cm 1 % · décalage latéral d'affichage : 274 (médiane 27 cm)
+      pénétration > 2 cm hors du contact : 0 (0 %) — 
+  centre                   ancien   n=  25 · d médiane 0.577 p90 1.095 p95 1.255 · |d| ≤ 1/2/3/4 cm : 4 % / 4 % / 4 % / 4 % · crédible 4 % · trop éloigné 96 % · pénétration 0 %
+  centre                   contrat  n=  25 · d médiane -0.004 p90 0.026 p95 0.061 · |d| ≤ 1/2/3/4 cm : 80 % / 88 % / 92 % / 92 % · crédible 92 % · trop éloigné 8 % · pénétration 0 %
+      à ± une image (60 i/s) du contact : |d| ≤ 1/2/3 cm : 80 % / 88 % / 92 % · d p95 0.061
+      portée : fente 9 (d médiane -0.004, ballon à 0.88 m du joueur, hauteur 0.05 m) · ok 16 (d médiane -0.004, ballon à 0.18 m du joueur, hauteur 0.04 m)
+      jambes croisées au contact (pied du geste passé de l'autre côté du pied d'appui) : > 5 cm 4 % · > 10 cm 0 % · > 15 cm 0 % · décalage latéral d'affichage : 13 (médiane 11 cm)
+      pénétration > 2 cm hors du contact : 0 (0 %) — 
+  dégagement               ancien   n=  23 · d médiane 0.644 p90 1.040 p95 1.063 · |d| ≤ 1/2/3/4 cm : 4 % / 4 % / 4 % / 4 % · crédible 4 % · trop éloigné 96 % · pénétration 0 %
+  dégagement               contrat  n=  23 · d médiane -0.004 p90 0.034 p95 0.045 · |d| ≤ 1/2/3/4 cm : 70 % / 78 % / 83 % / 91 % · crédible 83 % · trop éloigné 17 % · pénétration 0 %
+      à ± une image (60 i/s) du contact : |d| ≤ 1/2/3 cm : 70 % / 78 % / 83 % · d p95 0.045
+      portée : fente 6 (d médiane -0.004, ballon à 0.92 m du joueur, hauteur 0.05 m) · ok 17 (d médiane -0.004, ballon à 0.33 m du joueur, hauteur 0.05 m)
+      jambes croisées au contact (pied du geste passé de l'autre côté du pied d'appui) : > 5 cm 13 % · > 10 cm 13 % · > 15 cm 13 % · décalage latéral d'affichage : 7 (médiane 16 cm)
+      pénétration > 2 cm hors du contact : 0 (0 %) — 
+  frappe                   ancien   n=  18 · d médiane 0.526 p90 0.962 p95 1.367 · |d| ≤ 1/2/3/4 cm : 0 % / 6 % / 6 % / 6 % · crédible 6 % · trop éloigné 94 % · pénétration 0 %
+  frappe                   contrat  n=  18 · d médiane -0.003 p90 0.049 p95 0.145 · |d| ≤ 1/2/3/4 cm : 67 % / 67 % / 83 % / 89 % · crédible 83 % · trop éloigné 11 % · pénétration 6 %
+      à ± une image (60 i/s) du contact : |d| ≤ 1/2/3 cm : 72 % / 72 % / 89 % · d p95 0.049
+      portée : ok 11 (d médiane -0.003, ballon à 0.24 m du joueur, hauteur 0.02 m) · fente 7 (d médiane -0.004, ballon à 1.03 m du joueur, hauteur 0.02 m)
+      jambes croisées au contact (pied du geste passé de l'autre côté du pied d'appui) : > 5 cm 6 % · > 10 cm 0 % · > 15 cm 0 % · décalage latéral d'affichage : 8 (médiane 20 cm)
+      pénétration > 2 cm hors du contact : 0 (0 %) — 
+  subi                     ancien   n=  37 · d médiane 0.157 p90 0.382 p95 0.411 · |d| ≤ 1/2/3/4 cm : 5 % / 5 % / 11 % / 14 % · crédible 11 % · trop éloigné 89 % · pénétration 0 %
+  subi                     contrat  n=  37 · d médiane 0.052 p90 0.158 p95 0.298 · |d| ≤ 1/2/3/4 cm : 11 % / 22 % / 27 % / 38 % · crédible 22 % · trop éloigné 68 % · pénétration 11 %
+      à ± une image (60 i/s) du contact : |d| ≤ 1/2/3 cm : 30 % / 38 % / 49 % · d p95 0.154
+      portée : corps 16 (d médiane 0.044, ballon à 0.49 m du joueur, hauteur 0.66 m) · ok 13 (d médiane 0.058, ballon à 0.43 m du joueur, hauteur 0.00 m) · ballon haut 5 (d médiane 0.039, ballon à 0.47 m du joueur, hauteur 0.44 m) · — 2 (d médiane 0.298, ballon à 0.45 m du joueur, hauteur 0.35 m) · fente 1 (d médiane 0.018, ballon à 0.41 m du joueur, hauteur 0.00 m)
+      pivot d'affichage vers le ballon (ballon derrière ou sur le côté) : 16 (43 %) · médiane 44°, max 74° · d médiane 0.044
+      jambes croisées au contact (pied du geste passé de l'autre côté du pied d'appui) : > 5 cm 0 % · > 10 cm 0 % · > 15 cm 0 %
+      pénétration > 2 cm hors du contact : 7 (19 %) — 2.6 cm à +254 ms, ballon à 0.48 m ; 6.0 cm à +15 ms, ballon à 0.5 m ; 2.9 cm à +296 ms, ballon à 0.43 m ; 2.4 cm à +15 ms, ballon à 0.49 m ; 5.2 cm à +15 ms, ballon à 0.45 m ; 9.2 cm à +213 ms, ballon à 0.51 m ; 4.1 cm à +15 ms, ballon à 0.46 m
+  passe levée (sans armé)  ancien   n=   4 · d médiane 1.081 p90 1.306 p95 1.306 · |d| ≤ 1/2/3/4 cm : 0 % / 0 % / 0 % / 0 % · crédible 0 % · trop éloigné 100 % · pénétration 0 %
+  passe levée (sans armé)  contrat  n=   4 · d médiane 0.116 p90 0.182 p95 0.182 · |d| ≤ 1/2/3/4 cm : 25 % / 25 % / 25 % / 25 % · crédible 25 % · trop éloigné 75 % · pénétration 0 %
+      à ± une image (60 i/s) du contact : |d| ≤ 1/2/3 cm : 25 % / 25 % / 25 % · d p95 0.182
+      portée : ok 3 (d médiane 0.116, ballon à 0.37 m du joueur, hauteur 0.98 m) · fente 1 (d médiane -0.004, ballon à 0.90 m du joueur, hauteur 0.05 m)
+      jambes croisées au contact (pied du geste passé de l'autre côté du pied d'appui) : > 5 cm 0 % · > 10 cm 0 % · > 15 cm 0 % · décalage latéral d'affichage : 2 (médiane 35 cm)
+      pénétration > 2 cm hors du contact : 0 (0 %) — 
+  centre (sans armé)       ancien   n=   2 · d médiane 1.032 p90 1.032 p95 1.032 · |d| ≤ 1/2/3/4 cm : 0 % / 0 % / 0 % / 0 % · crédible 0 % · trop éloigné 100 % · pénétration 0 %
+  centre (sans armé)       contrat  n=   2 · d médiane 0.056 p90 0.056 p95 0.056 · |d| ≤ 1/2/3/4 cm : 50 % / 50 % / 50 % / 50 % · crédible 50 % · trop éloigné 50 % · pénétration 0 %
+      à ± une image (60 i/s) du contact : |d| ≤ 1/2/3 cm : 50 % / 50 % / 50 % · d p95 0.056
+      portée : ok 2 (d médiane 0.056, ballon à 0.60 m du joueur, hauteur 0.06 m)
+      jambes croisées au contact (pied du geste passé de l'autre côté du pied d'appui) : > 5 cm 0 % · > 10 cm 0 % · > 15 cm 0 % · décalage latéral d'affichage : 1 (médiane 35 cm)
+      pénétration > 2 cm hors du contact : 0 (0 %) — 
+couverture : 6419 gestes migrés avec contact entre le premier et le dernier relevé ; non mesurés 0 (hors fenêtre de relevé 0, autres 0)
+
+gestes aériens (6c-A) : 223 gestes (joueurs de champ ; saut du gardien exclu, 6c-B)
+couverture aérienne : 223 gestes ; non mesurés 0
+  contrôle aérien · contact cuisse         ancien   n= 49 · d médiane 32.6 p90 52.2 p95 62.9 cm · |d| ≤ 1/2/3/4 cm : 6 % / 6 % / 8 % / 8 % · crédible 8 % · trop éloigné 88 % · pénétration 4 % · à ± 1 image ≤ 3 cm 8 % · sommet du saut − contact : médiane -35 ms [p5 -357, p95 351]
+  contrôle aérien · contact cuisse         contrat  n= 49 · d médiane 1.2 p90 5.4 p95 6.1 cm · |d| ≤ 1/2/3/4 cm : 47 % / 63 % / 78 % / 84 % · crédible 78 % · trop éloigné 22 % · pénétration 0 % · à ± 1 image ≤ 3 cm 80 % · sommet du saut − contact (sauts d'amplitude ≥ 0,3 : 49) : médiane -14 ms [p5 -389, p95 392]
+      contact joueur-joueur pendant le geste (bousculade) : 8 · autre partie du corps dans le ballon au contact (> 1 cm, hors mains et pieds) : 1 — poitrine -4.8 cm
+      ballon au contact : hauteur médiane 0.57 m [p5 0.41, p95 0.83], à 0.62 m du joueur · amplitude du saut médiane NaN · ballon trop haut pour la tête : 0 · phase au contact : médiane NaN · fente 30 · pivot 10 · portée : {"ballon haut":25,"corps":23,"ok":1}
+      cas trop éloignés (les plus défavorables) : 22.6 cm (ballon 0.85 m de haut à 0.83 m, amplitude voulue null, ballon haut) ; 8.9 cm (ballon 0.49 m de haut à 0.69 m, amplitude voulue null, ballon haut) ; 6.1 cm (ballon 0.47 m de haut à 0.73 m, amplitude voulue null, ballon haut) ; 5.7 cm (ballon 0.77 m de haut à 0.84 m, amplitude voulue null, ballon haut) ; 5.4 cm (ballon 0.42 m de haut à 0.41 m, amplitude voulue null, ok) ; 5.4 cm (ballon 0.51 m de haut à 0.58 m, amplitude voulue null, corps)
+  contrôle aérien · contact poitrine       ancien   n= 62 · d médiane 17.5 p90 39.7 p95 51.5 cm · |d| ≤ 1/2/3/4 cm : 0 % / 2 % / 5 % / 8 % · crédible 3 % · trop éloigné 90 % · pénétration 6 % · à ± 1 image ≤ 3 cm 6 % · sommet du saut − contact : médiane -45 ms [p5 -347, p95 372]
+  contrôle aérien · contact poitrine       contrat  n= 62 · d médiane -0.5 p90 0.3 p95 2.6 cm · |d| ≤ 1/2/3/4 cm : 81 % / 92 % / 94 % / 95 % · crédible 84 % · trop éloigné 5 % · pénétration 11 % · à ± 1 image ≤ 3 cm 94 % · sommet du saut − contact (sauts d'amplitude ≥ 0,3 : 10) : médiane 153 ms [p5 -14, p95 247]
+      contact joueur-joueur pendant le geste (bousculade) : 4 · autre partie du corps dans le ballon au contact (> 1 cm, hors mains et pieds) : 0
+      ballon au contact : hauteur médiane 1.26 m [p5 0.94, p95 1.47], à 0.53 m du joueur · amplitude du saut médiane 0.00 · ballon trop haut pour la tête : 0 · phase au contact : médiane 0.489 · fente 38 · pivot 7 · portée : {"corps":62}
+      cas trop éloignés (les plus défavorables) : 4.3 cm (ballon 1.44 m de haut à 0.54 m, amplitude voulue 0.32, corps) ; 4.2 cm (ballon 1.48 m de haut à 0.53 m, amplitude voulue -0.52, corps) ; 3.2 cm (ballon 1.34 m de haut à 0.58 m, amplitude voulue 0.16, corps)
+  contrôle aérien · contact tête           ancien   n=  1 · d médiane 31.0 p90 31.0 p95 31.0 cm · |d| ≤ 1/2/3/4 cm : 0 % / 0 % / 0 % / 0 % · crédible 0 % · trop éloigné 100 % · pénétration 0 % · à ± 1 image ≤ 3 cm 0 % · sommet du saut − contact : médiane 163 ms [p5 163, p95 163]
+  contrôle aérien · contact tête           contrat  n=  1 · d médiane 1.6 p90 1.6 p95 1.6 cm · |d| ≤ 1/2/3/4 cm : 0 % / 100 % / 100 % / 100 % · crédible 100 % · trop éloigné 0 % · pénétration 0 % · à ± 1 image ≤ 3 cm 100 % · sommet du saut − contact (sauts d'amplitude ≥ 0,3 : 0) : —
+      contact joueur-joueur pendant le geste (bousculade) : 0 · autre partie du corps dans le ballon au contact (> 1 cm, hors mains et pieds) : 0
+      ballon au contact : hauteur médiane 1.98 m [p5 1.98, p95 1.98], à 0.49 m du joueur · amplitude du saut médiane 0.27 · ballon trop haut pour la tête : 0 · phase au contact : médiane 0.448 · fente 1 · pivot 0 · portée : {"corps":1}
+  saut de tête · contact tête              ancien   n= 25 · d médiane 21.0 p90 66.8 p95 76.5 cm · |d| ≤ 1/2/3/4 cm : 4 % / 4 % / 4 % / 4 % · crédible 4 % · trop éloigné 64 % · pénétration 32 % · à ± 1 image ≤ 3 cm 4 % · sommet du saut − contact : médiane 267 ms [p5 101, p95 382]
+  saut de tête · contact tête              contrat  n= 25 · d médiane -0.4 p90 5.5 p95 6.4 cm · |d| ≤ 1/2/3/4 cm : 68 % / 80 % / 88 % / 88 % · crédible 88 % · trop éloigné 12 % · pénétration 0 % · à ± 1 image ≤ 3 cm 88 % · sommet du saut − contact (sauts d'amplitude ≥ 0,3 : 19) : médiane 7 ms [p5 -14, p95 38]
+      pose (tête) : buste penché 2 (médiane 0.20 rad, max 0.20) · menton rentré 0 (max 0.00 rad) · cou : angle min -0.15 rad (limite −0,65)
+      contact joueur-joueur pendant le geste (bousculade) : 10 · autre partie du corps dans le ballon au contact (> 1 cm, hors mains et pieds) : 0
+      ballon au contact : hauteur médiane 2.19 m [p5 1.79, p95 2.42], à 0.43 m du joueur · amplitude du saut médiane 0.58 · ballon trop haut pour la tête : 0 · phase au contact : médiane 0.495 · fente 21 · pivot 9 · portée : {"corps":21,"hors de portée":4}
+      cas trop éloignés (les plus défavorables) : 17.0 cm (ballon 2.33 m de haut à 0.39 m, amplitude voulue 0.77, hors de portée) ; 6.4 cm (ballon 1.95 m de haut à 0.45 m, amplitude voulue 0.22, hors de portée) ; 5.5 cm (ballon 2.23 m de haut à 0.43 m, amplitude voulue 0.63, hors de portée)
+  saut de tête · sans contact              ancien   n= 36 · distance minimale corps ↔ ballon : médiane 17.5 p5 -14.5 cm · FAUX CONTACT VISUEL (< 1 cm) : 11 (31 %) · < 5 cm : 14 — -14.8 cm à -14 ms, poitrine (coupe) ; -14.5 cm à 18 ms, poitrine (coupe) ; 0.5 cm à 28 ms, tête (receveur) ; -5.7 cm à -3 ms, poitrine (coupe) ; -4.4 cm à -3 ms, poitrine (coupe) ; -1.3 cm à -24 ms, poitrine (coupe)
+  saut de tête · sans contact              contrat  n= 36 · distance minimale corps ↔ ballon : médiane 23.4 p5 3.4 cm · FAUX CONTACT VISUEL (< 1 cm) : 0 (0 %) · < 5 cm : 3
+      contact joueur-joueur pendant le saut (bousculade) : 12, dont faux contact au ballon : 0 · écartement d'affichage (évite un contact visuel) : 1 (médiane 2.0 cm) · origine : {"duel aérien":9,"receveur":7,"coupe":20} · ballon proche (< 1,3 m) : 27
+  saut · sans contact                      ancien   n=  3 · distance minimale corps ↔ ballon : médiane 148.7 p5 72.8 cm · FAUX CONTACT VISUEL (< 1 cm) : 0 (0 %) · < 5 cm : 0
+  saut · sans contact                      contrat  n=  3 · distance minimale corps ↔ ballon : médiane 148.6 p5 72.9 cm · FAUX CONTACT VISUEL (< 1 cm) : 0 (0 %) · < 5 cm : 0
+      contact joueur-joueur pendant le saut (bousculade) : 0, dont faux contact au ballon : 0 · écartement d'affichage (évite un contact visuel) : 0 (médiane 0.0 cm) · origine : {"mur":3} · ballon proche (< 1,3 m) : 0
+  tête (réflexe) · contact tête            ancien   n= 47 · d médiane 15.1 p90 31.8 p95 37.5 cm · |d| ≤ 1/2/3/4 cm : 2 % / 9 % / 13 % / 13 % · crédible 9 % · trop éloigné 81 % · pénétration 11 % · à ± 1 image ≤ 3 cm 11 % · sommet du saut − contact : médiane 143 ms [p5 122, p95 372]
+  tête (réflexe) · contact tête            contrat  n= 47 · d médiane -0.4 p90 4.3 p95 4.6 cm · |d| ≤ 1/2/3/4 cm : 77 % / 83 % / 87 % / 89 % · crédible 87 % · trop éloigné 13 % · pénétration 0 % · à ± 1 image ≤ 3 cm 87 % · sommet du saut − contact (sauts d'amplitude ≥ 0,3 : 5) : médiane 49 ms [p5 -3, p95 70]
+      contact joueur-joueur pendant le geste (bousculade) : 4 · autre partie du corps dans le ballon au contact (> 1 cm, hors mains et pieds) : 1 — poitrine -5.1 cm
+      ballon au contact : hauteur médiane 1.64 m [p5 1.47, p95 2.05], à 0.45 m du joueur · amplitude du saut médiane -0.26 · ballon trop haut pour la tête : 0 · phase au contact : médiane 0.489 · fente 42 · pivot 13 · portée : {"corps":47}
+      cas trop éloignés (les plus défavorables) : 9.7 cm (ballon 1.57 m de haut à 0.42 m, amplitude voulue -0.27, corps) ; 7.8 cm (ballon 2.05 m de haut à 0.34 m, amplitude voulue 0.43, corps) ; 4.6 cm (ballon 1.74 m de haut à 0.42 m, amplitude voulue -0.12, corps) ; 4.3 cm (ballon 1.69 m de haut à 0.42 m, amplitude voulue -0.2, corps) ; 4.3 cm (ballon 1.48 m de haut à 0.47 m, amplitude voulue -0.51, corps) ; 3.8 cm (ballon 1.59 m de haut à 0.44 m, amplitude voulue -0.35, corps)
+(ancien = anciens indicateurs, même différé ; « au contact » : minimum dans ±1 pas = ±10.4 ms)
+# fin code 0 2026-12-20T14:20:32+00:00

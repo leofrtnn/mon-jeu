@@ -1,0 +1,69 @@
+contacts appariés 141
+Av: gestes 95 contacts 144 ≤3cm 101 médiane 0.007 p90 0.176 portée {"ok":83,"fente":57,"tendue":4} sauts 126/54 {"fin":12,"récupération":25,"contact":45,"avant le geste":31,"début":6,"exécution":7} faux 30/9 pén 0/0
+Cur: gestes 95 contacts 144 ≤3cm 81 médiane 0.02 p90 0.436 portée {"ok":106,"tendue":38} sauts 99/44 {"fin":12,"récupération":25,"contact":30,"avant le geste":31,"début":1} faux 30/9 pén 0/0
+Fin2: gestes 94 contacts 141 ≤3cm 102 médiane 0 p90 0.427 portée {"ok":112,"tendue":29} sauts 105/45 {"fin":12,"récupération":25,"contact":36,"avant le geste":31,"début":1} faux 30/9 pén 0/0
+contre Av : perdus {"A":20,"B":17} gagnés {"A":1,"B":19}
+Cur → Fin2 : 63 contacts changés de plus de 5 mm (plus proches 55, plus éloignés 8) ; franchissent 3 cm : vers ≤ 21, vers > 0
+  21 talon 2373/744 #0 : 0.05 → 0 (réf 0.05) portée ok→ok w 0.93→1 genou -1.02
+  21 crochet 2374/1522 #1 : 0.016 → 0 (réf 0.016) portée ok→ok w 0.99→1 genou -1.6
+  21 feinte 2372/1785 #1 : 0.016 → 0.001 (réf 0.015) portée ok→ok w 0.93→1 genou -0.87
+  21 passement 2375/2662 #0 : 0.028 → 0 (réf 0.028) portée ok→ok w 0.89→1 genou -1.55
+  21 passement 2375/2662 #2 : -0.006 → 0 (réf -0.006) portée ok→ok w 0.97→1 genou -1.11
+  21 feinte 2377/3652 #0 : 0.049 → 0.041 (réf 0.041) portée tendue→tendue w 0.93→1 genou -0.79
+  21 feinte 2377/3652 #2 : 0.007 → -0.001 (réf 0.007) portée ok→ok w 0.99→1 genou -1.15
+  21 passement 4331/3808 #0 : 0.006 → 0 (réf 0.006) portée ok→ok w 0.99→1 genou -1.2
+  21 jongle 2374/3988 #0 : 0.04 → -0.001 (réf 0.04) portée ok→ok w 0.97→1 genou -1.83
+  21 feinte 4331/4102 #0 : 0.024 → 0.006 (réf 0.021) portée ok→ok w 0.97→1 genou -0.64
+  21 feinte 4331/4102 #1 : 0.02 → -0.004 (réf 0.02) portée ok→ok w 0.97→1 genou -1.48
+  21 passement 4331/4515 #1 : 0.018 → 0 (réf 0.018) portée ok→ok w 0.97→1 genou -1.05
+  21 passement 4331/4515 #2 : 0.019 → 0 (réf 0.019) portée ok→ok w 0.89→1 genou -0.73
+  21 passement 2377/5253 #0 : 0.04 → 0 (réf 0.04) portée ok→ok w 0.97→1 genou -1.39
+  21 passement 2377/5253 #1 : -0.007 → 0 (réf -0.007) portée ok→ok w 1→1 genou -1.56
+  21 jongle 2374/5607 #1 : -0.008 → 0.001 (réf -0.008) portée ok→ok w 1→1 genou -1.09
+  21 feinte 2376/5785 #0 : -0.007 → 0 (réf -0.007) portée ok→ok w 1→1 genou -0.7
+  21 feinte 2376/5785 #1 : 0.033 → -0.005 (réf -0.005) portée tendue→ok w 1→1 genou -0.78
+  21 passement 2267/6166 #0 : 0.088 → 0 (réf 0.084) portée ok→ok w 0.93→1 genou -0.92
+  21 jongle 2283/6559 #0 : 0.016 → 0 (réf 0.016) portée ok→ok w 0.99→1 genou -1.51
+  21 jongle 2283/6559 #1 : 0.009 → 0 (réf 0.009) portée ok→ok w 0.97→1 genou -1.38
+  21 crochet 2376/6750 #0 : 0.021 → 0 (réf 0.021) portée ok→ok w 0.97→1 genou -1.21
+  21 feinte 2267/7684 #0 : 0.023 → -0.004 (réf 0.023) portée ok→ok w 0.99→1 genou -1.66
+  22 petitpont 2594/1452 #0 : 0.217 → 0.061 (réf 0.036) portée ok→ok w 0.98→1 genou -0.5
+  22 feinte 2579/1583 #0 : 0.01 → 0.001 (réf 0.01) portée ok→ok w 0.99→1 genou -1.18
+  22 passement 2594/2063 #1 : 0.031 → 0.001 (réf 0.031) portée ok→ok w 0.93→1 genou -1.17
+  22 crochet 2598/2555 #0 : 0.024 → 0 (réf 0.023) portée ok→ok w 0.97→1 genou -1.07
+  22 feinte 2371/3478 #1 : 0.05 → 0 (réf 0.05) portée ok→ok w 0.93→1 genou -1.37
+  22 feinte 2371/3478 #2 : 0.034 → 0 (réf 0.034) portée ok→ok w 0.99→1 genou -1.49
+  22 passement 2370/3509 #0 : 0.008 → 0.001 (réf 0.007) portée ok→ok w 0.99→1 genou -0.49
+  22 passement 2594/3584 #2 : -0.005 → 0.001 (réf -0.004) portée ok→ok w 0.99→1 genou -0.9
+  22 passement 2594/3584 #3 : 0.038 → 0.002 (réf 0.034) portée ok→ok w 0.97→1 genou -0.54
+  22 passement 2594/3584 #4 : 0.091 → -0.002 (réf -0.004) portée tendue→ok w 0.99→1 genou 0
+  22 passement 2372/3880 #0 : -0.006 → 0 (réf -0.006) portée ok→ok w 1→1 genou -1.61
+  22 passement 2372/3880 #1 : 0.033 → 0 (réf 0.033) portée ok→ok w 0.97→1 genou -0.96
+  22 feinte 27396/4581 #0 : 0.021 → 0 (réf 0.021) portée ok→ok w 0.97→1 genou -0.7
+  22 feinte 27396/4581 #1 : 0.013 → 0 (réf 0.013) portée ok→ok w 0.98→1 genou -1.64
+  22 petitpont 2594/4887 #0 : 0.014 → 0 (réf 0.014) portée ok→ok w 0.99→1 genou -1.27
+  22 passement 2368/7069 #0 : 0.028 → -0.005 (réf -0.004) portée tendue→ok w 0.97→1 genou -0.74
+  24 jongle 2383/576 #0 : 0.015 → 0 (réf 0.015) portée ok→ok w 0.97→1 genou -1.85
+  24 jongle 2383/576 #1 : -0.005 → 0.003 (réf -0.005) portée ok→ok w 0.98→1 genou -0.61
+  24 jongle 2383/576 #3 : -0.007 → 0 (réf -0.007) portée ok→ok w 0.98→1 genou -1.28
+  24 jongle 2611/767 #0 : 0.018 → 0 (réf 0.018) portée ok→ok w 0.99→1 genou -1.32
+  24 crochet 27414/1269 #0 : 0.039 → 0.025 (réf 0.032) portée ok→ok w 0.99→1 genou -0.22
+  24 jongle 2374/1519 #0 : 0.008 → -0.002 (réf 0.008) portée ok→ok w 0.97→1 genou -1.17
+  24 passement 2618/1952 #0 : 0.016 → 0 (réf 0.016) portée ok→ok w 0.93→1 genou -1.53
+  24 passement 2371/3899 #1 : 0.08 → 0.057 (réf 0.097) portée tendue→ok w 0.93→1 genou -0.38
+  24 passement 2371/3899 #2 : 0.077 → 0.001 (réf 0.073) portée ok→ok w 0.93→1 genou -0.56
+  24 petitpont 2371/4357 #0 : 0.185 → 0.143 (réf 0.002) portée tendue→tendue w 0.93→1 genou -0.35
+  24 feinte 2374/4683 #0 : 0.221 → 0.215 (réf 0.046) portée tendue→tendue w 0.99→1 genou -0.96
+  24 feinte 2374/4683 #1 : 0.051 → 0.01 (réf -0.005) portée ok→ok w 0.97→1 genou -0.75
+  24 jongle 2611/4911 #1 : 0.006 → 0 (réf 0.006) portée ok→ok w 0.97→1 genou -0.94
+  24 jongle 2611/4911 #3 : 0.014 → 0 (réf 0.014) portée ok→ok w 0.93→1 genou -0.8
+  24 crochet 2374/5354 #0 : 0.013 → 0 (réf 0.013) portée ok→ok w 0.99→1 genou -1.52
+  24 jongle 2374/5963 #0 : 0.019 → -0.001 (réf 0.019) portée ok→ok w 0.98→1 genou -1.44
+  24 petitpont 2371/6781 #0 : 0.083 → 0.001 (réf 0.083) portée ok→ok w 0.93→1 genou -0.69
+  24 crochet 2372/7459 #0 : 0.074 → 0.001 (réf 1.044) portée ok→ok w 0.93→1 genou -1.22
+  24 feinte 2368/7552 #0 : 0.059 → -0.004 (réf 0.088) portée tendue→ok w 0.93→1 genou -0.93
+  24 feinte 2368/7552 #1 : 0.114 → 0.005 (réf 0.11) portée ok→ok w 0.93→1 genou -1.08
+  24 jongle 2368/7812 #0 : 0.097 → 0.001 (réf 0.091) portée ok→ok w 0.93→1 genou -0.81
+  24 jongle 2368/7812 #1 : 0.153 → 0.058 (réf 0.153) portée ok→ok w 0.93→1 genou -1.51
+  24 jongle 2368/7812 #2 : 0.109 → 0.001 (réf 0.109) portée ok→ok w 0.93→1 genou -1.46
+  24 jongle 2368/7812 #3 : 0.066 → -0.004 (réf 0.108) portée tendue→ok w 0.93→1 genou -0.88

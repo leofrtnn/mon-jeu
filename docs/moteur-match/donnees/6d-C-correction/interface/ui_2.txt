@@ -1,0 +1,21 @@
+# interface passe 2 — commit d6ff7b9 — 2026-12-20T21:09:13+00:00 — charge 1.01 3.03 4.03
+
+> mon-jeu-football-manager@1.0.0 test:ui
+> node tests/ui.e2e.cjs
+
+✓ compte créé, connexion
+✓ partie créée (monde réel, Ligue 1) + coach personnalisé + préparation (réunion CA, amical)
+✓ onglets et sous-onglets
+✓ coups de pied arrêtés : plan d'attaque et défense
+✓ besoins de l'effectif → recherche ciblée
+✓ mission de recrutement + négociation de staff
+✓ compo (glisser-déposer terrain ↔ banc, fiche au toucher)
+✓ match joué (résumé rapide, mi-temps, fin) + interview d'après-match
+✓ 6 journées simulées dans le Web Worker (journée 9)
+✓ boîte de réception, décision, fiche club + relations, deadline day, billetterie
+✓ sauvegarde gzip (5817 Ko) et reprise
+✓ multijoueur : code, amical, ligue entre amis
+✓ carrière en ligne : salon, code, choix des clubs, prêts, journée calculée par l'hôte
+
+Tous les tests d'interface sont passés.
+# fin code 0 2026-12-20T21:12:00+00:00

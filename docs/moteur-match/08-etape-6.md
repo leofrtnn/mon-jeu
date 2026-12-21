@@ -3275,3 +3275,380 @@ Graines : 21, 22, 24. Paramètres :
 ### Décision
 En attente de décision de l'utilisateur. 6d-C n'est pas déclarée validée, l'étape 6 n'est pas terminée, aucune autre
 étape n'est commencée.
+
+## 6d-C — Dernière correction ciblée avant validation finale (en attente de décision)
+Périmètre autorisé : A (feinte 2376/5785 #1, passement 2594/3584 #4, défauts de convergence sur ballon atteignable),
+B (feinte 2374/4683 #1, défaut de synchronisation) et C (diagnostic des quatre convergences partielles 2383/578 #2,
+2611/4911 #0, 2611/5221 #0, 2630/5778 #1). Moteur, contacts, physique, statistiques, décisions, seuils de mesure et
+familles déjà validées : inchangés. Aucun déplacement du corps ni du ballon ; la fente supprimée par la piste D n'est
+pas réintroduite.
+
+Versions comparées, même moteur, mêmes graines (21, 22, 24), gestes appariés par identifiant et instant moteur :
+* **avant** : `aedd8ed` (code du jeu identique à `0adb07e`, version mesurée au rapport précédent) ;
+* **après** : `d6ff7b9` (version finale de cette correction) ;
+* **référence « avant 6d-C »** (affichage `5ac3556`, reconstruite `c0872d3`) : pour le bilan des contacts seulement.
+
+**À lire d'abord — portée réelle des corrections.** Les corrections A et B ne sont pas écrites pour trois gestes
+(aucun test sur un identifiant) : chacune corrige une cause, et s'applique donc à toutes les touches de geste technique
+qui ont la même cause. Sur les 141 contacts appariés des trois graines, **63 changent de plus de 5 mm** : 6 par A,
+57 par B, tous en se rapprochant du ballon ; aucun ne s'éloigne. C'est plus large que « uniquement ce cas »
+(consigne de B) : voir §2.4 et la décision.
+
+### 1. Commits et modifications exactes
+Code du jeu (`js/ui/animSync.js`, `js/ui/match3d.js`) ; numéros de version à chaque commit de code.
+
+| Commit | Contenu |
+|---|---|
+| `f4ddde7` | A : portée réelle avant la jambe tendue ; B : cible au ballon affiché à l'image du contact ; outil `tools/bench/contact-case.cjs` |
+| `1375f23` | B : à l'arrêt sur image (même instant redemandé), le pas d'affichage précédent est gardé |
+| `a6d5091` | outil seulement : fenêtre de relevé paramétrable (`WIN`) de `contact-case.cjs` |
+| `db0cdab` | A : pas contrôlé (réduit de moitié s'il n'améliore pas l'écart) dans la seule branche « portée réelle » — essai |
+| `299d9f6` | A : articulation en butée retirée de l'itération — essai, sans effet mesurable (jamais déclenché), remplacé |
+| `0b3f444` | A : genou fixé à la distance hanche ↔ cible, puis hanche seule — essai |
+| `48925bc` | A : cible au point du ballon le plus proche de la hanche — essai |
+| `d6ff7b9` | A : deux flexions du genou essayées, la plus proche de la cible gardée — **version finale** |
+| `4b06c74` | outil seulement : `anim-shots.cjs`, reprise de la 2e mi-temps (captures) |
+| `d4cc372` | outil seulement : `anim-shots.cjs`, 120 s d'historique des gestes pour les gestes techniques (comme `anim-probe`) |
+| (ce commit) | rapport et données brutes (documentation seulement) |
+
+Les essais intermédiaires (`db0cdab` à `48925bc`) sont conservés dans l'historique ; seule la version `d6ff7b9` est
+mesurée en entier. Différence de code finale contre `aedd8ed` : 2 fichiers, +59 / −7 lignes.
+
+**`js/ui/animSync.js` (B, synchronisation).**
+* `sample()` : mémorise le pas d'affichage en temps moteur entre deux images (`stepD`, 0 si inconnu : premier appel,
+  retour en arrière, saut de plus de 0,25 s ; pas précédent gardé si le même instant est redemandé).
+* Touche d'un geste technique seulement (`SKILL6`) : sur **l'image la plus proche du contact du moteur** (écart à
+  l'instant du contact dans ]−pas/2 ; +pas/2], une seule image), la cible de la jambe est le **ballon affiché à cette
+  image** et le poids du contact vaut 1. Ailleurs et pour les autres familles, inchangé.
+
+**`js/ui/match3d.js` (A, portée et calcul de jambe).**
+* `applyIK`, touche d'un geste technique classée « hors de portée » : **portée réelle** = distance hanche ↔ bout du
+  pied genou tendu (limite anatomique 0), avec la cheville de la pose courante. Si le ballon est à cette portée, il est
+  visé comme un ballon atteignable (`reachFix`), au point du ballon le plus proche de la hanche (celui que mesure le
+  test de portée). Sinon, la jambe tendue est inchangée.
+* `ikLeg(…, safe)` : branche `safe` utilisée **seulement** pour ces touches (`reachFix`). Le genou est fixé dans ses
+  limites à une flexion qui donne la distance hanche ↔ cible (recherche du maximum de la distance hanche ↔ pointe,
+  puis dichotomie de chaque côté). Deux flexions conviennent en général ; chacune est suivie de l'orientation de la
+  hanche (moindres carrés amortis, flexion et écartement, pas réduit de moitié s'il n'améliore pas l'écart, au plus
+  8 itérations comme avant). La solution la plus proche de la cible est gardée.
+* Limites articulaires, nombre d'itérations, pondération et calcul de jambe de tous les autres cas : **inchangés**
+  (chemin non `safe` identique, vérifié par les familles validées, §5).
+
+### 2. Résultats détaillés des trois corrections
+Banc `tools/bench/contact-case.cjs` (rejeu identique aux sondes : départ t0 − 0,3 s, état frais, grille de 1/60 s) ;
+les valeurs « avant » redonnent exactement celles des sondes. **df** : bout du pied ↔ surface du ballon affiché,
+après l'anti-pénétration (le seuil de 3 cm et toutes les mesures sont inchangés). **e (cible)** : bout du pied ↔ cible
+de la jambe avant l'anti-pénétration.
+
+#### 2.1 Diagnostic corrigé (le rapport précédent se trompait sur A)
+* **feinte 2376/5785 #1 et passement 2594/3584 #4 ne sont pas, d'abord, des défauts de convergence.** Le test de
+  portée utilise une longueur de jambe mémorisée une fois (`_legLen`, 1,073 et 1,006 m), relevée avec la cheville de
+  la pose de ce moment. Avec la cheville de la pose courante, la portée réelle est 1,140 et 1,115 m : le ballon
+  (1,078 et 1,085 m) est atteignable, mais il est classé « hors de portée » et la jambe vise un point à 0,97 × 1,073
+  et 0,97 × 1,006 m. L'écart restant (3,3 et 9,1 cm) vient de là ; les « 40 itérations » du rapport précédent
+  atteignaient le ballon par hasard d'oscillation.
+* Une fois la portée corrigée, **deux défauts du calcul de jambe** apparaissent près du genou tendu :
+  * oscillation du pas borné entre deux poses (passement 2368/7069 : 2,8 cm avant → 8,7 cm avec la seule correction
+    de portée, `f4ddde7`) ;
+  * pour 3584 #4, avec la rotation propre de la hanche de l'animation (non modifiée), la flexion du genou choisie
+    d'abord (genou plié à −0,80) ne permet pas d'orienter la jambe vers le ballon (blocage à 4,9 cm, `48925bc`). Un
+    balayage exhaustif des poses permises (pas de 0,025 rad sur les trois articulations) trouve une pose à 0,3 cm,
+    avec l'autre flexion (genou −0,375) : la distance hanche ↔ pointe passe par un maximum avant le genou tendu (pied
+    incliné), donc deux flexions donnent la bonne distance. La version finale essaie les deux.
+* **feinte 2374/4683 #1 est un défaut de synchronisation temporelle**, pas de solveur ni de cible spatiale fausse :
+  le contact du moteur tombe entre deux images (8,3 ms avant l'image), le ballon file à 6,6 m/s. Sur l'image la plus
+  proche, le ballon affiché est à 5,5 cm de sa position au contact (décalage de cible = vitesse × écart, exactement)
+  et le poids du contact n'est que de 0,97. Le calcul de jambe atteint sa cible ; c'est la cible et le poids qui ne
+  correspondent pas à l'image.
+
+#### 2.2 Avant / après au contact
+
+| Contact | df avant → après | Portée avant → après | Poids | Décalage de cible | e (cible) avant → après | Pose après (hanche x, z ; genou) | Limites |
+|---|---|---|---|---|---|---|---|
+| feinte 2376/5785 #1 (A) | **3,25 → −0,49 cm** | tendue → ok (portée réelle) | 0,998 → 1 | 0,7 → 0 cm | 3,84 → −2,24 cm | 0,80, 0,68 ; −0,67 | respectées (aucune en butée) |
+| passement 2594/3584 #4 (A) | **9,11 → −0,24 cm** | tendue → ok (portée réelle) | 0,992 → 1 | 2,4 → 0 cm | 10,98 → −0,24 cm | 0,23, −0,88 ; **0** | genou à sa butée (tendu), hanche libre |
+| feinte 2374/4683 #1 (B) | **5,06 → 1,00 cm** | ok → ok | 0,97 → 1 | 5,5 → 0 cm | 10,37 → 1,00 cm | 0,40, 1,52 ; −0,75 | respectées |
+
+Convergence du calcul de jambe (écart à la cible avant chaque itération, en m) :
+* 5785 #1 : avant, la jambe tendue atteint sa propre cible (0,878 → 0,001) mais cette cible n'est pas le ballon ;
+  après, première flexion 0,864 → 0,022 (stable), seconde 0,959 → 0,057 : **première gardée**, convergée à 2,2 cm de
+  la cible (toe 2,2 cm dans le ballon visé), ramenée à −0,49 cm par l'anti-pénétration existante.
+* 3584 #4 : avant, cible tendue atteinte (0,002) à 9,1 cm du ballon ; après, première flexion bloquée à 0,049,
+  seconde 1,021 → 0,002 : **seconde gardée** (genou tendu, pied sur le ballon).
+* 4683 #1 : calcul de jambe général (non `safe`), 8 itérations, 1,173 → 0,055 puis 0,010 au final.
+
+Pénétration (< −1 cm, classe inchangée) : aucune au contact pour les trois. Contact moteur : inchangé (mêmes
+instants, même ballon, empreintes identiques) ; l'affichage n'invente aucun contact (contact à l'image la plus
+proche du contact moteur seulement, à moins d'une demi-image).
+
+Synchronisation : les trois contacts sont relevés sur l'image la plus proche du contact moteur (écarts −2,1 / −4,2 /
+−8,3 ms, inchangés) ; après correction, la cible de cette image est le ballon affiché (décalage 0).
+
+#### 2.3 Sauts et discontinuités autour des trois contacts (déplacement du bout du pied d'une image à l'autre)
+
+| Contact | Image | Avant | Après |
+|---|---|---|---|
+| 5785 #1 | contact (−2 ms) | 0,126 m | 0,147 m |
+| 5785 #1 | +31 ms | 0,500 m | 0,510 m |
+| 3584 #4 | contact (−4 ms) | 0,144 m | 0,173 m |
+| 3584 #4 | entrée dans la pose de touche (sonde, +0,633 s) | 0,53 m | 0,536 m (même épisode qu'avant `f4ddde7`) |
+| 4683 #1 | −42 ms / −25 ms (préexistants) | 0,526 / 0,599 m | 0,526 / 0,599 m |
+| 4683 #1 | contact (−8 ms) | 0,490 m | **0,558 m** (franchit 0,5 m) |
+| 4683 #1 | +25 ms | 0,504 m | 0,504 m |
+
+Le geste 4683 était déjà rapide (deux sauts > 0,5 m juste avant le contact) ; la correction de synchronisation porte
+le pied sur le ballon à l'image du contact et franchit le seuil de 0,5 m à cette image : **régression de continuité
+à signaler**.
+
+Captures avant / après : §2.5.
+
+#### 2.4 Effet des corrections sur les autres touches de geste technique
+Sondes des gestes techniques (`SK=1 SPEED=20`, match entier, graines 21, 22, 24), avant contre après, 141 contacts
+appariés (le passement 2261/7787, dernier geste de la graine 21, n'a pas été atteint par la sonde après, voir §4) :
+* **63 contacts changent de plus de 5 mm, tous plus proches du ballon** ; 78 identiques ;
+* **par A** (portée réelle) : 6 — feinte 2376/5785 #1, passement 2594/3584 #4, passement 2368/7069 #0 (2,8 → −0,5 cm),
+  passement 2371/3899 #1 (8,0 → 5,7 cm), feinte 2368/7552 #0 (5,9 → −0,4 cm), jongle 2368/7812 #3 (6,6 → −0,4 cm) ;
+* **par B** (synchronisation) : 57, dont 17 passent sous 3 cm (ex. talon 2373/744 : 5,0 → 0 cm ; passement 2267/6166 :
+  8,8 → 0 cm ; crochet 2372/7459 : 7,4 → 0,1 cm ; jongle 2368/7812 #1 : 15,3 → 5,8 cm) ;
+* **aucun contact ne repasse au-dessus de 3 cm** : le passement 2368/7069, dégradé par la première version (`f4ddde7`,
+  2,8 → 8,7 cm), est à −0,5 cm dans la version finale.
+
+A et B s'appliquent par règle (même cause), pas par geste. Restreindre B à 4683 seul demanderait un test sur un
+identifiant de geste ; une restriction plus étroite mais générale reste possible (par exemple ne corriger que si le
+décalage de cible dépasse une valeur), au choix de l'utilisateur (décision).
+
+**Sauts > 0,5 m, sondes complètes** (images / gestes) : avant 99 / 44, après 105 / 45 (contact : 30 → 36 ; autres
+phases inchangées). Détail des différences :
+* **sauts de relâchement après le contact** (« entrée/sortie de pose de touche », poids qui retombe de 1 à 0,39 en une
+  image) : ils existaient avant, à 0,50–0,62 m (poids 0,93 → 0,39). B porte le poids de l'image du contact à 1 au lieu
+  de 0,93–0,99 ; l'amplitude augmente de 0 à 15 % (feinte 2377/3652 0,549 → 0,592 ; passement 2371/3899 0,596 →
+  0,675 ; feinte 2368/7552 0,617 → 0,706 ; petit pont 2371/382 0,80 → 0,87 ; feinte 2374/4683 0,506 → 0,523), et
+  **5 épisodes juste sous le seuil le franchissent** : petit pont 2371/4357 (0,57), feinte 2368/7552 #1 (0,54),
+  jongle 2368/7812 ×3 (0,54–0,59, nouveau geste concerné). Un diminue (petit pont 2371/4357 à +0,367 s : 1,16 →
+  0,94). La durée de relâchement (0,04 s) n'a pas été modifiée (paramètre général des touches) ;
+* **talon 2373/6367** (graine 22, ballon hors de portée au contact, 1,50 m) : nouvel épisode de **1,74 m** une image
+  après le contact. Sur cette image, le ballon entre dans la portée réelle et la branche `safe` calcule une pose
+  correcte (jambe vers le ballon, 2 cm de sa cible ; pied à 0,30 m du ballon avec le poids 0,70 de cette image).
+  Dans l'actuel, cette image restait sur la jambe tendue (pied à 1,47 m) ; avec la seule correction de portée
+  (`1375f23`), le calcul général envoyait la hanche en butée arrière (−1,6) et éloignait le pied (1,89 m de sa cible).
+  Les images voisines restent sur la jambe tendue, qui échoue en butée arrière
+  (défaut du backlog, même mécanisme que le petit pont 2594/4887). Cette pose correcte, isolée, crée la discontinuité :
+  **régression de continuité visible**, cause comprise, non corrigée (hors périmètre) ;
+* les deux épisodes « avant le geste » du passement 2267/6166 relevés dans la première sonde après (`f4ddde7`)
+  n'apparaissent ni dans les sondes suivantes ni au banc (images identiques avant / après) : variabilité de la sonde,
+  pas un effet du code.
+
+#### 2.5 Captures
+`SEED=n SK=1 KEYS=pid:t0 OFFS=… node tools/bench/anim-shots.cjs <dossier> 1`, avant (`aedd8ed`) et après (`d6ff7b9`),
+même instant moteur pour chaque paire, encadrant l'image du contact (instants depuis la décision du moteur) :
+* feinte 2376/5785 #1 (graine 21, t0 4 447,573 s, contact à +0,302 s) : +267 / +300 / +317 ms ;
+* passement 2594/3584 #4 (graine 22, t0 2 792,75 s, contact à +0,937 s) : +917 / +933 / +950 ms ;
+* feinte 2374/4683 #1 (graine 24, t0 3 494,552 s, contact à +0,292 s) : +267 / +283 / +300 ms.
+
+Planches (ligne du haut avant, ligne du bas après) et agrandissements : `donnees/6d-C-correction/captures/planches/`.
+
+Constats :
+* le corps du joueur est au même endroit avant et après sur les trois paires (tronc, bras, tête superposables) :
+  aucun déplacement du corps, seule la jambe de touche change ;
+* passement 3584 #4 : avant, genou fléchi, pied relevé derrière ; après, jambe tendue vers le bas, genou tendu
+  (pose calculée, genou à 0) ;
+* feinte 4683 #1 : poses très proches, pied de touche un peu plus bas après, à l'image du contact (+283 ms) ;
+* **limite** : la caméra télé suit le joueur de près ; sur les trois paires, le ballon et le pied de touche sont hors
+  du cadre ou sous le bandeau du bas. Les captures ne permettent pas de juger le contact à l'œil ; ce sont les
+  mesures du banc (§2.2) qui font foi.
+
+Les captures ont demandé deux corrections de l'outil (§8) : les gestes de 2e mi-temps n'étaient jamais atteints, et
+un geste pouvait être retiré de l'historique avant d'être relevé. Les tentatives échouées sont conservées.
+
+### 3. Les quatre convergences partielles — diagnostic individuel
+Pour chaque contact : distance hanche ↔ surface du ballon au contact, portée réelle (genou tendu, cheville de la
+pose), et **meilleure pose possible dans les limites anatomiques** trouvée par balayage exhaustif (pas de 0,04 rad
+sur hanche x, hanche z, genou, puis 0,005 rad autour du meilleur point ; rotation propre de la hanche de l'animation
+conservée). Banc sur la version finale (identique à l'avant pour ces quatre contacts, aucune des corrections ne s'y
+applique).
+
+| Contact | Hanche ↔ ballon | Portée réelle | Manque | Meilleure pose possible (df) | Jambe tendue actuelle (df) | Pose atteignable sous 3 cm ? |
+|---|---|---|---|---|---|---|
+| feinte 2383/578 #2 | 1,301 m | 1,168 m | 13,3 cm | 14,3 cm | 29,1 cm | **non** |
+| jongle 2611/4911 #0 | 1,231 m | 1,143 m | 8,8 cm | 9,3 cm | 66,8 cm | **non** |
+| petit pont 2611/5221 #0 | 1,310 m | 1,141 m | 16,9 cm | 17,1 cm | 25,0 cm | **non** |
+| crochet 2630/5778 #1 | 1,120 m | 1,040 m | 8,0 cm | 9,6 cm | 36,7 cm | **non** |
+
+Conclusion : **aucune pose atteignable n'existe** pour ces quatre contacts. Le contact visuel ne peut être rétabli
+qu'en déplaçant le corps vers le ballon, ce qui est exclu (piste D). Aucune correction appliquée ; ils restent en
+réserve comme **ballons hors de portée**. Les « 40 itérations » du rapport précédent (12 à 18,5 cm) mesuraient
+l'écart à la cible tendue, pas au ballon.
+
+Remarque, sans correction : la jambe tendue n'est pas toujours orientée au mieux vers le ballon (jusqu'à 57 cm de plus
+que la meilleure pose pour 4911, où le genou reste fléchi à −1,81). Une meilleure orientation de la jambe tendue
+réduirait l'écart sans rétablir le contact ; ce serait une modification du chemin « jambe tendue » (validé avec
+6d-C, non autorisé ici), à décider séparément.
+
+### 4. Bilan des contacts mis à jour
+Seuil inchangé : pied à ≤ 3 cm de la surface du ballon au contact. Catégories exclusives (chaque contact dans une
+seule). Référence « avant 6d-C » (`5ac3556`), état actuel `aedd8ed`, état final `d6ff7b9`.
+
+| | Avant 6d-C | Actuel (`aedd8ed`) | Final (`d6ff7b9`) |
+|---|---|---|---|
+| contacts relevés | 144 | 144 | 141 + 3 au banc (voir ci-dessous) |
+| pied à ≤ 3 cm | 101 | 81 | **102** |
+| portée (141 appariés) | — | ok 106 · tendue 38 (144) | ok 112 · tendue 29 |
+| pénétrations > 3 cm | 0 | 0 | 0 |
+
+Passement 2261/7787 (3 contacts, dernier geste de la graine 21) : non atteint par la sonde finale ni par le banc
+(fin de match avant le geste, comme au premier passage du rapport précédent). Sur la version actuelle, ses trois
+contacts sont relevés sur une image exacte (écart 0, poids 1, cible = ballon affiché) et hors de portée réelle (portée
+0,97–1,07 m pour 1,29–1,39 m) : ni A ni B ne s'y appliquent, valeurs reprises de l'actuel (82 / 43,6 / 36,9 cm).
+
+**Contre la référence « avant 6d-C »** (101 − 18 + 19 = 102) :
+
+| Catégorie | Nombre | Contacts |
+|---|---|---|
+| perdus — gain de réalisme, ballon hors de portée (ancien groupe A) | 11 | petit pont 2371/1357, crochet 2281/4919, petit pont 4331/5523, passement 2261/7787 #2, feinte 2598/1573, passement 2587/7440, feinte 2383/578 #1, crochet 2619/807 #1, petit pont 2371/4357, crochet 2630/5778 #0, passement 2618/7303 |
+| perdus — atteignables non convergés, hors périmètre autorisé (ancien groupe A) | 2 | talon 4331/966 (3,5 cm), petit pont 2374/32 (14,9 cm) |
+| perdus — hors de portée, réserve C (ancien B1) | 4 | 2383/578 #2, 2611/4911, 2611/5221, 2630/5778 #1 |
+| perdus — hors de portée, hanche en butée arrière, backlog (ancien B2) | 1 | petit pont 2594/4887 #1 |
+| **perdus, total** | **18** | |
+| gagnés | 19 | 1 déjà gagné (roulette 2373/6269) ; 18 par cette correction : 2 par A (feinte 2368/7552 #0, jongle 2368/7812 #3), 16 par B |
+| régressions (contact sous 3 cm dans l'actuel, au-dessus dans le final) | **0** | |
+| atteignables non convergés dans le périmètre autorisé (A, B) | **0** | les trois contacts C sont rétablis |
+
+Contre l'actuel : 21 contacts passent sous 3 cm (les 3 contacts C, rétablis, et les 18 gagnés ; 4 par A, 17 par B), aucun ne repasse au-dessus (81 → 102).
+
+Remarques :
+* talon 4331/966 et petit pont 2374/32 sont classés « ok » (pas « hors de portée ») : le ballon est à portée, le
+  calcul de jambe général ne l'atteint pas. Ils ne font pas partie des deux cas autorisés et le calcul général n'a pas
+  été modifié ;
+* « gagnés » compte des contacts au-dessus de 3 cm dans la référence avant 6d-C ; une partie était déjà proche du
+  seuil (3,1 à 11 cm).
+
+### 5. Non-régression
+**Familles déjà validées** (conduite, passe, contrôle, frappe / passe levée / centre / dégagement / remise en jeu,
+subi, contrôle aérien, tête) : sonde des contacts 6b, modèle simplifié imposé, graine 21, match entier, actuel contre
+final, appariée par geste :
+
+Couverture : 5 980 gestes relevés dans la passe finale contre 6 435 dans l'actuelle (la sonde s'arrête selon
+l'horloge) ; comparaison sur les gestes communs. Colonnes « actuel / final ».
+
+| Famille | Communs | Identiques | Écart > 5 mm (vers le ballon / s'éloignant) | Pénétration > 3 cm (actuel / final) | Médiane au contact | ≤ 3 cm |
+|---|---|---|---|---|---|---|
+| touche de conduite | 4134 | 4130 | 1 (1 / 0) | 0 / 0 | 0,1 / 0,1 cm | 94,3 / 94,3 % |
+| contrôle | 860 | 860 | 0 (0 / 0) | 27 / 27 | 1,9 / 1,9 cm | 67,9 / 67,9 % |
+| passe | 488 | 488 | 0 (0 / 0) | 0 / 0 | −0,4 / −0,4 cm | 97,3 / 97,3 % |
+| frappe, passe levée, centre, dégagement, remise en jeu | 196 | 196 | 0 (0 / 0) | 2 / 2 | −0,4 / −0,4 cm | 87,8 / 87,8 % |
+| tête | 67 | 56 | 0 (0 / 0) | 0 / 0 | −0,4 / −0,4 cm | 86,6 / 86,6 % |
+| contrôle aérien | 98 | 64 | 4 (1 / 3) | 1 / 1 | −0,4 / −0,4 cm | 86,7 / 86,7 % |
+| subi | 31 | 31 | 0 (0 / 0) | 2 / 2 | 5,2 / 5,2 cm | 32,3 / 32,3 % |
+| passe levée (sans armé) | 3 | 3 | 0 (0 / 0) | 0 / 0 | 6,0 / 6,0 cm | 33,3 / 33,3 % |
+| centre (sans armé) | 2 | 2 | 0 (0 / 0) | 0 / 0 | 2,6 / 2,6 cm | 50,0 / 50,0 % |
+
+Total : 5 879 contacts communs, 5 830 identiques, **5 écarts > 5 mm** (2 vers le ballon, 3 s'éloignant, tous en
+contrôle aérien ou touche de conduite) ; aucun indicateur agrégé ne change. Même mesure sur `1375f23` : 6 écarts.
+
+Le chemin de ces familles n'est pas modifié (branches `stretch` / `reachFix` / `safe` / synchronisation réservées aux
+touches de geste technique) ; les écarts restent sous la variabilité du même code mesurée au rapport précédent
+(11 écarts > 5 mm sur 6 215 contacts).
+
+**Gardien, tacle, touche** (sondes GK / TK / TH, graine 21, une passe de chaque côté, sur `1375f23` : même chemin pour
+ces familles que la version finale) : agrégats identiques ou dans le bruit de la sonde (modèle d'affichage non imposé
+pour ces sondes ; couverture variable d'une passe à l'autre) :
+* gardien : 31 gestes, mêmes issues (19 contacts, 10 sans contact, 2 interrompus), médiane au contact −0,2 cm des
+  deux côtés ; pénétrations des mains < −3 cm : 3 → 2 ;
+* tacle : 116 / 113 gestes, médiane 0,3 cm des deux côtés, contacts > 3 cm 13 → 12, pénétration < −3 cm 1 → 0 ;
+* touche : 32 / 29 gestes relevés ; 2 gestes sans issue (`outcome` nul) dans la passe après : l'issue est écrite par
+  le moteur à la fin du geste, la sonde l'a relevée avant (dépend de l'horloge de la sonde, pas de l'affichage).
+
+### 6. Tests, empreintes, performances (version finale `d6ff7b9`)
+* Empreintes : `determinism.mjs` 112bd1dc (graine 5), 2a6d7bc9 (104), 8b411e7e (300), deux passages identiques à
+  chaque fois et `withDiag` identique ; `fast-fingerprint.mjs 40` b47d8708. **Toutes inchangées, moteur
+  déterministe.**
+* Tests unitaires (`npm test`, 135 tests) : **2 passes, 135 / 135 chacune** (passe 1 de 16 h 15 à 16 h 41, sous la
+  charge des sondes, ≈ 10, sans en-tête ; passe 2 de 21 h 14 à 21 h 24, charge ≈ 3). Passes intermédiaires conservées :
+  `f4ddde7` 135 / 135, `1375f23` 135 / 135.
+* Interface (`npm run test:ui`) : **2 passes réussies, 13 / 13 étapes chacune** (charge 3,7 puis 1,0). La passe 1
+  n'a pas de ligne de fin (le script qui l'avait lancée a été arrêté pendant qu'elle tournait ; sortie complète,
+  « Tous les tests d'interface sont passés »).
+* Match en ligne (`tests/duel.e2e.cjs`) : **réussi** (partie à deux, rendez-vous, résultat enregistré, transfert
+  négocié, discussion entre managers).
+* Performances : même protocole que le rapport précédent (`render-cost.cjs`, ordre ABBA, graine = numéro du tour,
+  3 paires de fenêtres direct / contrat de 15 s par passage, processeur émulé ×1 et ×4), **6 tours appariés** actuel
+  (`aedd8ed`) contre final (`d6ff7b9`), machine sans autre mesure (charge médiane 1,4–1,8). Les niveaux absolus
+  diffèrent du rapport précédent (autre état de la machine : ≈ 105 ms par image à ×1 contre ≈ 134 ms), seule la
+  comparaison appariée compte. Écart apparié final − actuel, médiane [IC 95 % bootstrap], en ms :
+
+  | Processeur | Mode | Moyenne des images | Médiane des images | p95 | Tours final plus lent (moyenne) |
+  |---|---|---|---|---|---|
+  | ×1 | direct | +0,55 [−5,67 ; +6,71] | +1,90 [−2,65 ; +6,50] | −7,55 [−27,40 ; +15,15] | 3 / 6 |
+  | ×1 | contrat | +0,37 [−6,26 ; +6,53] | −1,90 [−10,05 ; +4,05] | +2,70 [−26,50 ; +47,95] | 3 / 6 |
+  | ×4 | direct | −8,47 [−26,12 ; +7,38] | −6,00 [−25,70 ; +14,40] | −24,25 [−58,10 ; +22,05] | 2 / 6 |
+  | ×4 | contrat | +4,92 [−21,47 ; +12,76] | −0,10 [−20,75 ; +13,00] | +27,45 [−33,75 ; +62,60] | 4 / 6 |
+
+  Aucun écart distinguable du bruit (tests du signe p ≥ 0,69). Le p95 du mode contrat à ×4 (+27 ms, 4 tours sur 6)
+  va dans le sens de la réserve du rapport précédent, mais son intervalle est très large ; 6 tours ne permettent ni de
+  le confirmer ni de l'exclure. Coût attendu du code ajouté : B ajoute une soustraction par image ; la branche `safe`
+  ne tourne que sur les images d'une touche de geste technique dont le ballon est à la portée réelle (quelques images
+  par match, moins de 0,1 % des images), avec au plus deux calculs de jambe de 8 itérations. Elle ne peut pas peser
+  sur la moyenne ni sur le p95. Données brutes : `perf/`.
+
+### 7. Réserves restantes
+1. **Portée de B plus large que demandé** : 57 touches de geste technique changent (toutes plus proches, 17 passent
+   sous 3 cm), pas seulement 4683.
+2. **Portée de A plus large que les deux cas** : 6 contacts au contact, plus des images hors contact où le ballon
+   entre dans la portée réelle (talon 2373/6367).
+3. **Régressions de continuité** :
+   * sauts de relâchement préexistants amplifiés par le poids 1 à l'image du contact, 5 épisodes passent au-dessus de
+     0,5 m (et feinte 2374/4683 à l'image du contact : 0,49 → 0,56 m) ;
+   * talon 2373/6367 : discontinuité de 1,74 m sur une image (pose correcte isolée entre deux poses en butée arrière).
+4. Feinte 2376/5785 #1 et passement 2368/7069 : pied à 2,2 cm dans le ballon visé avant l'anti-pénétration, −0,5 cm
+   après (classe crédible, l'anti-pénétration existante le corrige).
+5. Passement 2594/3584 #4 : pose finale genou tendu (butée 0), anatomiquement permise.
+6. Quatre convergences partielles : ballons hors de portée, aucune pose atteignable ; jambe tendue mal orientée
+   (remarque §3).
+7. Backlog inchangé : petit pont 2594/4887 (hanche en butée arrière), cinq épisodes de sauts, passements arrêtés avant
+   convergence hors des deux cas, ballons hors de portée ; talon 4331/966 et petit pont 2374/32 (atteignables, calcul
+   général, hors périmètre).
+8. Passement 2261/7787 non remesuré sur la version finale (fin de match avant le geste) ; inchangé par construction.
+9. Échantillon de 3 graines.
+
+### 8. Données brutes
+Dossier `docs/moteur-match/donnees/6d-C-correction/` :
+* `banc-contacts/` : sorties JSON et texte du banc `contact-case.cjs` (une image par ligne : écart, saut, poids, portée,
+  cible, poses avant / après le calcul de jambe et l'anti-pénétration, trace des itérations) :
+  * `cc1-f4ddde7` (avant / première version), `cc2` à `cc6` (essais intermédiaires), `cc7-final` (version finale, les
+    10 contacts) ; `cc8-7787` (passement 2261/7787, actuel ; final : fin de match avant le geste) ;
+    `cc9-talon6367` (talon 2373/6367, trois versions) ; `jw-graine22-reception7552` (contrôle hors périmètre,
+    identique avant / après) ;
+  * `balayage/` : balayages exhaustifs des poses permises (passement 3584 #4 ; quatre convergences partielles) et les
+    modifications de banc qui les produisent (jamais commitées) ;
+* `sondes-sk/` : sondes des gestes techniques `Fix` (`f4ddde7`), `Fin` (`1375f23`), `Fin2` (`d6ff7b9`, finale), graines
+  21, 22, 24, JSON compressés et sorties texte (l'avant `aedd8ed` et la référence sont dans `6d-C-verif/sondes-sk/`) ;
+* `familles/` : sondes 6b (modèle simplifié imposé) `Cur`, `Fix`, `Fin2` et sondes gardien / tacle / touche `Cur`, `Fix`,
+  graine 21 ;
+* `analyse/` : comparaisons appariées (`comp_*`), bilan des contacts, tableau avant / après du banc, différences de
+  sauts, tableaux des familles ;
+* `scripts/` : scripts de campagne et d'analyse (`comp.js`, `epsdiff.js`, `bilan.py`, `cctab.py`, `fam6b.py`,
+  `famagg.py`, `famcmp.py`, `sk-run.sh`, `fam-run.sh`, `captures.sh`, `non-regression.sh`, `perf.sh`, `perfan.js`,
+  `campagne.sh`) ;
+* `empreintes/`, `tests-unitaires/` (passes finales et intermédiaires), `interface/` (deux passes et match en ligne),
+  `perf/` (tours bruts et analyse), `captures/` (planches avant / après, images d'origine, journaux, y compris les
+  tentatives échouées).
+
+Paramètres : banc `SEED=n CC="gid:k,…" [WIN=s] JSON=f node tools/bench/contact-case.cjs` ; sondes
+`SEED=n SK=1 SPEED=20 node tools/bench/anim-probe.cjs 6000` ; familles `LOD=simple|GK=1|TK=1|TH=1 SEED=21 SPEED=20` ;
+captures `SEED=n SK=1 KEYS=pid:t0 OFFS=… node tools/bench/anim-shots.cjs <dossier> 1`.
+
+Outil modifié pendant cette correction : `tools/bench/anim-shots.cjs`, outil seulement :
+* `4b06c74` : reprise de la 2e mi-temps (les captures de gestes de 2e mi-temps n'aboutissaient jamais : match arrêté
+  à la mi-temps) ;
+* `d4cc372` : 120 s d'historique des gestes en mode gestes techniques, comme la sonde (sans cela, le moteur ne garde
+  que ses derniers gestes et l'outil pouvait relever le geste trop tard : capture « avant » de la graine 21 manquée
+  deux fois). Sans effet sur le match : les mêmes gestes, aux mêmes instants, ont été trouvés avec et sans ce réglage.
+
+### Décision
+En attente de décision de l'utilisateur. 6d-C n'est pas déclarée validée, l'étape 6 n'est pas terminée. Options
+possibles pour les réserves 1 à 3, sans rien appliquer :
+* garder A et B tels quels (cause corrigée partout) ;
+* restreindre B (par exemple aux images où le décalage de cible dépasse une valeur, ou garder le poids du moteur et ne
+  corriger que la cible) ;
+* traiter séparément les sauts de relâchement (durée de relâchement des touches) et la butée arrière de la jambe
+  tendue (backlog).

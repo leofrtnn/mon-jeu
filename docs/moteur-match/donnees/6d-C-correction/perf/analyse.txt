@@ -1,0 +1,36 @@
+
+## processeur ×1 (ralentissement émulé, pas la vitesse du jeu)
+  conditions aedd8ed : charge 1 min médiane 1.41 (min 1.14, max 1.92)
+  conditions d6ff7b9 : charge 1 min médiane 1.50 (min 1.20, max 1.98)
+### mode direct
+  aedd8ed : tours 6 | médiane des médianes 105.0 ms (IQR 102.4–106.3, min 96.2, max 107.8) | moyenne 112.3 ms (écart-type entre tours 8.4) | p95 médian 150.5 | images/tour 393 | jeu/tour 53.6 s | écart-type entre fenêtres d'un tour (même code) 4.7 ms
+  d6ff7b9 : tours 6 | médiane des médianes 104.7 ms (IQR 101.0–108.7, min 99.3, max 115.4) | moyenne 112.8 ms (écart-type entre tours 10.4) | p95 médian 123.1 | images/tour 407 | jeu/tour 55.2 s | écart-type entre fenêtres d'un tour (même code) 7.7 ms
+  écart apparié d6ff7b9 − aedd8ed (moyenne des images) : médiane 0.55 ms [IC95 bootstrap -5.67 ; 6.71] · moyenne 0.53 ± 6.59 (IC95 t) · écart-type 6.28 · min -8.42 max 10.04 · moyenne tronquée 10 % 0.39 · d6ff7b9 plus lent sur 3/6 tours (test du signe p=1.000) · relatif 0.5 %
+  écart apparié d6ff7b9 − aedd8ed (médiane des images) : médiane 1.90 ms [IC95 bootstrap -2.65 ; 6.50] · moyenne 1.92 ± 4.68 (IC95 t) · écart-type 4.46 · min -3.10 max 9.00 · moyenne tronquée 10 % 1.40 · d6ff7b9 plus lent sur 4/6 tours (test du signe p=0.688) · relatif 1.8 %
+  écart apparié d6ff7b9 − aedd8ed (p95 des images) : médiane -7.55 ms [IC95 bootstrap -27.40 ; 15.15] · moyenne -6.60 ± 23.05 (IC95 t) · écart-type 21.97 · min -36.10 max 29.30 · moyenne tronquée 10 % -8.20 · d6ff7b9 plus lent sur 2/6 tours (test du signe p=0.688) · relatif -5.0 %
+### mode contrat
+  aedd8ed : tours 6 | médiane des médianes 105.3 ms (IQR 100.8–109.0, min 98.7, max 122.5) | moyenne 112.3 ms (écart-type entre tours 8.6) | p95 médian 119.2 | images/tour 400 | jeu/tour 45.2 s | écart-type entre fenêtres d'un tour (même code) 9.4 ms
+  d6ff7b9 : tours 6 | médiane des médianes 103.0 ms (IQR 102.1–107.3, min 97.8, max 111.2) | moyenne 112.5 ms (écart-type entre tours 9.0) | p95 médian 138.1 | images/tour 416 | jeu/tour 46.0 s | écart-type entre fenêtres d'un tour (même code) 10.9 ms
+  écart apparié d6ff7b9 − aedd8ed (moyenne des images) : médiane 0.37 ms [IC95 bootstrap -6.26 ; 6.53] · moyenne 0.21 ± 6.51 (IC95 t) · écart-type 6.20 · min -6.86 max 9.48 · moyenne tronquée 10 % -0.34 · d6ff7b9 plus lent sur 3/6 tours (test du signe p=1.000) · relatif 0.3 %
+  écart apparié d6ff7b9 − aedd8ed (médiane des images) : médiane -1.90 ms [IC95 bootstrap -10.05 ; 4.05] · moyenne -2.63 ± 7.12 (IC95 t) · écart-type 6.79 · min -13.90 max 4.40 · moyenne tronquée 10 % -1.58 · d6ff7b9 plus lent sur 2/6 tours (test du signe p=0.688) · relatif -1.8 %
+  écart apparié d6ff7b9 − aedd8ed (p95 des images) : médiane 2.70 ms [IC95 bootstrap -26.50 ; 47.95] · moyenne 8.05 ± 38.36 (IC95 t) · écart-type 36.56 · min -30.30 max 67.90 · moyenne tronquée 10 % 2.68 · d6ff7b9 plus lent sur 3/6 tours (test du signe p=1.000) · relatif 2.3 %
+  rapport contrat/direct aedd8ed : médiane 1.030 (min 0.851, max 1.056)
+  rapport contrat/direct d6ff7b9 : médiane 1.021 (min 0.895, max 1.066)
+
+## processeur ×4 (ralentissement émulé, pas la vitesse du jeu)
+  conditions aedd8ed : charge 1 min médiane 1.79 (min 1.51, max 2.64)
+  conditions d6ff7b9 : charge 1 min médiane 1.65 (min 1.26, max 2.00)
+### mode direct
+  aedd8ed : tours 6 | médiane des médianes 161.7 ms (IQR 150.8–181.6, min 139.9, max 191.6) | moyenne 176.3 ms (écart-type entre tours 22.2) | p95 médian 245.9 | images/tour 261 | jeu/tour 31.4 s | écart-type entre fenêtres d'un tour (même code) 13.4 ms
+  d6ff7b9 : tours 6 | médiane des médianes 157.0 ms (IQR 152.8–163.0, min 151.0, max 174.4) | moyenne 167.2 ms (écart-type entre tours 10.2) | p95 médian 227.7 | images/tour 266 | jeu/tour 33.2 s | écart-type entre fenêtres d'un tour (même code) 11.1 ms
+  écart apparié d6ff7b9 − aedd8ed (moyenne des images) : médiane -8.47 ms [IC95 bootstrap -26.12 ; 7.38] · moyenne -9.07 ± 16.45 (IC95 t) · écart-type 15.68 · min -32.83 max 9.69 · moyenne tronquée 10 % -7.82 · d6ff7b9 plus lent sur 2/6 tours (test du signe p=0.688) · relatif -4.8 %
+  écart apparié d6ff7b9 − aedd8ed (médiane des images) : médiane -6.00 ms [IC95 bootstrap -25.70 ; 14.40] · moyenne -5.77 ± 20.82 (IC95 t) · écart-type 19.84 · min -39.10 max 15.10 · moyenne tronquée 10 % -2.65 · d6ff7b9 plus lent sur 2/6 tours (test du signe p=0.688) · relatif -3.7 %
+  écart apparié d6ff7b9 − aedd8ed (p95 des images) : médiane -24.25 ms [IC95 bootstrap -58.10 ; 22.05] · moyenne -20.10 ± 39.53 (IC95 t) · écart-type 37.67 · min -61.60 max 22.80 · moyenne tronquée 10 % -20.45 · d6ff7b9 plus lent sur 2/6 tours (test du signe p=0.688) · relatif -9.9 %
+### mode contrat
+  aedd8ed : tours 6 | médiane des médianes 173.9 ms (IQR 156.0–188.0, min 146.6, max 192.7) | moyenne 180.9 ms (écart-type entre tours 21.3) | p95 médian 220.9 | images/tour 258 | jeu/tour 39.8 s | écart-type entre fenêtres d'un tour (même code) 19.3 ms
+  d6ff7b9 : tours 6 | médiane des médianes 169.6 ms (IQR 163.2–175.4, min 156.5, max 179.9) | moyenne 179.6 ms (écart-type entre tours 12.0) | p95 médian 244.5 | images/tour 254 | jeu/tour 36.5 s | écart-type entre fenêtres d'un tour (même code) 15.5 ms
+  écart apparié d6ff7b9 − aedd8ed (moyenne des images) : médiane 4.92 ms [IC95 bootstrap -21.47 ; 12.76] · moyenne -1.26 ± 17.75 (IC95 t) · écart-type 16.92 · min -28.85 max 14.93 · moyenne tronquée 10 % 1.58 · d6ff7b9 plus lent sur 4/6 tours (test du signe p=0.688) · relatif 2.8 %
+  écart apparié d6ff7b9 − aedd8ed (médiane des images) : médiane -0.10 ms [IC95 bootstrap -20.75 ; 13.00] · moyenne -2.62 ± 16.95 (IC95 t) · écart-type 16.15 · min -22.40 max 16.10 · moyenne tronquée 10 % -2.35 · d6ff7b9 plus lent sur 3/6 tours (test du signe p=1.000) · relatif -0.1 %
+  écart apparié d6ff7b9 − aedd8ed (p95 des images) : médiane 27.45 ms [IC95 bootstrap -33.75 ; 62.60] · moyenne 18.77 ± 47.90 (IC95 t) · écart-type 45.66 · min -49.90 max 73.00 · moyenne tronquée 10 % 22.38 · d6ff7b9 plus lent sur 4/6 tours (test du signe p=0.688) · relatif 12.4 %
+  rapport contrat/direct aedd8ed : médiane 1.034 (min 0.939, max 1.092)
+  rapport contrat/direct d6ff7b9 : médiane 1.052 (min 1.012, max 1.169)

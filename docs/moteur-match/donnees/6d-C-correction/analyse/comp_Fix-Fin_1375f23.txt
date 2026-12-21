@@ -1,0 +1,6 @@
+contacts appariés 141
+Av: gestes 95 contacts 144 ≤3cm 101 médiane 0.007 p90 0.176 portée {"ok":83,"fente":57,"tendue":4} sauts 126/54 {"fin":12,"récupération":25,"contact":45,"avant le geste":31,"début":6,"exécution":7} faux 30/9 pén 0/0
+Fix: gestes 94 contacts 141 ≤3cm 101 médiane 0 p90 0.427 portée {"ok":112,"tendue":29} sauts 104/46 {"fin":12,"récupération":25,"contact":33,"avant le geste":33,"début":1} faux 30/9 pén 0/0
+Fin: gestes 94 contacts 141 ≤3cm 101 médiane 0.001 p90 0.427 portée {"ok":112,"tendue":29} sauts 102/45 {"fin":12,"récupération":25,"contact":33,"avant le geste":31,"début":1} faux 30/9 pén 0/0
+contre Av : perdus {"A":18,"B":18} gagnés {"A":19,"B":19}
+Fix → Fin : 0 contacts changés de plus de 5 mm (plus proches 0, plus éloignés 0) ; franchissent 3 cm : vers ≤ 0, vers > 0

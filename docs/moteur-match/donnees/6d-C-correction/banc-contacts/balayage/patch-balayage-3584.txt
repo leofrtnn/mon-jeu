@@ -1,0 +1,10 @@
+Balayage exhaustif du passement 2594/3584 #4 (banc seulement, jamais commité) : appliqué sur 48925bc, juste après
+« const err = solve(q); » dans Player3D.ikLeg, quand le banc trace (this._ikTr) et que la branche safe est active :
+
+    if (this._ikTr && safe) { const hp = Lg.hip.getWorldPosition(new THREE.Vector3()); let best = [9];
+      for (let a = -0.9; a <= 0.9001; a += 0.025) for (let b = -1.6; b <= 1.9001; b += 0.025) for (let c = -2.4; c <= 0.0001; c += 0.025) { set([a, b, c]); const d = toe().distanceTo(target); if (d < best[0]) best = [d, a, b, c]; }
+      set([q[0], q[1], 0]); const r0 = toe().distanceTo(hp);
+      this._ikTr.push(['SCAN', ...best.map((v) => +v.toFixed(4)), 'dT', +hp.distanceTo(target).toFixed(4), 'r0', +r0.toFixed(4)]); set(q); }
+
+Résultat (scan.json, ligne "SCAN") : meilleure pose à 0,0034 m de la cible, hanche x 0,225, hanche z −0,675, genou −0,375
+(le calcul de 48925bc s'arrêtait à 0,049 m avec le genou à −0,799).

@@ -1,0 +1,3 @@
+{"gid":7787,"k":0,"resume":{"df":0.8196,"dtC":0,"reach":"tendue","w":1,"dtc":0,"tgtOff":0,"e0c":1.2382,"e1c":0.8196,"e1":0.8196,"hipBallC":1.288,"legLen":1.0462,"reachTrue":1.032,"vAfter":4.0865,"vBefore":2.8312,"q1":[-0.4905,-0.2779,0.85,-1.9944],"nIt":8}}
+{"gid":7787,"k":1,"resume":{"df":0.436,"dtC":0,"reach":"tendue","w":1,"dtc":0,"tgtOff":0,"e0c":0.7018,"e1c":0.436,"e1":0.436,"hipBallC":1.3936,"legLen":1.0462,"reachTrue":0.9679,"vAfter":5.2947,"vBefore":3.7711,"q1":[-0.2699,-0.0007,-0.5681,-0.471],"nIt":8}}
+{"gid":7787,"k":2,"resume":{"df":0.3693,"dtC":0,"reach":"tendue","w":1,"dtc":0,"tgtOff":0,"e0c":0.8064,"e1c":0.3693,"e1":0.3693,"hipBallC":1.3822,"legLen":1.0462,"reachTrue":1.0748,"vAfter":6.4399,"vBefore":4.9526,"q1":[-0.4256,-0.2423,-0.3914,-0.7635],"nIt":5}}

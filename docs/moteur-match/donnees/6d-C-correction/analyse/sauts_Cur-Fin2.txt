@@ -1,0 +1,39 @@
+21 2371 petitpont 1357
+    Cur [(0.2, 'contact', 1.487, 0.99, 0.77, 'tendue', 'tendue')]
+    Fin2 [(0.2, 'contact', 1.485, 1, 0.77, 'tendue', 'tendue')]
+21 2377 feinte 3652
+    Cur [(0.117, 'contact', 0.549, 0.93, 0.39, 'tendue', 'ok')]
+    Fin2 [(0.117, 'contact', 0.592, 1, 0.39, 'tendue', 'ok')]
+21 2267 feinte 7684
+    Cur [(-0.15, 'avant le geste', 0.546, 0, 0, 'ok', 'ok')]
+    Fin2 [(-0.15, 'avant le geste', 0.551, 0, 0, 'ok', 'ok')]
+22 2594 passement 3584
+    Cur [(0.633, 'contact', 0.53, 0, 0.93, 'ok', 'tendue')]
+    Fin2 [(0.633, 'contact', 0.536, 0, 0.93, 'ok', 'ok')]
+22 2594 petitpont 4887
+    Cur [(0.217, 'contact', 0.781, 0.99, 0.55, 'ok', 'ok'), (0.517, 'contact', 1.236, 1, 0.62, 'tendue', 'tendue')]
+    Fin2 [(0.217, 'contact', 0.779, 1, 0.55, 'ok', 'ok'), (0.517, 'contact', 1.25, 1, 0.62, 'tendue', 'ok')]
+22 2373 talon 6367
+    Cur [(0.167, 'contact', 1.116, 0.7, 0.12, 'tendue', 'ok')]
+    Fin2 [(0.15, 'contact', 1.744, 1, 0.7, 'tendue', 'ok'), (0.167, 'contact', 0.506, 0.7, 0.12, 'ok', 'ok')]
+22 2594 feinte 7089
+    Cur [(0.633, 'contact', 0.594, 0.97, 0.89, 'tendue', 'tendue')]
+    Fin2 [(0.633, 'contact', 0.582, 1, 0.89, 'tendue', 'tendue')]
+24 2371 petitpont 382
+    Cur [(0.4, 'contact', 0.802, 0.93, 0.97, 'ok', 'ok'), (0.417, 'contact', 0.894, 0.97, 0.47, 'ok', 'ok')]
+    Fin2 [(0.4, 'contact', 0.867, 0.93, 1, 'ok', 'ok'), (0.417, 'contact', 0.957, 1, 0.47, 'ok', 'ok')]
+24 2371 passement 3899
+    Cur [(0.45, 'contact', 0.596, 0.93, 0.39, 'tendue', 'ok')]
+    Fin2 [(0.45, 'contact', 0.675, 1, 0.39, 'ok', 'ok')]
+24 2371 petitpont 4357
+    Cur [(0.367, 'contact', 1.164, 0.99, 0.77, 'ok', 'ok')]
+    Fin2 [(0.117, 'contact', 0.57, 1, 0.39, 'tendue', 'tendue'), (0.367, 'contact', 0.939, 1, 0.77, 'ok', 'ok')]
+24 2374 feinte 4683
+    Cur [(0.05, 'contact', 0.506, 0.99, 0.55, 'tendue', 'ok')]
+    Fin2 [(0.05, 'contact', 0.523, 1, 0.55, 'tendue', 'ok')]
+24 2368 feinte 7552
+    Cur [(0.033, 'contact', 0.617, 0.93, 0.39, 'tendue', 'ok')]
+    Fin2 [(0.033, 'contact', 0.706, 1, 0.39, 'ok', 'ok'), (0.283, 'contact', 0.543, 1, 0.39, 'ok', 'ok')]
+24 2368 jongle 7812
+    Cur []
+    Fin2 [(0.117, 'contact', 0.549, 1, 0.39, 'ok', 'ok'), (0.617, 'contact', 0.54, 1, 0.39, 'ok', 'ok'), (0.867, 'contact', 0.592, 1, 0.39, 'ok', 'ok')]

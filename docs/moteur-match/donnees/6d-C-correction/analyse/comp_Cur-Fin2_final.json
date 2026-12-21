@@ -1,0 +1,4173 @@
+{
+ "A": "Cur",
+ "B": "Fin2",
+ "R": "Av",
+ "contacts": [
+  {
+   "seed": 21,
+   "pid": 2373,
+   "gid": 744,
+   "move": "talon",
+   "k": 0,
+   "ref": 0.05,
+   "a": 0.05,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -1.02,
+   "hipB": [
+    -0.28,
+    0.11,
+    0.15
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2266,
+   "gid": 884,
+   "move": "jongle",
+   "k": 0,
+   "ref": 0.002,
+   "a": 0.007,
+   "b": 0.007,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -0.69,
+   "hipB": [
+    0.86,
+    0,
+    0.36
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 4331,
+   "gid": 966,
+   "move": "talon",
+   "k": 0,
+   "ref": 0.004,
+   "a": 0.035,
+   "b": 0.035,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -0.34,
+   "hipB": [
+    -0.9,
+    0.29,
+    1.36
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2371,
+   "gid": 1230,
+   "move": "feinte",
+   "k": 0,
+   "ref": 0,
+   "a": 0,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -1.46,
+   "hipB": [
+    0.18,
+    0.17,
+    0.67
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2371,
+   "gid": 1230,
+   "move": "feinte",
+   "k": 1,
+   "ref": -0.004,
+   "a": -0.004,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -0.93,
+   "hipB": [
+    0.31,
+    0,
+    0.02
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2371,
+   "gid": 1230,
+   "move": "feinte",
+   "k": 2,
+   "ref": -0.002,
+   "a": -0.002,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.53,
+   "hipB": [
+    0.4,
+    0.12,
+    0.6
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2371,
+   "gid": 1357,
+   "move": "petitpont",
+   "k": 0,
+   "ref": 0.007,
+   "a": 0.34,
+   "b": 0.341,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -0.33,
+   "hipB": [
+    0.17,
+    -0.03,
+    1.1
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2374,
+   "gid": 1522,
+   "move": "crochet",
+   "k": 0,
+   "ref": -0.001,
+   "a": -0.001,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.09,
+   "hipB": [
+    0.28,
+    -0.28,
+    1.12
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2374,
+   "gid": 1522,
+   "move": "crochet",
+   "k": 1,
+   "ref": 0.016,
+   "a": 0.016,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.6,
+   "hipB": [
+    0.07,
+    -0.18,
+    1.17
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2372,
+   "gid": 1785,
+   "move": "feinte",
+   "k": 0,
+   "ref": 0.024,
+   "a": 0.024,
+   "b": 0.024,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -0.35,
+   "hipB": [
+    0.04,
+    0.29,
+    0.76
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2372,
+   "gid": 1785,
+   "move": "feinte",
+   "k": 1,
+   "ref": 0.015,
+   "a": 0.016,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -0.87,
+   "hipB": [
+    -0.3,
+    0.18,
+    0.35
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 4331,
+   "gid": 2183,
+   "move": "petitpont",
+   "k": 0,
+   "ref": -0.004,
+   "a": -0.004,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -1.03,
+   "hipB": [
+    0.04,
+    0,
+    0.16
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2375,
+   "gid": 2662,
+   "move": "passement",
+   "k": 0,
+   "ref": 0.028,
+   "a": 0.028,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.89,
+   "wB": 1,
+   "kneeB": -1.55,
+   "hipB": [
+    0.07,
+    -0.27,
+    0.94
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2375,
+   "gid": 2662,
+   "move": "passement",
+   "k": 1,
+   "ref": -0.005,
+   "a": -0.005,
+   "b": -0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.01,
+   "hipB": [
+    0.03,
+    -0.23,
+    0.32
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2375,
+   "gid": 2662,
+   "move": "passement",
+   "k": 2,
+   "ref": -0.006,
+   "a": -0.006,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.11,
+   "hipB": [
+    -0.05,
+    0.2,
+    0.47
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2377,
+   "gid": 3652,
+   "move": "feinte",
+   "k": 0,
+   "ref": 0.041,
+   "a": 0.049,
+   "b": 0.041,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -0.79,
+   "hipB": [
+    -0.41,
+    0.17,
+    1.46
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2377,
+   "gid": 3652,
+   "move": "feinte",
+   "k": 1,
+   "ref": -0.001,
+   "a": 0.015,
+   "b": 0.013,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -0.27,
+   "hipB": [
+    0.37,
+    0,
+    0.65
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2377,
+   "gid": 3652,
+   "move": "feinte",
+   "k": 2,
+   "ref": 0.007,
+   "a": 0.007,
+   "b": -0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.15,
+   "hipB": [
+    0.3,
+    0.29,
+    1.22
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 4331,
+   "gid": 3808,
+   "move": "passement",
+   "k": 0,
+   "ref": 0.006,
+   "a": 0.006,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.2,
+   "hipB": [
+    0.06,
+    0.27,
+    0.6
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2376,
+   "gid": 3958,
+   "move": "feinte",
+   "k": 0,
+   "ref": 0,
+   "a": 0,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -1.26,
+   "hipB": [
+    0.07,
+    0,
+    0.28
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2374,
+   "gid": 3988,
+   "move": "jongle",
+   "k": 0,
+   "ref": 0.04,
+   "a": 0.04,
+   "b": -0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.83,
+   "hipB": [
+    -0.2,
+    0,
+    0.86
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2374,
+   "gid": 3988,
+   "move": "jongle",
+   "k": 1,
+   "ref": 0,
+   "a": 0,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -1.44,
+   "hipB": [
+    -0.12,
+    0.29,
+    0.68
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 4331,
+   "gid": 4102,
+   "move": "feinte",
+   "k": 0,
+   "ref": 0.021,
+   "a": 0.024,
+   "b": 0.006,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -0.64,
+   "hipB": [
+    0.16,
+    -0.27,
+    -0.34
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 4331,
+   "gid": 4102,
+   "move": "feinte",
+   "k": 1,
+   "ref": 0.02,
+   "a": 0.02,
+   "b": -0.004,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.48,
+   "hipB": [
+    0.23,
+    -0.27,
+    0.39
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 4331,
+   "gid": 4515,
+   "move": "passement",
+   "k": 0,
+   "ref": -0.002,
+   "a": -0.002,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.31,
+   "hipB": [
+    -0.02,
+    0,
+    0.8
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 4331,
+   "gid": 4515,
+   "move": "passement",
+   "k": 1,
+   "ref": 0.018,
+   "a": 0.018,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.05,
+   "hipB": [
+    -0.42,
+    -0.29,
+    0.27
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 4331,
+   "gid": 4515,
+   "move": "passement",
+   "k": 2,
+   "ref": 0.019,
+   "a": 0.019,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.89,
+   "wB": 1,
+   "kneeB": -0.73,
+   "hipB": [
+    -0.51,
+    0.16,
+    0.64
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2281,
+   "gid": 4919,
+   "move": "crochet",
+   "k": 0,
+   "ref": 0.001,
+   "a": 0.176,
+   "b": 0.176,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -0.8,
+   "hipB": [
+    0.49,
+    -0.28,
+    -0.02
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2377,
+   "gid": 5253,
+   "move": "passement",
+   "k": 0,
+   "ref": 0.04,
+   "a": 0.04,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.39,
+   "hipB": [
+    0.44,
+    -0.26,
+    0.88
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2377,
+   "gid": 5253,
+   "move": "passement",
+   "k": 1,
+   "ref": -0.007,
+   "a": -0.007,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -1.56,
+   "hipB": [
+    0.18,
+    0,
+    0.5
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2377,
+   "gid": 5253,
+   "move": "passement",
+   "k": 2,
+   "ref": 0.002,
+   "a": 0.002,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.31,
+   "hipB": [
+    0.01,
+    -0.27,
+    0.58
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 4331,
+   "gid": 5523,
+   "move": "petitpont",
+   "k": 0,
+   "ref": 0.014,
+   "a": 0.389,
+   "b": 0.388,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -0.18,
+   "hipB": [
+    -0.61,
+    -0.11,
+    -0.93
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2374,
+   "gid": 5607,
+   "move": "jongle",
+   "k": 0,
+   "ref": 0.061,
+   "a": 0.061,
+   "b": 0.062,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -1.43,
+   "hipB": [
+    0.9,
+    0,
+    1.52
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2374,
+   "gid": 5607,
+   "move": "jongle",
+   "k": 1,
+   "ref": -0.008,
+   "a": -0.008,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -1.09,
+   "hipB": [
+    -0.53,
+    0,
+    0.78
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2376,
+   "gid": 5785,
+   "move": "feinte",
+   "k": 0,
+   "ref": -0.007,
+   "a": -0.007,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -0.7,
+   "hipB": [
+    0.12,
+    -0.27,
+    0.93
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2376,
+   "gid": 5785,
+   "move": "feinte",
+   "k": 1,
+   "ref": -0.005,
+   "a": 0.033,
+   "b": -0.005,
+   "reachA": "tendue",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -0.78,
+   "hipB": [
+    0.8,
+    -0.29,
+    0.74
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2267,
+   "gid": 6166,
+   "move": "passement",
+   "k": 0,
+   "ref": 0.084,
+   "a": 0.088,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -0.92,
+   "hipB": [
+    -0.58,
+    0.25,
+    1.58
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2266,
+   "gid": 6203,
+   "move": "crochet",
+   "k": 0,
+   "ref": 0.001,
+   "a": 0.001,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -1.22,
+   "hipB": [
+    -0.18,
+    0,
+    0.67
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2283,
+   "gid": 6559,
+   "move": "jongle",
+   "k": 0,
+   "ref": 0.016,
+   "a": 0.016,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.51,
+   "hipB": [
+    -0.5,
+    0,
+    0.46
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2283,
+   "gid": 6559,
+   "move": "jongle",
+   "k": 1,
+   "ref": 0.009,
+   "a": 0.009,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.38,
+   "hipB": [
+    -0.24,
+    0.29,
+    0.67
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2283,
+   "gid": 6589,
+   "move": "crochet",
+   "k": 0,
+   "ref": 0.092,
+   "a": 0.452,
+   "b": 0.451,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -0.38,
+   "hipB": [
+    0.67,
+    0,
+    -0.23
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2376,
+   "gid": 6745,
+   "move": "passement",
+   "k": 0,
+   "ref": -0.008,
+   "a": -0.008,
+   "b": -0.008,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.89,
+   "wB": 0.89,
+   "kneeB": -0.85,
+   "hipB": [
+    -0.12,
+    -0.18,
+    0.62
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2376,
+   "gid": 6745,
+   "move": "passement",
+   "k": 1,
+   "ref": 0,
+   "a": 0,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -1.27,
+   "hipB": [
+    -0.1,
+    -0.04,
+    0.87
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2376,
+   "gid": 6745,
+   "move": "passement",
+   "k": 2,
+   "ref": 0.005,
+   "a": 0.005,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -1.01,
+   "hipB": [
+    0.23,
+    0.05,
+    0.61
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2376,
+   "gid": 6750,
+   "move": "crochet",
+   "k": 0,
+   "ref": 0.021,
+   "a": 0.021,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.21,
+   "hipB": [
+    0.12,
+    0,
+    0.27
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2376,
+   "gid": 6750,
+   "move": "crochet",
+   "k": 1,
+   "ref": -0.004,
+   "a": -0.004,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.52,
+   "hipB": [
+    0.09,
+    -0.12,
+    0.57
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2373,
+   "gid": 6965,
+   "move": "crochet",
+   "k": 0,
+   "ref": 0.002,
+   "a": 0.002,
+   "b": 0.002,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -0.86,
+   "hipB": [
+    0.75,
+    0,
+    0.67
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2267,
+   "gid": 7684,
+   "move": "feinte",
+   "k": 0,
+   "ref": 0.023,
+   "a": 0.023,
+   "b": -0.004,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.66,
+   "hipB": [
+    0.2,
+    0.28,
+    1.06
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2594,
+   "gid": 1452,
+   "move": "petitpont",
+   "k": 0,
+   "ref": 0.036,
+   "a": 0.217,
+   "b": 0.061,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.98,
+   "wB": 1,
+   "kneeB": -0.5,
+   "hipB": [
+    0.16,
+    0,
+    -0.29
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2594,
+   "gid": 1533,
+   "move": "feinte",
+   "k": 0,
+   "ref": 0.189,
+   "a": 0.629,
+   "b": 0.629,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -0.07,
+   "hipB": [
+    0.14,
+    0,
+    -1.02
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2598,
+   "gid": 1568,
+   "move": "passement",
+   "k": 0,
+   "ref": 0.046,
+   "a": 0.271,
+   "b": 0.267,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.11,
+   "hipB": [
+    -0.9,
+    0.18,
+    0.23
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2598,
+   "gid": 1573,
+   "move": "feinte",
+   "k": 0,
+   "ref": -0.007,
+   "a": 0.251,
+   "b": 0.251,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.06,
+   "hipB": [
+    0.9,
+    -0.29,
+    0.97
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2579,
+   "gid": 1583,
+   "move": "feinte",
+   "k": 0,
+   "ref": 0.01,
+   "a": 0.01,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.18,
+   "hipB": [
+    -0.03,
+    0,
+    0.49
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2594,
+   "gid": 2063,
+   "move": "passement",
+   "k": 0,
+   "ref": 0.385,
+   "a": 0.385,
+   "b": 0.384,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -1.91,
+   "hipB": [
+    -0.2,
+    -0.28,
+    0.78
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2594,
+   "gid": 2063,
+   "move": "passement",
+   "k": 1,
+   "ref": 0.031,
+   "a": 0.031,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -1.17,
+   "hipB": [
+    -0.16,
+    -0.21,
+    -0.06
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2598,
+   "gid": 2555,
+   "move": "crochet",
+   "k": 0,
+   "ref": 0.023,
+   "a": 0.024,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.07,
+   "hipB": [
+    0.65,
+    -0.17,
+    1.53
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2594,
+   "gid": 3132,
+   "move": "petitpont",
+   "k": 0,
+   "ref": -0.001,
+   "a": -0.001,
+   "b": -0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -1.1,
+   "hipB": [
+    0.25,
+    0,
+    0.49
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2371,
+   "gid": 3478,
+   "move": "feinte",
+   "k": 0,
+   "ref": 0,
+   "a": 0,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -0.66,
+   "hipB": [
+    0.5,
+    0.17,
+    0.58
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2371,
+   "gid": 3478,
+   "move": "feinte",
+   "k": 1,
+   "ref": 0.05,
+   "a": 0.05,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -1.37,
+   "hipB": [
+    0.38,
+    0.12,
+    0.56
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2371,
+   "gid": 3478,
+   "move": "feinte",
+   "k": 2,
+   "ref": 0.034,
+   "a": 0.034,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.49,
+   "hipB": [
+    0.25,
+    0.28,
+    1.03
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2370,
+   "gid": 3509,
+   "move": "passement",
+   "k": 0,
+   "ref": 0.007,
+   "a": 0.008,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -0.49,
+   "hipB": [
+    -0.35,
+    -0.18,
+    0.92
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2370,
+   "gid": 3509,
+   "move": "passement",
+   "k": 1,
+   "ref": 0,
+   "a": 0,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.56,
+   "hipB": [
+    -0.07,
+    0,
+    1.15
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2370,
+   "gid": 3509,
+   "move": "passement",
+   "k": 2,
+   "ref": -0.004,
+   "a": -0.001,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -0.79,
+   "hipB": [
+    0.44,
+    -0.11,
+    0.66
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2594,
+   "gid": 3584,
+   "move": "passement",
+   "k": 0,
+   "ref": -0.004,
+   "a": -0.004,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.14,
+   "hipB": [
+    0.17,
+    -0.26,
+    0.28
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2594,
+   "gid": 3584,
+   "move": "passement",
+   "k": 1,
+   "ref": 0.003,
+   "a": 0.012,
+   "b": 0.01,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -0.25,
+   "hipB": [
+    0.08,
+    0,
+    -0.56
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2594,
+   "gid": 3584,
+   "move": "passement",
+   "k": 2,
+   "ref": -0.004,
+   "a": -0.005,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -0.9,
+   "hipB": [
+    0.12,
+    -0.04,
+    -0.14
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2594,
+   "gid": 3584,
+   "move": "passement",
+   "k": 3,
+   "ref": 0.034,
+   "a": 0.038,
+   "b": 0.002,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -0.54,
+   "hipB": [
+    -0.23,
+    -0.27,
+    -0.34
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2594,
+   "gid": 3584,
+   "move": "passement",
+   "k": 4,
+   "ref": -0.004,
+   "a": 0.091,
+   "b": -0.002,
+   "reachA": "tendue",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": 0,
+   "hipB": [
+    0.23,
+    0.22,
+    -0.88
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2372,
+   "gid": 3880,
+   "move": "passement",
+   "k": 0,
+   "ref": -0.006,
+   "a": -0.006,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -1.61,
+   "hipB": [
+    -0.3,
+    0.28,
+    1.23
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2372,
+   "gid": 3880,
+   "move": "passement",
+   "k": 1,
+   "ref": 0.033,
+   "a": 0.033,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -0.96,
+   "hipB": [
+    -0.31,
+    -0.29,
+    0.75
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2373,
+   "gid": 4351,
+   "move": "roulette",
+   "k": 0,
+   "ref": -0.001,
+   "a": -0.001,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.24,
+   "hipB": [
+    0.35,
+    0,
+    0.25
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2373,
+   "gid": 4351,
+   "move": "roulette",
+   "k": 1,
+   "ref": 0.004,
+   "a": 0.004,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -0.81,
+   "hipB": [
+    -0.55,
+    -0.28,
+    0.48
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2373,
+   "gid": 4351,
+   "move": "roulette",
+   "k": 2,
+   "ref": 0.001,
+   "a": 0.001,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.32,
+   "hipB": [
+    0.31,
+    -0.17,
+    0.67
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 27396,
+   "gid": 4581,
+   "move": "feinte",
+   "k": 0,
+   "ref": 0.021,
+   "a": 0.021,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -0.7,
+   "hipB": [
+    0.44,
+    0,
+    0.57
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 27396,
+   "gid": 4581,
+   "move": "feinte",
+   "k": 1,
+   "ref": 0.013,
+   "a": 0.013,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.98,
+   "wB": 1,
+   "kneeB": -1.64,
+   "hipB": [
+    0.24,
+    0,
+    0.54
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2589,
+   "gid": 4743,
+   "move": "feinte",
+   "k": 0,
+   "ref": 0.321,
+   "a": 0.541,
+   "b": 0.541,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -1.83,
+   "hipB": [
+    0.9,
+    0.29,
+    0.85
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2594,
+   "gid": 4887,
+   "move": "petitpont",
+   "k": 0,
+   "ref": 0.014,
+   "a": 0.014,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.27,
+   "hipB": [
+    -0.61,
+    -0.06,
+    0.8
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2594,
+   "gid": 4887,
+   "move": "petitpont",
+   "k": 1,
+   "ref": 0.016,
+   "a": 0.991,
+   "b": 0.991,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": 0,
+   "hipB": [
+    -0.9,
+    -0.06,
+    -1.6
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2594,
+   "gid": 5219,
+   "move": "passement",
+   "k": 0,
+   "ref": 0.004,
+   "a": 0.004,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.3,
+   "hipB": [
+    -0.5,
+    -0.26,
+    0.28
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2594,
+   "gid": 5219,
+   "move": "passement",
+   "k": 1,
+   "ref": 0,
+   "a": 0,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -1.43,
+   "hipB": [
+    -0.42,
+    0,
+    0.72
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2373,
+   "gid": 6269,
+   "move": "roulette",
+   "k": 0,
+   "ref": 1.003,
+   "a": 0.005,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.98,
+   "wB": 1,
+   "kneeB": -1.27,
+   "hipB": [
+    -0.65,
+    0.28,
+    1.42
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2373,
+   "gid": 6367,
+   "move": "talon",
+   "k": 0,
+   "ref": 1.308,
+   "a": 1.5,
+   "b": 1.5,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": 0,
+   "hipB": [
+    -0.52,
+    0.29,
+    -1.6
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2368,
+   "gid": 7069,
+   "move": "passement",
+   "k": 0,
+   "ref": -0.004,
+   "a": 0.028,
+   "b": -0.005,
+   "reachA": "tendue",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -0.74,
+   "hipB": [
+    0.09,
+    -0.27,
+    1.23
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2368,
+   "gid": 7069,
+   "move": "passement",
+   "k": 1,
+   "ref": -0.004,
+   "a": -0.004,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.82,
+   "hipB": [
+    -0.24,
+    0,
+    1.81
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2368,
+   "gid": 7069,
+   "move": "passement",
+   "k": 2,
+   "ref": -0.004,
+   "a": -0.004,
+   "b": -0.002,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.53,
+   "hipB": [
+    0.18,
+    -0.16,
+    1.61
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2368,
+   "gid": 7069,
+   "move": "passement",
+   "k": 3,
+   "ref": -0.004,
+   "a": -0.004,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.29,
+   "hipB": [
+    -0.19,
+    0.11,
+    1.37
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2594,
+   "gid": 7089,
+   "move": "feinte",
+   "k": 0,
+   "ref": 0.341,
+   "a": 0.823,
+   "b": 0.823,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -2.4,
+   "hipB": [
+    0.24,
+    0.28,
+    1.2
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2594,
+   "gid": 7089,
+   "move": "feinte",
+   "k": 1,
+   "ref": 0.189,
+   "a": 0.583,
+   "b": 0.583,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 0.89,
+   "wB": 0.89,
+   "kneeB": -0.76,
+   "hipB": [
+    -0.19,
+    0.18,
+    -0.46
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2589,
+   "gid": 7246,
+   "move": "feinte",
+   "k": 0,
+   "ref": -0.001,
+   "a": -0.001,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -0.93,
+   "hipB": [
+    0.56,
+    -0.12,
+    -0.07
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2587,
+   "gid": 7440,
+   "move": "passement",
+   "k": 0,
+   "ref": 0.013,
+   "a": 0.474,
+   "b": 0.474,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -0.72,
+   "hipB": [
+    -0.47,
+    -0.28,
+    -0.65
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2374,
+   "gid": 32,
+   "move": "petitpont",
+   "k": 0,
+   "ref": -0.005,
+   "a": 0.149,
+   "b": 0.149,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.89,
+   "wB": 0.89,
+   "kneeB": -0.41,
+   "hipB": [
+    0.06,
+    -0.11,
+    1.17
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2373,
+   "gid": 350,
+   "move": "petitpont",
+   "k": 0,
+   "ref": -0.001,
+   "a": -0.001,
+   "b": -0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -1.95,
+   "hipB": [
+    0.23,
+    0,
+    1.8
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2371,
+   "gid": 382,
+   "move": "petitpont",
+   "k": 0,
+   "ref": 0.176,
+   "a": 0.159,
+   "b": 0.163,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -0.46,
+   "hipB": [
+    -0.6,
+    0,
+    0.94
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2371,
+   "gid": 382,
+   "move": "petitpont",
+   "k": 1,
+   "ref": 0.449,
+   "a": 0.449,
+   "b": 0.449,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0,
+   "wB": 0,
+   "kneeB": -0.18,
+   "hipB": [
+    -0.03,
+    -0.1,
+    0.15
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2371,
+   "gid": 382,
+   "move": "petitpont",
+   "k": 2,
+   "ref": 0.433,
+   "a": 0.433,
+   "b": 0.433,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": 0,
+   "hipB": [
+    -0.2,
+    -0.29,
+    -1.6
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2373,
+   "gid": 488,
+   "move": "petitpont",
+   "k": 0,
+   "ref": 0.894,
+   "a": 0.894,
+   "b": 0.894,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": 0,
+   "hipB": [
+    0.9,
+    -0.18,
+    -1.6
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2383,
+   "gid": 576,
+   "move": "jongle",
+   "k": 0,
+   "ref": 0.015,
+   "a": 0.015,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.85,
+   "hipB": [
+    0.36,
+    -0.18,
+    0.8
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2383,
+   "gid": 576,
+   "move": "jongle",
+   "k": 1,
+   "ref": -0.005,
+   "a": -0.005,
+   "b": 0.003,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.98,
+   "wB": 1,
+   "kneeB": -0.61,
+   "hipB": [
+    -0.05,
+    0,
+    0.17
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2383,
+   "gid": 576,
+   "move": "jongle",
+   "k": 2,
+   "ref": -0.003,
+   "a": -0.003,
+   "b": -0.003,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.98,
+   "wB": 1,
+   "kneeB": -1.47,
+   "hipB": [
+    -0.03,
+    0,
+    0.58
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2383,
+   "gid": 576,
+   "move": "jongle",
+   "k": 3,
+   "ref": -0.007,
+   "a": -0.007,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.98,
+   "wB": 1,
+   "kneeB": -1.28,
+   "hipB": [
+    -0.09,
+    -0.28,
+    0.53
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2383,
+   "gid": 578,
+   "move": "feinte",
+   "k": 0,
+   "ref": -0.003,
+   "a": -0.003,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.98,
+   "wB": 1,
+   "kneeB": -1.46,
+   "hipB": [
+    -0.48,
+    -0.28,
+    1.21
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2383,
+   "gid": 578,
+   "move": "feinte",
+   "k": 1,
+   "ref": -0.005,
+   "a": 0.158,
+   "b": 0.155,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 0.98,
+   "wB": 1,
+   "kneeB": -0.8,
+   "hipB": [
+    -0.89,
+    0,
+    0.72
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2383,
+   "gid": 578,
+   "move": "feinte",
+   "k": 2,
+   "ref": -0.001,
+   "a": 0.29,
+   "b": 0.291,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.18,
+   "hipB": [
+    -0.65,
+    -0.28,
+    1.2
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2611,
+   "gid": 767,
+   "move": "jongle",
+   "k": 0,
+   "ref": 0.018,
+   "a": 0.018,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.32,
+   "hipB": [
+    -0.28,
+    -0.28,
+    0.7
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2619,
+   "gid": 807,
+   "move": "crochet",
+   "k": 0,
+   "ref": 0.304,
+   "a": 0.815,
+   "b": 0.815,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -1.7,
+   "hipB": [
+    0.58,
+    -0.28,
+    0.85
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2619,
+   "gid": 807,
+   "move": "crochet",
+   "k": 1,
+   "ref": -0.002,
+   "a": 0.427,
+   "b": 0.427,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -0.38,
+   "hipB": [
+    0.5,
+    0,
+    -0.72
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 27414,
+   "gid": 1269,
+   "move": "crochet",
+   "k": 0,
+   "ref": 0.032,
+   "a": 0.039,
+   "b": 0.025,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -0.22,
+   "hipB": [
+    -0.61,
+    -0.28,
+    1.01
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2374,
+   "gid": 1519,
+   "move": "jongle",
+   "k": 0,
+   "ref": 0.008,
+   "a": 0.008,
+   "b": -0.002,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.17,
+   "hipB": [
+    0.05,
+    0,
+    1.06
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2374,
+   "gid": 1519,
+   "move": "jongle",
+   "k": 1,
+   "ref": 0,
+   "a": 0,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -0.58,
+   "hipB": [
+    0.04,
+    0.18,
+    0.74
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2618,
+   "gid": 1952,
+   "move": "passement",
+   "k": 0,
+   "ref": 0.016,
+   "a": 0.016,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -1.53,
+   "hipB": [
+    -0.01,
+    0.18,
+    0.8
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2371,
+   "gid": 3899,
+   "move": "passement",
+   "k": 0,
+   "ref": 0,
+   "a": 0,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -1.2,
+   "hipB": [
+    0.38,
+    -0.16,
+    1.15
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2371,
+   "gid": 3899,
+   "move": "passement",
+   "k": 1,
+   "ref": 0.097,
+   "a": 0.08,
+   "b": 0.057,
+   "reachA": "tendue",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -0.38,
+   "hipB": [
+    0.84,
+    0,
+    0.49
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2371,
+   "gid": 3899,
+   "move": "passement",
+   "k": 2,
+   "ref": 0.073,
+   "a": 0.077,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -0.56,
+   "hipB": [
+    0.71,
+    0.05,
+    0.83
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2371,
+   "gid": 4357,
+   "move": "petitpont",
+   "k": 0,
+   "ref": 0.002,
+   "a": 0.185,
+   "b": 0.143,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -0.35,
+   "hipB": [
+    0.83,
+    -0.01,
+    0.96
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2371,
+   "gid": 4357,
+   "move": "petitpont",
+   "k": 1,
+   "ref": 0.732,
+   "a": 0.732,
+   "b": 0.732,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": 0,
+   "hipB": [
+    0.69,
+    -0.33,
+    -1.31
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2371,
+   "gid": 4357,
+   "move": "petitpont",
+   "k": 2,
+   "ref": 0.001,
+   "a": 0.001,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.03,
+   "hipB": [
+    0.12,
+    0,
+    0.37
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2374,
+   "gid": 4683,
+   "move": "feinte",
+   "k": 0,
+   "ref": 0.046,
+   "a": 0.221,
+   "b": 0.215,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -0.96,
+   "hipB": [
+    -0.17,
+    0,
+    1.48
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2374,
+   "gid": 4683,
+   "move": "feinte",
+   "k": 1,
+   "ref": -0.005,
+   "a": 0.051,
+   "b": 0.01,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -0.75,
+   "hipB": [
+    0.4,
+    0,
+    1.52
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2374,
+   "gid": 4683,
+   "move": "feinte",
+   "k": 2,
+   "ref": -0.004,
+   "a": -0.004,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -0.6,
+   "hipB": [
+    0.29,
+    -0.29,
+    1.54
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2611,
+   "gid": 4911,
+   "move": "jongle",
+   "k": 0,
+   "ref": -0.002,
+   "a": 0.67,
+   "b": 0.668,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.81,
+   "hipB": [
+    -0.46,
+    -0.29,
+    0.36
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2611,
+   "gid": 4911,
+   "move": "jongle",
+   "k": 1,
+   "ref": 0.006,
+   "a": 0.006,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -0.94,
+   "hipB": [
+    0.18,
+    -0.18,
+    0.76
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2611,
+   "gid": 4911,
+   "move": "jongle",
+   "k": 2,
+   "ref": 0.003,
+   "a": 0.003,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -0.9,
+   "hipB": [
+    -0.2,
+    0,
+    0.38
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2611,
+   "gid": 4911,
+   "move": "jongle",
+   "k": 3,
+   "ref": 0.014,
+   "a": 0.014,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -0.8,
+   "hipB": [
+    -0.13,
+    -0.11,
+    0.19
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2618,
+   "gid": 5080,
+   "move": "crochet",
+   "k": 0,
+   "ref": -0.001,
+   "a": -0.001,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -1.16,
+   "hipB": [
+    0.08,
+    -0.11,
+    0.45
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2611,
+   "gid": 5221,
+   "move": "petitpont",
+   "k": 0,
+   "ref": 0.001,
+   "a": 0.25,
+   "b": 0.25,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -0.92,
+   "hipB": [
+    0.6,
+    -0.17,
+    -0.06
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2374,
+   "gid": 5354,
+   "move": "crochet",
+   "k": 0,
+   "ref": 0.013,
+   "a": 0.013,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.52,
+   "hipB": [
+    0.02,
+    -0.28,
+    0.72
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2374,
+   "gid": 5362,
+   "move": "passement",
+   "k": 0,
+   "ref": 0,
+   "a": 0,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -1.28,
+   "hipB": [
+    0.14,
+    -0.27,
+    0.85
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2630,
+   "gid": 5778,
+   "move": "crochet",
+   "k": 0,
+   "ref": -0.004,
+   "a": 0.202,
+   "b": 0.198,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": 0,
+   "hipB": [
+    0.86,
+    0,
+    -0.54
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2630,
+   "gid": 5778,
+   "move": "crochet",
+   "k": 1,
+   "ref": 0.03,
+   "a": 0.369,
+   "b": 0.367,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -1.23,
+   "hipB": [
+    0.45,
+    -0.29,
+    0.43
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2374,
+   "gid": 5963,
+   "move": "jongle",
+   "k": 0,
+   "ref": 0.019,
+   "a": 0.019,
+   "b": -0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.98,
+   "wB": 1,
+   "kneeB": -1.44,
+   "hipB": [
+    0.46,
+    -0.27,
+    0.62
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2371,
+   "gid": 6781,
+   "move": "petitpont",
+   "k": 0,
+   "ref": 0.083,
+   "a": 0.083,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -0.69,
+   "hipB": [
+    0.21,
+    -0.18,
+    1.22
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2618,
+   "gid": 7303,
+   "move": "passement",
+   "k": 0,
+   "ref": 0.002,
+   "a": 0.25,
+   "b": 0.248,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -0.86,
+   "hipB": [
+    -0.9,
+    0.12,
+    0.77
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2372,
+   "gid": 7459,
+   "move": "crochet",
+   "k": 0,
+   "ref": 1.044,
+   "a": 0.074,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -1.22,
+   "hipB": [
+    0.28,
+    -0.13,
+    1.42
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2372,
+   "gid": 7462,
+   "move": "crochet",
+   "k": 0,
+   "ref": 0.695,
+   "a": 0.06,
+   "b": 0.058,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -0.77,
+   "hipB": [
+    0.07,
+    0.01,
+    1.48
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2368,
+   "gid": 7552,
+   "move": "feinte",
+   "k": 0,
+   "ref": 0.088,
+   "a": 0.059,
+   "b": -0.004,
+   "reachA": "tendue",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -0.93,
+   "hipB": [
+    -0.43,
+    0,
+    1.59
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2368,
+   "gid": 7552,
+   "move": "feinte",
+   "k": 1,
+   "ref": 0.11,
+   "a": 0.114,
+   "b": 0.005,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -1.08,
+   "hipB": [
+    -0.38,
+    -0.11,
+    1.5
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2368,
+   "gid": 7552,
+   "move": "feinte",
+   "k": 2,
+   "ref": 0.062,
+   "a": 0.159,
+   "b": 0.161,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -1.13,
+   "hipB": [
+    -0.21,
+    -0.3,
+    1.59
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2368,
+   "gid": 7812,
+   "move": "jongle",
+   "k": 0,
+   "ref": 0.091,
+   "a": 0.097,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -0.81,
+   "hipB": [
+    0.15,
+    -0.11,
+    1.47
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2368,
+   "gid": 7812,
+   "move": "jongle",
+   "k": 1,
+   "ref": 0.153,
+   "a": 0.153,
+   "b": 0.058,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -1.51,
+   "hipB": [
+    0.5,
+    -0.18,
+    1.9
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2368,
+   "gid": 7812,
+   "move": "jongle",
+   "k": 2,
+   "ref": 0.109,
+   "a": 0.109,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -1.46,
+   "hipB": [
+    0.23,
+    -0.12,
+    1.9
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2368,
+   "gid": 7812,
+   "move": "jongle",
+   "k": 3,
+   "ref": 0.108,
+   "a": 0.066,
+   "b": -0.004,
+   "reachA": "tendue",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -0.88,
+   "hipB": [
+    0.24,
+    -0.18,
+    1.63
+   ]
+  }
+ ],
+ "agg": {
+  "Av": {
+   "g": 95,
+   "n": 144,
+   "le3": 101,
+   "reach": {
+    "ok": 83,
+    "fente": 57,
+    "tendue": 4
+   },
+   "jf": 126,
+   "jg": 54,
+   "ph": {
+    "fin": 12,
+    "récupération": 25,
+    "contact": 45,
+    "avant le geste": 31,
+    "début": 6,
+    "exécution": 7
+   },
+   "fakeI": 30,
+   "fakeG": 9,
+   "pen": 0,
+   "penG": 0,
+   "med": 0.007,
+   "p90": 0.176
+  },
+  "Cur": {
+   "g": 95,
+   "n": 144,
+   "le3": 81,
+   "reach": {
+    "ok": 106,
+    "tendue": 38
+   },
+   "jf": 99,
+   "jg": 44,
+   "ph": {
+    "fin": 12,
+    "récupération": 25,
+    "contact": 30,
+    "avant le geste": 31,
+    "début": 1
+   },
+   "fakeI": 30,
+   "fakeG": 9,
+   "pen": 0,
+   "penG": 0,
+   "med": 0.02,
+   "p90": 0.436
+  },
+  "Fin2": {
+   "g": 94,
+   "n": 141,
+   "le3": 102,
+   "reach": {
+    "ok": 112,
+    "tendue": 29
+   },
+   "jf": 105,
+   "jg": 45,
+   "ph": {
+    "fin": 12,
+    "récupération": 25,
+    "contact": 36,
+    "avant le geste": 31,
+    "début": 1
+   },
+   "fakeI": 30,
+   "fakeG": 9,
+   "pen": 0,
+   "penG": 0,
+   "med": 0,
+   "p90": 0.427
+  }
+ },
+ "changes": [
+  {
+   "seed": 21,
+   "pid": 2373,
+   "gid": 744,
+   "move": "talon",
+   "k": 0,
+   "ref": 0.05,
+   "a": 0.05,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -1.02,
+   "hipB": [
+    -0.28,
+    0.11,
+    0.15
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2374,
+   "gid": 1522,
+   "move": "crochet",
+   "k": 1,
+   "ref": 0.016,
+   "a": 0.016,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.6,
+   "hipB": [
+    0.07,
+    -0.18,
+    1.17
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2372,
+   "gid": 1785,
+   "move": "feinte",
+   "k": 1,
+   "ref": 0.015,
+   "a": 0.016,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -0.87,
+   "hipB": [
+    -0.3,
+    0.18,
+    0.35
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2375,
+   "gid": 2662,
+   "move": "passement",
+   "k": 0,
+   "ref": 0.028,
+   "a": 0.028,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.89,
+   "wB": 1,
+   "kneeB": -1.55,
+   "hipB": [
+    0.07,
+    -0.27,
+    0.94
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2375,
+   "gid": 2662,
+   "move": "passement",
+   "k": 2,
+   "ref": -0.006,
+   "a": -0.006,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.11,
+   "hipB": [
+    -0.05,
+    0.2,
+    0.47
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2377,
+   "gid": 3652,
+   "move": "feinte",
+   "k": 0,
+   "ref": 0.041,
+   "a": 0.049,
+   "b": 0.041,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -0.79,
+   "hipB": [
+    -0.41,
+    0.17,
+    1.46
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2377,
+   "gid": 3652,
+   "move": "feinte",
+   "k": 2,
+   "ref": 0.007,
+   "a": 0.007,
+   "b": -0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.15,
+   "hipB": [
+    0.3,
+    0.29,
+    1.22
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 4331,
+   "gid": 3808,
+   "move": "passement",
+   "k": 0,
+   "ref": 0.006,
+   "a": 0.006,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.2,
+   "hipB": [
+    0.06,
+    0.27,
+    0.6
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2374,
+   "gid": 3988,
+   "move": "jongle",
+   "k": 0,
+   "ref": 0.04,
+   "a": 0.04,
+   "b": -0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.83,
+   "hipB": [
+    -0.2,
+    0,
+    0.86
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 4331,
+   "gid": 4102,
+   "move": "feinte",
+   "k": 0,
+   "ref": 0.021,
+   "a": 0.024,
+   "b": 0.006,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -0.64,
+   "hipB": [
+    0.16,
+    -0.27,
+    -0.34
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 4331,
+   "gid": 4102,
+   "move": "feinte",
+   "k": 1,
+   "ref": 0.02,
+   "a": 0.02,
+   "b": -0.004,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.48,
+   "hipB": [
+    0.23,
+    -0.27,
+    0.39
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 4331,
+   "gid": 4515,
+   "move": "passement",
+   "k": 1,
+   "ref": 0.018,
+   "a": 0.018,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.05,
+   "hipB": [
+    -0.42,
+    -0.29,
+    0.27
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 4331,
+   "gid": 4515,
+   "move": "passement",
+   "k": 2,
+   "ref": 0.019,
+   "a": 0.019,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.89,
+   "wB": 1,
+   "kneeB": -0.73,
+   "hipB": [
+    -0.51,
+    0.16,
+    0.64
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2377,
+   "gid": 5253,
+   "move": "passement",
+   "k": 0,
+   "ref": 0.04,
+   "a": 0.04,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.39,
+   "hipB": [
+    0.44,
+    -0.26,
+    0.88
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2377,
+   "gid": 5253,
+   "move": "passement",
+   "k": 1,
+   "ref": -0.007,
+   "a": -0.007,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -1.56,
+   "hipB": [
+    0.18,
+    0,
+    0.5
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2374,
+   "gid": 5607,
+   "move": "jongle",
+   "k": 1,
+   "ref": -0.008,
+   "a": -0.008,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -1.09,
+   "hipB": [
+    -0.53,
+    0,
+    0.78
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2376,
+   "gid": 5785,
+   "move": "feinte",
+   "k": 0,
+   "ref": -0.007,
+   "a": -0.007,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -0.7,
+   "hipB": [
+    0.12,
+    -0.27,
+    0.93
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2376,
+   "gid": 5785,
+   "move": "feinte",
+   "k": 1,
+   "ref": -0.005,
+   "a": 0.033,
+   "b": -0.005,
+   "reachA": "tendue",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -0.78,
+   "hipB": [
+    0.8,
+    -0.29,
+    0.74
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2267,
+   "gid": 6166,
+   "move": "passement",
+   "k": 0,
+   "ref": 0.084,
+   "a": 0.088,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -0.92,
+   "hipB": [
+    -0.58,
+    0.25,
+    1.58
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2283,
+   "gid": 6559,
+   "move": "jongle",
+   "k": 0,
+   "ref": 0.016,
+   "a": 0.016,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.51,
+   "hipB": [
+    -0.5,
+    0,
+    0.46
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2283,
+   "gid": 6559,
+   "move": "jongle",
+   "k": 1,
+   "ref": 0.009,
+   "a": 0.009,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.38,
+   "hipB": [
+    -0.24,
+    0.29,
+    0.67
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2376,
+   "gid": 6750,
+   "move": "crochet",
+   "k": 0,
+   "ref": 0.021,
+   "a": 0.021,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.21,
+   "hipB": [
+    0.12,
+    0,
+    0.27
+   ]
+  },
+  {
+   "seed": 21,
+   "pid": 2267,
+   "gid": 7684,
+   "move": "feinte",
+   "k": 0,
+   "ref": 0.023,
+   "a": 0.023,
+   "b": -0.004,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.66,
+   "hipB": [
+    0.2,
+    0.28,
+    1.06
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2594,
+   "gid": 1452,
+   "move": "petitpont",
+   "k": 0,
+   "ref": 0.036,
+   "a": 0.217,
+   "b": 0.061,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.98,
+   "wB": 1,
+   "kneeB": -0.5,
+   "hipB": [
+    0.16,
+    0,
+    -0.29
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2579,
+   "gid": 1583,
+   "move": "feinte",
+   "k": 0,
+   "ref": 0.01,
+   "a": 0.01,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.18,
+   "hipB": [
+    -0.03,
+    0,
+    0.49
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2594,
+   "gid": 2063,
+   "move": "passement",
+   "k": 1,
+   "ref": 0.031,
+   "a": 0.031,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -1.17,
+   "hipB": [
+    -0.16,
+    -0.21,
+    -0.06
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2598,
+   "gid": 2555,
+   "move": "crochet",
+   "k": 0,
+   "ref": 0.023,
+   "a": 0.024,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.07,
+   "hipB": [
+    0.65,
+    -0.17,
+    1.53
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2371,
+   "gid": 3478,
+   "move": "feinte",
+   "k": 1,
+   "ref": 0.05,
+   "a": 0.05,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -1.37,
+   "hipB": [
+    0.38,
+    0.12,
+    0.56
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2371,
+   "gid": 3478,
+   "move": "feinte",
+   "k": 2,
+   "ref": 0.034,
+   "a": 0.034,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.49,
+   "hipB": [
+    0.25,
+    0.28,
+    1.03
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2370,
+   "gid": 3509,
+   "move": "passement",
+   "k": 0,
+   "ref": 0.007,
+   "a": 0.008,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -0.49,
+   "hipB": [
+    -0.35,
+    -0.18,
+    0.92
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2594,
+   "gid": 3584,
+   "move": "passement",
+   "k": 2,
+   "ref": -0.004,
+   "a": -0.005,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -0.9,
+   "hipB": [
+    0.12,
+    -0.04,
+    -0.14
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2594,
+   "gid": 3584,
+   "move": "passement",
+   "k": 3,
+   "ref": 0.034,
+   "a": 0.038,
+   "b": 0.002,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -0.54,
+   "hipB": [
+    -0.23,
+    -0.27,
+    -0.34
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2594,
+   "gid": 3584,
+   "move": "passement",
+   "k": 4,
+   "ref": -0.004,
+   "a": 0.091,
+   "b": -0.002,
+   "reachA": "tendue",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": 0,
+   "hipB": [
+    0.23,
+    0.22,
+    -0.88
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2372,
+   "gid": 3880,
+   "move": "passement",
+   "k": 0,
+   "ref": -0.006,
+   "a": -0.006,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 1,
+   "wB": 1,
+   "kneeB": -1.61,
+   "hipB": [
+    -0.3,
+    0.28,
+    1.23
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2372,
+   "gid": 3880,
+   "move": "passement",
+   "k": 1,
+   "ref": 0.033,
+   "a": 0.033,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -0.96,
+   "hipB": [
+    -0.31,
+    -0.29,
+    0.75
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 27396,
+   "gid": 4581,
+   "move": "feinte",
+   "k": 0,
+   "ref": 0.021,
+   "a": 0.021,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -0.7,
+   "hipB": [
+    0.44,
+    0,
+    0.57
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 27396,
+   "gid": 4581,
+   "move": "feinte",
+   "k": 1,
+   "ref": 0.013,
+   "a": 0.013,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.98,
+   "wB": 1,
+   "kneeB": -1.64,
+   "hipB": [
+    0.24,
+    0,
+    0.54
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2594,
+   "gid": 4887,
+   "move": "petitpont",
+   "k": 0,
+   "ref": 0.014,
+   "a": 0.014,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.27,
+   "hipB": [
+    -0.61,
+    -0.06,
+    0.8
+   ]
+  },
+  {
+   "seed": 22,
+   "pid": 2368,
+   "gid": 7069,
+   "move": "passement",
+   "k": 0,
+   "ref": -0.004,
+   "a": 0.028,
+   "b": -0.005,
+   "reachA": "tendue",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -0.74,
+   "hipB": [
+    0.09,
+    -0.27,
+    1.23
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2383,
+   "gid": 576,
+   "move": "jongle",
+   "k": 0,
+   "ref": 0.015,
+   "a": 0.015,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.85,
+   "hipB": [
+    0.36,
+    -0.18,
+    0.8
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2383,
+   "gid": 576,
+   "move": "jongle",
+   "k": 1,
+   "ref": -0.005,
+   "a": -0.005,
+   "b": 0.003,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.98,
+   "wB": 1,
+   "kneeB": -0.61,
+   "hipB": [
+    -0.05,
+    0,
+    0.17
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2383,
+   "gid": 576,
+   "move": "jongle",
+   "k": 3,
+   "ref": -0.007,
+   "a": -0.007,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.98,
+   "wB": 1,
+   "kneeB": -1.28,
+   "hipB": [
+    -0.09,
+    -0.28,
+    0.53
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2611,
+   "gid": 767,
+   "move": "jongle",
+   "k": 0,
+   "ref": 0.018,
+   "a": 0.018,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.32,
+   "hipB": [
+    -0.28,
+    -0.28,
+    0.7
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 27414,
+   "gid": 1269,
+   "move": "crochet",
+   "k": 0,
+   "ref": 0.032,
+   "a": 0.039,
+   "b": 0.025,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -0.22,
+   "hipB": [
+    -0.61,
+    -0.28,
+    1.01
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2374,
+   "gid": 1519,
+   "move": "jongle",
+   "k": 0,
+   "ref": 0.008,
+   "a": 0.008,
+   "b": -0.002,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -1.17,
+   "hipB": [
+    0.05,
+    0,
+    1.06
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2618,
+   "gid": 1952,
+   "move": "passement",
+   "k": 0,
+   "ref": 0.016,
+   "a": 0.016,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -1.53,
+   "hipB": [
+    -0.01,
+    0.18,
+    0.8
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2371,
+   "gid": 3899,
+   "move": "passement",
+   "k": 1,
+   "ref": 0.097,
+   "a": 0.08,
+   "b": 0.057,
+   "reachA": "tendue",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -0.38,
+   "hipB": [
+    0.84,
+    0,
+    0.49
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2371,
+   "gid": 3899,
+   "move": "passement",
+   "k": 2,
+   "ref": 0.073,
+   "a": 0.077,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -0.56,
+   "hipB": [
+    0.71,
+    0.05,
+    0.83
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2371,
+   "gid": 4357,
+   "move": "petitpont",
+   "k": 0,
+   "ref": 0.002,
+   "a": 0.185,
+   "b": 0.143,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -0.35,
+   "hipB": [
+    0.83,
+    -0.01,
+    0.96
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2374,
+   "gid": 4683,
+   "move": "feinte",
+   "k": 0,
+   "ref": 0.046,
+   "a": 0.221,
+   "b": 0.215,
+   "reachA": "tendue",
+   "reachB": "tendue",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -0.96,
+   "hipB": [
+    -0.17,
+    0,
+    1.48
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2374,
+   "gid": 4683,
+   "move": "feinte",
+   "k": 1,
+   "ref": -0.005,
+   "a": 0.051,
+   "b": 0.01,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -0.75,
+   "hipB": [
+    0.4,
+    0,
+    1.52
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2611,
+   "gid": 4911,
+   "move": "jongle",
+   "k": 1,
+   "ref": 0.006,
+   "a": 0.006,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.97,
+   "wB": 1,
+   "kneeB": -0.94,
+   "hipB": [
+    0.18,
+    -0.18,
+    0.76
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2611,
+   "gid": 4911,
+   "move": "jongle",
+   "k": 3,
+   "ref": 0.014,
+   "a": 0.014,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -0.8,
+   "hipB": [
+    -0.13,
+    -0.11,
+    0.19
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2374,
+   "gid": 5354,
+   "move": "crochet",
+   "k": 0,
+   "ref": 0.013,
+   "a": 0.013,
+   "b": 0,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.99,
+   "wB": 1,
+   "kneeB": -1.52,
+   "hipB": [
+    0.02,
+    -0.28,
+    0.72
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2374,
+   "gid": 5963,
+   "move": "jongle",
+   "k": 0,
+   "ref": 0.019,
+   "a": 0.019,
+   "b": -0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.98,
+   "wB": 1,
+   "kneeB": -1.44,
+   "hipB": [
+    0.46,
+    -0.27,
+    0.62
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2371,
+   "gid": 6781,
+   "move": "petitpont",
+   "k": 0,
+   "ref": 0.083,
+   "a": 0.083,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -0.69,
+   "hipB": [
+    0.21,
+    -0.18,
+    1.22
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2372,
+   "gid": 7459,
+   "move": "crochet",
+   "k": 0,
+   "ref": 1.044,
+   "a": 0.074,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -1.22,
+   "hipB": [
+    0.28,
+    -0.13,
+    1.42
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2368,
+   "gid": 7552,
+   "move": "feinte",
+   "k": 0,
+   "ref": 0.088,
+   "a": 0.059,
+   "b": -0.004,
+   "reachA": "tendue",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -0.93,
+   "hipB": [
+    -0.43,
+    0,
+    1.59
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2368,
+   "gid": 7552,
+   "move": "feinte",
+   "k": 1,
+   "ref": 0.11,
+   "a": 0.114,
+   "b": 0.005,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -1.08,
+   "hipB": [
+    -0.38,
+    -0.11,
+    1.5
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2368,
+   "gid": 7812,
+   "move": "jongle",
+   "k": 0,
+   "ref": 0.091,
+   "a": 0.097,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -0.81,
+   "hipB": [
+    0.15,
+    -0.11,
+    1.47
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2368,
+   "gid": 7812,
+   "move": "jongle",
+   "k": 1,
+   "ref": 0.153,
+   "a": 0.153,
+   "b": 0.058,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -1.51,
+   "hipB": [
+    0.5,
+    -0.18,
+    1.9
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2368,
+   "gid": 7812,
+   "move": "jongle",
+   "k": 2,
+   "ref": 0.109,
+   "a": 0.109,
+   "b": 0.001,
+   "reachA": "ok",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -1.46,
+   "hipB": [
+    0.23,
+    -0.12,
+    1.9
+   ]
+  },
+  {
+   "seed": 24,
+   "pid": 2368,
+   "gid": 7812,
+   "move": "jongle",
+   "k": 3,
+   "ref": 0.108,
+   "a": 0.066,
+   "b": -0.004,
+   "reachA": "tendue",
+   "reachB": "ok",
+   "wA": 0.93,
+   "wB": 1,
+   "kneeB": -0.88,
+   "hipB": [
+    0.24,
+    -0.18,
+    1.63
+   ]
+  }
+ ],
+ "lostVsRef": {
+  "A": 20,
+  "B": 17
+ },
+ "gainedVsRef": {
+  "A": 1,
+  "B": 19
+ }
+}

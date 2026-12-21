@@ -1,0 +1,25 @@
+diff --git a/js/ui/match3d.js b/js/ui/match3d.js
+index 4d87b74..1f0a346 100644
+--- a/js/ui/match3d.js
++++ b/js/ui/match3d.js
+@@ -751,6 +751,12 @@ export class Player3D {
+     set(q); return best[0];
+     };
+     const err = solve(q);
++    if (this._ikTr && this._dbgC) { const C = this._dbgC, hp = Lg.hip.getWorldPosition(new THREE.Vector3()); let best = [9]; const f = () => toe().distanceTo(C) - BALL_R;
++      for (let a = -0.9; a <= 0.9001; a += 0.04) for (let b = -1.6; b <= 1.9001; b += 0.04) for (let c = -2.4; c <= 0.0001; c += 0.04) { set([a, b, c]); const d = f(); if (d < best[0]) best = [d, a, b, c]; }
++      const [, a0, b0, c0] = best;
++      for (let a = a0 - 0.04; a <= a0 + 0.0401; a += 0.005) for (let b = b0 - 0.04; b <= b0 + 0.0401; b += 0.005) for (let c = c0 - 0.04; c <= c0 + 0.0401; c += 0.005) { const v = [Math.max(-0.9, Math.min(0.9, a)), Math.max(-1.6, Math.min(1.9, b)), Math.max(-2.4, Math.min(0, c))]; set(v); const d = f(); if (d < best[0]) best = [d, ...v]; }
++      set(q); const dq = f();
++      this._ikTr.push(['SCANB', ...best.map((v) => +v.toFixed(4)), 'solveur', +dq.toFixed(4), 'hipC', +(hp.distanceTo(C) - BALL_R).toFixed(4)]); this._dbgC = null; set(q); }
+     // (Correctif 6d-C, piste E — roulette et crochet seulement, `unstick`) Le solveur peut rester bloqué contre la limite
+     // arrière de la hanche (hip.z = -1,6), genou tendu : minimum local, alors qu'une pose atteignable existe (cuisse
+     // portée vers l'avant, genou fléchi). Dans ce cas seulement, nouveaux départs depuis des flexions avant (dans les
+@@ -4151,6 +4157,7 @@ export class Match3D {
+       // (6d-C) Touche d'un geste technique, ballon hors de portée : la jambe se tend vers le ballon jusqu'à sa portée
+       // (sans le toucher) au lieu de rester dans la pose, puis d'y sauter quand le ballon entre dans la portée.
+       const u = Cc.clone().sub(hip).normalize();
++      P3._dbgC = Cc.clone();
+       P3.ikLeg(leg, hip.clone().addScaledVector(u, P3._legLen * 0.97), k.w, !!k.unstick); k.reach = 'tendue';   // (piste E : même blocage en butée de hanche, roulette et crochet)
+     }
+     if (k.w > 0 && !tooFar && !tooHigh) {

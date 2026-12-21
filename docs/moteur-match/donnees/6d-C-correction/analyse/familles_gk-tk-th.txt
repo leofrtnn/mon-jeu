@@ -1,0 +1,16 @@
+== gk gkC: Cur 31 Fix 31; champs ['T', 'bodyJump', 'contact', 'dAtC', 'dFrame', 'dtMin', 'gid', 'held', 'jump', 'jumpOut', 'kind', 'lod', 'minAll', 'minAllT', 'minD', 'otherC', 'outcome', 'part', 'pid', 'ratio', 'res', 'src', 'turn']
+   minAll  Cur: n 26 médiane 0.203 >3cm 15 <-3cm 9
+   minAll  Fix: n 26 médiane 0.203 >3cm 15 <-3cm 7
+   dAtC    Cur: n 19 médiane -0.002 >3cm 6 <-3cm 3
+   dAtC    Fix: n 19 médiane -0.002 >3cm 6 <-3cm 2
+   minD    Cur: n 19 médiane -0.024 >3cm 3 <-3cm 9
+   minD    Fix: n 19 médiane -0.024 >3cm 3 <-3cm 7
+   outcome Cur {'interrompu': 2, 'sans contact': 10, 'contact': 19}  Fix {'interrompu': 2, 'sans contact': 10, 'contact': 19}
+== tk tkC: Cur 116 Fix 113; champs ['T', 'ball', 'dAtC', 'dFrame', 'dtMin', 'footZ', 'gid', 'kind', 'legMin', 'man', 'manGap', 'manT', 'minAtC', 'minD', 'minDT', 'off', 'outcome', 'pid', 't0']
+   minD    Cur: n 116 médiane 0.027 >3cm 52 <-3cm 1
+   minD    Fix: n 113 médiane 0.029 >3cm 52 <-3cm 0
+   minAtC  Cur: n 65 médiane 0.003 >3cm 13 <-3cm 1
+   minAtC  Fix: n 62 médiane 0.003 >3cm 12 <-3cm 0
+   outcome Cur {'contact': 65, 'sans contact': 50, 'None': 1}  Fix {'contact': 62, 'sans contact': 50, 'None': 1}
+== th thC: Cur 32 Fix 29; champs ['T', 'atRel', 'drop', 'dtRel', 'endJump', 'gid', 'heldAfter', 'hold', 'holdEng', 'holdS', 'info', 'jump', 'leadHead', 'outcome', 'pick', 'pid', 'played', 'post', 'rel', 'sync', 't0', 'thrownNoRel']
+   outcome Cur {'contact': 25, 'sans contact': 7}  Fix {'None': 2, 'contact': 21, 'sans contact': 6}
