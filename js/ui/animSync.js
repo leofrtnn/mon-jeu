@@ -32,6 +32,9 @@ const CTRL = { lead: 0.12, post: 0.24 };   // contrôle : le corps se présente 
 /** Cinématique inverse (s) : montée du poids avant le contact, descente après. */
 /** Rotation d'affichage vers un ballon touché derrière ou sur le côté (touches, contrôles) : fenêtre plus large que la jambe. */
 const TURN = { rise: 0.22, fall: 0.18, free: Math.PI / 3, max: Math.PI * 0.75 };
+// (6d-C, continuité du contact) Touche d'un geste technique : montée et relâchement du poids sur 0,11 s (dans la fenêtre de la
+// touche, TOUCH : 0,112 s) ; à 0,04 s, le poids retombait de 1 à 0,39 en une image et le pied sautait. Autres touches inchangées.
+const IK_SKILL = { rise: 0.11, fall: 0.11 };
 const IK = { kick: { rise: 0.1, fall: 0.05 }, touch: { rise: 0.08, fall: 0.04 }, ctrl: { rise: 0.1, fall: 0.05 }, air: { rise: 0.12, fall: 0.06 } };
 /**
  * Saut (6c-A) : minuteur `jump` du moteur, 0,45 « unité de geste » = 0,72 s de jeu (GS = 1,6) ; le coup
@@ -286,7 +289,10 @@ export class DisplayBuffer {
           const g = gs[j]; if (g.kind !== SKILL6 || !g.contacts.length) continue;
           for (const c of G.contacts) {
             if (c.gid !== g.id || c.role !== 'principal' || c.part !== 'pied' || c.t > simNow) continue;
-            const u = peakPhase(c.t, tD, TOUCH.lead, TOUCH.post); if (u != null) { touch = { g: { id: g.id, kind: SKILL6, src: g.src, tContact: c.t, style: null }, u }; break; }
+            // (6d-C, continuité) deux contacts rapprochés : le plus proche de l'image (avant : le premier jusqu'au bout de sa fenêtre, puis
+            // le poids du second apparaissait d'un coup, ex. 0 → 0,93, ou son contact n'était jamais affiché)
+            if (touch && Math.abs(c.t - tD) >= Math.abs(touch.g.tContact - tD)) continue;
+            const u = peakPhase(c.t, tD, TOUCH.lead, TOUCH.post); if (u != null) touch = { g: { id: g.id, kind: SKILL6, src: g.src, tContact: c.t, style: null }, u };
           }
         }
       }
@@ -305,7 +311,7 @@ export class DisplayBuffer {
       else d.skillT = 0;
       // Hors de la fenêtre d'un contact réel, le geste technique ne touche pas le ballon : pieds tenus à 3 cm au moins
       // (comme le tacle sans contact, 6c-C) — aucun contact représenté sans contact du moteur.
-      d._skMiss = !!skill && !(touch && Math.abs(tD - touch.g.tContact) <= SK_CT);   // (pied hors du ballon pendant le geste, sauf au voisinage d'un contact réel)
+      d._skMiss = (!!skill || (touch?.g.kind === SKILL6 && Math.abs(tD - touch.g.tContact) < 0.09)) && !(touch && Math.abs(tD - touch.g.tContact) <= SK_CT);   // (pied hors du ballon pendant le geste, sauf au voisinage d'un contact réel)
       const migratedLast = lastKind == null || MIGRATED.has(lastKind) || lastKind === SKILL6;
       if (touch) { const s = touch.g.style || {}, tm = s.touchMax || 0.14; d.touch = tm * (1 - touch.u); d.touchMax = tm; d.touchFoot = s.touchFoot || d.touchFoot; d.touchIn = !!s.touchIn; }
       else if (migratedLast) d.touch = 0;
@@ -418,12 +424,14 @@ export class DisplayBuffer {
       }
       if (tkIK) { d._ik = tkIK; }
       else if (kick) { d._ik = ikOf(kick.g, IK.kick.rise, IK.kick.fall, (kick.g.style?.foot || d.kickFoot) === 'L' ? 0 : 1); d._ik.wy = 0; if (d._rel && d._rel.gid === kick.g.id && d._ik.at) d._ik.at = { ...d._rel.at }; }   // (frappe : orientation du moteur)
-      else if (touch) { d._ik = ikOf(touch.g, IK.touch.rise, IK.touch.fall, null); d._ik.turn = touch.g.kind === SKILL6 ? null : TURN; if (touch.g.kind === SKILL6) { d._ik.stretch = true; d._ik.noLunge = true; d._ik.unstick = touch.g.src === 'roulette' || touch.g.src === 'crochet';
+      else if (touch) { const ikW = touch.g.kind === SKILL6 ? IK_SKILL : IK.touch; d._ik = ikOf(touch.g, ikW.rise, ikW.fall, null); d._ik.turn = touch.g.kind === SKILL6 ? null : TURN; if (touch.g.kind === SKILL6) { d._ik.stretch = true; d._ik.noLunge = true; d._ik.unstick = true;   // (6d-C, butée arrière : tous les gestes techniques, et non plus roulette et crochet seulement)
           // (dernière correction 6d-C, synchronisation) Image la plus proche du contact du moteur (à moins d'une demi-image ; une seule image) : le contact
           // tombe entre deux images ; la cible est alors le ballon affiché à cette image (et non sa position à l'instant du contact, en
           // avance de la vitesse du ballon × l'écart, jusqu'à une demi-image), avec le poids du contact. Ailleurs, inchangé.
           if (this.stepD > 0 && d._ik.at && d._ik.dtc > -this.stepD / 2 - 1e-9 && d._ik.dtc <= this.stepD / 2 - 1e-9) {   // (une seule image : l'écart à égalité des deux images va à la première)
-            d._ik.w = 1; d._ik.at = { x: this.ball.x, y: this.ball.y, z: this.ball.z }; d._ik.sync = true; } } }   // (correctif 6d-C, piste D : aucune fente — le corps reste à la position du moteur, seule la jambe se tend)   // (6d-C) geste technique : l'orientation est celle du geste, pas de pivot ajouté   // (la jambe la plus proche du ballon : le pied de touche du moteur suit la foulée)
+            d._ik.w = 1; d._ik.at = { x: this.ball.x, y: this.ball.y, z: this.ball.z }; d._ik.sync = true; }
+          else if (this.stepD > 0 && Math.abs(d._ik.dtc - this.stepD / 2) < 1e-6) d._ik.tie = true;   // (seconde image à égalité avec celle du contact : le relâchement commence après elle)
+        } }   // (correctif 6d-C, piste D : aucune fente — le corps reste à la position du moteur, seule la jambe se tend)   // (6d-C) geste technique : l'orientation est celle du geste, pas de pivot ajouté   // (la jambe la plus proche du ballon : le pied de touche du moteur suit la foulée)
       else if (air && !air.ctrl && air.g.tContact != null && air.g.tContact <= simNow) {
         // Contact de la tête (ou d'une autre partie du corps) pendant un saut : le corps se porte vers le ballon au contact.
         d._ik = ikOf(air.g, IK.air.rise, IK.air.fall, null); d._ik.part = ['tête', 'poitrine', 'cuisse'].includes(air.g.cPart) ? air.g.cPart : 'tête'; d._ik.turn = TURN;

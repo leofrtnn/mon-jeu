@@ -755,7 +755,10 @@ export class Player3D {
     // arrière de la hanche (hip.z = -1,6), genou tendu : minimum local, alors qu'une pose atteignable existe (cuisse
     // portée vers l'avant, genou fléchi). Dans ce cas seulement, nouveaux départs depuis des flexions avant (dans les
     // limites) ; la solution la plus proche de la cible est gardée si elle fait mieux. Limites et pondération inchangées.
-    if (unstick && err > 0.02 && q[1] <= lim[1][0] + 0.1 && q[2] >= -0.05) {   // (à 0,1 rad de la butée : le pas borné à 0,35 rad fait osciller la solution juste avant la limite, ex. -1,55)
+    // (6d-C, butée arrière : tous les gestes techniques) Le même blocage commence avant la butée : genou presque tendu, le pas
+    // demande de le tendre encore (limite 0), le calcul n'agit plus que sur la hanche et l'envoie vers l'arrière ; les 8 itérations
+    // s'arrêtent parfois en route. Une hanche partie vers l'arrière (plus de 0,1 rad) genou tendu, sans atteindre la cible, compte aussi.
+    if (unstick && err > 0.02 && (q[1] <= lim[1][0] + 0.1 || q[1] < q0[1] - 0.1) && q[2] >= -0.05) {   // (à 0,1 rad de la butée : le pas borné à 0,35 rad fait osciller la solution juste avant la limite, ex. -1,55)
       let best = err;
       for (const [hz, kz] of [[0.5, -0.6], [1.0, -1.2], [1.45, -1.2]]) {
         const qs = [q0[0], hz, kz], e2 = solve(qs);
@@ -3661,7 +3664,7 @@ export class Match3D {
   probeFresh(e) {
     const P3 = e.p3, R = P3.root;
     const KP = ['_sm', '_acc', '_pf', '_turn', '_tph', '_kMax', '_kPrev', '_skMax', '_skPrev', '_slideMax', '_slidePrev', '_fallMax', '_fallPrev', '_flOn', '_flTr', '_legLen', '_armLen'];   // (_legLen : calculée au premier contact avec la cheville dans sa pose du moment — valeur variable d'une passe à l'autre)
-    const KE = ['_ikLeg', '_flY', '_thBall', '_thInfo', '_thPosture', '_thHL', '_thYaw', '_thPrev', '_thTurn', '_thDropEnd', '_gkLast', '_gkO', '_hold', '_heldPos', '_apPrev'];
+    const KE = ['_ikLeg', '_flY', '_thBall', '_thInfo', '_thPosture', '_thHL', '_thYaw', '_thPrev', '_thTurn', '_thDropEnd', '_gkLast', '_gkO', '_hold', '_heldPos', '_apPrev', '_ikRel'];
     const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
     const sp = KP.map((k) => [k, has(P3, k), Array.isArray(P3[k]) ? P3[k].slice() : P3[k]]), se = KE.map((k) => [k, has(e, k), e[k]]);
     const pos = R.position.clone(), rot = R.rotation.clone(), by = P3.body.position.y;
@@ -4104,6 +4107,17 @@ export class Match3D {
       }
     }
     k.legUsed = leg; k.side = 0;
+    if (k.stretch && k.dtc > 0 && !k.sync && !(k.tie && e._ikRel?.reach !== 'tendue')) {
+      // (6d-C, continuité du contact) Relâchement d'une touche de geste technique : la jambe part de la pose affichée à l'image du
+      // contact et revient à l'animation avec le poids. Elle n'est plus recalculée vers le point de contact, déjà dépassé (la
+      // solution pouvait changer d'une image à l'autre). Corps, ballon et pose de l'image du contact inchangés.
+      const o = e._ikRel;
+      if (o && o.gid === k.gid && o.leg === leg && Math.abs(o.tc - (this.v.disp6.tD - k.dtc)) < 1e-3) {
+        const Lg = P3.legs[leg], h = Lg.hip.rotation, kn = Lg.knee.rotation;
+        h.x += (o.q[0] - h.x) * k.w; h.z += (o.q[1] - h.z) * k.w; kn.z += (o.q[2] - kn.z) * k.w;
+        k.lunge = 0; k.reach = o.reach; k.rel = true; P3.root.updateMatrixWorld(true); return;
+      }
+    }
     if (k.leg != null && k.w > 0 && !k.noShift) {
       // Frappe du pied décidé par le moteur, ballon du côté de l'autre pied : à l'affichage, le joueur se
       // décale latéralement (au plus 0,35 m) pour que le ballon soit devant le pied de frappe, au lieu de
@@ -4157,6 +4171,7 @@ export class Match3D {
       const t0 = toeOf(leg), dir = (k.reachFix ? hip.clone() : t0.clone()).sub(Cc); if (dir.lengthSq() < 1e-8) dir.set(-1, 0, 0);   // (portée réelle : point du ballon le plus proche de la hanche, celui que mesure le test de portée ; ailleurs, côté du pied, inchangé)
       P3.ikLeg(leg, Cc.clone().add(dir.normalize().multiplyScalar(BALL_R)), k.w, !!k.unstick, !!k.reachFix);   // (correctif 6d-C, piste E : roulette et crochet ; dernière correction : pas contrôlé si la portée réelle a été utilisée)
     }
+    if ((k.sync || k.tie) && !tooHigh) { const Lg = P3.legs[leg]; e._ikRel = { gid: k.gid, leg, tc: this.v.disp6.tD - k.dtc, reach: k.reach, q: [Lg.hip.rotation.x, Lg.hip.rotation.z, Lg.knee.rotation.z] }; }   // (pose de départ du relâchement)
   }
   /**
    * Anti-pénétration (étape 6b, rendu seulement) : pour un joueur proche du ballon affiché, aucun
@@ -4210,7 +4225,7 @@ export class Match3D {
       // parti d'une pose où le pied est dans le ballon, peut converger vers une autre solution et déplacer le pied de plus
       // d'un mètre (saut).
       e.p3.root.updateMatrixWorld(true);
-      const moved = Lg.ankle.localToWorld(V.set(0.1, -0.05, 0)).distanceTo(t), skB = p.skillT > 0, ok = !skB || moved <= need + AP_TOL;
+      const moved = Lg.ankle.localToWorld(V.set(0.1, -0.05, 0)).distanceTo(t), skB = p.skillT > 0 || p._skMiss, ok = !skB || moved <= need + AP_TOL;
       let fb = null;
       if (!ok) {
         const setQ = (q) => { Lg.hip.rotation.x = q[0]; Lg.hip.rotation.z = q[1]; Lg.knee.rotation.z = q[2]; e.p3.root.updateMatrixWorld(true); };
