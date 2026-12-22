@@ -3652,3 +3652,203 @@ possibles pour les réserves 1 à 3, sans rien appliquer :
   corriger que la cible) ;
 * traiter séparément les sauts de relâchement (durée de relâchement des touches) et la butée arrière de la jambe
   tendue (backlog).
+
+## 6d-C — Dernière sous-étape : continuité du contact et butée arrière (en attente de décision)
+Périmètre autorisé : (1) continuité du poids de contact autour de l'image du contact du moteur (piste B) ; (2) butée arrière
+de la hanche (talon 2373/6367 et cas équivalents démontrés). Conservés : la piste A (portée, choix de flexion) et le principe
+de B (poids 1 sur l'image du contact). Moteur, physique, contacts, décisions, statistiques et seuils de mesure : inchangés.
+
+Versions comparées, mêmes graines (21, 22, 24), mêmes gestes, mêmes instants du moteur :
+* **avant** : `d6ff7b9` (code du jeu du rapport précédent) ; **après** : `d7c5039`.
+* Les fenêtres de tous les gestes techniques de chaque match ont été gardées en mémoire dans la page, puis rejouées avec les
+  deux versions du code : l'avant redonne exactement les sondes du rapport précédent (aucun épisode de saut différent).
+
+### 1. Commits et modifications exactes
+| Commit | Contenu |
+|---|---|
+| `d7c5039` | code du jeu : continuité du contact et butée arrière (`js/ui/animSync.js`, `js/ui/match3d.js`), numéros de version |
+| `94023c3`, `389f9ac`, (ce commit) | rapport et données brutes (documentation seulement) |
+
+Toutes les modifications ne concernent que les touches de geste technique.
+
+**Continuité du contact**
+* Montée et relâchement du poids sur **0,11 s** (avant : 0,08 s et 0,04 s). Le poids vaut toujours 1 sur l'image du contact.
+* **Relâchement depuis la pose du contact** : après l'image du contact, la jambe part de la pose affichée à cette image et
+  revient à l'animation avec le poids. Avant, elle était recalculée à chaque image vers un point de contact déjà dépassé, et la
+  solution pouvait changer d'une image à l'autre.
+* **Deux contacts rapprochés** : le contact affiché est le plus proche de l'image. Avant, le premier restait jusqu'au bout de sa
+  fenêtre ; le poids du second apparaissait d'un coup (0 → 0,93, passement 3584) ou son contact n'était jamais affiché
+  (petit pont 382 #1).
+* **Pas de faux contact** : le relâchement étant plus long, le pied est aussi tenu à 3 cm du ballon quand le geste se termine
+  pendant le relâchement (jusqu'à 0,09 s du contact) ; la correction anti-pénétration y est bornée comme pendant le geste.
+
+**Butée arrière**
+* Les nouveaux départs du calcul (piste E, déjà en place pour roulette et crochet) servent maintenant à tous les gestes
+  techniques.
+* Ils se déclenchent aussi quand la hanche est partie vers l'arrière (plus de 0,1 rad), genou tendu, sans atteindre la cible,
+  même si les 8 itérations s'arrêtent avant la butée. Limites, itérations et calcul général inchangés.
+
+Essayé et **rejeté** : repartir de la solution de l'image précédente. Cela modifiait deux des quatre contacts réservés (jongle
+4911, crochet 5778 #1) et dégradait le petit pont 32.
+
+### 2. Les cinq épisodes de saut
+Déplacement du bout du pied d'une image à l'autre (corps déduit), à 60 images/s, dans la fenêtre du contact. « Durée » : temps
+passé au-dessus de 0,5 m par image. « Instant » : par rapport au contact du moteur.
+
+| Épisode | Amplitude max. avant → après | Durée avant → après | Instant du max. avant → après | Après le contact, avant → après | Pied–ballon au contact |
+|---|---|---|---|---|---|
+| petit pont 2371/4357 #0 | 0,611 → **0,281 m** | 17 → 0 ms | +23 → +6 ms | 0,611 → 0,180 m | 14,27 → 14,27 cm (hors de portée) |
+| feinte 2368/7552 #1 | 0,632 → **0,378 m** | 33 → 0 ms | +23 → −44 ms | 0,632 → 0,078 m | 0,53 → 0,53 cm |
+| jongle 2368/7812 #0 | 0,632 → **0,378 m** | 17 → 0 ms | +23 → −60 ms | 0,632 → 0,124 m | 0,10 → 0,10 cm |
+| jongle 2368/7812 #2 | 0,633 → **0,308 m** | 17 → 0 ms | +23 → −60 ms | 0,633 → 0,088 m | 0,12 → 0,12 cm |
+| jongle 2368/7812 #3 | 0,676 → **0,321 m** | 17 → 0 ms | +23 → −60 ms | 0,676 → 0,102 m | −0,40 → −0,40 cm |
+
+La pose de l'image du contact est la même avant et après. Le relâchement dure 90 ms au lieu de 23 ms. La sonde du rapport
+précédent (cheville, genou, hanche, mains, tête, buste, sans le bout du pied) donnait 0,54 à 0,59 m pour ces épisodes ; elle n'en
+relève plus aucun.
+
+### 3. Feinte 2374/4683
+| Contact | Amplitude max. avant → après | Instant du max. | Après le contact | Pied–ballon au contact |
+|---|---|---|---|---|
+| #0 | 0,574 → 0,278 m | +19 → −98 ms | 0,574 → 0,223 m | 21,5 → 21,5 cm (hors de portée) |
+| **#1 (correction B)** | 0,504 → **0,382 m** | −25 → −42 ms | 0,406 → 0,068 m | **1,00 → 1,00 cm** |
+| #2 | 0,537 → 0,368 m | +31 → +15 ms | 0,537 → 0,368 m | 0,09 → 0,09 cm |
+
+**Précision au contact conservée** : 1,00 cm, poids 1, même pose. Avec la mesure du rapport précédent (déplacement du corps
+compris), le saut à l'image du contact du #1, passé de 0,49 à 0,56 m, est maintenant de **0,39 m** ; le maximum sur tout le geste
+passe de 0,66 à 0,49 m.
+
+### 4. Talon 2373/6367
+**Diagnostic.** Au contact, le ballon est à 1,09 m de la hanche. La jambe de l'animation est presque tendue (genou −0,05). Pour
+allonger la jambe vers sa cible, le calcul demande de tendre encore le genou, déjà à sa limite (0) : le genou se bloque,
+seule la hanche peut encore bouger et elle part vers l'arrière jusqu'à la butée (−1,6). Le pied finit à 1,50 m du ballon. Une
+pose valable existe pourtant, cuisse vers l'avant ; le calcul ne peut pas y arriver depuis ce départ. L'image isolée où le
+ballon entrait dans la portée réelle utilisait l'autre branche du calcul, juste, d'où le saut de 1,74 m (1,90 m au bout du pied).
+
+**Résultat.**
+
+| | Avant | Après |
+|---|---|---|
+| Amplitude max. (bout du pied) | 1,903 m | **0,237 m** |
+| Images au-dessus de 0,5 m | 2 | 0 |
+| Pose au contact (hanche avant-arrière ; genou) | −1,60 (butée) ; 0 | **1,20 ; −0,15** |
+| Pied–ballon au contact | 150,0 cm | **7,7 cm** |
+
+Le ballon reste **hors de portée** de la jambe tendue du jeu : le pied ne le touche pas et aucun contact n'est inventé. Le corps
+n'est pas déplacé.
+
+### 5. Autres cas de butée arrière
+Même cause démontrée sur ces gestes (genou tendu, hanche partie en arrière, pied loin de sa cible) :
+
+| Geste | Images bloquées avant → après | Saut max. au contact avant → après | Pied–ballon au contact avant → après |
+|---|---|---|---|
+| petit pont 2594/4887 | 5 → 2 (hanche −1,60 → −0,24) | 1,273 → < 0,5 m | #1 : 99,1 → 16,6 cm (hors de portée) |
+| petit pont 2371/382 | 4 → 0 | 1,034 → < 0,5 m | #1 : 44,9 → 0,0 cm ; #2 : 43,3 → 0,0 cm |
+| petit pont 2373/488 | 6 → 0 | 0,853 → < 0,5 m | 89,4 → 0,1 cm |
+| petit pont 2371/4357 | 5 → 0 | 0,944 → < 0,5 m | #1 : 73,2 → 0,0 cm |
+| petit pont 2371/1357 | 2 → 0 | 1,512 → < 0,5 m | 34,1 → 34,1 cm (hors de portée) |
+| talon 4331/966 | 2 → 0 | 1,099 → < 0,5 m | 3,5 → 3,5 cm |
+| petit pont 2373/350 | 1 → 0 | < 0,5 m | −0,1 → −0,1 cm |
+
+Images encore signalées par ce critère, sans saut au-dessus de 0,5 m : passement 3584 (3 → 6), feinte 4102 (2 → 1), petit pont
+1452 (0 → 1), feinte 1533 (1 → 1), crochet 5778 (3 → 1). Aucune n'atteint la butée. L'augmentation sur 3584 et 1452 vient de la
+montée plus longue du poids, qui couvre plus d'images.
+
+**Aucune nouvelle discontinuité** : à 60 images/s, quatre décalages de l'image par rapport au geste testés, aucun saut nouveau
+ni amplifié au-dessus de 0,5 m sur les 94 gestes. À 30 images/s : aucun non plus.
+
+### 6. Bilan des contacts et de leur précision
+Seuil inchangé (pied à ≤ 3 cm du ballon), 141 contacts appariés.
+
+| | Avant 6d-C | Avant cette sous-étape | Après |
+|---|---|---|---|
+| Contacts à ≤ 3 cm | 101 (144 relevés) | 102 | **106** |
+| Portée atteignable / jambe tendue | — | 112 / 29 | 112 / 29 |
+| Pénétrations > 3 cm | 0 | 0 | 0 |
+| Faux contacts (images / gestes) | 30 / 9 | 30 / 9 | 29 / 8 |
+| Images au-dessus de 0,5 m, **contact** | 45 | 36 | **0** |
+| Images au-dessus de 0,5 m, autres phases | 81 | 69 | 69 (inchangées) |
+
+**Améliorations de contact** : 4 contacts passent sous 3 cm (382 #1 et #2, 488, 4357 #1), tous dus à la butée arrière ou au choix
+du contact le plus proche. 4 autres se rapprochent sans être rétablis (6367, 4887 #1, crochet 5778 #0 : 19,9 → 16,8 cm,
+petit pont 32 : 14,9 → 11,1 cm, ce dernier sur l'image voisine du contact seulement).
+
+**Améliorations de continuité** : 36 images de saut supprimées sur 17 gestes.
+
+**Dégradations** :
+* aucun contact ne repasse au-dessus de 3 cm, et sur l'image exacte du contact aucun ne s'éloigne à 60 images/s ;
+* feinte 2594/7089 #1 : la sonde passe de 58,3 à 109,0 cm. Le ballon est hors de portée (1,54 m) et l'image du contact est la même
+  avant et après (109,0 cm) ; la sonde retenait l'image suivante, à égale distance du contact, où la jambe sautait de 0,6 m vers une
+  autre pose. Ce saut a disparu, et cette image reste donc sur la pose du contact.
+
+Contre la référence d'avant 6d-C : 17 perdus, 23 gagnés parmi les contacts appariés (17 et 19 avant cette sous-étape).
+
+**Quatre convergences partielles** : distances au contact inchangées (578 #2 : 29,1 cm ; 4911 #0 : 66,8 cm ; 5221 : 25,0 cm ;
+5778 #1 : 36,7 cm).
+
+**Corps, ballon, limites** : écart de position du corps et du ballon entre les deux versions **exactement 0** sur toutes les
+images ; aucune limite anatomique dépassée par le calcul de jambe.
+
+### 7. Non-régression
+**Même match, mêmes instants, même page.** Graine 21, match entier (269 relevés, sans trou), modèle simplifié : à chaque relevé, les
+gestes sont rejoués avec l'ancien code, le nouveau, puis encore l'ancien. La troisième passe donne le bruit propre de la sonde.
+
+| Famille | Gestes | Écart max. au contact ancien / nouveau | Bruit (ancien / ancien) | ≤ 3 cm avant / après | Pénétration > 3 cm avant / après |
+|---|---|---|---|---|---|
+| conduite | 3 924 | **0** | 0 | 3 706 / 3 706 | 0 / 0 |
+| passe | 462 | **0** | 0 | 449 / 449 | 0 / 0 |
+| contrôle | 831 | **0** | 0 | 565 / 565 | 27 / 27 |
+| frappe, passe levée, centre, dégagement, remise en jeu | 188 | **0** | 0 | 163 / 163 | 2 / 2 |
+| subi | 30 | **0** | 0 | 12 / 12 | 2 / 2 |
+| tête | 93 | 0,1 cm | 0,1 cm | 52 / 52 | 0 / 0 |
+| contrôle aérien et saut | 100 | 0,5 cm | 1,1 cm | 85 / 85 | 1 / 1 |
+| gardien | 27 | 0,1 cm | 0,6 cm | 10 / 10 | 0 / 0 |
+| tacle | 103 | 0,1 cm | 0,1 cm | 34 / 34 | 0 / 0 |
+| touche (mains ↔ ballon au lâcher) | 29 | 1,6 cm | 3,5 cm | 23 / 23 | 0 / 0 |
+
+**Aucune régression** : aucun écart ne dépasse le bruit de la sonde. Cinq touches de conduite ont un journal d'anti-pénétration différent
+hors du contact ; leur distance au contact est identique. Témoin : sur les gestes techniques, le même banc voit bien
+les différences attendues.
+
+**Pourquoi ce banc.** Les sondes habituelles, une passe par version, donnaient des agrégats stables mais 20 écarts de plus de 5 mm sur
+5 209 contacts, plus que la référence de bruit (11 sur 6 215). La comparaison dans la même page montre qu'ils viennent de la sonde et
+non du code. Ces sondes sont aussi archivées (`familles/`).
+
+**Sondes indépendantes des gestes techniques** (`anim-probe` sur `d7c5039`, trois matchs entiers) : 94 gestes, **aucun saut au
+contact**. 92 gestes identiques au rejeu ; 2 diffèrent dans la graine 21 (6166 : 0 → 1,6 cm ; 7684 : un saut avant le geste en
+moins), deux gestes dont la variabilité était déjà signalée au rapport précédent.
+
+### 8. Tests, empreintes, performances (version `d7c5039`)
+* **Empreintes** : 112bd1dc (graine 5), 2a6d7bc9 (104), 8b411e7e (300), moteur rapide b47d8708. **Toutes inchangées, moteur
+  déterministe.**
+* **Tests unitaires** : 1 passe complète, **135 / 135**.
+* **Interface** : 2 passages, 13 / 13 étapes chacun.
+* **Match en ligne** (`tests/duel.e2e.cjs`) : réussi.
+* **Performances** : les tours direct / contrat à ×1 et ×4 n'ont pas été refaits, car le code ne tourne que sur les touches de geste
+  technique. Coût mesuré du calcul concerné, avant → après : 0,089 → 0,107, 0,105 → 0,137 et 0,115 → 0,133 ms par image (graines
+  21, 22, 24), sur 547 à 684 images par match, soit 12 à 18 ms de plus sur un match entier. C'est trop peu pour être visible sur des
+  images d'environ 100 ms.
+
+### 9. Réserves restantes
+1. **Autres phases** : 69 images de saut restent hors du contact (avant le geste, fin, récupération). Elles viennent
+   d'autres familles d'animation ou de la reprise de la course, hors périmètre.
+2. **Ballons hors de portée** : les quatre convergences partielles, 6367, 4887 #1 et les autres ballons hors de portée restent sans
+   contact visuel. La jambe tendue peut encore être mal orientée (feinte 7089, crochet 807).
+3. **Atteignables non convergés, hors périmètre** : talon 966 (3,5 cm) et petit pont 32 (11,1 cm).
+4. **Autres cadences et autres décalages de l'image** (30, 60 et 120 images/s). Sur l'image exacte du contact, un seul contact
+   s'éloigne : passement 3584 #4 à 120 images/s, −0,3 → 2,0 cm (toujours sous 3 cm). Autres écarts relevés :
+   * sur l'image voisine du contact : petit pont 5221 (un des quatre cas réservés, 17,8 → 21,0 cm), passement 3584 #4
+     (3,1 → 4,2 cm), feinte 1533 (71,8 → 96,6 cm), crochet 807 #1 (40,4 → 43,5 cm) ;
+   * une pénétration de 3,1 cm avant le contact (passement 6166) à 30 images/s ;
+   * à 120 images/s, trois images nouvelles au-dessus du seuil équivalent (0,25 m) : 0,26 à 0,32 m.
+   À chaque cadence, le total des contacts à ≤ 3 cm augmente et celui des sauts baisse.
+5. Échantillon de 3 graines. Aucune capture : la caméra télé cadre mal le pied et le ballon (rapport précédent).
+
+### 10. Données brutes
+`docs/moteur-match/donnees/6d-C-continuite/` : `traces/` (toutes les images de tous les gestes, avant et après), `sondes-sk/`,
+`analyse/` (épisodes, bilan, cadences, régressions, images du contact, coût), `familles/`, `tests/`, `scripts/` (dont les
+modifications d'outil jamais commitées dans le code).
+
+### Décision
+En attente de décision de l'utilisateur. 6d-C n'est pas déclarée validée, l'étape 6 n'est pas terminée, aucune autre étape n'est
+commencée.
