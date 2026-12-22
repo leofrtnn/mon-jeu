@@ -1,5 +1,5 @@
 diff --git a/tools/bench/anim-probe.cjs b/tools/bench/anim-probe.cjs
-index 1294713..1a9ca72 100644
+index 1294713..c57c1fb 100644
 --- a/tools/bench/anim-probe.cjs
 +++ b/tools/bench/anim-probe.cjs
 @@ -28,7 +28,7 @@ const serve = () => new Promise((resolve) => {
@@ -11,7 +11,31 @@ index 1294713..1a9ca72 100644
    const ctx = await browser.newContext({ ...devices['Pixel 5 landscape'] });
    await ctx.addInitScript(() => { try { localStorage.setItem('cdp-tuto', JSON.stringify({ done: true })); } catch {} });
    if (process.env.THTRACE) await ctx.addInitScript(() => { globalThis.__thTrace = true; });
-@@ -127,6 +127,12 @@ const serve = () => new Promise((resolve) => {
+@@ -93,6 +93,23 @@ const serve = () => new Promise((resolve) => {
+       for (const sel of ['.sheet [data-act=talk] >> nth=1', '.sheet [data-act=resume]', '.sheet [data-act=ok]']) if (await page.isVisible(sel.split(' >> ')[0]).catch(() => false)) await page.click(sel).catch(() => {});
+       if (SPEED) await page.evaluate((k) => { const v = window.__view; if (!v.paused) v.TS = k; }, SPEED);
+       if (await page.evaluate(() => window.__view.m.phase === 'ft' || window.__view.m.phase === 'done').catch(() => false)) break;
++      if (process.env.FAMAB) {
++        const r = await page.evaluate(async (WIN) => {
++          const v = window.__view, w = window, D6 = v.disp6, r3 = v.r3d, now = v.live.now, tTo = now - 1.5, prev = v._abT ?? null, tFrom = Math.max(prev ?? tTo - 5, tTo - WIN);
++          const ds = (x) => Object.fromEntries(Object.getOwnPropertyNames(x).map((k) => [k, Object.getOwnPropertyDescriptor(x, k)])), put = (x, d) => { for (const k in d) if (k !== 'constructor') Object.defineProperty(x, k, d[k]); };
++          if (!w.__ab) { const A = await import('/js/ui/animSync_base.js'); await import('/js/ui/match3d_base.js'); const b = w.__evMb('({ M: Match3D, P: Player3D })'), n = w.__evM('({ M: Match3D, P: Player3D })');
++            w.__ab = { T: [D6.constructor.prototype, n.M.prototype, n.P.prototype], n: [D6.constructor.prototype, n.M.prototype, n.P.prototype].map(ds), b: [A.DisplayBuffer.prototype, b.M.prototype, b.P.prototype].map(ds) }; }
++          if (tTo <= tFrom) return { now, k: 0 };
++          v._abT = tTo; const ab = w.__ab, out = {}, sv = {}; for (const k of Object.keys(D6)) if (!['v', 'snaps'].includes(k)) sv[k] = D6[k];
++          const run = (set) => { ab.T.forEach((x, i) => put(x, ab[set][i])); const o = {};
++            for (const [nm, f] of [['c6', () => r3.probe6('contrat', tFrom, tTo)], ['air', () => r3.probeAir('contrat', tFrom, tTo).filter((x) => !x.skipped)], ['gk', () => r3.probeGK('contrat', tFrom, tTo)], ['tk', () => r3.probeTK('contrat', tFrom, tTo).tk], ['th', () => r3.probeTH('contrat', tFrom, tTo)], ['sk', () => r3.probeSK('contrat', tFrom - 1, tTo - 1).filter((x) => !x.cut).map((x) => ({ gid: x.gid, kind: 'geste technique', cD: x.cD.map((c) => c && c.df), eps: x.eps.length }))]]) {
++              const re = [...r3.players.values()].map((e) => r3.probeFresh(e)); D6.disp = new Map(); D6._tDprev = null; D6.stepD = 0; D6.rel = null;
++              try { o[nm] = JSON.parse(JSON.stringify(f())); } catch (x) { o[nm] = []; o.err = x.message; } for (const f2 of re) f2(); }
++            return o; };
++          try { out.A = run('b'); out.B = run('n'); out.A2 = run('b'); } finally { ab.T.forEach((x, i) => put(x, ab.n[i])); for (const k of Object.keys(D6)) if (!['v', 'snaps'].includes(k) && !(k in sv)) delete D6[k]; Object.assign(D6, sv); }
++          return { now, out, gap: prev != null && tFrom > prev };
++        }, WIN);
++        last = r.now; if (r.out) (res.ab ||= []).push(r.out); if (r.gap) res.gaps = (res.gaps || 0) + 1; continue; }
+       const r = await page.evaluate(([WIN, AIRONLY, GKONLY, TKONLY, THONLY, FLONLY, CEONLY, SKONLY]) => {
+         const v = window.__view, now = v.live.now, tTo = now - 0.5, prev = v._probeT ?? null, tFrom = Math.max(prev || 0, tTo - WIN);
+         if (tTo <= tFrom) return { now, c: [], a: [], ac: [], aa: [], cov: null, acov: null };
+@@ -127,6 +144,12 @@ const serve = () => new Promise((resolve) => {
          // Célébrations (6d-B) : relevé décalé de 8 s (célébration de 3,2 × 1,6 s au plus, terminée dans l'enregistrement).
          const cc = CEONLY ? v.r3d.probeCE('contrat', tFrom - 8, tTo - 8) : null;
          // Gestes techniques (6d-C) : relevé décalé de 4 s (geste, fin et issue du dribble terminés dans l'enregistrement).
@@ -24,10 +48,11 @@ index 1294713..1a9ca72 100644
          const sc = SKONLY ? v.r3d.probeSK('contrat', tFrom - 4, tTo - 4) : null, sa = SKONLY ? v.r3d.probeSK('ancien', tFrom - 4, tTo - 4) : null;
          return { now, cc, sc, sa, fc, fa, ui: FLONLY ? (v._uiWrites || []).length : null, c, a, ac, aa, gc, ga, gcov, tc, ta, tcov, hc, ha, hcov, acov, cov: prev == null ? null : { n: all.length, miss: all.filter((g) => !got.has(g.id)).map((g) => ({ kind: g.kind, gap: g.tContact < tFrom })) } };
        }, [WIN, AIRONLY, GKONLY, TKONLY, THONLY, FLONLY, CEONLY, SKONLY]);
-@@ -137,6 +143,7 @@ const serve = () => new Promise((resolve) => {
+@@ -137,6 +160,8 @@ const serve = () => new Promise((resolve) => {
        if (r.acov) { (res.acov ||= { n: 0, miss: [], skipped: 0 }).n += r.acov.n; res.acov.skipped += r.acov.skipped || 0; res.acov.miss.push(...r.acov.miss); }
        if (r.cov) { (res.cov ||= { n: 0, miss: [] }).n += r.cov.n; res.cov.miss.push(...r.cov.miss); }
      }
++    if (process.env.FAMAB) { require('fs').writeFileSync(process.env.JSON, JSON.stringify({ ab: res.ab, gaps: res.gaps || 0 })); await browser.close(); srv.close(); return; }
 +    if (process.env.HOLD) { require('fs').writeFileSync(process.env.JSON, JSON.stringify(res)); console.log('PRET ' + res.skC.length + ' gestes ' + new Date().toISOString()); await page.evaluate(() => { window.__view.r3d && (window.__view.paused = true); }); await new Promise(() => {}); }
      const q = (a, f) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(f * s.length))] : NaN; };
      const dt = 1 / 96, pc = (a, f) => `${(100 * a.filter(f).length / Math.max(1, a.length)).toFixed(0)} %`;

@@ -1,0 +1,3 @@
+21 labo 34 sonde indépendante 34 communs 34 différents [7684, 6166] absents set() sauts contact 0
+22 labo 28 sonde indépendante 28 communs 28 différents [] absents set() sauts contact 0
+24 labo 32 sonde indépendante 32 communs 32 différents [] absents set() sauts contact 0

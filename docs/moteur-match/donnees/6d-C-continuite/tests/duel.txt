@@ -1,0 +1,13 @@
+# match en ligne — commit d7c5039 — 2026-12-22T06:48:18+00:00 — charge 2.65 3.94 4.93
+✓ partie à deux créée, jour 1 : Bob reçoit Alice
+✓ rendez-vous : les deux managers sont dans le match
+✓ coup d'envoi commun
+✓ pause commune au même instant (pas 66048), changements, reprise
+✓ mi-temps : causerie de chacun, 2e mi-temps
+✓ fin : même match des deux côtés (0-0, 0 but(s), 576001 pas)
+✓ résultat enregistré chez celui qui reçoit (envoyé avec « Prêt »)
+✓ transfert négocié en direct entre les deux managers (offre → contre-offre → accord)
+✓ discussion entre managers
+
+Test du match à deux réussi.
+# fin code 0 2026-12-22T06:50:14+00:00
