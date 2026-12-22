@@ -1,0 +1,15 @@
+contacts appariés 141
+Av: gestes 95 contacts 144 ≤3cm 101 médiane 0.007 p90 0.176 portée {"ok":83,"fente":57,"tendue":4} sauts 126/54 {"fin":12,"récupération":25,"contact":45,"avant le geste":31,"début":6,"exécution":7} faux 30/9 pén 0/0
+Bas: gestes 94 contacts 141 ≤3cm 102 médiane 0 p90 0.427 portée {"ok":112,"tendue":29} sauts 105/45 {"fin":12,"récupération":25,"contact":36,"avant le geste":31,"début":1} faux 30/9 pén 0/0
+Con: gestes 94 contacts 141 ≤3cm 106 médiane 0 p90 0.267 portée {"ok":112,"tendue":29} sauts 69/36 {"fin":12,"récupération":25,"avant le geste":31,"début":1} faux 29/8 pén 0/0
+contre Av : perdus {"A":17,"B":17} gagnés {"A":19,"B":23}
+Bas → Con : 9 contacts changés de plus de 5 mm (plus proches 8, plus éloignés 1) ; franchissent 3 cm : vers ≤ 4, vers > 0
+  22 petitpont 2594/4887 #1 : 0.991 → 0.166 (réf 0.016) portée tendue→tendue w 1→1 genou -0.32
+  22 talon 2373/6367 #0 : 1.5 → 0.077 (réf 1.308) portée tendue→tendue w 1→1 genou -0.15
+  22 feinte 2594/7089 #1 : 0.583 → 1.09 (réf 0.189) portée tendue→tendue w 0.89→1 genou -2.05
+  24 petitpont 2374/32 #0 : 0.149 → 0.111 (réf -0.005) portée ok→ok w 0.89→0.98 genou -0.36
+  24 petitpont 2371/382 #1 : 0.449 → 0 (réf 0.449) portée ok→ok w 0→1 genou -0.98
+  24 petitpont 2371/382 #2 : 0.433 → 0 (réf 0.433) portée ok→ok w 1→1 genou -0.74
+  24 petitpont 2373/488 #0 : 0.894 → 0.001 (réf 0.894) portée ok→ok w 1→1 genou -0.66
+  24 petitpont 2371/4357 #1 : 0.732 → 0 (réf 0.732) portée ok→ok w 1→1 genou -0.86
+  24 crochet 2630/5778 #0 : 0.198 → 0.168 (réf -0.004) portée tendue→tendue w 1→1 genou -0.12

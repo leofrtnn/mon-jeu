@@ -1,0 +1,6 @@
+21 base touches de geste technique : images 637 total ms 56.8 ms/image 0.089
+21 new touches de geste technique : images 637 total ms 68.4 ms/image 0.107
+22 base touches de geste technique : images 547 total ms 57.3 ms/image 0.105
+22 new touches de geste technique : images 547 total ms 75.0 ms/image 0.137
+24 base touches de geste technique : images 684 total ms 78.8 ms/image 0.115
+24 new touches de geste technique : images 684 total ms 91.0 ms/image 0.133

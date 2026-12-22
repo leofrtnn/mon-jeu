@@ -1,0 +1,45 @@
+petit pont 2371/4357 # 0 contact 0.0937
+   avant {'max': 0.611, 't': 0.1167, 'dt': 23, 'n': 1, 'dur': 17, 'pre': 0.281, 'post': 0.611, 'relms': 23, 'df': 14.27, 'w': 1, 'q': [0.8328, -0.0057, 0.9562, -0.35], 'reach': 'tendue', 'e0': 1.1322}
+   après {'max': 0.281, 't': 0.1, 'dt': 6, 'n': 0, 'dur': 0, 'pre': 0.281, 'post': 0.18, 'relms': 90, 'df': 14.27, 'w': 1, 'q': [0.8328, -0.0057, 0.9562, -0.35], 'reach': 'tendue', 'e0': 1.1322}
+feinte 2368/7552 # 1 contact 0.2604
+   avant {'max': 0.632, 't': 0.2833, 'dt': 23, 'n': 2, 'dur': 33, 'pre': 0.533, 'post': 0.632, 'relms': 23, 'df': 0.53, 'w': 1, 'q': [-0.3809, -0.1149, 1.502, -1.0832], 'reach': 'ok', 'e0': 0.9517}
+   après {'max': 0.378, 't': 0.2167, 'dt': -44, 'n': 0, 'dur': 0, 'pre': 0.378, 'post': 0.078, 'relms': 90, 'df': 0.53, 'w': 1, 'q': [-0.3809, -0.1149, 1.502, -1.0832], 'reach': 'ok', 'e0': 0.9517}
+jongle 2368/7812 # 0 contact 0.0938
+   avant {'max': 0.632, 't': 0.1167, 'dt': 23, 'n': 1, 'dur': 17, 'pre': 0.465, 'post': 0.632, 'relms': 23, 'df': 0.1, 'w': 1, 'q': [0.1471, -0.1149, 1.468, -0.812], 'reach': 'ok', 'e0': 0.9968}
+   après {'max': 0.378, 't': 0.0333, 'dt': -60, 'n': 0, 'dur': 0, 'pre': 0.378, 'post': 0.124, 'relms': 90, 'df': 0.1, 'w': 1, 'q': [0.1471, -0.1149, 1.468, -0.812], 'reach': 'ok', 'e0': 0.9968}
+jongle 2368/7812 # 2 contact 0.5938
+   avant {'max': 0.633, 't': 0.6167, 'dt': 23, 'n': 1, 'dur': 17, 'pre': 0.409, 'post': 0.633, 'relms': 23, 'df': 0.12, 'w': 1, 'q': [0.2255, -0.1154, 1.9, -1.4591], 'reach': 'ok', 'e0': 0.8237}
+   après {'max': 0.308, 't': 0.5333, 'dt': -60, 'n': 0, 'dur': 0, 'pre': 0.308, 'post': 0.088, 'relms': 90, 'df': 0.12, 'w': 1, 'q': [0.2255, -0.1154, 1.9, -1.4591], 'reach': 'ok', 'e0': 0.8237}
+jongle 2368/7812 # 3 contact 0.8438
+   avant {'max': 0.676, 't': 0.8667, 'dt': 23, 'n': 1, 'dur': 17, 'pre': 0.431, 'post': 0.676, 'relms': 23, 'df': -0.4, 'w': 1, 'q': [0.2418, -0.1822, 1.5439, -0.7185], 'reach': 'ok', 'e0': 1.062}
+   après {'max': 0.321, 't': 0.7833, 'dt': -60, 'n': 0, 'dur': 0, 'pre': 0.321, 'post': 0.102, 'relms': 90, 'df': -0.4, 'w': 1, 'q': [0.2418, -0.1822, 1.5439, -0.7185], 'reach': 'ok', 'e0': 1.062}
+feinte 2374/4683 # 0 contact 0.0312
+   avant {'max': 0.574, 't': 0.05, 'dt': 19, 'n': 2, 'dur': 33, 'pre': 0.35, 'post': 0.574, 'relms': 36, 'df': 21.53, 'w': 1, 'q': [-0.1718, 0, 1.4823, -0.9584], 'reach': 'tendue', 'e0': 1.1211}
+   après {'max': 0.278, 't': -0.0667, 'dt': -98, 'n': 0, 'dur': 0, 'pre': 0.278, 'post': 0.223, 'relms': 102, 'df': 21.53, 'w': 1, 'q': [-0.1718, 0, 1.4823, -0.9584], 'reach': 'tendue', 'e0': 1.1211}
+feinte 2374/4683 # 1 contact 0.2917
+   avant {'max': 0.504, 't': 0.2667, 'dt': -25, 'n': 1, 'dur': 17, 'pre': 0.504, 'post': 0.406, 'relms': 25, 'df': 1.0, 'w': 1, 'q': [0.3999, 0, 1.5195, -0.7541], 'reach': 'ok', 'e0': 0.9344}
+   après {'max': 0.382, 't': 0.25, 'dt': -42, 'n': 0, 'dur': 0, 'pre': 0.382, 'post': 0.068, 'relms': 92, 'df': 1.0, 'w': 1, 'q': [0.3999, 0, 1.5195, -0.7541], 'reach': 'ok', 'e0': 0.9344}
+feinte 2374/4683 # 2 contact 0.5521
+   avant {'max': 0.537, 't': 0.5833, 'dt': 31, 'n': 1, 'dur': 17, 'pre': 0.344, 'post': 0.537, 'relms': 31, 'df': 0.09, 'w': 1, 'q': [0.2948, -0.2852, 1.5419, -0.6013], 'reach': 'ok', 'e0': 0.9099}
+   après {'max': 0.368, 't': 0.5667, 'dt': 15, 'n': 0, 'dur': 0, 'pre': 0.259, 'post': 0.368, 'relms': 98, 'df': 0.09, 'w': 1, 'q': [0.2948, -0.2852, 1.5419, -0.6013], 'reach': 'ok', 'e0': 0.9099}
+talon 2373/6367 # 0 contact 0.1354
+   avant {'max': 1.903, 't': 0.15, 'dt': 15, 'n': 2, 'dur': 33, 'pre': 0.491, 'post': 1.903, 'relms': 31, 'df': 149.99, 'w': 1, 'q': [-0.524, 0.2867, -1.6, 0], 'reach': 'tendue', 'e0': 1.0946}
+   après {'max': 0.237, 't': 0.0833, 'dt': -52, 'n': 0, 'dur': 0, 'pre': 0.237, 'post': 0.229, 'relms': 98, 'df': 7.69, 'w': 1, 'q': [-0.068, 0.2867, 1.1971, -0.154], 'reach': 'tendue', 'e0': 1.0946}
+--- butée arrière : images w>0.05, hanche partie en arrière genou tendu, pied > 3 cm ---
+(21, 966) talon 4331 images 2 → 0 | min hanche -1.6 None | saut max 1.099 → 0 | contacts [3.5] → [3.5]
+(21, 1357) petitpont 2371 images 2 → 0 | min hanche -1.6 None | saut max 1.512 → 0 | contacts [34.1] → [34.1]
+(21, 4102) feinte 4331 images 2 → 1 | min hanche -0.86 -1.01 | saut max 0 → 0 | contacts [0.6, -0.4] → [0.6, -0.4]
+(22, 1452) petitpont 2594 images 0 → 1 | min hanche None -0.76 | saut max 0 → 0 | contacts [6.1] → [6.1]
+(22, 1533) feinte 2594 images 1 → 1 | min hanche -1.13 -1.13 | saut max 0 → 0 | contacts [62.9] → [62.9]
+(22, 3584) passement 2594 images 3 → 6 | min hanche -0.84 -0.88 | saut max 0.588 → 0 | contacts [0.1, 1.0, 0.1, 0.2, -0.2] → [0.1, 1.0, 0.1, 0.1, -0.2]
+(22, 4887) petitpont 2594 images 5 → 2 | min hanche -1.6 -0.24 | saut max 1.273 → 0 | contacts [0.0, 99.1] → [0.0, 16.6]
+(22, 6367) talon 2373 images 5 → 0 | min hanche -1.6 None | saut max 1.903 → 0 | contacts [150.0] → [7.7]
+(24, 350) petitpont 2373 images 1 → 0 | min hanche -1.6 None | saut max 0 → 0 | contacts [-0.1] → [-0.1]
+(24, 382) petitpont 2371 images 4 → 0 | min hanche -1.6 None | saut max 1.034 → 0 | contacts [16.3, 44.9, 43.3] → [16.3, 0, 0]
+(24, 488) petitpont 2373 images 6 → 0 | min hanche -1.6 None | saut max 0.853 → 0 | contacts [89.4] → [0.1]
+(24, 4357) petitpont 2371 images 5 → 0 | min hanche -1.6 None | saut max 0.944 → 0 | contacts [14.3, 73.2, -0.0] → [14.3, 0.0, -0.0]
+(24, 5221) petitpont 2611 images 1 → 0 | min hanche -0.49 None | saut max 0 → 0 | contacts [25.0] → [25.0]
+(24, 5778) crochet 2630 images 3 → 1 | min hanche -0.58 -0.49 | saut max 0 → 0 | contacts [19.9, 36.7] → [16.8, 36.7]
+écart max du corps (0.0, (24, 7812))
+écart max du ballon 0.0
+limites dépassées par le calcul 0

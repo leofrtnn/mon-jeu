@@ -1,0 +1,17 @@
+== t0 F4
+ contact (22, 7089) feinte # 1 58.3 -> 109.0
+== base_60_0.25 new_60_0.25
+== base_60_0.5 new_60_0.5
+ contact (24, 5221) petitpont # 0 17.8 -> 21.0
+== base_60_0.75 new_60_0.75
+ contact (22, 3584) passement # 4 3.1 -> 4.2
+== base_30_0 new_30_0
+== base_30_0.5 new_30_0.5
+ pen (21, 6166) 0 1
+ contact (22, 1533) feinte # 0 71.8 -> 96.6
+== base_120_0 new_120_0
+ saut (21, 6745) passement 0.2667 avant 0.018 -> 0.26 own 0.4546 ok
+ saut (21, 6750) crochet 0.5667 avant 0.062 -> 0.304 own 0.1084 ok
+ contact (22, 3584) passement # 4 -0.3 -> 2.0
+ saut (24, 382) petitpont 0.1833 avant 0.107 -> 0.318 own 0.7558 ok
+ contact (24, 807) crochet # 1 40.4 -> 43.5

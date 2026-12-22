@@ -1,0 +1,7 @@
+// coût de l'affichage du contact (applyIK + antiPen) sur les fenêtres gardées, avant / après, alterné
+const { chromium } = require('playwright'); const { PATCH, TR } = require('./run.js');
+(async () => { const s = process.argv[2] || '24', b = await chromium.connectOverCDP('http://127.0.0.1:93' + s), pg = b.contexts()[0].pages()[0]; const R = { base: [], new: [] };
+  const inst = () => { const r = window.__view.r3d; window.__cT = 0; window.__cN = 0; window.__cM = 0; const P = Object.getPrototypeOf(r), a = P.applyIK; r.applyIK = function (...x) { const t = performance.now(); const o = a.apply(this, x); const d = performance.now() - t; window.__cT += d; window.__cN++; if (x[1]._ik?.stretch) { window.__cS = (window.__cS || 0) + d; window.__cSn = (window.__cSn || 0) + 1; } return o; }; window.__cS = 0; window.__cSn = 0; };
+  for (let i = 0; i < 6; i++) for (const v of i % 2 ? ['new', 'base'] : ['base', 'new']) { await pg.evaluate(PATCH, v === 'base' ? 'base' : 'c' + Date.now()); await pg.evaluate(inst); await pg.evaluate(TR, { fr: 60, phase: 0, noSK: true });
+    R[v].push(await pg.evaluate(() => { const r = { ms: window.__cS / window.__cSn, n: window.__cSn, tot: window.__cS }; delete window.__view.r3d.applyIK; return r; })); }
+  const med = (a) => a.sort((x, y) => x - y)[a.length >> 1]; for (const v in R) console.log(s, v, 'touches de geste technique : images', R[v][0].n, 'total ms', med(R[v].map((x) => x.tot)).toFixed(1), 'ms/image', med(R[v].map((x) => x.ms)).toFixed(3)); process.exit(0); })();
