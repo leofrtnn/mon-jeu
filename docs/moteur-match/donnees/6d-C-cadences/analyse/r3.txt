@@ -1,0 +1,54 @@
+## 6166 : jambe choisie, pénétration max du pied hors image de contact
+ancien 30_0 1re image 0.0671 jambe 1 | min 0.53 cm à 0.1671 w 1 IP None
+ancien 30_1 1re image 0.0712 jambe 1 | min 0.08 cm à 0.1712 w 1 IP None
+ancien 30_2 1re image 0.0754 jambe 1 | min 0.06 cm à 0.1754 w 1 IP None
+ancien 30_3 1re image 0.0796 jambe 1 | min 0.04 cm à 0.1796 w 1 IP None
+ancien 30_4 1re image 0.0837 jambe 0 | min 0.71 cm à 0.1837 w 1 IP None
+ancien 30_5 1re image 0.0879 jambe 0 | min 1.31 cm à 0.1879 w 1 IP None
+ancien 30_6 1re image 0.0921 jambe 1 | min 0.07 cm à 0.1921 w 1 IP None
+ancien 30_7 1re image 0.0962 jambe 1 | min 1.97 cm à 0.1629 w 1 IP None
+ancien 60_0 1re image 0.0671 jambe 1 | min 0.04 cm à 0.1837 w 1 IP None
+ancien 60_1 1re image 0.0712 jambe 1 | min 0.09 cm à 0.1712 w 1 IP None
+ancien 60_2 1re image 0.0754 jambe 0 | min 0.11 cm à 0.1754 w 1 IP None
+ancien 60_3 1re image 0.0796 jambe 0 | min 0.18 cm à 0.1796 w 1 IP None
+ancien 120_0 1re image 0.0671 jambe 1 | min 0.08 cm à 0.1754 w 1 IP None
+ancien 120_1 1re image 0.0712 jambe 1 | min -0.73 cm à 0.1712 w 0.9847 IP None
+ancien 240_0 1re image 0.0671 jambe 1 | min -0.43 cm à 0.1712 w 0.9847 IP None
+ancien 480_0 1re image 0.0671 jambe 1 | min -0.45 cm à 0.1754 w 0.9987 IP None
+ancien 960_0 1re image 0.066 jambe 1 | min -0.69 cm à 0.1744 w 0.9966 IP None
+ancien arch_30_0 1re image 0.0667 jambe 1 | min 0.72 cm à 0.1667 w 1 IP None
+ancien arch_30_0.5 1re image 0.0833 jambe 0 | min 0.71 cm à 0.1833 w 1 IP None
+ancien arch_60_0 1re image 0.0667 jambe 1 | min 0.04 cm à 0.1833 w 1 IP None
+ancien arch_60_0.5 1re image 0.075 jambe 0 | min 0.11 cm à 0.175 w 1 IP None
+ancien arch_120_0 1re image 0.0667 jambe 1 | min 0.09 cm à 0.175 w 1 IP None
+nouveau 30_0 1re image 0.0671 jambe 1 | min 0.53 cm à 0.1671 w 1 IP None
+nouveau 30_1 1re image 0.0712 jambe 1 | min 0.08 cm à 0.1712 w 1 IP None
+nouveau 30_2 1re image 0.0754 jambe 1 | min 0.06 cm à 0.1754 w 1 IP None
+nouveau 30_3 1re image 0.0796 jambe 1 | min 0.04 cm à 0.1796 w 1 IP None
+nouveau 30_4 1re image 0.0837 jambe 0 | min 0.71 cm à 0.1837 w 1 IP None
+nouveau 30_5 1re image 0.0879 jambe 0 | min 1.31 cm à 0.1879 w 1 IP None
+nouveau 30_6 1re image 0.0921 jambe 1 | min 0.07 cm à 0.1921 w 1 IP None
+nouveau 30_7 1re image 0.0962 jambe 1 | min 1.97 cm à 0.1629 w 1 IP None
+nouveau 60_0 1re image 0.0671 jambe 1 | min 0.04 cm à 0.1837 w 1 IP None
+nouveau 60_1 1re image 0.0712 jambe 1 | min 0.09 cm à 0.1712 w 1 IP None
+nouveau 60_2 1re image 0.0754 jambe 0 | min 0.11 cm à 0.1754 w 1 IP None
+nouveau 60_3 1re image 0.0796 jambe 0 | min 0.18 cm à 0.1629 w 0.9544 IP None
+nouveau 120_0 1re image 0.0671 jambe 1 | min -0.41 cm à 0.1837 w 0.9895 IP [{'leg': 1, 'pass': 0, 'need': 0.009, 'moved': 0.009, 'ok': True, 'fb': None, 'r': -0.013, 'rMin': -0.008}]
+nouveau 120_1 1re image 0.0712 jambe 1 | min -0.42 cm à 0.1712 w 0.9918 IP [{'leg': 1, 'pass': 0, 'need': 0.006, 'moved': 0.006, 'ok': True, 'fb': None, 'r': -0.01, 'rMin': -0.008}]
+nouveau 240_0 1re image 0.0671 jambe 1 | min -0.72 cm à 0.1712 w 0.9918 IP None
+nouveau 480_0 1re image 0.0671 jambe 1 | min -0.68 cm à 0.1796 w 0.9985 IP None
+nouveau 960_0 1re image 0.066 jambe 1 | min -2.3 cm à 0.1848 w 0.986 IP [{'leg': 1, 'pass': 0, 'need': 0.004, 'moved': 0, 'ok': True, 'fb': None, 'r': -0.008, 'rMin': -0.008}, {'leg': 1, 'pass': 1, 'need': 0.135, 'moved': 0.132, 'ok': True, 'fb': None, 'r': -0.008, 'rMin': -0.008}, {'leg': 1, 'pass': 2, 'need': 0.109, 'moved': 0.041, 'ok': True, 'fb': None, 'r': -0.012, 'rMin': -0.008}, {'leg': 1, 'rest': -0.023, 'rMin': -0.008}]
+nouveau arch_30_0 1re image 0.0667 jambe 1 | min 0.72 cm à 0.1667 w 1 IP None
+nouveau arch_30_0.5 1re image 0.0833 jambe 0 | min -3.09 cm à 0.15 w 0.848 IP None
+nouveau arch_60_0 1re image 0.0667 jambe 1 | min 0.04 cm à 0.1833 w 1 IP None
+nouveau arch_60_0.5 1re image 0.075 jambe 0 | min 0.11 cm à 0.175 w 1 IP None
+nouveau arch_120_0 1re image 0.0667 jambe 1 | min -0.42 cm à 0.1833 w 0.9907 IP [{'leg': 1, 'pass': 0, 'need': 0.01, 'moved': 0.01, 'ok': True, 'fb': None, 'r': -0.014, 'rMin': -0.008}]
+## limite continue : plus grand saut par image selon le pas (jambe, fenêtre)
+6745 ancien 30_* 0.053-0.236 @0.2296 | 60_* 0.054-0.069 @0.2379 | 120_* 0.032-0.035 @0.2212 | 240_0 0.018-0.018 @0.2212 | 480_0 0.018-0.018 @0.2108 | 960_0 0.009-0.009 @0.2108
+6745 nouveau 30_* 0.067-0.152 @0.2921 | 60_* 0.061-0.267 @0.2712 | 120_* 0.056-0.174 @0.2337 | 240_0 0.163-0.163 @0.2296 | 480_0 0.018-0.018 @0.2108 | 960_0 0.009-0.009 @0.2108
+6750 ancien 30_* 0.204-0.229 @0.5754 | 60_* 0.129-0.343 @0.5671 | 120_* 0.072-0.211 @0.5754 | 240_0 0.220-0.220 @0.5712 | 480_0 0.197-0.197 @0.5733 | 960_0 0.195-0.195 @0.5733
+6750 nouveau 30_* 0.204-0.356 @0.5629 | 60_* 0.129-0.376 @0.5629 | 120_* 0.072-0.302 @0.5671 | 240_0 0.277-0.277 @0.5671 | 480_0 0.266-0.266 @0.5671 | 960_0 0.257-0.257 @0.5681
+382 ancien 30_* 0.108-0.674 @0.1921 | 60_* 0.054-0.463 @0.1712 | 120_* 0.242-0.294 @0.1712 | 240_0 0.175-0.175 @0.1712 | 480_0 0.114-0.114 @0.1692 | 960_0 0.064-0.064 @0.1702
+382 nouveau 30_* 0.084-0.324 @0.1921 | 60_* 0.052-0.303 @0.1879 | 120_* 0.234-0.327 @0.1837 | 240_0 0.268-0.268 @0.1837 | 480_0 0.263-0.263 @0.1837 | 960_0 0.279-0.279 @0.1827
+5221 ancien 30_* 0.545-0.739 @0.5671 | 60_* 0.332-0.395 @0.6087 | 120_* 0.203-0.221 @0.6046 | 240_0 0.111-0.111 @0.6004 | 480_0 0.058-0.058 @0.6004 | 960_0 0.029-0.029 @0.5994
+5221 nouveau 30_* 0.405-0.453 @0.5379 | 60_* 0.224-0.234 @0.5337 | 120_* 0.116-0.117 @0.5296 | 240_0 0.058-0.058 @0.5296 | 480_0 0.029-0.029 @0.5275 | 960_0 0.015-0.015 @0.5223

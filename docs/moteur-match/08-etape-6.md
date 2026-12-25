@@ -3852,3 +3852,172 @@ modifications d'outil jamais commitées dans le code).
 ### Décision
 En attente de décision de l'utilisateur. 6d-C n'est pas déclarée validée, l'étape 6 n'est pas terminée, aucune autre étape n'est
 commencée.
+
+## 6d-C — Vérification des cadences d'affichage et des performances (en attente de décision)
+Vérification seulement : **aucun code du jeu modifié**. Versions comparées : **ancien** `d6ff7b9`, **nouveau** `d7c5039`.
+
+### 1. Méthode
+* Les trois matchs (graines 21, 22, 24 ; 94 gestes techniques, 141 contacts) ont été **rejoués entièrement** après redémarrage de la
+  machine. Le rejeu redonne **exactement** les traces archivées, pour les deux versions : 60 images/s, et 30 et 120 images/s aux
+  décalages déjà étudiés. Toutes les anomalies signalées sont donc reproductibles.
+* **Mêmes instants du moteur à toutes les cadences** : grille au pas de 1/240 s, soit 8 décalages à 30 images/s, 4 à 60, 2 à 120.
+  Elle est décalée de 0,4 ms : une image tombant pile sur un pas du moteur dépend sinon d'un arrondi d'environ 10⁻¹³ s.
+* **Balayage serré** (pas 1/960 s) : 32 décalages à 30 images/s, 16 à 60, pour mesurer la fréquence des cas rares.
+* **Limite continue** : 240, 480 et 960 images/s. Quand le pas diminue, un mouvement rapide mais continu donne des écarts par image
+  qui tendent vers 0 ; une vraie discontinuité garde son amplitude. C'est ce qui départage échantillonnage et saut réel.
+* Seuils inchangés : contact ≤ 3 cm, pénétration > 3 cm, saut > 0,5 m par image à 60 images/s (1 m à 30, 0,25 m à 120).
+  Un « saut » est le déplacement du bout du pied d'une image à l'autre, déplacement du corps déduit.
+
+### 2. Résultats à 30, 60 et 120 images/s
+Moyennes par décalage, ancien → nouveau :
+
+| Cadence | Contacts ≤ 3 cm (sur 141) | Images de saut au contact | Pénétrations > 3 cm (grille) |
+|---|---|---|---|
+| 30 | 100,6 → **104,0** | 8,9 → **0** | 0 → **2** (crochet 1269) |
+| 60 | 100,2 → **103,5** | 36,0 → **0,5** | 0 → 0 |
+| 120 | 102,0 → **105,5** | 85,0 → **5,0** | 0 → 0 |
+
+Balayage serré (chaque geste à chaque décalage) :
+
+| | 30 images/s (3 008 essais) | 60 images/s (1 504 essais) |
+|---|---|---|
+| Essais avec un saut au contact au-dessus du seuil | 192 → **1** | 334 → **10** |
+| Images avec pénétration > 3 cm | 0 → **3** | 0 → **1** |
+
+* Les 10 essais à 60 images/s viennent de la feinte 7089 (8) et du crochet 807 (2) ; l'ancien code y saute autant ou plus.
+* **Limite continue, 94 gestes à 480 images/s, phase de contact** : sauts ≥ 0,5 m : 10 → **0** ; ≥ 0,25 m : 22 → 10 ; ≥ 0,1 m :
+  186 → 150. Autres phases inchangées.
+
+**Le gain se confirme à toutes les cadences, mais les corrections ont aussi créé des défauts rares**, absents du rapport
+précédent : voir §4, §5 et §6.
+
+### 3. Petit pont 5221 (graine 24, joueur 2611, contact au temps moteur 3945,7083)
+* **Contact synchronisé** : l'image du contact est la même avant et après, avec la même distance, à tous les décalages. À 60 images/s
+  dans le cas signalé, elle tombe 8,3 ms avant le contact du moteur : 35,4 cm dans les deux versions (ballon hors de convergence, cas réservé).
+* **C'est l'image suivante** (8,3 ms après le contact) qui passe de 17,8 à 21,0 cm. L'ancien code y recalculait la jambe vers un point
+  déjà dépassé ; le nouveau garde presque la pose du contact (poids 0,98).
+* **Selon la cadence**, distance sur l'image suivante, ancien → nouveau :
+
+| | Résultat |
+|---|---|
+| 30 images/s | 8 décalages sur 8 plus proches (exemple : 48,9 → 18,5 cm) |
+| 60 images/s | 3 sur 4 plus proches (27,4 → 11,0 ; 38,3 → 8,6 ; 20,5 → 15,5) ; 1 plus loin (17,7 → 20,5) |
+| 120 images/s | 17,9 → 16,9 et 20,5 → 21,9 |
+
+* **Aucune discontinuité** : le plus grand déplacement par image baisse à 30 (0,55–0,74 → 0,41–0,45 m), 60 (0,33–0,40 →
+  0,22–0,23 m) et 120 images/s (0,20–0,22 → 0,12 m). Il tend vers 0 au pas fin (0,029 → 0,015 m à 960).
+* **En lecture normale** : 3 cm d'écart, une image (17 ms), pied déjà à 20 cm du ballon, sans saut. Conclusion tirée des mesures ; aucune
+  capture n'a été faite. L'écart vient donc du décalage de l'image par rapport au contact et de la pose tenue, pas d'un défaut de synchronisation.
+
+### 4. Pénétrations à 30 images/s (et une à 60)
+**Le cas signalé : passement 6166** (graine 21, joueur 2267, temps moteur 4721,3687, soit 27 ms avant le contact).
+* **Pas une limite anatomique** : hanche 1,15 et genou −0,07, dans les limites.
+* **Pas une interpolation entre deux images** : la pose est bien affichée, pendant 1 image (33 ms). Elle mélange l'animation et la jambe
+  visant le ballon à sa position du contact (poids 0,85), alors que le ballon n'y est pas encore.
+* **Mesure prise avant le contact** : à l'image du contact, le pied est à 0,7 cm.
+* **Cause** : la correction anti-pénétration ne s'active que si le ballon est à moins de 1,30 m du corps. Il est ici à **1,3001 m** ; 0,4 ms
+  plus tard elle s'active et le pied ressort (+1,0 cm). Cette limite existait déjà ; la montée plus longue du poids (0,11 s) y amène le pied
+  plus tôt (ancien code : 8,7 cm du ballon à cette image).
+* **Autres cadences** : au même instant, à 60 et 120 images/s, c'est l'autre jambe qui joue (voir réserve 1). Avec la même jambe à 60 images/s, le
+  maximum est de 1,8 cm.
+
+**Deux cas nouveaux, plus graves, trouvés par le balayage :**
+
+| Cas | Cadence, fréquence | Instant | Profondeur | Durée |
+|---|---|---|---|---|
+| crochet 1269 (graine 24, joueur 27414) | 30 images/s, 3 décalages sur 32 | 21 à 25 ms après le contact | **8,0 à 10,1 cm** | 1 image (33 ms) |
+| crochet 2555 (graine 22, joueur 2598) | 60 images/s, 1 décalage sur 16 | 15 ms après le contact | **5,7 cm** | 1 image (17 ms) |
+
+Cause : après le contact, la jambe garde la pose du contact pendant que le ballon continue vers le pied. La hanche est déjà en butée (0,9 et
+1,9, sans dépassement) et la correction ne peut plus sortir le pied. L'ancien code, qui relâchait en 0,04 s, avait déjà retiré le pied.
+**C'est une régression de la piste B**, rare mais réelle : elle n'est pas due à la mesure. Seuil de 3 cm inchangé.
+
+### 5. Les trois sauts à 120 images/s
+| | passement 6745 | crochet 6750 | petit pont 382 |
+|---|---|---|---|
+| Graine, joueur | 21, 2376 | 21, 2376 | 24, 2371 |
+| Temps moteur | 5074,1000 (58 ms après le contact) | 5076,5355 (87 ms après, geste fini) | 357,4125 (entre deux contacts) |
+| Jambe | celle du contact | **l'autre jambe** | celle du contact |
+| Amplitude, ancien → nouveau | 0,02 → **0,26 m** | 0,21 → **0,30 m** | 0,30 → **0,32 m** |
+| Durée | 1 image (8 ms), après 3 autres sauts de 0,13 à 0,17 m en 33 ms | 1 image | 1 image |
+| Pose avant (hanche côté ; avant ; genou) | −0,11 ; 1,04 ; −1,38 | 0,19 ; −0,04 ; −0,14 | −0,51 ; 0,70 ; −0,33 |
+| Pose après | −0,11 ; 0,41 ; −0,65 | 0,22 ; 0,07 ; −1,02 | −0,30 ; 0,45 ; −0,41 |
+| 60 images/s, selon le décalage | 0,05–0,07 → 0,06–0,27 m | 0,13–0,34 → 0,13–0,38 m | 0,05–0,46 → 0,05–0,30 m |
+| 30 images/s, selon le décalage | 0,05–0,24 → 0,07–0,15 m | 0,20–0,23 → 0,20–0,36 m | 0,11–0,67 → 0,08–0,32 m |
+| Limite continue (960) | 0,01 → 0,01 m ; à 240 : 0,02 → 0,16 m | 0,20 → 0,26 m | 0,06 → **0,28 m** |
+
+(6745, ancien code à 30 images/s : le maximum de 0,24 m est le retour rapide du pied après le contact.)
+
+* **6745 — régression réelle, petite.** La pose de contact tenue frôle le ballon (1 à 3 cm dedans) ; la correction anti-pénétration alterne
+  d'une image à l'autre entre deux solutions (sortie directe ou par-dessus le ballon). Avant correction, la jambe est continue (0,035 m). Le
+  phénomène dépend des instants affichés : il disparaît à 480 et 960 images/s. La cause est établie ; sa fréquence en jeu ne l'est pas.
+* **6750 — défaut existant, aggravé.** L'autre pied frôle le ballon et la correction le déplace d'un coup. La marge de 3 cm prolongée après le
+  geste la déclenche une image plus tôt, et plus fort.
+* **382 — vraie discontinuité, due au choix du contact affiché.** La cible passe du 1er au 2e contact au milieu des deux (t = 0,182 s). Avant, le
+  pied s'éloignait de 60 cm et le 2e contact n'était jamais affiché. Bilan favorable à 30 et 60 images/s, équivalent à 120.
+
+**Ce ne sont donc pas de simples effets d'échantillonnage.** Aucun n'atteint 0,5 m à 60 images/s. Le jongle 7812 montre le même
+effet que 6745 à un autre décalage (0,12 → 0,25 m). Le rapport précédent disait « aucune nouvelle discontinuité » : c'est vrai
+au-dessus de 0,5 m à 60 images/s, **faux pour ces petits sauts**.
+
+### 6. Un saut rare à 30 images/s : feinte 7552
+Graine 24, joueur 2368. Le pied est déplacé de **2,06 m** pendant une image (33 ms), 19 ms avant le 1er contact, puis revient. Fréquence :
+1 décalage sur 32 (fenêtre d'environ 1 ms sur 33) ; ancien code au même décalage : 0,95 m au plus. Rien de tel à 60 images/s sur 16 décalages.
+**Cause établie** : le contact arrive 10 ms après le début du geste. À cette image, le geste n'a pas commencé : la limite de déplacement de la
+correction anti-pénétration, réservée aux gestes techniques, ne s'applique pas. Pour sortir le pied de 6 cm, elle le déplace de 2,09 m.
+La montée plus longue du poids rend le cas possible.
+
+### 7. Performances
+**Méthode.** Sur les mêmes fenêtres du moteur, temps de `applyIK` + `antiPen` sur les images à moins de 0,115 s d'un contact de geste
+technique (mêmes images pour les deux versions). Ancien, nouveau et « nouveau bis » (même code, témoin du bruit) alternent dans la même page, dans un
+ordre tournant, avec une passe de chauffe non comptée après chaque changement de code.
+
+**Conditions.** Machine virtuelle Intel Xeon 2,1 GHz, 4 cœurs, Chromium 158, chronomètre à 0,1 ms près. 15 tours par graine sur machine libre, 12 avec
+les trois pages en même temps, 8 avec le processeur ralenti 4 fois (graine 24). La mesure du rapport précédent (12 à 18 ms) reposait sur 6 tours
+dont seule la médiane avait été gardée.
+
+Surcoût médian nouveau − ancien, de la graine la plus basse à la plus haute :
+
+| Condition | Temps par image, ancien → nouveau | Surcoût par image | Surcoût par match |
+|---|---|---|---|
+| libre, 30 images/s | 0,12–0,16 → 0,13–0,18 ms | +0,010 à +0,017 ms | +3 à +6 ms |
+| libre, 60 images/s | 0,12–0,14 → 0,12–0,16 ms | +0,002 à +0,018 ms | +1 à +11 ms |
+| libre, 120 images/s | 0,12–0,14 → 0,12–0,16 ms | +0,002 à +0,025 ms | +3 à +29 ms |
+| 3 pages, 60 images/s | 0,12–0,14 → 0,12–0,16 ms | +0,004 à +0,019 ms | +3 à +11 ms |
+| ralenti ×4, 60 images/s | 0,60 → 0,67 ms | +0,076 ms | +53 ms |
+
+**Dispersion.** À 60 images/s sur machine libre, intervalles à 95 % de la médiane : −0,004 à +0,007 ms (graine 21), +0,001 à +0,026 (22), +0,009 à
++0,043 (24). D'un tour à l'autre, l'écart va de −0,06 à +0,13 ms. Le témoin (même code) donne −0,008 à +0,002 ms. Les images les plus
+lentes (95e centile) passent de 0,3–0,5 à 0,3–0,7 ms.
+
+**Conclusions**
+* Il y a bien un **petit surcoût**, net sur les graines 22 et 24, non distinguable du bruit sur la 21.
+* **Par image**, il ne dépend pas clairement de la cadence ni de la charge. **Par match**, il augmente avec le nombre d'images, donc avec la cadence.
+* Il représente environ 0,1 % d'une image de 16,7 ms, et environ 0,3 % d'une image de 8,3 ms.
+* **Limites** : au ralenti ×4, l'intervalle est trop large (−0,09 à +0,39 ms) pour conclure. La mesure porte sur le calcul de la jambe, pas sur l'image complète, et
+  aucun téléphone n'a été testé. Le chronomètre est grossier : seules les sommes sont fiables.
+
+### 8. Périmètre
+Aucun fichier de `js/`, `css/`, `sw.js`, `version.json` ni du moteur n'est modifié : le code du jeu est identique à `d7c5039`. Les corrections A et B,
+le calcul de jambe, les poses, la physique, les contacts, les statistiques, les seuils et les autres familles sont intacts. Les versions du code ont
+été échangées seulement en mémoire, dans la page de mesure. Les tests et empreintes du rapport précédent, faits sur ce même code, restent
+valables et n'ont pas été relancés.
+
+### 9. Réserves restantes
+1. **La jambe choisie dépend de l'instant de la première image** (36 gestes sur 94, identique dans l'ancien code). Elle est choisie une fois, à la
+   première image de l'approche. Conséquence : 88 contacts sont à ≤ 3 cm à tous les décalages (82 avant), 28 à certains seulement (33), 25 jamais (26).
+   Le bilan « 106 sur 141 » vaut donc pour un décalage donné ; la moyenne va de 103,5 à 105,5.
+2. **Défauts rares liés aux corrections 6d-C** : pénétrations 1269 et 2555 (§4), saut 7552 (§6), alternances 6745 et 7812, aggravation 6750 (§5).
+   Point commun de tous sauf 382 : la correction anti-pénétration, plus sollicitée par la montée et le relâchement allongés.
+3. **382** : petite discontinuité au passage d'un contact au suivant.
+4. Backlog inchangé : 69 images de saut hors contact, talon 966, petit pont 32.
+5. Trois graines ; décalages balayés à 1 ms près (un cas plus étroit peut échapper) ; 120 images/s sur 2 décalages seulement ; aucune capture.
+
+### 10. Données brutes
+`docs/moteur-match/donnees/6d-C-cadences/` : `grille/` (toutes les images des cinq gestes étudiés, plus 1269, 2555, 7552 et 7812, à toutes les
+cadences, décalages compris), `analyse/` (sorties complètes, dont `scan_*.json.gz` pour les 94 gestes), `perf/` (toutes les mesures), `scripts/` (dont la modification d'outil,
+jamais commitée dans le code). Pour reproduire : `anim-probe` avec
+`HOLD=1 SK=1` (modification archivée dans `6d-C-continuite/scripts/`), puis `grille.js`, `scan.js`, `fin.js` et `perf.sh`.
+
+### Décision
+En attente de décision de l'utilisateur. 6d-C n'est pas déclarée validée, l'étape 6 n'est pas terminée, aucune autre étape n'est commencée.
