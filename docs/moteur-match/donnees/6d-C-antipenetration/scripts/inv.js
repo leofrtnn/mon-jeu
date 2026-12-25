@@ -1,0 +1,12 @@
+// node inv.js : pendant skillOut, rien d'autre que hanche et genou des deux jambes ne change (corps, buste, bras, ballon), limites articulaires, rejeu déterministe
+const { chromium } = require('playwright'); const crypto = require('crypto'); const { PATCH } = require('./patch.js'), { TR } = require('./grille.js');
+(async () => { await Promise.all(['21', '22', '24'].map(async (s) => { const b = await chromium.connectOverCDP('http://127.0.0.1:93' + s), pg = b.contexts()[0].pages()[0]; pg.setDefaultTimeout(0); await pg.evaluate(PATCH, 'nouveau8');
+  const H = []; for (let i = 0; i < 2; i++) H.push(crypto.createHash('sha1').update(JSON.stringify(await pg.evaluate(TR, { fr: 60, phase: 0.0004 }))).digest('hex').slice(0, 12));
+  await pg.evaluate(() => { const R = __view.r3d.constructor.prototype; window.__so = R.skillOut; window.__iv = { appels: 0, autre: 0, limites: 0, rotY: 0, champs: {} };
+    R.skillOut = function (e, p, C, rMin, log) { const I = window.__iv, N = []; e.p3.root.traverse((o) => N.push([o, o.position.toArray(), o.rotation.toArray().slice(0, 3), o.scale.toArray()])); const L = e.p3.legs, C0 = C.toArray(), p0 = JSON.stringify(p), q1 = L.map((l) => [l.hip.rotation.x, l.hip.rotation.z, l.knee.rotation.z]);
+      window.__so.call(this, e, p, C, rMin, log); I.appels++; const legs = new Set(L.flatMap((l) => [l.hip, l.knee]));
+      for (const [o, a, r, c] of N) { const same = (x, y) => x.every((u, i) => u === y[i]), r2 = o.rotation.toArray().slice(0, 3); if (!same(a, o.position.toArray()) || !same(c, o.scale.toArray()) || (!legs.has(o) && !same(r, r2))) { I.autre++; I.champs[o.name || o.type] = 1; } if (legs.has(o) && r[1] !== r2[1]) I.rotY++; }
+      if (C0.some((u, i) => u !== C.getComponent(i)) || JSON.stringify(p) !== p0) I.autre++;
+      const lim = [[-0.9, 0.9], [-1.6, 1.9], [-2.4, 0]]; L.forEach((l, i) => [l.hip.rotation.x, l.hip.rotation.z, l.knee.rotation.z].forEach((u, k) => { if ((u < lim[k][0] - 1e-9 || u > lim[k][1] + 1e-9) && Math.abs(u - q1[i][k]) > 1e-12) I.limites++; })); }; });
+  for (const [fr, n] of [[30, 4], [60, 2], [120, 1]]) for (let k = 0; k < n; k++) await pg.evaluate(TR, { fr, phase: k / 240 + 0.0004 });
+  const r = await pg.evaluate(() => { __view.r3d.constructor.prototype.skillOut = window.__so; return window.__iv; }); await pg.evaluate(PATCH, 'page'); console.log('graine', s, JSON.stringify(r), 'rejeux', H[0], H[1], H[0] === H[1] ? 'identiques' : 'DIFFÉRENTS'); })); process.exit(0); })();

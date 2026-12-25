@@ -1,0 +1,8 @@
+24 578 2 ancien feinte 29.1 cm
+24 578 2 nouveau8 feinte 29.1 cm
+24 4911 0 ancien jongle 66.8 cm
+24 4911 0 nouveau8 jongle 66.8 cm
+24 5221 0 ancien petitpont 25.0 cm
+24 5221 0 nouveau8 petitpont 25.0 cm
+24 5778 1 ancien crochet 36.7 cm
+24 5778 1 nouveau8 crochet 36.7 cm

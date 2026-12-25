@@ -1,0 +1,22 @@
+--- /tmp/claude-0/s/899846484430/scratchpad/wLab/tools/bench/anim-probe.cjs	2026-12-22 06:28:49.265812301 +0000
++++ /tmp/claude-0/s/899846484430/scratchpad/wLab/tools/bench/anim-probe-ab.cjs	2026-12-25 17:22:01.448713128 +0000
+@@ -97,8 +97,8 @@
+         const r = await page.evaluate(async (WIN) => {
+           const v = window.__view, w = window, D6 = v.disp6, r3 = v.r3d, now = v.live.now, tTo = now - 1.5, prev = v._abT ?? null, tFrom = Math.max(prev ?? tTo - 5, tTo - WIN);
+           const ds = (x) => Object.fromEntries(Object.getOwnPropertyNames(x).map((k) => [k, Object.getOwnPropertyDescriptor(x, k)])), put = (x, d) => { for (const k in d) if (k !== 'constructor') Object.defineProperty(x, k, d[k]); };
+-          if (!w.__ab) { const A = await import('/js/ui/animSync_base.js'); await import('/js/ui/match3d_base.js'); const b = w.__evMb('({ M: Match3D, P: Player3D })'), n = w.__evM('({ M: Match3D, P: Player3D })');
+-            w.__ab = { T: [D6.constructor.prototype, n.M.prototype, n.P.prototype], n: [D6.constructor.prototype, n.M.prototype, n.P.prototype].map(ds), b: [A.DisplayBuffer.prototype, b.M.prototype, b.P.prototype].map(ds) }; }
++          if (!w.__ab) { await import('/js/ui/match3d_fin.js?v=ab'); const b = w.__evM('({ M: Match3D, P: Player3D })'), n = w.__evMn('({ M: Match3D, P: Player3D })');
++            w.__ab = { T: [D6.constructor.prototype, b.M.prototype, b.P.prototype], b: [D6.constructor.prototype, b.M.prototype, b.P.prototype].map(ds), n: [D6.constructor.prototype, n.M.prototype, n.P.prototype].map(ds) }; }
+           if (tTo <= tFrom) return { now, k: 0 };
+           v._abT = tTo; const ab = w.__ab, out = {}, sv = {}; for (const k of Object.keys(D6)) if (!['v', 'snaps'].includes(k)) sv[k] = D6[k];
+           const run = (set) => { ab.T.forEach((x, i) => put(x, ab[set][i])); const o = {};
+@@ -106,7 +106,7 @@
+               const re = [...r3.players.values()].map((e) => r3.probeFresh(e)); D6.disp = new Map(); D6._tDprev = null; D6.stepD = 0; D6.rel = null;
+               try { o[nm] = JSON.parse(JSON.stringify(f())); } catch (x) { o[nm] = []; o.err = x.message; } for (const f2 of re) f2(); }
+             return o; };
+-          try { out.A = run('b'); out.B = run('n'); out.A2 = run('b'); } finally { ab.T.forEach((x, i) => put(x, ab.n[i])); for (const k of Object.keys(D6)) if (!['v', 'snaps'].includes(k) && !(k in sv)) delete D6[k]; Object.assign(D6, sv); }
++          try { out.A = run('b'); out.B = run('n'); out.A2 = run('b'); } finally { ab.T.forEach((x, i) => put(x, ab.b[i])); for (const k of Object.keys(D6)) if (!['v', 'snaps'].includes(k) && !(k in sv)) delete D6[k]; Object.assign(D6, sv); }
+           return { now, out, gap: prev != null && tFrom > prev };
+         }, WIN);
+         last = r.now; if (r.out) (res.ab ||= []).push(r.out); if (r.gap) res.gaps = (res.gaps || 0) + 1; continue; }
