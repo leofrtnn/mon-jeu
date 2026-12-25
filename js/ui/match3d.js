@@ -25,6 +25,9 @@ const BALL_R = 0.11 * (COARSE ? 1.45 : 1.15);
 const TURN_R = 0.35;
 /** (Correctif 6d-C, piste B) Anti-pénétration : déplacement du pied toléré au-delà de la sortie demandée (m). */
 const AP_TOL = 0.05, AP_PREV_DT = 0.05;
+/** (Correctif 6d-C, anti-pénétration des gestes techniques) Limites articulaires de la jambe (celles du calcul de jambe : hanche côté, hanche avant,
+ *  genou), portée ballon ↔ corps, durée de retour d'une correction (s), écart maximal entre deux images pour la reprendre (s), voisinage d'un contact (s). */
+const SKO = { lim: [[-0.9, 0.9], [-1.6, 1.9], [-2.4, 0]], range: 1.7, tau: 0.04, prev: 0.05, near: 0.13 };
 /**
  * Saut (étape 6c-A, étalonnage `calib6`) : au coup de tête (phase 0,5), le bassin est monté d'environ
  * 0,67 m, le front est à 1,95 m + cette montée et la poitrine 0,58 m plus bas. L'amplitude du saut affiché est réglée pour que le front
@@ -4205,15 +4208,24 @@ export class Match3D {
       }
       e.p3.root.updateMatrixWorld(true);
     }
-    if (Math.hypot(bx - R.x, bz - R.z) > 1.3 || by > 1.2) return;
+    // (Correctif 6d-C) Autour d'un contact réel de geste technique (touche affichée, ou à moins de SKO.near du contact pendant le geste) :
+    // correction à part, voir skillOut. Une correction commencée là est terminée par la même méthode (sinon le pied sautait d'une
+    // solution à l'autre à la fin de la touche), sauf si un autre geste commence : les autres familles gardent leur correction.
+    // Une correction générale déjà en cours n'est pas interrompue avant la touche (le relais ferait lui-même un saut).
+    const pvA = e._apPrev, dtA = pvA?.off && this.v.disp6?.tD != null ? this.v.disp6.tD - pvA.t : -1;
+    const sk = !!p._ik?.stretch || (!p._air && !p._tkMiss && ((!p._ik && dtA >= 0 && dtA <= SKO.prev && !!(pvA.off[0] || pvA.off[1])) || (p._skMiss && !(p._ik?.w > 0) && !(pvA?.gen && this.v.disp6.tD - pvA.t <= SKO.prev && this.v.disp6.tD >= pvA.t) && this.skillNear(e))));
+    if (Math.hypot(bx - R.x, bz - R.z) > (sk ? SKO.range : 1.3) || by > 1.2) return;
     const C = (this._apC ||= new THREE.Vector3()).set(bx, by, bz), V = (this._apV ||= new THREE.Vector3());
     // (6c-C) Tacle sans contact avec le ballon : les pieds restent à 3 cm au moins du ballon (jamais de contact ballon représenté).
     const atContact = p._ik && Math.abs(p._ik.dtc) <= 1 / 96 + 1e-6, rMin = atContact ? BALL_R - 0.008 : p._tkMiss || p._skMiss ? BALL_R + 0.03 : BALL_R;   // (6d-C : geste technique hors contact réel, idem)
     const log = this._apLog;   // (sonde seulement)
-    for (const leg of [0, 1]) for (let pass = 0; pass < 3; pass++) {
+    let gen = false;   // (correction générale appliquée à cette image)
+    if (sk) this.skillOut(e, p, C, rMin, log);
+    else for (const leg of [0, 1]) for (let pass = 0; pass < 3; pass++) {
       e.p3.root.updateMatrixWorld(true);
       const Lg = e.p3.legs[leg], t = Lg.ankle.localToWorld(V.set(0.1, -0.05, 0)).clone(), r = t.distanceTo(C);
       if (r >= rMin) break;
+      gen = true;
       // Sortie du ballon : radialement, puis (passes suivantes) en levant le pied au-dessus du ballon.
       const dir = t.clone().sub(C); if (dir.lengthSq() < 1e-8) dir.set(-1, 0, 0);
       if (pass > 0) dir.normalize().add(V.set(0, pass, 0));
@@ -4259,10 +4271,71 @@ export class Match3D {
       }
       if (log) log.push({ pid: p.id, leg, pass, need: +need.toFixed(3), moved: +moved.toFixed(3), ok, fb, r: +(r - BALL_R).toFixed(3), rMin: +(rMin - BALL_R).toFixed(3) });
     }
-    { const tNow = this.v.disp6?.tD; if (tNow != null) e._apPrev = { t: tNow, q: e.p3.legs.map((l) => [l.hip.rotation.x, l.hip.rotation.z, l.knee.rotation.z]) }; }   // (repli de l'image suivante)
+    if (!sk) { const tNow = this.v.disp6?.tD; if (tNow != null) e._apPrev = { t: tNow, gen, q: e.p3.legs.map((l) => [l.hip.rotation.x, l.hip.rotation.z, l.knee.rotation.z]) }; }   // (repli de l'image suivante)
     if (log) {   // (sonde) pénétration restante après la correction
       for (const leg of [0, 1]) { e.p3.root.updateMatrixWorld(true); const r = e.p3.legs[leg].ankle.localToWorld(V.set(0.1, -0.05, 0)).distanceTo(C); if (r < rMin) log.push({ pid: p.id, leg, rest: +(r - BALL_R).toFixed(3), rMin: +(rMin - BALL_R).toFixed(3) }); }
     }
+  }
+
+  /**
+   * Anti-pénétration des gestes techniques (correctif 6d-C, rendu seulement) : le pied sort du ballon par le plus petit mouvement
+   * articulaire, en remontant pas à pas la distance pied ↔ ballon (hanche et genou, dans leurs limites ; une articulation en butée ne
+   * participe plus). Pas de solution lointaine possible : le pied ne parcourt que la sortie. La correction de l'image précédente est
+   * reprise et s'efface en SKO.tau : ni alternance entre deux poses, ni retour brusque ; jamais sur l'image du contact, dont la pose reste
+   * exacte. Si le ballon reste inaccessible à cette sortie (hanche en butée), le genou se plie juste assez pour dégager le pied.
+   * Chaque jambe est corrigée seule ; corps et ballon ne bougent pas.
+   */
+  skillOut(e, p, C, rMin, log) {
+    const P3 = e.p3, V = (this._apV ||= new THREE.Vector3()), lim = SKO.lim, tNow = this.v.disp6?.tD, pv = e._apPrev, dt = pv && tNow != null ? tNow - pv.t : -1;
+    const from = [null, null], off = [null, null];
+    for (const leg of [0, 1]) {
+      const Lg = P3.legs[leg], h = Lg.hip.rotation, kn = Lg.knee.rotation, q1 = [h.x, h.z, kn.z];
+      const cl = (q) => q.map((a, k) => Math.max(Math.min(lim[k][0], q1[k]), Math.min(Math.max(lim[k][1], q1[k]), a)));   // (une pose déjà hors limites n'est pas aggravée)
+      const toe = (q) => { h.x = q[0]; h.z = q[1]; kn.z = q[2]; P3.root.updateMatrixWorld(true); return Lg.ankle.localToWorld(V.set(0.1, -0.05, 0)).clone(); };
+      const exact = p._ik?.sync && p._ik.legUsed === leg;
+      const o = exact ? null : dt === 0 && pv.from ? pv.from[leg] : dt > 0 && dt <= SKO.prev && pv.off?.[leg] ? pv.off[leg].map((a) => a * Math.exp(-dt / SKO.tau)) : null;
+      from[leg] = o;
+      const out = (q0) => {
+        let q = q0, f = toe(q), r = f.distanceTo(C), up = null;
+        for (let it = 0; it < 12 && r < rMin; it++) {
+          const n = f.clone().sub(C); if (n.lengthSq() < 1e-8) n.set(0, 1, 0); n.normalize();
+          const g = [0, 1, 2].map((k) => { const s = k === 2 ? -0.01 : 0.01, qq = q.slice(); qq[k] += s; return toe(qq).sub(f).dot(n) / s; });
+          for (let k = 0; k < 3; k++) if ((g[k] > 0 && q[k] >= lim[k][1] - 1e-6) || (g[k] < 0 && q[k] <= lim[k][0] + 1e-6)) g[k] = 0;
+          const gg = g[0] * g[0] + g[1] * g[1] + g[2] * g[2]; if (gg < 1e-4) break;
+          const s = (rMin + 0.002 - r) / (gg + 0.01), m = Math.max(1, Math.abs(s) * Math.max(...g.map(Math.abs)) / 0.2);
+          let ok = false;
+          for (let c = 1; c > 0.1; c /= 2) { const qq = cl(q.map((a, k) => a + g[k] * s / m * c)), f2 = toe(qq), r2 = f2.distanceTo(C); if (r2 > r + 1e-5) { up = [q, qq]; q = qq; f = f2; r = r2; ok = true; break; } }
+          if (!ok) break;
+        }
+        // Dernier pas trop long : ramené à la surface (le pied ne s'éloigne pas plus que nécessaire).
+        if (up && r > rMin + 0.004) for (let i = 0, a = 0, b = 1; i < 7; i++) { const m = (a + b) / 2, qq = up[0].map((x, k) => x + (up[1][k] - x) * m), r2 = toe(qq).distanceTo(C); if (r2 >= rMin) { b = m; q = qq; r = r2; } else a = m; }
+        return { q, r };
+      };
+      const r0 = toe(q1).distanceTo(C);
+      if (!o && r0 >= rMin) continue;
+      let b = out(o ? cl(q1.map((a, k) => a + o[k])) : q1), fb = null;
+      if (b.r < rMin) {
+        // Repli : flexion du genou, la plus petite qui dégage le pied (pose articulaire simple et stable).
+        fb = 'genou';
+        for (let k = 1; k <= 24; k++) { const qq = [b.q[0], b.q[1], Math.max(lim[2][0], b.q[2] - 0.1 * k)], r = toe(qq).distanceTo(C); if (r >= rMin) { b = { q: qq, r }; break; } if (qq[2] <= lim[2][0]) break; }
+      }
+      toe(b.q);
+      const d = b.q.map((a, k) => a - q1[k]); off[leg] = Math.max(...d.map(Math.abs)) > 1e-3 ? d : null;
+      if (log) log.push({ pid: p.id, leg, pass: 0, fb, r: +(r0 - BALL_R).toFixed(3), apres: +(b.r - BALL_R).toFixed(3), rMin: +(rMin - BALL_R).toFixed(3), off: d.map((a) => +a.toFixed(3)) });
+    }
+    if (tNow != null) e._apPrev = { t: tNow, from, off, q: P3.legs.map((l) => [l.hip.rotation.x, l.hip.rotation.z, l.knee.rotation.z]) };
+  }
+
+  /** L'image est-elle à moins de SKO.near d'un contact réel (pied) d'un geste technique du joueur ? Journal du moteur, en lecture seule. */
+  skillNear(e) {
+    const G = this.v.live?.gest, tD = this.v.disp6?.tD; if (!G || tD == null) return false;
+    let pid = null; for (const [id, x] of this.players) if (x === e) { pid = id; break; }   // (les joueurs affichés ne portent pas leur identifiant)
+    if (pid == null) return false;
+    for (let i = G.contacts.length - 1; i >= 0; i--) {
+      const c = G.contacts[i]; if (c.pid !== pid || c.role !== 'principal' || c.part !== 'pied' || Math.abs(c.t - tD) > SKO.near) continue;
+      if (G.gestures.some((g) => g.id === c.gid && g.kind === 'geste technique')) return true;
+    }
+    return false;
   }
 
   /**
