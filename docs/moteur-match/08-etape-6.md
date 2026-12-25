@@ -4021,3 +4021,178 @@ jamais commitée dans le code). Pour reproduire : `anim-probe` avec
 
 ### Décision
 En attente de décision de l'utilisateur. 6d-C n'est pas déclarée validée, l'étape 6 n'est pas terminée, aucune autre étape n'est commencée.
+
+## 6d-C — Correctif ciblé de l'anti-pénétration autour du contact (en attente de décision)
+
+Référence : `d7c5039` (diagnostic : `8510118`). Correctif : `8b66fb2`. Aucun seuil de mesure n'a changé : contact ≤ 3 cm, pénétration > 3 cm,
+saut > 1 m par image à 30 images/s, 0,5 m à 60, 0,25 m à 120 (déplacement du corps déduit).
+
+### 1. En bref
+* **Corrigés** : 1269, 2555, 7552, 6745 (et 6166, trouvé au diagnostic). **Très réduit** : 6750 (la jambe opposée ne saute plus ; un saut
+  du calcul de jambe reste à 1 décalage sur 8). **Non résolu** : 382, dont le saut ne vient pas de l'anti-pénétration.
+* 94 gestes × 56 décalages = 5 264 essais : images à plus de 1 cm dans le ballon **15 → 0** (pire : 10,1 cm → 0,8 cm).
+* Aucun contact ≤ 3 cm perdu. Aucun essai ne dépasse le seuil de saut sans le dépasser déjà avant.
+* Images de saut hors contact : identiques, poses comprises, aux mêmes instants du moteur.
+
+### 2. Fichiers et commits
+| Commit | Contenu |
+|---|---|
+| `8b66fb2` | `js/ui/match3d.js` (`antiPen`, nouvelles méthodes `skillOut` et `skillNear`, constante `SKO`) ; `version.json`, `sw.js`, `js/version.js` |
+| commits de documentation | ce rapport, `donnees/6d-C-antipenetration/` |
+
+`js/ui/animSync.js` (synchronisation, journal, choix de jambe), `applyIK`, les poses et tout le moteur sont intacts.
+
+### 3. La correction
+**Avant** : le pied dans le ballon était envoyé vers un point de sortie, et le calcul de jambe cherchait une pose pour l'atteindre. Deux défauts : hanche en butée, il ne
+trouvait rien et le pied restait dans le ballon (1269, 2555) ; plusieurs poses possibles, il passait de l'une à l'autre (7552, 6745, 6750).
+
+**Maintenant**, autour d'un contact de geste technique :
+1. **Sortie minimale.** Partant de la pose affichée, hanche (deux axes) et genou bougent pas à pas dans la direction qui éloigne le pied du ballon,
+   et s'arrêtent à la surface. Aucune pose lointaine n'est atteignable. Une articulation en butée ne participe plus.
+2. **Continuité.** La correction de l'image précédente est reprise et s'efface (constante de temps 0,04 s). Elle n'est **jamais** reprise sur
+   l'image du contact, dont la pose reste celle du contact.
+3. **Repli.** Si la sortie est impossible, le genou se plie juste assez pour dégager le pied. Utilisé une seule fois (3652, pas fin) ; jamais à 30, 60 ou 120.
+4. **Jambes indépendantes** : corriger l'une ne change pas l'autre.
+
+**Où elle s'applique** : touche technique affichée ; ou moins de 0,13 s d'un contact réel (pied) du geste, lu dans le journal du moteur, si aucune autre
+touche ne pose la jambe ; ou fin d'une correction déjà commencée. Une correction générale déjà en cours n'est pas interrompue (le relais faisait
+lui-même un saut : 5362, 0,10 → 0,28 m dans une version d'essai rejetée). La portée ballon-corps passe de 1,3 à 1,7 m pour ces images seulement
+(6166 : ballon à 1,3001 m). Ailleurs, l'ancien code s'applique.
+
+### 4. Les six cas, avant → après
+Tous les décalages : 32 à 30 images/s, 16 à 60, 8 à 120, 2 à 480 (pas fin). Mêmes instants du moteur, images à moins de 0,13 s d'un contact.
+« Correction » = écart d'angle (hanche et genou) ajouté par l'anti-pénétration.
+
+| cas | ips | pire pénétration (cm) | images > 3 cm | déplacement max par image (m) | sauts > seuil | correction max (°) | variation max de la correction par image (°) | contacts ≤ 3 cm |
+|---|---|---|---|---|---|---|---|---|
+| crochet 1269 | 30 | -10,1 → 0,0 | 3 → 0 | 0,69 → 0,69 | 0 → 0 | 55 → 6 | 47 → 5 | 15/32 → 15/32 |
+| crochet 1269 | 60 | -0,4 → -0,8 | 0 → 0 | 0,41 → 0,41 | 0 → 0 | 26 → 3 | 28 → 3 | 5/16 → 5/16 |
+| crochet 1269 | 120 | -0,1 → -0,4 | 0 → 0 | 0,25 → 0,25 | 0 → 0 | 10 → 3 | 9 → 1 | 2/8 → 2/8 |
+| crochet 1269 | 480 | 2,4 → 2,4 | 0 → 0 | 0,18 → 0,18 | 6 → 6 | 0 → 0 | 0 → 0 | 0/2 → 0/2 |
+| crochet 2555 | 30 | 0,0 → 0,0 | 0 → 0 | 0,48 → 0,48 | 0 → 0 | 0 → 0 | 0 → 0 | 19/32 → 19/32 |
+| crochet 2555 | 60 | -5,7 → -0,8 | 1 → 0 | 0,26 → 0,25 | 0 → 0 | 46 → 6 | 36 → 5 | 13/16 → 13/16 |
+| crochet 2555 | 120 | -0,4 → -0,8 | 0 → 0 | 0,13 → 0,13 | 0 → 0 | 8 → 4 | 6 → 3 | 8/8 → 8/8 |
+| crochet 2555 | 480 | -0,5 → -0,7 | 0 → 0 | 0,09 → 0,09 | 4 → 4 | 6 → 3 | 3 → 1 | 2/2 → 2/2 |
+| feinte 7552 | 30 | -0,4 → -0,8 | 0 → 0 | 2,06 → 0,74 | 2 → 0 | 134 → 6 | 134 → 5 | 64/96 → 64/96 |
+| feinte 7552 | 60 | -0,4 → -0,8 | 0 → 0 | 0,38 → 0,38 | 0 → 0 | 14 → 5 | 12 → 5 | 32/48 → 32/48 |
+| feinte 7552 | 120 | -0,5 → -0,8 | 0 → 0 | 0,19 → 0,19 | 0 → 0 | 20 → 5 | 15 → 5 | 16/24 → 16/24 |
+| feinte 7552 | 480 | -0,5 → -0,8 | 0 → 0 | 0,08 → 0,14 | 2 → 2 | 48 → 6 | 42 → 6 | 4/6 → 4/6 |
+| passement 6745 | 30 | -0,5 → -0,8 | 0 → 0 | 0,31 → 0,31 | 0 → 0 | 73 → 70 | 60 → 61 | 96/96 → 96/96 |
+| passement 6745 | 60 | -0,8 → -0,8 | 0 → 0 | 0,27 → 0,2 | 0 → 0 | 78 → 7 | 63 → 4 | 48/48 → 48/48 |
+| passement 6745 | 120 | -0,7 → -0,8 | 0 → 0 | 0,26 → 0,17 | 1 → 0 | 79 → 7 | 74 → 4 | 24/24 → 24/24 |
+| passement 6745 | 480 | -0,8 → -0,8 | 0 → 0 | 0,23 → 0,16 | 18 → 4 | 79 → 6 | 71 → 3 | 6/6 → 6/6 |
+| crochet 6750 | 30 | -0,4 → -0,4 | 0 → 0 | 0,44 → 0,44 | 0 → 0 | 60 → 5 | 55 → 4 | 64/64 → 64/64 |
+| crochet 6750 | 60 | -0,6 → -0,7 | 0 → 0 | 0,39 → 0,26 | 0 → 0 | 49 → 5 | 47 → 4 | 32/32 → 32/32 |
+| crochet 6750 | 120 | -0,8 → -0,5 | 0 → 0 | 0,31 → 0,25 | 6 → 1 | 58 → 3 | 54 → 2 | 16/16 → 16/16 |
+| crochet 6750 | 480 | -0,8 → -0,3 | 0 → 0 | 0,27 → 0,03 | 12 → 0 | 58 → 3 | 54 → 1 | 4/4 → 4/4 |
+| petit pont 382 | 30 | -0,1 → -0,1 | 0 → 0 | 0,49 → 0,49 | 0 → 0 | 29 → 4 | 25 → 4 | 53/96 → 53/96 |
+| petit pont 382 | 60 | -0,1 → -0,1 | 0 → 0 | 0,38 → 0,38 | 0 → 0 | 35 → 2 | 30 → 1 | 32/48 → 32/48 |
+| petit pont 382 | 120 | -0,7 → -0,7 | 0 → 0 | 0,33 → 0,33 | 5 → 5 | 1 → 1 | 1 → 1 | 16/24 → 16/24 |
+| petit pont 382 | 480 | -0,8 → -0,8 | 0 → 0 | 0,29 → 0,29 | 4 → 2 | 33 → 1 | 26 → 0 | 4/6 → 4/6 |
+| passement 6166 | 30 | -2,6 → 0,0 | 0 → 0 | 0,68 → 0,68 | 0 → 0 | 9 → 3 | 7 → 2 | 32/32 → 32/32 |
+| passement 6166 | 60 | -1,8 → -0,2 | 0 → 0 | 0,39 → 0,39 | 0 → 0 | 58 → 1 | 48 → 1 | 16/16 → 16/16 |
+| passement 6166 | 120 | -1,7 → -0,6 | 0 → 0 | 0,23 → 0,23 | 0 → 0 | 51 → 3 | 42 → 2 | 8/8 → 8/8 |
+| passement 6166 | 480 | -0,8 → -0,8 | 0 → 0 | 0,13 → 0,13 | 4 → 4 | 2 → 1 | 1 → 0 | 2/2 → 2/2 |
+
+Lecture :
+* **1269, 2555** : corrigés. Correction maximale 55° → 6° et 46° → 6°.
+* **7552** : 2,06 → 0,74 m à 30 images/s (sous le seuil) ; correction 134° → 6°. Au pas fin, le pied bouge un peu plus à l'entrée dans le ballon (0,08 → 0,14 m).
+* **6745** : plus d'alternance à 60 et 120. À 30 images/s, une grande correction de l'ancienne boucle reste (70°), avec un déplacement inchangé (0,31 m).
+* **6750** : au pas fin 0,27 → 0,03 m. À 120, un décalage sur 8 garde 0,25 m, sans correction active : cela vient du calcul de jambe au contact.
+* **382** : inchangé. L'anti-pénétration n'agit sur aucune image du saut, qui vient du passage d'un contact au suivant (0,073 s d'écart). La corriger demanderait
+  de modifier `applyIK` ou `animSync`, hors autorisation.
+
+### 5. Mesures globales, 94 gestes
+Balayage au pas de 1/960 s :
+
+| | 30 images/s (3 008 essais) | 60 (1 504) | 120 (752) |
+|---|---|---|---|
+| images > 3 cm dans le ballon | 3 → 0 | 1 → 0 | 2 → 0 |
+| images > 1 cm dans le ballon | 5 → 0 | 7 → 0 | 3 → 0 |
+| essais avec un saut au contact | 1 → 0 | 10 → 10 | 44 → 16 |
+| plus grand déplacement au contact | 2,06 → 0,78 m | 0,64 → 0,64 m | 0,43 → 0,43 m |
+| contacts ≤ 3 cm | 3 333 → 3 340 / 4 512 | 1 670 → 1 670 / 2 256 | 846 → 846 / 1 128 |
+| images de saut hors contact | 585 → 585 | 985 → 985 | 1 160 → 1 160 |
+
+Les sauts restants à 60 (7089, 807) existaient avant 6d-C. À 120 : 5523, 6750, 7684, 2063, 382, 6781, tous déjà présents avant le correctif.
+
+**Matchs rejoués de zéro** (sonde indépendante, 60 images/s) : contacts ≤ 3 cm 106 → 106 sur 141 ; sauts au contact 0 → 0 ; images de saut hors
+contact 22/27/19 → 26/27/19. Les 4 de plus (graine 21, 6166 et 7684, avant le geste) ne viennent pas du correctif : aux mêmes instants, les 1 116
+images d'avant geste de ces deux cas sont identiques. 7684 avait déjà ce saut dans un autre passage de `d7c5039`, 6166 non.
+
+### 6. Continuité des poses
+Un vrai saut garde sa taille quand on affine le pas ; un geste rapide devient petit. À 480 images/s, 94 gestes :
+
+| Déplacement en une image de 2 ms | autour du contact | ailleurs |
+|---|---|---|
+| ≥ 0,10 m | 150 → **40** | 368 → 359 |
+| ≥ 0,25 m | 9 → **3** | 110 → 110 |
+| ≥ 0,50 m | 0 → 0 | 60 → 60 |
+
+* 23 gestes gagnent plus de 3 cm, 3 perdent : 7069 (0,06 → 0,10 m), 7552 (0,08 → 0,12), 4683 (0,25 → 0,31). Pour 4683, la jambe calculée change d'un coup ; l'ancien
+  code montrait le même saut une image plus tard.
+* Sur 13 479 appels : aucun autre élément que hanche et genou ne change (ni corps, ni ballon), aucune limite dépassée, rejeux identiques bit à bit.
+
+### 7. Non-régression
+| Contrôle | Résultat |
+|---|---|
+| Empreintes du moteur, graines 5, 104, 300 | `112bd1dc`, `2a6d7bc9`, `8b411e7e` : inchangées, déterministes |
+| Moteur rapide, 40 matchs | `b47d8708` : inchangé |
+| Tests unitaires | 135 sur 135 |
+| Interface | 13 étapes, 2 passages sur 2 |
+| Match en ligne | réussi, même match des deux côtés |
+| Contacts partiels 578, 4911, 5221, 5778 | inchangés (29,1 ; 66,8 ; 25,0 ; 36,7 cm) |
+| Images de saut hors contact (mêmes instants, 60 images/s) | 61 sur 61 identiques |
+
+**Autres familles**, match complet (graine 21), chaque geste rejoué ancien / nouveau / ancien dans la même page :
+* Passes, frappes, centres, contrôles, dégagements, remises en jeu, ballons subis : **identiques** (1 511 gestes).
+* Touches de conduite : 3 911 identiques sur 3 919 ; les 8 autres touchent un geste technique voisin.
+* Sauts, tacles, lancers de touche, gardien : la sonde ne se reproduit pas elle-même (ancien/ancien diffère déjà), l'écart moyen n'est pas plus grand
+  avec le nouveau code. Preuve directe, sur le même match rejoué : la nouvelle méthode est
+  appelée **0 fois** pendant les 203 gestes aériens, 27 gestes de gardien et 34 lancers de touche. Pendant les 101 tacles, 7 appels, aucun sur un tacleur.
+
+### 8. Performance
+Temps du calcul de jambe et de l'anti-pénétration, par image de touche technique ; mêmes images, versions alternées, rien d'autre ne tournant
+(15 tours par graine ; 10 pour les deux derniers cas). Le témoin compare le nouveau code à lui-même.
+
+| Condition | Avant → après (médianes, 3 graines) | Écart nouveau − ancien | Témoin |
+|---|---|---|---|
+| libre, 30 images/s | 0,147–0,164 → 0,136–0,163 ms | −0,009 à +0,003 ms | −0,008 à +0,006 |
+| libre, 60 images/s | 0,128–0,147 → 0,123–0,146 ms | −0,005 à +0,001 ms | −0,007 à 0,000 |
+| libre, 120 images/s | 0,131–0,150 → 0,122–0,155 ms | −0,008 à +0,003 ms | −0,001 à +0,005 |
+| 3 pages ensemble, 60 images/s | 0,123–0,147 → 0,125–0,144 ms | −0,005 à +0,005 ms | −0,017 à −0,002 |
+| processeur ralenti ×4, 60 images/s (graine 24) | 0,741 → 0,721 ms | −0,037 ms | −0,013 |
+
+**Aucun surcoût mesurable** : l'écart change de signe et reste au niveau du témoin. Une seule mesure sur 19 a un intervalle à 95 % qui exclut zéro, en
+faveur du nouveau code (graine 21, 30 images/s) ; je n'en conclus pas un gain. **Limites** : intervalles de ±0,01 à ±0,03 ms le plus souvent, jusqu’à −0,06 (−0,21 à +0,04 au
+ralenti ×4) ; chronomètre à 0,1 ms, seules les sommes sont fiables ; calcul de jambe seul, pas l'image complète ; serveur, pas un téléphone.
+
+### 9. Bilan des anomalies
+**Corrigées** : 1269, 2555, 7552 (30 images/s), 6745 (60 et 120), jambe opposée de 6750, 6166 ; 7812 et 350 gagnent des contacts à 30 images/s.
+
+**Persistantes ou légèrement aggravées**
+1. **382** : saut de 0,33 m à 120 images/s, inchangé.
+2. **6750** : un décalage sur 8 à 120 images/s.
+3. À certains décalages, plus grand déplacement en hausse de plus de 3 cm, sous le seuil : jongles 767 (jusqu'à 0,28 → 0,44 m) et 4911 (jusqu'à 0,27 → 0,47 m)
+   à 30 images/s ; feinte 1785 (0,24 → 0,27 m) à 60. Leur maximum tous décalages confondus est stable ou en baisse (0,44 → 0,44 ; 0,74 → 0,70 ; 0,29 → 0,29).
+4. Au pas fin seulement : 7552, 4683, 7069 (§6). 6745 : grande correction à 30 images/s.
+
+**Indépendantes du correctif, non traitées**
+1. Jambe choisie selon la première image affichée (36 gestes sur 94).
+2. 69 images de saut hors contact ; talon 966 ; petit pont 32.
+3. 5362 : l'ancienne correction, après une touche de conduite, saute de 0,22 m à 120 images/s.
+4. Sauts 7089, 807, 5523, 7684, 2063, 6781, présents avant le correctif.
+
+### 10. Limites
+* Trois matchs, 94 gestes ; décalages au pas de 1/960 s ; un cas plus étroit peut échapper. Pas fin : un décalage à 480 et un à 960.
+* Mesures de poses, sans capture d'écran ni jugement visuel. Aucun téléphone testé.
+* Autres familles comparées sur un seul match.
+* Un passage de la sonde (graine 22) a été tué par manque de mémoire, trop de mesures tournant ensemble ; il a été relancé en entier.
+* Le voisinage de 0,13 s du correctif est aussi celui de la mesure « autour du contact » : les images juste au-delà gardent l'ancien code.
+
+### 11. Données
+`docs/moteur-match/donnees/6d-C-antipenetration/` : `cas/`, `balayage/` (poses, balayages, pas fin), `analyse/`, `sondes/`, `tests/`, `perf/`, `scripts/`.
+Dans les scripts, `ancien` = `d7c5039` et `nouveau8` = `8b66fb2`.
+
+### Décision
+En attente de décision de l'utilisateur. 6d-C n'est pas déclarée validée, l'étape 6 n'est pas close, aucune autre sous-étape n'est commencée.

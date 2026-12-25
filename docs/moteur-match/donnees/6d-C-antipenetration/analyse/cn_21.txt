@@ -1,0 +1,7 @@
+relevés 291 trous 0
+c6 {'gestes': 5303, 'appels': 223, 'saut': 0, 'tacle': 0, 'gardien': 0, 'sansTouche': 13, 'joueurs': 15}
+air {'gestes': 203, 'appels': 0, 'saut': 0, 'tacle': 0, 'gardien': 0, 'sansTouche': 0, 'joueurs': 0}
+gk {'gestes': 27, 'appels': 0, 'saut': 0, 'tacle': 0, 'gardien': 0, 'sansTouche': 0, 'joueurs': 0}
+tk {'gestes': 101, 'appels': 7, 'saut': 0, 'tacle': 0, 'gardien': 0, 'sansTouche': 1, 'joueurs': 2}
+th {'gestes': 34, 'appels': 0, 'saut': 0, 'tacle': 0, 'gardien': 0, 'sansTouche': 0, 'joueurs': 0}
+sk {'gestes': 24, 'appels': 482, 'saut': 0, 'tacle': 0, 'gardien': 0, 'sansTouche': 83, 'joueurs': 23}

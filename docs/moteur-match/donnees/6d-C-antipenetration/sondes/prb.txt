@@ -1,0 +1,6 @@
+21 gestes 34 34 absents set() | réf : contacts<=3cm 41, sauts contact 0, autres 22 (contacts 48) | correctif : 41, 0, 26 (48)
+    6166 passement [(0.016, 0)] sauts en moins [] en plus [(-0.083, 'avant le geste'), (-0.05, 'avant le geste'), (-0.033, 'avant le geste')]
+    7684 feinte [(-0.004, 0)] sauts en moins [] en plus [(-0.15, 'avant le geste')]
+22 gestes 28 28 absents set() | réf : contacts<=3cm 31, sauts contact 0, autres 27 (contacts 42) | correctif : 31, 0, 27 (42)
+24 gestes 32 32 absents set() | réf : contacts<=3cm 34, sauts contact 0, autres 19 (contacts 51) | correctif : 34, 0, 19 (51)
+total [106, 0, 68, 141, 106, 0, 72, 141]
